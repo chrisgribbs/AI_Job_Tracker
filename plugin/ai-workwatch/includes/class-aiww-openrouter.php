@@ -128,6 +128,7 @@ class AIWW_OpenRouter {
 				'in'         => $in,
 				'out'        => $outp,
 				'structured' => in_array( 'structured_outputs', $params, true ),
+				'context'    => (int) ( $m['context_length'] ?? 0 ),
 			);
 		}
 		usort( $out, static function ( $a, $b ) {
@@ -151,16 +152,18 @@ class AIWW_OpenRouter {
 
 	/**
 	 * Call a model for a JSON object matching $schema.
-	 * Tries the main model, then the fallback. Logs every attempt.
+	 * The router picks the best model for $task, with fallbacks from other
+	 * providers. Logs every attempt under the task name so routing can learn.
 	 */
-	public static function structured( $system, $user, array $schema, $purpose, $prompt_version, $item_id = null ) {
+	public static function structured( $system, $user, array $schema, $purpose, $prompt_version, $item_id = null, $task = 'extract', $exclude_provider = '' ) {
 		if ( ! self::connected() ) {
 			return new WP_Error( 'aiww_or', 'OpenRouter is not connected.' );
 		}
-		$models = array_values( array_filter( array( AIWW_Settings::get( 'ai_model' ), AIWW_Settings::get( 'ai_fallback_model' ) ) ) );
+		$models = AIWW_Router::models_for( $task, $exclude_provider );
 		if ( ! $models ) {
-			return new WP_Error( 'aiww_or', 'No AI model selected.' );
+			return new WP_Error( 'aiww_or', 'No suitable AI model available for ' . $task . ' (check the OpenRouter model list and price limits).' );
 		}
+		$max_tokens = min( (int) AIWW_Settings::get( 'ai_max_output_tokens' ), (int) ( AIWW_Router::TASKS[ $task ]['max_tokens'] ?? 600 ) );
 		$last = null;
 		foreach ( $models as $model ) {
 			if ( ! self::budget_ok() ) {
@@ -175,7 +178,7 @@ class AIWW_OpenRouter {
 						array( 'role' => 'system', 'content' => $system ),
 						array( 'role' => 'user', 'content' => $user ),
 					),
-					'max_tokens'      => (int) AIWW_Settings::get( 'ai_max_output_tokens' ),
+					'max_tokens'      => max( 50, $max_tokens ),
 					'temperature'     => 0,
 					'response_format' => array(
 						'type'        => 'json_schema',
@@ -185,7 +188,7 @@ class AIWW_OpenRouter {
 					'usage'           => array( 'include' => true ),
 				) ),
 			) );
-			$log = array( 'model' => $model, 'purpose' => $purpose, 'prompt_version' => $prompt_version, 'item_id' => $item_id, 'created_at' => current_time( 'mysql', true ) );
+			$log = array( 'model' => $model, 'purpose' => $task, 'prompt_version' => $prompt_version, 'item_id' => $item_id, 'created_at' => current_time( 'mysql', true ) );
 			if ( is_wp_error( $res ) ) {
 				self::log( $log + array( 'ok' => 0, 'error' => $res->get_error_message() ) );
 				$last = $res;

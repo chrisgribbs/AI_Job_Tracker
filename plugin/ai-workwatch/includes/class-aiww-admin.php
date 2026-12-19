@@ -422,7 +422,8 @@ class AIWW_Admin {
 		$month = AIWW_OpenRouter::spend( gmdate( 'Y-m-01 00:00:00' ) );
 		$day   = AIWW_OpenRouter::spend( gmdate( 'Y-m-d 00:00:00' ) );
 		echo '<h2>Budget</h2><p>This month: <strong>$' . esc_html( number_format( $month, 4 ) ) . '</strong> of $' . esc_html( $s['ai_monthly_budget'] ) . ' · Today: $' . esc_html( number_format( $day, 4 ) ) . ' of $' . esc_html( $s['ai_daily_budget'] ) . ( AIWW_OpenRouter::budget_ok() ? '' : ' · <strong style="color:#b32d2e">Suspended: budget reached</strong>' ) . '</p>';
-		echo '<p>AI engine is <strong>' . ( $s['ai_enabled'] ? 'ON' : 'OFF' ) . '</strong>. Model: <code>' . esc_html( $s['ai_model'] ? $s['ai_model'] : 'none' ) . '</code>' . ( $s['ai_fallback_model'] ? ', fallback <code>' . esc_html( $s['ai_fallback_model'] ) . '</code>' : '' ) . '. Change these in Settings.</p>';
+		echo '<p>AI engine is <strong>' . ( $s['ai_enabled'] ? 'ON' : 'OFF' ) . '</strong>.</p>';
+		self::routing_table();
 
 		$by = $wpdb->get_results( $wpdb->prepare( 'SELECT model, COUNT(*) n, SUM(input_tokens) i, SUM(output_tokens) o, SUM(cost_usd) c, SUM(ok=0) e FROM ' . AIWW_DB::t( 'ai_log' ) . ' WHERE created_at >= %s GROUP BY model', gmdate( 'Y-m-01 00:00:00' ) ), ARRAY_A );
 		echo '<h3>Usage this month by model</h3><table class="widefat striped" style="max-width:900px"><thead><tr><th>Model</th><th>Requests</th><th>Errors</th><th>Input tokens</th><th>Output tokens</th><th>Cost (USD)</th></tr></thead><tbody>';
@@ -541,6 +542,35 @@ class AIWW_Admin {
 		self::back( 'quality', $agree ? 'Saved. Your coding matches the first coder.' : 'Saved. Your coding differs from the first coder: discuss the event and, if the published version is wrong, correct it on the review screen (the codebook may need a clearer rule).' );
 	}
 
+	/** Which model each task uses right now, and why. */
+	private static function routing_table() {
+		echo '<h3>Model routing (automatic)</h3><p>Each article goes through up to three steps. A cheap model screens it; a stronger model extracts the event; important events get a second reading from a different provider. Choices update daily from OpenRouter\'s model list and from how each model performs here.</p>';
+		echo '<table class="widefat striped" style="max-width:1100px"><thead><tr><th>Task</th><th>Model now</th><th>Price (in+out, $/M tokens)</th><th>Fallbacks</th><th>Track record here (90 days)</th></tr></thead><tbody>';
+		foreach ( AIWW_Router::TASKS as $task => $prof ) {
+			$ranked = AIWW_Router::rank( $task );
+			$by_id  = array();
+			foreach ( $ranked as $r ) {
+				$by_id[ $r['id'] ] = $r;
+			}
+			$override = (string) AIWW_Settings::get( 'ai_model_' . $task );
+			$ids      = $ranked ? wp_list_pluck( $ranked, 'id' ) : array();
+			$first    = $override ? $override : ( $ids[0] ?? '' );
+			$r        = $by_id[ $first ] ?? null;
+			$st       = $r['stats'] ?? ( AIWW_Router::stats( $task )[ $first ] ?? array() );
+			$record   = ! empty( $st['calls'] ) ? sprintf( '%d calls, %d%% valid, avg $%.5f', $st['calls'], round( 100 * $st['ok'] / max( 1, $st['calls'] ) ), $st['avg_cost'] ) : 'No calls yet';
+			if ( ! empty( $st['judged'] ) ) {
+				$record .= sprintf( '; editors accepted %d%% of %d', round( 100 * $st['good'] / $st['judged'] ), $st['judged'] );
+			}
+			$fallbacks = array_slice( array_values( array_diff( $ids, array( $first ) ) ), 0, 2 );
+			echo '<tr><td><strong>' . esc_html( $prof['label'] ) . '</strong>' . ( 'verify' === $task ? '<br><small>always a different provider from extraction</small>' : '' ) . '</td>'
+				. '<td>' . ( $first ? '<code>' . esc_html( $first ) . '</code>' . ( $override ? ' <em>(set manually)</em>' : '' ) : '<em>No suitable model (is OpenRouter reachable?)</em>' ) . '</td>'
+				. '<td>' . ( $r ? esc_html( sprintf( '$%.2f', $r['price'] ) ) : '—' ) . ' <small>limit $' . esc_html( $prof['max_price'] ) . '</small></td>'
+				. '<td>' . esc_html( $fallbacks ? implode( ', ', $fallbacks ) : '—' ) . '</td>'
+				. '<td>' . esc_html( $record ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+	}
+
 	/* -------------------------- Settings tab -------------------------- */
 
 	private static function tab_settings() {
@@ -576,19 +606,20 @@ class AIWW_Admin {
 		echo '</table><h2>AI engine (OpenRouter)</h2><table class="form-table">';
 		$check( 'ai_enabled', 'Enable AI engine', 'Discover articles and extract events on schedule. Results always go to the review queue.' );
 		$models = AIWW_OpenRouter::models();
-		if ( is_wp_error( $models ) || ! $models ) {
-			$text( 'ai_model', 'Model ID', 'Could not load the model list. Enter an OpenRouter model id.' );
-			$text( 'ai_fallback_model', 'Fallback model ID' );
-		} else {
-			foreach ( array( 'ai_model' => 'Model', 'ai_fallback_model' => 'Fallback model' ) as $k => $l ) {
-				echo '<tr><th>' . esc_html( $l ) . '</th><td><select name="s[' . esc_attr( $k ) . ']"><option value="">—</option>';
-				foreach ( $models as $m ) {
-					echo '<option value="' . esc_attr( $m['id'] ) . '"' . selected( $s[ $k ], $m['id'], false ) . '>' . esc_html( sprintf( '%s — $%.2f in / $%.2f out per M tokens%s', $m['name'], $m['in'], $m['out'], $m['structured'] ? '' : ' (JSON mode only)' ) ) . '</option>';
+		foreach ( AIWW_Router::TASKS as $task => $prof ) {
+			$k = 'ai_model_' . $task;
+			echo '<tr><th>' . esc_html( $prof['label'] ) . '</th><td><select name="s[' . esc_attr( $k ) . ']"><option value="">Automatic (recommended)</option>';
+			foreach ( is_wp_error( $models ) ? array() : $models as $m ) {
+				if ( empty( $m['structured'] ) ) {
+					continue;
 				}
-				echo '</select></td></tr>';
+				echo '<option value="' . esc_attr( $m['id'] ) . '"' . selected( $s[ $k ], $m['id'], false ) . '>' . esc_html( sprintf( '%s — $%.2f in / $%.2f out per M tokens', $m['name'], $m['in'], $m['out'] ) ) . '</option>';
 			}
-			echo '<tr><th></th><td><p class="description">Only models that list structured-output support are shown, cheapest first (live from OpenRouter). DeepSeek, Qwen and Mistral models are good low-cost choices.</p></td></tr>';
+			echo '</select></td></tr>';
 		}
+		echo '<tr><th></th><td><p class="description">Automatic picks the best model for each task from OpenRouter\'s live list and learns from results on this site. See the AI engine tab for the current choices. Pick a model only to force it.</p></td></tr>';
+		$text( 'ai_preferred_providers', 'Preferred providers', 'Comma-separated OpenRouter provider names that get a small boost, e.g. deepseek, qwen, mistralai.', 'large-text' );
+		$text( 'ai_verify_min_jobs', 'Second opinion from', 'Australian jobs. Events at or above this, employer-attributed events and low-confidence readings get an independent check by a different provider.', 'small-text', 'number' );
 		$text( 'ai_monthly_budget', 'Monthly budget (USD)', '', 'small-text', 'number' );
 		$text( 'ai_daily_budget', 'Daily budget (USD)', '', 'small-text', 'number' );
 		$text( 'ai_items_per_run', 'Max articles per run', '', 'small-text', 'number' );
