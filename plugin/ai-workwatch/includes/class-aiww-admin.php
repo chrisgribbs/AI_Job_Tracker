@@ -815,7 +815,9 @@ class AIWW_Admin {
 	/* ---------------------------- Help tab ---------------------------- */
 
 	private static function tab_help() {
+		echo AIWW_App::admin_box(); // phpcs:ignore WordPress.Security.EscapeOutput
 		echo '<table class="widefat striped" style="max-width:900px"><tbody>'
+			. '<tr><td><code>[ai_workwatch_app]</code></td><td>The tracker as its own section, with sub-navigation (Overview, Events, Occupations, Statistics, Research, Briefings, Methodology). Set up automatically by the box above.</td></tr>'
 			. '<tr><td><code>[ai_workwatch_dashboard]</code></td><td>Everything below on one page.</td></tr>'
 			. '<tr><td><code>[ai_workwatch_counter]</code></td><td>Documented AI-attributed job cuts, with official figures for scale.</td></tr>'
 			. '<tr><td><code>[ai_workwatch_events limit="10" category="" scope="QLD"]</code></td><td>Latest verified events.</td></tr>'

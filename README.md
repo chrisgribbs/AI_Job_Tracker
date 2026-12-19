@@ -24,7 +24,7 @@ No Laravel, no separate server. Everything runs inside WordPress:
 2. WordPress → Plugins → Add New → Upload Plugin.
 3. Settings → General → Timezone: **Brisbane**.
 4. WorkWatch → Data sources → **Sync feed now**.
-5. Put `[ai_workwatch_app]` on a page (for example `/ai-jobs-tracker/`). It gives the tracker its own look and navigation inside the site, with a section for each part at a clean URL such as `/ai-jobs-tracker/events/`. Use a full-width page template if your theme has one.
+5. The plugin creates the `/ai-jobs-tracker/` page for you the first time you open the admin after installing or updating, with `[ai_workwatch_app]` on it and a full-width template if your theme has one. It never makes a second copy; if the page goes missing, use **WorkWatch › Shortcodes › Create or repair pages**. It gives the tracker its own look and navigation inside the site, with a section for each part at a clean URL such as `/ai-jobs-tracker/events/`. Use a full-width page template if your theme has one.
 
 ## Shortcodes
 
