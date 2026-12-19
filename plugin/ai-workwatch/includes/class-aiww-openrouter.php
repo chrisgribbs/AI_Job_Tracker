@@ -17,7 +17,10 @@ class AIWW_OpenRouter {
 	}
 
 	public static function callback_url() {
-		return admin_url( 'admin.php?page=aiww&tab=ai&aiww_or_callback=1' );
+		// OpenRouter drops any query string on the callback and appends
+		// ?code=&state= itself, so the callback has no parameters of its own.
+		// Our admin_init handler recognises the return by its state value.
+		return admin_url( 'admin.php' );
 	}
 
 	/** Build the sign-in URL and remember the verifier for this admin user. */
@@ -32,6 +35,12 @@ class AIWW_OpenRouter {
 			'state'                 => $state,
 			'key_label'             => rawurlencode( 'AI WorkWatch ' . wp_parse_url( home_url(), PHP_URL_HOST ) ),
 		), 'https://openrouter.ai/auth' );
+	}
+
+	/** True when $state matches a sign-in this admin started. */
+	public static function is_our_state( $state ) {
+		$saved = get_transient( 'aiww_pkce_' . get_current_user_id() );
+		return is_array( $saved ) && '' !== (string) $state && hash_equals( $saved['s'], (string) $state );
 	}
 
 	/** Exchange the callback code for a key and store it encrypted. */

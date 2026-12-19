@@ -307,8 +307,12 @@ class AIWW_Admin {
 	/* ----------------------------- AI tab ----------------------------- */
 
 	public static function oauth_callback() {
-		if ( empty( $_GET['aiww_or_callback'] ) || empty( $_GET['code'] ) || ! current_user_can( self::CAP ) ) {
+		if ( empty( $_GET['code'] ) || empty( $_GET['state'] ) || ! current_user_can( self::CAP ) ) {
 			return;
+		}
+		$state = sanitize_text_field( wp_unslash( $_GET['state'] ) );
+		if ( empty( $_GET['aiww_or_callback'] ) && ! AIWW_OpenRouter::is_our_state( $state ) ) {
+			return; // Someone else's ?code= (another plugin); leave it alone.
 		}
 		$r = AIWW_OpenRouter::handle_callback( sanitize_text_field( wp_unslash( $_GET['code'] ) ), sanitize_text_field( wp_unslash( $_GET['state'] ?? '' ) ) );
 		self::back( 'ai', is_wp_error( $r ) ? 'OpenRouter sign-in failed: ' . $r->get_error_message() : 'Connected to OpenRouter.' );
