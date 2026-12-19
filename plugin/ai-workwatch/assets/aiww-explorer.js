@@ -180,7 +180,7 @@
 				return;
 			}
 			var src = data.exposure_source || {};
-			desc.textContent = 'Occupations ranked by automation exposure, ' + (state.asc ? 'lowest' : 'highest') + ' first' + (src.name ? ' (' + src.name + (src.updated ? ', ' + src.updated : '') + ')' : '') + '. Exposure shows how much of an occupation\'s tasks AI could change; it is not the chance of losing a job.';
+			desc.textContent = 'Occupations ranked by automation exposure, ' + (state.asc ? 'lowest' : 'highest') + ' first' + ' (Jobs and Skills Australia' + (src.updated ? ', ' + src.updated : '') + ')' + '. Exposure shows how much of an occupation\'s tasks AI could change; it is not the chance of losing a job.';
 			setLegend([['is-occ', 'Automation exposure'], ['is-aug', 'Augmentation exposure']]);
 			var rows = exposure.filter(function (o) {
 				return !q || [o.name, o.code, o.group, o.alias].join(' ').toLowerCase().indexOf(q) >= 0;
@@ -193,7 +193,7 @@
 			chart.innerHTML = '';
 			if (!rows.length) { chart.appendChild(el('p', 'aiww-empty', 'Nothing matches your search.')); }
 			rows.forEach(function (r) {
-				var b = bar(r.o.name, 'Automation ' + (r.o.auto || 'n/a') + ' · Augmentation ' + (r.o.aug || 'n/a'), [['is-occ', r.a || 0]], max, state.sel === r.o.name, function () {
+				var b = bar(r.o.name, 'Automation ' + (r.a === null ? 'n/a' : r.o.auto) + (r.g === null ? '' : ' · Aug ' + r.g.toFixed(2)), [['is-occ', r.a || 0]], max, state.sel === r.o.name, function () {
 					state.sel = state.sel === r.o.name ? null : r.o.name; render();
 				});
 				if (r.g !== null) {
@@ -210,7 +210,9 @@
 				var box = el('div', 'aiww-x-occ');
 				box.appendChild(el('h3', '', o.name));
 				box.appendChild(el('p', 'aiww-facts', [o.code, o.group].filter(Boolean).join(' · ')));
-				box.appendChild(el('p', '', 'Employed: ' + (o.emp === null || o.emp === undefined ? 'not available' : fmt(o.emp) + (o.empp ? ' (' + o.empp + ')' : '')) + '. Automation exposure: ' + (o.auto || 'n/a') + '. Augmentation exposure: ' + (o.aug || 'n/a') + '.'));
+				box.appendChild(el('p', '', 'Automation exposure: ' + (o.auto || 'n/a') + '. Augmentation exposure: ' + (o.aug || 'n/a') + '.' + (o.emp === null || o.emp === undefined ? '' : ' Employed: ' + fmt(o.emp) + (o.empp ? ' (' + o.empp + ')' : '') + '.')));
+				if (o.notes) { box.appendChild(el('p', 'aiww-facts', o.notes + '.')); }
+				if (src.url) { var sa = el('a', 'aiww-src', 'Source: Jobs and Skills Australia'); sa.href = src.url; sa.target = '_blank'; sa.rel = 'noopener'; box.appendChild(sa); }
 				if (o.alias) { box.appendChild(el('p', 'aiww-facts', 'Also known as: ' + o.alias)); }
 				detail.appendChild(box);
 				var rel = events.filter(function (e) {
