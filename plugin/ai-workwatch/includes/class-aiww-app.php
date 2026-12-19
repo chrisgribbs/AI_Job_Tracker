@@ -29,6 +29,7 @@ class AIWW_App {
 	public static function views() {
 		return array(
 			'overview'    => __( 'Overview', 'ai-workwatch' ),
+			'explorer'    => __( 'Explorer', 'ai-workwatch' ),
 			'events'      => __( 'Events', 'ai-workwatch' ),
 			'occupations' => __( 'Occupations', 'ai-workwatch' ),
 			'statistics'  => __( 'Statistics', 'ai-workwatch' ),
@@ -309,8 +310,9 @@ class AIWW_App {
 
 		// Top bar: where you are on the site, data status, theme switch.
 		$h .= '<div class="aiww-bar"><div class="aiww-wrap aiww-bar-in">';
+		$h .= '<div class="aiww-bar-left"><a class="aiww-back" href="' . esc_url( $home ) . '">← ' . esc_html( sprintf( __( 'Back to %s', 'ai-workwatch' ), $site ) ) . '</a>';
 		$h .= '<nav class="aiww-crumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'ai-workwatch' ) . '"><a href="' . esc_url( $home ) . '">' . esc_html( $site ) . '</a><span aria-hidden="true">/</span><a href="' . esc_url( self::url() ) . '">' . esc_html__( 'ai-workwatch', 'ai-workwatch' ) . '</a>'
-			. ( 'overview' !== $view ? '<span aria-hidden="true">/</span><span>' . esc_html( $view ) . '</span>' : '' ) . '</nav>';
+			. ( 'overview' !== $view ? '<span aria-hidden="true">/</span><span>' . esc_html( $view ) . '</span>' : '' ) . '</nav></div>';
 		$h .= '<div class="aiww-bar-right">' . self::status_pill()
 			. '<button type="button" class="aiww-mode" aria-label="' . esc_attr__( 'Switch light or dark mode', 'ai-workwatch' ) . '" onclick="var a=document.getElementById(\'aiww-app\'),t=a.getAttribute(\'data-theme\')===\'light\'?\'dark\':\'light\';a.setAttribute(\'data-theme\',t);try{localStorage.setItem(\'aiww-theme\',t)}catch(e){}">'
 			. '<svg class="aiww-i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
@@ -370,12 +372,14 @@ class AIWW_App {
 		};
 
 		$h  = '<div class="aiww-panel aiww-panel-hero">' . AIWW_Public::counter( array( 'wrap' => 0 ) ) . '</div>';
+		$h .= self::mini_ranking();
 		$h .= '<div class="aiww-grid aiww-grid-2">';
 		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Latest verified events', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'events' ) ) . '">' . esc_html__( 'All events', 'ai-workwatch' ) . ' →</a></div>' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 4 ) ) . '</section>';
 		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Latest briefing', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'briefings' ) ) . '">' . esc_html__( 'All briefings', 'ai-workwatch' ) . ' →</a></div>' . AIWW_Public::briefing( array( 'wrap' => 0 ) ) . '</section>';
 		$h .= '</div>';
 
 		$cards = array(
+			'explorer'    => array( __( 'Interactive', 'ai-workwatch' ), __( 'Rank and search cuts by industry, employer and occupation, and see AI exposure.', 'ai-workwatch' ) ),
 			'events'      => array( sprintf( _n( '%s verified event', '%s verified events', (int) $s['events_total'], 'ai-workwatch' ), $n( $s['events_total'] ) ), __( 'Every documented case, its source and how it was coded.', 'ai-workwatch' ) ),
 			'occupations' => array( empty( $occ['occupations'] ) ? __( 'Coming soon', 'ai-workwatch' ) : sprintf( __( '%s occupations', 'ai-workwatch' ), $n( count( $occ['occupations'] ) ) ), __( 'Official AI exposure measures for Australian occupations.', 'ai-workwatch' ) ),
 			'statistics'  => array( sprintf( __( '%s official series', 'ai-workwatch' ), $n( count( AIWW_ABS::series() ) ) ), __( 'Labour market data from the Australian Bureau of Statistics.', 'ai-workwatch' ) ),
@@ -388,6 +392,129 @@ class AIWW_App {
 			$h .= '<a class="aiww-card-link" href="' . esc_url( self::url( $slug ) ) . '"><span class="aiww-card-k">' . esc_html( self::views()[ $slug ] ) . '</span><span class="aiww-card-v">' . esc_html( $c[0] ) . '</span><span class="aiww-card-d">' . esc_html( $c[1] ) . '</span></a>';
 		}
 		return $h . '</div>';
+	}
+
+	/* ------------------------------ Explorer ------------------------------ */
+
+	/**
+	 * Everything the explorer shows, built from verified events and the
+	 * imported exposure data. Counting follows the counter's rules exactly:
+	 * an event's jobs are added only when the employer links the cut to AI,
+	 * AI is the primary or a contributing cause, a number of Australian jobs
+	 * was reported, and an announced cut has not been reversed. Job numbers
+	 * are never split across occupations; occupations are ranked by the
+	 * number of events that name them.
+	 */
+	public static function explorer_data() {
+		$cut  = array( 'jobs_eliminated', 'reductions_announced' );
+		$rows = AIWW_Events::query( array( 'status' => 'verified', 'limit' => 2000 ) );
+		$out  = array( 'events' => array(), 'exposure' => array() );
+		foreach ( $rows as $e ) {
+			$is_cut  = in_array( $e['category'], $cut, true );
+			$by_emp  = in_array( $e['attribution'], AIWW_Events::COUNTED_ATTRIBUTION, true ) && in_array( $e['ai_role'], array( 'primary', 'contributing' ), true );
+			$reverse = 'planned' === $e['change_status'] && 'reversed' === ( $e['followup_outcome'] ?? '' );
+			$counted = $is_cut && $by_emp && null !== $e['au_jobs_min'] && '' !== (string) $e['au_jobs_min'] && ! $reverse;
+			$why     = '';
+			if ( $is_cut && ! $counted ) {
+				$why = ! $by_emp ? __( 'Linked to AI by journalists or analysts only, or not confirmed', 'ai-workwatch' )
+					: ( $reverse ? __( 'Announced, then reversed', 'ai-workwatch' ) : __( 'No number of Australian jobs reported', 'ai-workwatch' ) );
+			}
+			$out['events'][] = array(
+				'org'      => (string) $e['organisation'],
+				'title'    => (string) $e['title'],
+				'date'     => (string) ( $e['effective_date'] ? $e['effective_date'] : $e['announcement_date'] ),
+				'cat'      => AIWW_Events::CATEGORIES[ $e['category'] ] ?? $e['category'],
+				'cut'      => $is_cut,
+				'counted'  => $counted,
+				'why'      => $why,
+				'jobs'     => null === $e['au_jobs_min'] || '' === (string) $e['au_jobs_min'] ? null : (int) $e['au_jobs_min'],
+				'jobs_max' => empty( $e['au_jobs_max'] ) ? null : (int) $e['au_jobs_max'],
+				'approx'   => 'approximate' === $e['number_precision'],
+				'status'   => (string) $e['change_status'],
+				'attr'     => AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'],
+				'industry' => (string) $e['industry'],
+				'occs'     => array_values( array_filter( array_map( 'trim', explode( ',', (string) $e['occupations'] ) ) ) ),
+				'scope'    => (string) $e['scope'],
+				'url'      => esc_url_raw( (string) $e['source_url'] ),
+				'src'      => (string) ( $e['source_name'] ? $e['source_name'] : wp_parse_url( (string) $e['source_url'], PHP_URL_HOST ) ),
+			);
+		}
+		$occ = get_option( 'aiww_occupations' );
+		foreach ( (array) ( $occ['occupations'] ?? array() ) as $o ) {
+			$out['exposure'][] = array(
+				'name' => $o['name'],
+				'code' => trim( $o['classification'] . ' ' . $o['code'] ),
+				'group'=> $o['group'],
+				'alias'=> $o['aliases'],
+				'emp'  => $o['employment'],
+				'empp' => $o['employment_period'],
+				'auto' => $o['automation_exposure'],
+				'aug'  => $o['augmentation_exposure'],
+			);
+		}
+		$out['exposure_source'] = array( 'name' => (string) ( $occ['source'] ?? '' ), 'url' => (string) ( $occ['source_url'] ?? '' ), 'updated' => (string) ( $occ['updated'] ?? '' ) );
+		return $out;
+	}
+
+	/** Counted jobs per industry, largest first, for server-rendered rankings. */
+	private static function rank_industries( array $events ) {
+		$r = array();
+		foreach ( $events as $e ) {
+			if ( ! $e['counted'] ) {
+				continue;
+			}
+			$k = $e['industry'] ? $e['industry'] : __( 'Industry not stated', 'ai-workwatch' );
+			$r[ $k ] = ( $r[ $k ] ?? 0 ) + $e['jobs'];
+		}
+		arsort( $r );
+		return $r;
+	}
+
+	private static function view_explorer() {
+		wp_enqueue_script( 'aiww-explorer', AIWW_URL . 'assets/aiww-explorer.js', array(), AIWW_VERSION, true );
+		$d   = self::explorer_data();
+		$h   = self::intro( __( 'Explore the data', 'ai-workwatch' ), __( 'Where documented AI-linked job cuts fall, ranked from most to least, and which occupations published research finds most exposed to AI. Search, switch views and select any bar to see the events and sources behind it.', 'ai-workwatch' ) );
+		$h  .= '<div class="aiww-panel aiww-x" data-aiww-explorer>';
+		$h  .= '<div class="aiww-x-controls">'
+			. '<div class="aiww-seg" role="tablist" aria-label="' . esc_attr__( 'Rank by', 'ai-workwatch' ) . '">'
+			. '<button type="button" role="tab" data-mode="industry" aria-selected="true">' . esc_html__( 'Industry', 'ai-workwatch' ) . '</button>'
+			. '<button type="button" role="tab" data-mode="org" aria-selected="false">' . esc_html__( 'Employer', 'ai-workwatch' ) . '</button>'
+			. '<button type="button" role="tab" data-mode="occ" aria-selected="false">' . esc_html__( 'Occupation', 'ai-workwatch' ) . '</button>'
+			. '<button type="button" role="tab" data-mode="exposure" aria-selected="false">' . esc_html__( 'AI exposure', 'ai-workwatch' ) . '</button>'
+			. '</div>'
+			. '<input type="search" class="aiww-search aiww-x-q" placeholder="' . esc_attr__( 'Search employers, industries, occupations, events…', 'ai-workwatch' ) . '" aria-label="' . esc_attr__( 'Search the data', 'ai-workwatch' ) . '">'
+			. '<button type="button" class="aiww-x-sort" aria-pressed="false">' . esc_html__( 'Most first', 'ai-workwatch' ) . '</button>'
+			. '</div>';
+		$h .= '<p class="aiww-x-desc aiww-note" aria-live="polite"></p>';
+		$h .= '<div class="aiww-x-legend"></div>';
+		$h .= '<div class="aiww-x-chart" role="list"></div>';
+		$h .= '<div class="aiww-x-detail" aria-live="polite"></div>';
+		// Without JavaScript: the industry ranking as a plain table.
+		$h .= '<noscript><table class="aiww-table"><thead><tr><th>' . esc_html__( 'Industry', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Counted Australian jobs', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+		foreach ( self::rank_industries( $d['events'] ) as $k => $v ) {
+			$h .= '<tr><td>' . esc_html( $k ) . '</td><td>' . esc_html( number_format_i18n( $v ) ) . '</td></tr>';
+		}
+		$h .= '</tbody></table></noscript>';
+		$h .= '<script type="application/json" class="aiww-x-data">' . wp_json_encode( $d, JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
+		$h .= '</div>';
+		$h .= '<p class="aiww-note">' . esc_html__( 'Job numbers come only from verified events that the employer itself linked to AI, counted the same way as the headline counter. Events linked to AI only by journalists, or with no number reported, are shown in grey and are not added in. One event\'s jobs are never split between occupations, so occupations are ranked by how many events name them. Exposure measures show how much of an occupation\'s tasks AI could change; they are not the chance of losing a job.', 'ai-workwatch' ) . '</p>';
+		return $h;
+	}
+
+	/** Compact ranking for the overview, linking to the explorer. */
+	private static function mini_ranking() {
+		$d    = self::explorer_data();
+		$rank = array_slice( self::rank_industries( $d['events'] ), 0, 5, true );
+		$h    = '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Where counted cuts fall, by industry', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'explorer' ) ) . '">' . esc_html__( 'Explore the data', 'ai-workwatch' ) . ' →</a></div>';
+		if ( ! $rank ) {
+			return $h . '<p class="aiww-empty">' . esc_html__( 'No counted cuts are recorded yet.', 'ai-workwatch' ) . '</p></section>';
+		}
+		$max = max( $rank );
+		$h  .= '<ol class="aiww-mini">';
+		foreach ( $rank as $k => $v ) {
+			$h .= '<li><span class="aiww-mini-k">' . esc_html( $k ) . '</span><span class="aiww-mini-bar"><i style="width:' . esc_attr( max( 2, round( 100 * $v / $max ) ) ) . '%"></i></span><span class="aiww-mini-v">' . esc_html( number_format_i18n( $v ) ) . '</span></li>';
+		}
+		return $h . '</ol></section>';
 	}
 
 	private static function view_events() {

@@ -30,7 +30,7 @@ No Laravel, no separate server. Everything runs inside WordPress:
 
 | Shortcode | Shows |
 |---|---|
-| `[ai_workwatch_app theme="dark" full="1" home=""]` | The tracker as its own section: top bar with breadcrumb and data status, section navigation (Overview, Events, Occupations, Statistics, Research, Briefings, Methodology), light and dark modes. `theme` sets the default mode (readers can switch), `full="0"` keeps it inside the content width, `home` changes the "back to site" link. The page holding it is found when saved, and its title is hidden because the tracker has its own masthead. |
+| `[ai_workwatch_app theme="dark" full="1" home=""]` | The tracker as its own section: top bar with breadcrumb and data status, section navigation (Overview, Explorer, Events, Occupations, Statistics, Research, Briefings, Methodology), light and dark modes. `theme` sets the default mode (readers can switch), `full="0"` keeps it inside the content width, `home` changes the "back to site" link. The page holding it is found when saved; the theme's site header and page title are hidden there because the tracker has its own top bar (with a link back to the main site) and masthead. The Explorer section ranks documented cuts by industry, employer and occupation, most to least, with search and drill-down to each event and source, and ranks occupations by official AI exposure once that data is imported. |
 | `[ai_workwatch_dashboard]` | Everything on one page |
 | `[ai_workwatch_counter]` | Documented AI-attributed job cuts, with official figures for scale |
 | `[ai_workwatch_research limit="20" type=""]` | What the research says |
