@@ -14,6 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AIWW_Engine {
 
 	const HOOK           = 'aiww_hourly';
+	const MAX_ATTEMPTS = 3;   // Tries per article across runs.
+	const RUN_SECONDS  = 240; // Time budget for one run's AI work.
 	const PROMPT_VERSION = 'extract-v2';
 
 	public static function init() {
@@ -276,22 +278,38 @@ class AIWW_Engine {
 		global $wpdb;
 		$t     = AIWW_DB::t( 'items' );
 		$limit = max( 1, (int) AIWW_Settings::get( 'ai_items_per_run' ) );
-		$items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE status = 'queued' ORDER BY id ASC LIMIT %d", $limit ), ARRAY_A );
-		$made  = 0;
-		$done  = 0;
+		// 'retry' items failed before; each article gets at most MAX_ATTEMPTS
+		// tries across runs, then is marked failed and never picked up again.
+		$items = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM $t WHERE status IN ('queued','retry') ORDER BY attempts ASC, id ASC LIMIT %d", $limit ), ARRAY_A );
+		$made   = 0;
+		$done   = 0;
+		$failed = 0;
+		$start  = time();
 		foreach ( $items as $it ) {
+			// Time budget: stop well before PHP or the host kills the run.
+			if ( time() - $start > self::RUN_SECONDS ) {
+				return "paused after " . self::RUN_SECONDS . "s: $done processed, $made events sent to review, $failed failed; the rest continue next run";
+			}
+			$attempt = (int) ( $it['attempts'] ?? 0 ) + 1;
+			$wpdb->update( $t, array( 'attempts' => $attempt ), array( 'id' => $it['id'] ) );
 			$r = self::process_item( $it );
 			if ( is_wp_error( $r ) ) {
 				if ( 'aiww_budget' === $r->get_error_code() ) {
-					return "stopped: {$r->get_error_message()} ($done processed, $made events queued)";
+					$wpdb->update( $t, array( 'attempts' => $attempt - 1 ), array( 'id' => $it['id'] ) ); // Not the article's fault.
+					return "stopped: {$r->get_error_message()} ($done processed, $made events sent to review)";
 				}
-				$wpdb->update( $t, array( 'status' => 'error', 'note' => mb_substr( $r->get_error_message(), 0, 255 ) ), array( 'id' => $it['id'] ) );
+				$final = $attempt >= self::MAX_ATTEMPTS;
+				$wpdb->update( $t, array(
+					'status' => $final ? 'failed' : 'retry',
+					'note'   => mb_substr( "Attempt $attempt: " . $r->get_error_message(), 0, 255 ),
+				), array( 'id' => $it['id'] ) );
+				$failed++;
 				continue;
 			}
 			$done++;
 			$made += $r ? 1 : 0;
 		}
-		return "$done processed, $made events sent to review";
+		return "$done processed, $made events sent to review" . ( $failed ? ", $failed failed (retried next run, max " . self::MAX_ATTEMPTS . ' tries)' : '' );
 	}
 
 	/** Returns event id, 0 when not relevant, or WP_Error. */

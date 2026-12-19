@@ -10,8 +10,9 @@
  *   verify  – an independent second reading of important events, always by
  *             a different provider than the one that extracted it.
  *
- * Scores combine price, context size, preferred providers and what this site
- * has learned: valid-JSON rate from the AI log, and (for extract) how often
+ * Scores combine a capability tier read from the model name, the preferred
+ * provider order in Settings (DeepSeek first by default), how recent the
+ * model is, price, and what this site has learned: valid-JSON rate from the AI log, and (for extract) how often
  * editors approved a model's events unchanged. A small share of calls tries
  * the runner-up so new or cheaper models get a fair trial.
  */
@@ -57,7 +58,7 @@ class AIWW_Router {
 	 * Ordered list of model ids for a task: best first, then fallbacks from
 	 * other providers. A manual override in Settings always comes first.
 	 */
-	public static function models_for( $task, $exclude_provider = '' ) {
+	public static function models_for( $task, $exclude_provider = '', $peek = false ) {
 		$ranked   = self::rank( $task, $exclude_provider );
 		$override = trim( (string) AIWW_Settings::get( 'ai_model_' . $task ) );
 		if ( '' === $override && 'extract' === $task ) {
@@ -67,7 +68,7 @@ class AIWW_Router {
 		if ( $override && ( ! $exclude_provider || self::provider( $override ) !== $exclude_provider ) ) {
 			array_unshift( $ids, $override );
 			$ids = array_values( array_unique( $ids ) );
-		} elseif ( count( $ids ) > 1 && self::explore_turn( $task ) ) {
+		} elseif ( ! $peek && count( $ids ) > 1 && self::explore_turn( $task ) ) {
 			// Give the runner-up a turn now and then, so routing keeps learning.
 			$runner = $ids[1];
 			$ids[1] = $ids[0];
@@ -102,13 +103,16 @@ class AIWW_Router {
 		if ( is_wp_error( $models ) || ! $models ) {
 			return array();
 		}
-		$prefer = array_filter( array_map( 'trim', explode( ',', strtolower( (string) AIWW_Settings::get( 'ai_preferred_providers' ) ) ) ) );
+		$prefer = self::preferred();
 		$stats  = self::stats( $task );
 		$out    = array();
 		foreach ( $models as $m ) {
 			$price = $m['in'] + $m['out'];
 			if ( empty( $m['structured'] ) || $price <= 0 || $price > $profile['max_price'] ) {
 				continue; // Needs strict JSON; free tiers are rate-limited and unreliable.
+			}
+			if ( ! self::suitable( $m ) ) {
+				continue;
 			}
 			if ( ( $m['context'] ?? 0 ) && $m['context'] < $profile['min_context'] ) {
 				continue;
@@ -117,7 +121,7 @@ class AIWW_Router {
 			if ( $exclude_provider && $prov === $exclude_provider ) {
 				continue;
 			}
-			$s = self::score( $profile, $price, in_array( $prov, $prefer, true ), $stats[ $m['id'] ] ?? array() );
+			$s = self::score( $profile, $m + array( 'price' => $price ), $prefer, $stats[ $m['id'] ] ?? array() );
 			if ( $s <= 0 ) {
 				continue;
 			}
@@ -129,22 +133,70 @@ class AIWW_Router {
 		return $out;
 	}
 
+	/** Preferred providers in order, from Settings. */
+	public static function preferred() {
+		return array_values( array_filter( array_map( 'trim', explode( ',', strtolower( (string) AIWW_Settings::get( 'ai_preferred_providers' ) ) ) ) ) );
+	}
+
 	/**
-	 * Score in (0, ~2]. Pure function so it can be unit tested.
-	 * - cheap tasks: lower price scores higher.
-	 * - quality tasks: within the ceiling, price is a rough proxy for
-	 *   capability, with diminishing returns (log scale).
+	 * Leaves out OpenRouter variants (":free", ":batch", ":tee" …), which
+	 * share a model but have their own limits, and specialist models built
+	 * for code, images or audio rather than reading news.
+	 */
+	public static function suitable( array $m ) {
+		if ( false !== strpos( $m['id'], ':' ) ) {
+			return false;
+		}
+		$name = strtolower( $m['id'] . ' ' . ( $m['name'] ?? '' ) );
+		return ! preg_match( '/\b(vision|vl|omni|coder|codestral|devstral|voxtral|audio|embed|guard|ocr)\b|-exp\b|-vl-/', $name );
+	}
+
+	/**
+	 * Capability tier from the model's name, since OpenRouter publishes no
+	 * quality score. Flagship names (pro, max, large, plus) rank highest;
+	 * flash/medium next; small, mini, nano and small parameter counts lowest.
+	 * Reasoning-only models (r1, "thinking") are slow and verbose for a
+	 * short JSON answer, so they rank lower too.
+	 */
+	public static function tier( $id ) {
+		$n = strtolower( (string) $id );
+		if ( preg_match( '/(^|[\/-])r1\b|think|reason/', $n ) ) {
+			return 0.6;
+		}
+		if ( preg_match( '/\b(nano|mini|tiny|small|lite|ministral)\b|-a\d+b\b/', $n ) ) {
+			return 0.5;
+		}
+		if ( preg_match( '/-(\d+)b\b/', $n, $mm ) && (int) $mm[1] < 70 ) {
+			return 0.6;
+		}
+		if ( preg_match( '/\b(pro|max|large|plus|ultra|opus)\b/', $n ) ) {
+			return 1.0;
+		}
+		if ( preg_match( '/\b(flash|medium|turbo|haiku|air)\b/', $n ) ) {
+			return 0.75;
+		}
+		return 0.85;
+	}
+
+	/**
+	 * Score in (0, ~1.2]. Pure function so it can be unit tested.
+	 * - cheap tasks: lower price wins; provider preference only breaks ties.
+	 * - quality tasks: capability tier x preferred-provider order x
+	 *   recency (newer releases get up to +15%), with a mild price penalty
+	 *   so a near-equal model at half the price wins.
 	 * - learned reliability and editor acceptance multiply the score.
 	 */
-	public static function score( array $profile, $price, $preferred, array $st ) {
+	public static function score( array $profile, array $m, array $prefer, array $st ) {
 		$ceiling = max( 0.01, (float) $profile['max_price'] );
+		$price   = (float) ( $m['price'] ?? ( ( $m['in'] ?? 0 ) + ( $m['out'] ?? 0 ) ) );
+		$pos     = array_search( self::provider( $m['id'] ), $prefer, true );
+		$pweight = false === $pos ? 0.7 : max( 0.75, 1 - 0.08 * $pos );
 		if ( 'cheap' === $profile['prefer'] ) {
-			$base = 1 - min( 1, $price / $ceiling ) * 0.8;
+			$base = ( 1 - min( 1, $price / $ceiling ) * 0.8 ) * ( 0.9 + 0.1 * $pweight );
 		} else {
-			$base = 0.4 + 0.6 * log( 1 + 9 * min( 1, $price / $ceiling ) ) / log( 10 );
-		}
-		if ( $preferred ) {
-			$base *= 1.15;
+			$age     = ! empty( $m['created'] ) ? max( 0, time() - (int) $m['created'] ) / DAY_IN_SECONDS : 365;
+			$recency = 1 + 0.15 * max( 0, 1 - $age / 365 );
+			$base    = self::tier( $m['id'] ) * $pweight * $recency * ( 1 - 0.25 * min( 1, $price / $ceiling ) );
 		}
 		// Laplace-smoothed rates, so a model with no history starts neutral.
 		$calls   = (int) ( $st['calls'] ?? 0 );

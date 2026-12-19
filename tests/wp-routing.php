@@ -19,14 +19,14 @@ set_transient('aiww_or_models',$models,DAY_IN_SECONDS);
 $t = AIWW_Router::models_for('triage'); $e = AIWW_Router::models_for('extract'); $v = AIWW_Router::models_for('verify','mistralai');
 echo "triage: ".implode(', ',$t)."\nextract: ".implode(', ',$e)."\nverify(excl mistralai): ".implode(', ',$v)."\n";
 ok($t[0]==='tiny/nano', 'triage picks the cheapest capable model');
-ok($e[0]==='mistralai/m-medium', 'extract picks strongest within price ceiling, not frontier');
+ok($e[0]==='deepseek/ds-chat', 'extract prefers DeepSeek within the price ceiling, not frontier');
 ok(!in_array('big/frontier',$e) && !in_array('free/x:free',$t) && !in_array('json/only',$t), 'over-ceiling, free and non-strict models excluded');
 ok(!in_array('mistralai/m-medium',$v), 'verify excludes the extractor provider');
 ok(count(array_unique(array_map(['AIWW_Router','provider'],$e)))===count($e), 'fallbacks come from different providers');
 // learning: mistral keeps failing -> demoted
-for($i=0;$i<12;$i++) $wpdb->insert(AIWW_DB::t('ai_log'),['model'=>'mistralai/m-medium','purpose'=>'extract','ok'=>$i<3?1:0,'created_at'=>current_time('mysql',true)]);
+for($i=0;$i<12;$i++) $wpdb->insert(AIWW_DB::t('ai_log'),['model'=>'deepseek/ds-chat','purpose'=>'extract','ok'=>$i<3?1:0,'created_at'=>current_time('mysql',true)]);
 AIWW_Router::flush(); update_option('aiww_route_n_extract',0);
-ok(AIWW_Router::models_for('extract')[0]!=='mistralai/m-medium', 'failing model drops out: now '.AIWW_Router::models_for('extract')[0]);
+ok(AIWW_Router::models_for('extract')[0]!=='deepseek/ds-chat', 'failing model drops out: now '.AIWW_Router::models_for('extract')[0]);
 $wpdb->query("TRUNCATE ".AIWW_DB::t('ai_log')); AIWW_Router::flush();
 // override
 AIWW_Settings::update(['ai_model_extract'=>'big/frontier']); ok(AIWW_Router::models_for('extract')[0]==='big/frontier','manual override wins'); AIWW_Settings::update(['ai_model_extract'=>'']);

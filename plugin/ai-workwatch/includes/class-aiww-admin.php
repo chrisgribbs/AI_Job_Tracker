@@ -56,7 +56,9 @@ class AIWW_Admin {
 		$tabs = array( 'review' => 'Review queue', 'data' => 'Data sources', 'ai' => 'AI engine', 'quality' => 'Quality checks', 'settings' => 'Settings', 'updates' => 'Updates', 'help' => 'Shortcodes' );
 		echo '<div class="wrap"><h1>AI WorkWatch</h1>';
 		if ( ! empty( $_GET['aiww_msg'] ) ) {
-			echo '<div class="notice notice-info is-dismissible"><p>' . esc_html( wp_unslash( rawurldecode( $_GET['aiww_msg'] ) ) ) . '</p></div>';
+			if ( empty( $_GET['aiww_last'] ) ) { // An approve/reject shows its own, larger box instead.
+				echo '<div class="notice notice-info is-dismissible"><p>' . esc_html( wp_unslash( rawurldecode( $_GET['aiww_msg'] ) ) ) . '</p></div>';
+			}
 		}
 		echo '<nav class="nav-tab-wrapper">';
 		foreach ( $tabs as $k => $l ) {
@@ -77,15 +79,25 @@ class AIWW_Admin {
 		}
 		$status = sanitize_key( $_GET['status'] ?? 'pending' );
 		$counts = AIWW_Events::count_by_status();
-		echo '<ul class="subsubsub">';
+		echo self::review_css();
+		self::last_action_box();
+		echo '<div class="aiww-filter">';
 		foreach ( $counts as $s => $n ) {
-			echo '<li><a ' . ( $s === $status ? 'class="current" ' : '' ) . 'href="' . esc_url( admin_url( "admin.php?page=aiww&tab=review&status=$s" ) ) . '">' . esc_html( ucfirst( $s ) ) . ' <span class="count">(' . (int) $n . ')</span></a> | </li>';
+			$b = self::STATUS_BADGE[ $s ] ?? array( ucfirst( $s ), '#50575e', '#f0f0f1' );
+			echo '<a class="aiww-f' . ( $s === $status ? ' on' : '' ) . '" style="--c:' . esc_attr( $b[1] ) . ';--bg:' . esc_attr( $b[2] ) . '" href="' . esc_url( admin_url( "admin.php?page=aiww&tab=review&status=$s" ) ) . '">'
+				. esc_html( self::STATUS_TAB[ $s ] ?? ucfirst( $s ) ) . ' <span class="n">' . (int) $n . '</span></a>';
 		}
-		echo '</ul><p style="clear:both"><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=review&event=0' ) ) . '">Add event</a> ';
+		echo '</div>';
+		$intro = array(
+			'pending'  => 'These events are <strong>not yet approved</strong> and are not shown on the public page. Approve or reject each one; it then moves to the matching tab.',
+			'verified' => 'These events are <strong>approved</strong> and appear on the public page. Use "Back to pending" to withdraw one.',
+			'rejected' => 'These events were <strong>rejected</strong> and are not shown publicly.',
+			'merged'   => 'These events were merged into another event as duplicates.',
+		);
+		echo '<p class="aiww-intro">' . wp_kses( $intro[ $status ] ?? '', array( 'strong' => array() ) ) . '</p><p><a class="button button-primary" href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=review&event=0' ) ) . '">Add event</a> ';
 		echo self::action_form( 'export', 'Export verified (CSV)' ) . self::action_form( 'export', 'Export all (JSON)', array( 'format' => 'json' ) ) . '</p>';
 
 		$rows = AIWW_Events::query( array( 'status' => $status, 'limit' => 200 ) );
-		echo '<style>.aiww-card{background:#fff;border:1px solid #dcdcde;border-left:4px solid #2271b1;border-radius:6px;padding:16px 20px;margin:0 0 16px;max-width:1100px}.aiww-card.blocked{border-left-color:#d63638}.aiww-card h3{margin:.2em 0 .4em;font-size:1.15em}.aiww-card dl{display:grid;grid-template-columns:190px 1fr;gap:4px 12px;margin:12px 0}.aiww-card dt{color:#50575e;font-weight:600}.aiww-card dd{margin:0}.aiww-card blockquote{margin:10px 0;padding:8px 12px;background:#f6f7f7;border-left:3px solid #8c8f94;font-style:italic}.aiww-card .aiww-src{font-size:1.05em;font-weight:600}.aiww-card .aiww-actions{margin-top:12px}.aiww-missing{color:#d63638;font-weight:600}.aiww-ns{color:#8c8f94;font-style:italic}</style>';
 		if ( ! $rows ) {
 			echo '<p>Nothing here.</p>';
 		}
@@ -96,7 +108,9 @@ class AIWW_Admin {
 			$attr    = AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'];
 			$counted = in_array( $e['attribution'], AIWW_Events::COUNTED_ATTRIBUTION, true );
 			$dups    = AIWW_Events::possible_duplicates( $e );
-			echo '<div class="aiww-card' . ( $missing ? ' blocked' : '' ) . '" id="ev-' . (int) $e['id'] . '">';
+			$badge = self::STATUS_BADGE[ $e['review_status'] ] ?? array( ucfirst( $e['review_status'] ), '#50575e', '#f0f0f1' );
+			echo '<div class="aiww-card st-' . esc_attr( $e['review_status'] ) . ( $missing ? ' blocked' : '' ) . '" id="ev-' . (int) $e['id'] . '" style="--c:' . esc_attr( $badge[1] ) . ';--bg:' . esc_attr( $badge[2] ) . '">';
+			echo '<div class="aiww-status"><span class="aiww-badge">' . esc_html( $badge[0] ) . '</span> <span class="aiww-who">' . esc_html( self::reviewed_line( $e ) ) . '</span></div>';
 			echo '<div style="color:#50575e">' . esc_html( AIWW_Events::CATEGORIES[ $e['category'] ] ?? $e['category'] ) . ' · ' . esc_html( ucfirst( $e['change_status'] ) ) . ' · ' . esc_html( $e['origin'] ) . ' · #' . (int) $e['id'] . '</div>';
 			echo '<h3>' . esc_html( $e['organisation'] ? $e['organisation'] : '(no organisation)' ) . ': ' . esc_html( $e['title'] ) . '</h3>';
 			if ( $e['source_url'] ) {
@@ -145,6 +159,70 @@ class AIWW_Admin {
 		}
 	}
 
+	/** Review status: badge text, colour, background. */
+	const STATUS_BADGE = array(
+		'pending'  => array( 'Waiting for review', '#996800', '#fcf9e8' ),
+		'verified' => array( '✓ Approved', '#00700f', '#edfaef' ),
+		'rejected' => array( '✗ Rejected', '#b32d2e', '#fcf0f1' ),
+		'merged'   => array( 'Merged (duplicate)', '#50575e', '#f0f0f1' ),
+	);
+	const STATUS_TAB = array(
+		'pending'  => 'Waiting for review',
+		'verified' => 'Approved',
+		'rejected' => 'Rejected',
+		'merged'   => 'Merged',
+	);
+
+	private static function review_css() {
+		return '<style>'
+			. '.aiww-filter{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px}'
+			. '.aiww-f{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:2px solid var(--c);border-radius:999px;color:var(--c);background:#fff;font-weight:600;font-size:14px;text-decoration:none}'
+			. '.aiww-f.on{background:var(--c);color:#fff}.aiww-f .n{background:var(--bg);color:var(--c);border-radius:999px;padding:1px 9px;font-size:13px}'
+			. '.aiww-intro{font-size:14px;max-width:1100px}'
+			. '.aiww-card{background:#fff;border:1px solid #dcdcde;border-left:8px solid var(--c,#2271b1);border-radius:6px;padding:16px 20px;margin:0 0 16px;max-width:1100px}'
+			. '.aiww-card.st-verified,.aiww-card.st-rejected{background:var(--bg)}.aiww-card.blocked{border-left-color:#d63638}'
+			. '.aiww-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-4px 0 10px}'
+			. '.aiww-badge{display:inline-block;background:var(--c);color:#fff;font-weight:700;font-size:14px;letter-spacing:.02em;padding:6px 14px;border-radius:4px;text-transform:uppercase}'
+			. '.aiww-who{color:#3c434a;font-size:13px}'
+			. '.aiww-card h3{margin:.2em 0 .4em;font-size:1.15em}.aiww-card dl{display:grid;grid-template-columns:190px 1fr;gap:4px 12px;margin:12px 0}.aiww-card dt{color:#50575e;font-weight:600}.aiww-card dd{margin:0}'
+			. '.aiww-card blockquote{margin:10px 0;padding:8px 12px;background:#f6f7f7;border-left:3px solid #8c8f94;font-style:italic}.aiww-card .aiww-src{font-size:1.05em;font-weight:600}.aiww-card .aiww-actions{margin-top:12px}'
+			. '.aiww-missing{color:#d63638;font-weight:600}.aiww-ns{color:#8c8f94;font-style:italic}'
+			. '.aiww-done{max-width:1100px;margin:14px 0;padding:14px 18px;border-radius:6px;border:2px solid var(--c);background:var(--bg);font-size:15px}.aiww-done strong{color:var(--c)}.aiww-done form{display:inline}'
+			. '</style>';
+	}
+
+	/** "Approved by Chris on 20 Dec 2026, 6:12 am" in the site's timezone. */
+	private static function reviewed_line( array $e ) {
+		if ( 'pending' === $e['review_status'] ) {
+			return 'Not approved yet · not shown on the public page';
+		}
+		$verb = array( 'verified' => 'Approved', 'rejected' => 'Rejected', 'merged' => 'Merged' )[ $e['review_status'] ] ?? 'Changed';
+		$who  = ! empty( $e['reviewed_by'] ) ? get_userdata( (int) $e['reviewed_by'] ) : null;
+		$by   = $who ? ' by ' . $who->display_name : ( empty( $e['reviewed_by'] ) && ! empty( $e['reviewed_at'] ) ? ' automatically (feed)' : '' );
+		$when = ! empty( $e['reviewed_at'] ) ? ' on ' . get_date_from_gmt( $e['reviewed_at'], 'j M Y, g:i a' ) : '';
+		return $verb . $by . $when . ( 'verified' === $e['review_status'] ? ' · shown on the public page' : ' · not shown publicly' );
+	}
+
+	/** Large confirmation after Approve / Reject, with Undo. */
+	private static function last_action_box() {
+		$id = (int) ( $_GET['aiww_last'] ?? 0 );
+		$e  = $id ? AIWW_Events::get( $id ) : null;
+		if ( ! $e ) {
+			return;
+		}
+		$b    = self::STATUS_BADGE[ $e['review_status'] ] ?? self::STATUS_BADGE['pending'];
+		$text = array(
+			'verified' => 'Approved and now shown on the public page. It has moved to the Approved tab.',
+			'rejected' => 'Rejected. It is not shown publicly and has moved to the Rejected tab.',
+			'pending'  => 'Moved back to Waiting for review. It is not shown publicly.',
+		)[ $e['review_status'] ] ?? 'Status changed.';
+		$tab  = 'pending' === $e['review_status'] ? 'pending' : $e['review_status'];
+		echo '<div class="aiww-done" style="--c:' . esc_attr( $b[1] ) . ';--bg:' . esc_attr( $b[2] ) . '"><strong>' . esc_html( $b[0] ) . ':</strong> #' . (int) $id . ' ' . esc_html( $e['organisation'] . ' – ' . $e['title'] ) . '<br>' . esc_html( $text ) . ' &nbsp;'
+			. '<a href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=review&status=' . $tab . '#ev-' . $id ) ) . '">View it</a> &nbsp;'
+			. ( 'pending' !== $e['review_status'] ? self::action_form( 'event_status', 'Undo', array( 'id' => $id, 'status' => 'pending', 'return_status' => sanitize_key( $_GET['status'] ?? 'pending' ) ), 'button button-small' ) : '' )
+			. '</div>';
+	}
+
 	/** Fields an event must have before it can be verified. */
 	public static function missing_for_approval( array $e ) {
 		$m = array();
@@ -183,7 +261,7 @@ class AIWW_Admin {
 		}
 		echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=review' ) ) . '">&larr; Back to queue</a></p>';
 		if ( $id ) {
-			echo '<h2>' . esc_html( $e['organisation'] . ' — ' . $e['title'] ) . '</h2><p>Status: <strong>' . esc_html( $e['review_status'] ) . '</strong> · origin ' . esc_html( $e['origin'] ) . ( $e['ai_model'] ? ' (' . esc_html( $e['ai_model'] ) . ')' : '' ) . ' · found ' . esc_html( $e['discovered_date'] ) . '</p>';
+			echo '<h2>' . esc_html( $e['organisation'] . ' — ' . $e['title'] ) . '</h2><p>' . self::review_css() . '<span class="aiww-status" style="display:inline-flex;--c:' . esc_attr( ( self::STATUS_BADGE[ $e['review_status'] ] ?? self::STATUS_BADGE['pending'] )[1] ) . '"><span class="aiww-badge">' . esc_html( ( self::STATUS_BADGE[ $e['review_status'] ] ?? array( $e['review_status'] ) )[0] ) . '</span> <span class="aiww-who">' . esc_html( self::reviewed_line( $e ) ) . '</span></span><br>Origin ' . esc_html( $e['origin'] ) . ( $e['ai_model'] ? ' (' . esc_html( $e['ai_model'] ) . ')' : '' ) . ' · found ' . esc_html( $e['discovered_date'] ) . '</p>';
 			if ( $e['review_note'] ) {
 				echo '<div class="notice notice-warning inline"><p>' . esc_html( $e['review_note'] ) . '</p></div>';
 			}
@@ -292,10 +370,10 @@ class AIWW_Admin {
 		if ( 'merged' === $status ) {
 			$changes['merged_into'] = (int) ( $_POST['merged_into'] ?? 0 );
 		}
-		AIWW_Events::update( $id, $changes, 'Status set to ' . $status );
+		$ok  = AIWW_Events::update( $id, $changes, 'Status set to ' . $status );
 		$ret = sanitize_key( $_POST['return_status'] ?? '' );
 		if ( $ret ) {
-			self::back( 'review', 'Event #' . $id . ' marked ' . $status . '.', array( 'status' => $ret ) );
+			self::back( 'review', $ok ? 'Event #' . $id . ' marked ' . $status . '.' : 'Could not save the change to event #' . $id . '.', array( 'status' => $ret, 'aiww_last' => $ok ? $id : 0 ) );
 		}
 		self::back( 'review', 'Event #' . $id . ' marked ' . $status . '.', 'verified' === $status || 'rejected' === $status ? array() : array( 'event' => $id ) );
 	}
@@ -545,26 +623,29 @@ class AIWW_Admin {
 
 	/** Which model each task uses right now, and why. */
 	private static function routing_table() {
-		echo '<h3>Model routing (automatic)</h3><p>Each article goes through up to three steps. A cheap model screens it; a stronger model extracts the event; important events get a second reading from a different provider. Choices update daily from OpenRouter\'s model list and from how each model performs here.</p>';
+		echo '<h3>Model routing (automatic)</h3><p>Each article goes through up to three steps. A cheap model screens it; a stronger model extracts the event; important events get a second reading from a different provider. If a model fails or stalls (45 seconds), the next one in the list takes over; a model that fails twice is skipped for the rest of the run, and an article gets at most three tries before it is marked failed. Choices update daily from OpenRouter\'s model list and from how each model performs here.</p>';
 		echo '<table class="widefat striped" style="max-width:1100px"><thead><tr><th>Task</th><th>Model now</th><th>Price (in+out, $/M tokens)</th><th>Fallbacks</th><th>Track record here (90 days)</th></tr></thead><tbody>';
+		$chain = array();
 		foreach ( AIWW_Router::TASKS as $task => $prof ) {
-			$ranked = AIWW_Router::rank( $task );
-			$by_id  = array();
-			foreach ( $ranked as $r ) {
+			// Same choice the engine makes: verify skips the extractor's provider.
+			$excl  = 'verify' === $task && ! empty( $chain['extract'][0] ) ? AIWW_Router::provider( $chain['extract'][0] ) : '';
+			$ids   = AIWW_Router::models_for( $task, $excl, true );
+			$chain[ $task ] = $ids;
+			$by_id = array();
+			foreach ( AIWW_Router::rank( $task, $excl ) as $r ) {
 				$by_id[ $r['id'] ] = $r;
 			}
-			$override = (string) AIWW_Settings::get( 'ai_model_' . $task );
-			$ids      = $ranked ? wp_list_pluck( $ranked, 'id' ) : array();
-			$first    = $override ? $override : ( $ids[0] ?? '' );
-			$r        = $by_id[ $first ] ?? null;
-			$st       = $r['stats'] ?? ( AIWW_Router::stats( $task )[ $first ] ?? array() );
-			$record   = ! empty( $st['calls'] ) ? sprintf( '%d calls, %d%% valid, avg $%.5f', $st['calls'], round( 100 * $st['ok'] / max( 1, $st['calls'] ) ), $st['avg_cost'] ) : 'No calls yet';
+			$override  = (string) AIWW_Settings::get( 'ai_model_' . $task );
+			$first     = $ids[0] ?? '';
+			$r         = $by_id[ $first ] ?? null;
+			$st        = $r['stats'] ?? ( AIWW_Router::stats( $task )[ $first ] ?? array() );
+			$record    = ! empty( $st['calls'] ) ? sprintf( '%d calls, %d%% valid, avg $%.5f', $st['calls'], round( 100 * $st['ok'] / max( 1, $st['calls'] ) ), $st['avg_cost'] ) : 'No calls yet';
 			if ( ! empty( $st['judged'] ) ) {
 				$record .= sprintf( '; editors accepted %d%% of %d', round( 100 * $st['good'] / $st['judged'] ), $st['judged'] );
 			}
-			$fallbacks = array_slice( array_values( array_diff( $ids, array( $first ) ) ), 0, 2 );
-			echo '<tr><td><strong>' . esc_html( $prof['label'] ) . '</strong>' . ( 'verify' === $task ? '<br><small>always a different provider from extraction</small>' : '' ) . '</td>'
-				. '<td>' . ( $first ? '<code>' . esc_html( $first ) . '</code>' . ( $override ? ' <em>(set manually)</em>' : '' ) : '<em>No suitable model (is OpenRouter reachable?)</em>' ) . '</td>'
+			$fallbacks = array_slice( $ids, 1 );
+			echo '<tr><td><strong>' . esc_html( $prof['label'] ) . '</strong>' . ( 'verify' === $task ? '<br><small>always a different provider from extraction' . ( $excl ? ' (not ' . esc_html( $excl ) . ')' : '' ) . '</small>' : '' ) . '</td>'
+				. '<td>' . ( $first ? '<code>' . esc_html( $first ) . '</code>' . ( $override && $override === $first ? ' <em>(set manually)</em>' : '' ) : '<em>No suitable model (is OpenRouter reachable?)</em>' ) . '</td>'
 				. '<td>' . ( $r ? esc_html( sprintf( '$%.2f', $r['price'] ) ) : '—' ) . ' <small>limit $' . esc_html( $prof['max_price'] ) . '</small></td>'
 				. '<td>' . esc_html( $fallbacks ? implode( ', ', $fallbacks ) : '—' ) . '</td>'
 				. '<td>' . esc_html( $record ) . '</td></tr>';

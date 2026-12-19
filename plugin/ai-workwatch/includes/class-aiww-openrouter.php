@@ -12,6 +12,9 @@ class AIWW_OpenRouter {
 
 	const API = 'https://openrouter.ai/api/v1/';
 
+	/** Failures per model during this PHP request (one engine run). */
+	private static $failures = array();
+
 	private static function b64url( $bin ) {
 		return rtrim( strtr( base64_encode( $bin ), '+/', '-_' ), '=' );
 	}
@@ -129,6 +132,7 @@ class AIWW_OpenRouter {
 				'out'        => $outp,
 				'structured' => in_array( 'structured_outputs', $params, true ),
 				'context'    => (int) ( $m['context_length'] ?? 0 ),
+				'created'    => (int) ( $m['created'] ?? 0 ),
 			);
 		}
 		usort( $out, static function ( $a, $b ) {
@@ -166,11 +170,16 @@ class AIWW_OpenRouter {
 		$max_tokens = min( (int) AIWW_Settings::get( 'ai_max_output_tokens' ), (int) ( AIWW_Router::TASKS[ $task ]['max_tokens'] ?? 600 ) );
 		$last = null;
 		foreach ( $models as $model ) {
+			// Circuit breaker: a model that failed twice in this run is skipped
+			// for the rest of it, so one stuck model can't stall every article.
+			if ( ( self::$failures[ $model ] ?? 0 ) >= 2 ) {
+				continue;
+			}
 			if ( ! self::budget_ok() ) {
 				return new WP_Error( 'aiww_budget', 'AI budget reached. Processing suspended until the budget resets.' );
 			}
 			$res = wp_remote_post( self::API . 'chat/completions', array(
-				'timeout' => 60,
+				'timeout' => 45, // A stalled call gives up and the next model is tried.
 				'headers' => self::headers(),
 				'body'    => wp_json_encode( array(
 					'model'           => $model,
@@ -190,7 +199,8 @@ class AIWW_OpenRouter {
 			) );
 			$log = array( 'model' => $model, 'purpose' => $task, 'prompt_version' => $prompt_version, 'item_id' => $item_id, 'created_at' => current_time( 'mysql', true ) );
 			if ( is_wp_error( $res ) ) {
-				self::log( $log + array( 'ok' => 0, 'error' => $res->get_error_message() ) );
+				self::log( $log + array( 'ok' => 0, 'error' => mb_substr( $res->get_error_message(), 0, 255 ) ) );
+				self::$failures[ $model ] = ( self::$failures[ $model ] ?? 0 ) + 1;
 				$last = $res;
 				continue;
 			}
@@ -206,12 +216,14 @@ class AIWW_OpenRouter {
 			if ( ! is_array( $data ) ) {
 				$err  = $b['error']['message'] ?? 'Response was not valid JSON';
 				self::log( $log + array( 'ok' => 0, 'error' => mb_substr( $err, 0, 255 ) ) );
+				self::$failures[ $model ] = ( self::$failures[ $model ] ?? 0 ) + 1;
 				$last = new WP_Error( 'aiww_or', $err );
 				continue;
 			}
 			$missing = array_diff( $schema['required'] ?? array(), array_keys( $data ) );
 			if ( $missing ) {
 				self::log( $log + array( 'ok' => 0, 'error' => 'Missing fields: ' . implode( ',', $missing ) ) );
+				self::$failures[ $model ] = ( self::$failures[ $model ] ?? 0 ) + 1;
 				$last = new WP_Error( 'aiww_or', 'Response missing fields' );
 				continue;
 			}

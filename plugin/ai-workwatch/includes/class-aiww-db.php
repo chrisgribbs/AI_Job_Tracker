@@ -110,6 +110,7 @@ class AIWW_DB {
 			source varchar(191) NOT NULL DEFAULT '',
 			published datetime NULL,
 			status varchar(16) NOT NULL DEFAULT 'queued',
+			attempts tinyint(3) unsigned NOT NULL DEFAULT 0,
 			event_id bigint(20) unsigned NULL,
 			note varchar(255) NOT NULL DEFAULT '',
 			created_at datetime NOT NULL,
@@ -166,6 +167,11 @@ class AIWW_DB {
 		) $c;" );
 
 		self::backfill();
+		if ( version_compare( (string) get_option( 'aiww_db_version', '0' ), '3', '<' ) ) {
+			// Before v3 a failed article was never retried; give it the two
+			// remaining tries under the new three-attempt limit.
+			$wpdb->query( 'UPDATE ' . self::t( 'items' ) . " SET status = 'retry', attempts = 1 WHERE status = 'error'" );
+		}
 		update_option( 'aiww_db_version', AIWW_DB_VERSION );
 	}
 
