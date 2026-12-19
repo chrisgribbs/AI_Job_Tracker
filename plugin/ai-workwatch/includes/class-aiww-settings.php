@@ -22,6 +22,12 @@ class AIWW_Settings {
 			'github_branch'       => 'main',
 			'feed_trust_status'   => 0,
 			'auto_update'         => 1,
+			// Research method.
+			'source_panel'           => '',
+			'panel_version'          => '',
+			'org_aliases'            => '',
+			'second_coding_rate'     => 15,
+			'second_coding_threshold'=> 100,
 			// Public cache.
 			'cache_minutes'       => 30,
 			// AI engine.

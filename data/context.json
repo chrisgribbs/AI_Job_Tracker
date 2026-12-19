@@ -1,0 +1,23 @@
+{
+  "updated": "2026-12-19",
+  "figures": [
+    {
+      "id": "employed",
+      "label": "Employed people, seasonally adjusted",
+      "value": 14731100,
+      "period": "November 2026",
+      "source": "ABS Labour Force, Australia",
+      "source_url": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia/latest-release",
+      "note": "Released 17 December 2026. Update after each monthly release."
+    },
+    {
+      "id": "retrenched_year",
+      "label": "People retrenched in the past year (any reason)",
+      "value": 257900,
+      "period": "the year to February 2026",
+      "source": "ABS Job Mobility",
+      "source_url": "https://www.abs.gov.au/statistics/labour/jobs/job-mobility/feb-2026",
+      "note": "Released 31 July 2026. Annual retrenchment rate 1.8%."
+    }
+  ]
+}

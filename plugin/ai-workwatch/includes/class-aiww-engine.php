@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AIWW_Engine {
 
 	const HOOK           = 'aiww_hourly';
-	const PROMPT_VERSION = 'extract-v1';
+	const PROMPT_VERSION = 'extract-v2';
 
 	public static function init() {
 		add_action( self::HOOK, array( __CLASS__, 'tick' ) );
@@ -85,6 +85,11 @@ class AIWW_Engine {
 			if ( AIWW_Settings::get( 'ai_enabled' ) ) {
 				$log[] = 'Discovery: ' . self::discover() . ' new candidate articles';
 				$log[] = 'AI: ' . self::process_queue();
+			}
+			AIWW_Events::snapshot();
+			$due = count( AIWW_Events::followups_due() );
+			if ( $due ) {
+				$log[] = "Follow-up: $due planned cuts are due for a check on whether they went ahead";
 			}
 		} finally {
 			delete_transient( 'aiww_running' );
@@ -221,6 +226,9 @@ class AIWW_Engine {
 			'global_jobs'        => $nint,
 			'number_precision'   => array( 'type' => 'string', 'enum' => AIWW_Events::PRECISION ),
 			'ai_role'            => array( 'type' => 'string', 'enum' => AIWW_Events::AI_ROLE ),
+			'attribution'        => array( 'type' => 'string', 'enum' => array_keys( AIWW_Events::ATTRIBUTION ) ),
+			'attribution_quote'  => array( 'type' => 'string', 'description' => 'Exact sentence copied from the article in which the organisation links the change to AI. Empty string if none.' ),
+			'other_reasons'      => array( 'type' => 'array', 'items' => $str, 'description' => 'Other reasons for the change stated in the article, e.g. cost reduction, weak demand, restructuring, offshoring' ),
 			'change_status'      => array( 'type' => 'string', 'enum' => AIWW_Events::CHANGE ),
 			'scope'              => array( 'type' => 'string', 'enum' => AIWW_Events::SCOPES ),
 			'industry'           => $str,
@@ -238,6 +246,10 @@ class AIWW_Engine {
 			. "- Use only facts stated in the article. Never estimate or infer numbers. If a number of Australian jobs is not stated, au_jobs_min and au_jobs_max are null and number_precision is 'unknown'.\n"
 			. "- 'exact' only when one precise figure is stated; 'approximate' for 'about', 'up to', ranges, 'hundreds' with a figure.\n"
 			. "- ai_role 'primary' only if the article says AI/automation is the main reason; 'contributing' if it is one stated reason; otherwise 'unconfirmed'.\n"
+			. "- attribution records WHO links the change to AI: 'employer_stated' if the organisation itself (statement, filing, spokesperson, executive) says AI is the reason; 'employer_mentioned' if the organisation names AI among other reasons; 'reported_inference' if only the journalist, a union or an analyst makes the link; 'unconfirmed' otherwise. Companies sometimes blame AI for cuts made for other reasons, so do not upgrade a journalist's inference to an employer statement.\n"
+			. "- attribution_quote must be copied word for word from the article and show the organisation making the AI link. Empty string if none.\n"
+			. "- other_reasons lists every other stated reason (cost reduction, weak demand, restructuring, offshoring, merger, regulation). Empty array if none.\n"
+			. "- au_jobs_min/au_jobs_max are Australian jobs only. If the article gives only a global or company-wide figure, put it in global_jobs and leave the Australian numbers null.\n"
 			. "- change_status 'occurred' only if the article says the cuts or hires have happened; otherwise 'planned'.\n"
 			. "- Dates only if stated, as YYYY-MM-DD. Otherwise null.\n"
 			. "- evidence_quote must be copied word for word from the article. Empty string if none.\n"
@@ -291,19 +303,10 @@ class AIWW_Engine {
 			return 0;
 		}
 
-		// Guard: numbers are only kept if the evidence quote really is in the article.
-		$quote    = trim( (string) ( $data['evidence_quote'] ?? '' ) );
-		$verified = '' !== $quote && false !== mb_stripos( self::squash( $text ), self::squash( $quote ) );
-		$event    = $data;
-		$note     = 'AI confidence: ' . ( $data['confidence'] ?? '?' ) . '.';
-		if ( ! $verified ) {
-			$event['au_jobs_min']      = null;
-			$event['au_jobs_max']      = null;
-			$event['global_jobs']      = null;
-			$event['number_precision'] = 'unknown';
-			$quote                     = '';
-			$note                     .= ' Evidence quote not found in article, so numbers were removed.';
-		}
+		$checked = self::guard_extraction( $data, $text, $it['published'] );
+		$event   = $checked['event'];
+		$quote   = $checked['quote'];
+		$note    = 'AI confidence: ' . ( $data['confidence'] ?? '?' ) . '.' . ( $checked['notes'] ? ' ' . implode( ' ', $checked['notes'] ) : '' );
 		$event['evidence']           = $quote;
 		$event['source_url']         = $it['url'];
 		$event['source_name']        = $it['source'];
@@ -316,6 +319,101 @@ class AIWW_Engine {
 		) );
 		$wpdb->update( $t, array( 'status' => 'processed', 'event_id' => $id ), array( 'id' => $it['id'] ) );
 		return $id;
+	}
+
+	/**
+	 * Checks the AI's extraction against the article before anything reaches
+	 * the review queue. Every check can only remove or downgrade a claim,
+	 * never add one. Pure function: testable without WordPress or the AI.
+	 *
+	 * @return array{event: array, quote: string, notes: string[]}
+	 */
+	public static function guard_extraction( array $data, $text, $published = null ) {
+		$event   = $data;
+		$notes   = array();
+		$article = self::squash( $text );
+		$in_text = static function ( $q ) use ( $article ) {
+			$q = self::squash( (string) $q );
+			return '' !== trim( $q ) && false !== mb_stripos( $article, $q );
+		};
+		$drop_numbers = static function () use ( &$event ) {
+			$event['au_jobs_min']      = null;
+			$event['au_jobs_max']      = null;
+			$event['global_jobs']      = null;
+			$event['number_precision'] = 'unknown';
+		};
+
+		// 1. Numbers need a word-for-word evidence quote from the article...
+		$quote = trim( (string) ( $data['evidence_quote'] ?? '' ) );
+		if ( ! $in_text( $quote ) ) {
+			if ( null !== ( $data['au_jobs_min'] ?? null ) || null !== ( $data['global_jobs'] ?? null ) ) {
+				$notes[] = 'Evidence quote not found in article, so numbers were removed.';
+			}
+			$drop_numbers();
+			$quote = '';
+		} else {
+			// 2. ...and that quote must contain the number itself.
+			$found = self::numbers_in( $quote );
+			foreach ( array( 'au_jobs_min', 'au_jobs_max', 'global_jobs' ) as $f ) {
+				$v = $event[ $f ] ?? null;
+				if ( null !== $v && ! in_array( (int) $v, $found, true ) ) {
+					$notes[] = "The number $v ($f) does not appear in the evidence quote, so it was removed.";
+					$event[ $f ] = null;
+				}
+			}
+			if ( null === ( $event['au_jobs_min'] ?? null ) && null !== ( $event['au_jobs_max'] ?? null ) ) {
+				$event['au_jobs_min'] = $event['au_jobs_max'];
+			}
+			if ( null === ( $event['au_jobs_min'] ?? null ) ) {
+				$event['au_jobs_max']      = null;
+				$event['number_precision'] = 'unknown';
+			}
+			// 3. Flag figures that may be global rather than Australian.
+			if ( null !== ( $event['au_jobs_min'] ?? null ) && ! preg_match( '/\b(australia|australian|aussie|nsw|new south wales|victoria|queensland|western australia|south australia|tasmania|northern territory|canberra|sydney|melbourne|brisbane|perth|adelaide|hobart|darwin|asx)\b/i', $quote ) ) {
+				$notes[] = 'Check: the evidence quote does not say these jobs are in Australia; it may be a global figure.';
+			}
+		}
+
+		// 4. An employer attribution needs the employer's own words.
+		$attr = (string) ( $data['attribution'] ?? 'unconfirmed' );
+		if ( in_array( $attr, AIWW_Events::COUNTED_ATTRIBUTION, true ) && ! $in_text( $data['attribution_quote'] ?? '' ) ) {
+			$event['attribution'] = 'reported_inference' === $attr ? $attr : 'unconfirmed';
+			$event['ai_role']     = 'unconfirmed';
+			$notes[]              = 'Attribution quote not found in article, so the AI link was marked unconfirmed.';
+		}
+
+		// 5. Other stated reasons: keep the list and make the reviewer look.
+		$other                  = array_values( array_filter( array_map( 'strval', (array) ( $data['other_reasons'] ?? array() ) ) ) );
+		$event['other_reasons'] = implode( ', ', $other );
+		if ( $other && 'primary' === ( $event['ai_role'] ?? '' ) ) {
+			$notes[] = 'Other reasons are also given (' . implode( ', ', $other ) . '): confirm AI is really the primary cause.';
+		}
+
+		// 6. An announcement cannot be dated after the article that reports it.
+		if ( $published && ! empty( $event['announcement_date'] ) && strtotime( $event['announcement_date'] ) > strtotime( substr( (string) $published, 0, 10 ) ) + DAY_IN_SECONDS ) {
+			$notes[]                    = 'Announcement date was after the article date, so it was removed.';
+			$event['announcement_date'] = null;
+		}
+
+		return array( 'event' => $event, 'quote' => $quote, 'notes' => $notes );
+	}
+
+	/** Whole numbers written in a sentence: "1,200", "1 200", "350", "1.5 million". */
+	public static function numbers_in( $s ) {
+		$out = array();
+		if ( preg_match_all( '/(\d{1,3}(?:[,\s]\d{3})+|\d+(?:\.\d+)?)(\s*(?:million|m\b|thousand|k\b))?/i', (string) $s, $m, PREG_SET_ORDER ) ) {
+			foreach ( $m as $x ) {
+				$n    = (float) preg_replace( '/[,\s]/', '', $x[1] );
+				$mult = strtolower( trim( $x[2] ?? '' ) );
+				if ( in_array( $mult, array( 'million', 'm' ), true ) ) {
+					$n *= 1000000;
+				} elseif ( in_array( $mult, array( 'thousand', 'k' ), true ) ) {
+					$n *= 1000;
+				}
+				$out[] = (int) round( $n );
+			}
+		}
+		return $out;
 	}
 
 	private static function squash( $s ) {

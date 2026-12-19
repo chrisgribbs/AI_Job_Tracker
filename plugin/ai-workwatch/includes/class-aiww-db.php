@@ -1,6 +1,6 @@
 <?php
 /**
- * Database schema. Five small custom tables; everything else is in wp_options.
+ * Database schema. Six small custom tables; everything else is in wp_options.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -47,6 +47,8 @@ class AIWW_DB {
 			global_jobs int(11) NULL,
 			number_precision varchar(12) NOT NULL DEFAULT 'unknown',
 			ai_role varchar(16) NOT NULL DEFAULT 'unconfirmed',
+			attribution varchar(24) NOT NULL DEFAULT 'unconfirmed',
+			other_reasons varchar(500) NOT NULL DEFAULT '',
 			change_status varchar(12) NOT NULL DEFAULT 'planned',
 			scope varchar(40) NOT NULL DEFAULT '',
 			industry varchar(120) NOT NULL DEFAULT '',
@@ -54,13 +56,24 @@ class AIWW_DB {
 			source_url text NULL,
 			source_name varchar(191) NOT NULL DEFAULT '',
 			source_reliability varchar(16) NOT NULL DEFAULT 'secondary',
+			source_domain varchar(191) NOT NULL DEFAULT '',
 			evidence text NULL,
+			org_key varchar(191) NOT NULL DEFAULT '',
+			followup_due date NULL,
+			followup_outcome varchar(16) NOT NULL DEFAULT '',
+			needs_second tinyint(1) NOT NULL DEFAULT 0,
+			coder2_category varchar(40) NULL,
+			coder2_attribution varchar(24) NULL,
+			coder2_au_jobs_min int(11) NULL,
+			coder2_by varchar(60) NOT NULL DEFAULT '',
+			coder2_at datetime NULL,
 			review_status varchar(12) NOT NULL DEFAULT 'pending',
 			merged_into bigint(20) unsigned NULL,
 			origin varchar(12) NOT NULL DEFAULT 'manual',
 			ai_model varchar(120) NOT NULL DEFAULT '',
 			ai_original longtext NULL,
 			content_hash char(40) NOT NULL DEFAULT '',
+			feed_hash char(40) NOT NULL DEFAULT '',
 			review_note text NULL,
 			reviewed_by bigint(20) unsigned NULL,
 			reviewed_at datetime NULL,
@@ -70,7 +83,9 @@ class AIWW_DB {
 			UNIQUE KEY event_key (event_key),
 			KEY review_status (review_status),
 			KEY category (category),
-			KEY announcement_date (announcement_date)
+			KEY announcement_date (announcement_date),
+			KEY org_key (org_key),
+			KEY needs_second (needs_second)
 		) $c;" );
 
 		// Every change to an event keeps the previous version here.
@@ -137,6 +152,33 @@ class AIWW_DB {
 			KEY created_at (created_at)
 		) $c;" );
 
+		// One row per day: the public counter exactly as it stood, so any
+		// figure the site has shown can be reproduced later.
+		$snaps = self::t( 'snapshots' );
+		dbDelta( "CREATE TABLE $snaps (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			snap_date date NOT NULL,
+			method_version varchar(40) NOT NULL DEFAULT '',
+			stats longtext NOT NULL,
+			created_at datetime NOT NULL,
+			PRIMARY KEY  (id),
+			UNIQUE KEY snap_date (snap_date)
+		) $c;" );
+
+		self::backfill();
 		update_option( 'aiww_db_version', AIWW_DB_VERSION );
+	}
+
+	/** Fill derived columns added in schema 2 for rows created before it. */
+	private static function backfill() {
+		global $wpdb;
+		$t    = self::t( 'events' );
+		$rows = $wpdb->get_results( "SELECT id, organisation, source_url FROM $t WHERE org_key = '' OR source_domain = ''", ARRAY_A );
+		foreach ( (array) $rows as $r ) {
+			$wpdb->update( $t, array(
+				'org_key'       => AIWW_Events::org_key( (string) $r['organisation'] ),
+				'source_domain' => AIWW_Events::domain( (string) $r['source_url'] ),
+			), array( 'id' => $r['id'] ) );
+		}
 	}
 }
