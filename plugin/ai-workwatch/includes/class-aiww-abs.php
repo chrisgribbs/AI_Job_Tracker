@@ -60,9 +60,20 @@ class AIWW_ABS {
 	}
 
 	/** Configured series from settings: label|dataflow|key|unit */
+	/**
+	 * Headline series pulled automatically when none are configured. Keys were
+	 * read from the ABS Data API's own structure definitions and tested
+	 * against the live API (December 2026), not guessed.
+	 */
+	const DEFAULT_SERIES = "Employed persons, seasonally adjusted|LF|M3.3.1599.20.AUS.M|'000 persons\n"
+		. "Unemployment rate, seasonally adjusted|LF|M13.3.1599.20.AUS.M|%\n"
+		. "Participation rate, seasonally adjusted|LF|M12.3.1599.20.AUS.M|%\n"
+		. "Job vacancies, seasonally adjusted|JV|M1.7.TOT.20.AUS.Q|'000";
+
 	public static function series() {
 		$out = array();
-		foreach ( preg_split( '/\r\n|\n/', (string) AIWW_Settings::get( 'abs_series' ) ) as $line ) {
+		$cfg = trim( (string) AIWW_Settings::get( 'abs_series' ) );
+		foreach ( preg_split( '/\r\n|\n/', '' === $cfg ? self::DEFAULT_SERIES : $cfg ) as $line ) {
 			$p = array_map( 'trim', explode( '|', $line ) );
 			if ( count( $p ) >= 3 && '' !== $p[1] ) {
 				$out[] = array( 'label' => $p[0], 'dataflow' => $p[1], 'key' => $p[2] ? $p[2] : 'all', 'unit' => $p[3] ?? '' );

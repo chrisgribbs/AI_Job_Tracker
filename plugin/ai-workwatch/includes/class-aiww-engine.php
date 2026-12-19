@@ -51,9 +51,20 @@ class AIWW_Engine {
 	/** Returns the most recent slot (Y-m-d H:i, site time) if not yet run. */
 	public static function due_slot() {
 		$now   = new DateTimeImmutable( 'now', AIWW_Settings::tz() );
-		$times = array_filter( array_map( 'trim', explode( ',', (string) AIWW_Settings::get( 'schedule_times' ) ) ) );
+		$mode  = (string) AIWW_Settings::get( 'full_update' );
+		$times = 'custom' === $mode
+			? array_filter( array_map( 'trim', explode( ',', (string) AIWW_Settings::get( 'schedule_times' ) ) ) )
+			: array( trim( (string) AIWW_Settings::get( 'full_update_time' ) ) );
+		$wday  = (string) AIWW_Settings::get( 'full_update_day' );
 		$best  = null;
-		foreach ( array( $now, $now->modify( '-1 day' ) ) as $day ) {
+		$days  = array();
+		for ( $i = 0; $i < 8; $i++ ) {
+			$days[] = $now->modify( "-$i day" );
+		}
+		foreach ( $days as $day ) {
+			if ( 'weekly' === $mode && $day->format( 'l' ) !== $wday ) {
+				continue;
+			}
 			foreach ( $times as $t ) {
 				if ( ! preg_match( '/^([01]?\d|2[0-3]):([0-5]\d)$/', $t ) ) {
 					continue;

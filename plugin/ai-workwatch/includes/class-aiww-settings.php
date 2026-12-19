@@ -45,6 +45,9 @@ class AIWW_Settings {
 			'ai_max_output_tokens'=> 600,
 			'ai_items_per_run'    => 20,
 			'schedule_times'      => '06:00,12:00,18:00',
+			'full_update'         => 'weekly', // weekly | daily | custom (uses schedule_times).
+			'full_update_day'     => 'Monday',
+			'full_update_time'    => '06:00',
 			'rss_sources'         => '',
 			'gdelt_enabled'       => 0,
 			'gdelt_query'         => '("artificial intelligence" OR AI OR automation) (jobs OR redundancies OR layoffs OR "job cuts" OR hiring) sourcecountry:australia',

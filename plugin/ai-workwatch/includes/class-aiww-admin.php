@@ -342,7 +342,8 @@ class AIWW_Admin {
 			echo '<p>Last full run (' . esc_html( $run['trigger'] ) . '): ' . esc_html( $run['time'] ) . '</p><pre>' . esc_html( implode( "\n", $run['log'] ) ) . '</pre>';
 		}
 		$next = wp_next_scheduled( AIWW_Engine::HOOK );
-		echo '<p>Scheduled runs at ' . esc_html( $s['schedule_times'] ) . ' (' . esc_html( wp_timezone_string() ) . '). Next check: ' . esc_html( $next ? get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $next ) ) : 'not scheduled' ) . '. WP-Cron runs on site traffic; for reliable timing add a real cron hitting <code>wp-cron.php</code>.</p>';
+		$when = 'weekly' === $s['full_update'] ? 'every ' . $s['full_update_day'] . ' at ' . $s['full_update_time'] : ( 'daily' === $s['full_update'] ? 'every day at ' . $s['full_update_time'] : 'at ' . $s['schedule_times'] );
+		echo '<p><strong>Automatic:</strong> the Claude feed syncs every hour; the full update (ABS statistics' . ( $s['ai_enabled'] ? ' and AI article discovery' : '' ) . ') runs ' . esc_html( $when ) . ' (' . esc_html( wp_timezone_string() ) . '). Change this in Settings.</p><p> Next check: ' . esc_html( $next ? get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $next ) ) : 'not scheduled' ) . '. WP-Cron runs on site traffic; for reliable timing add a real cron hitting <code>wp-cron.php</code>.</p>';
 
 		echo '<h2>ABS Data API</h2><p>Find a dataflow, then add a series line in Settings as <code>Label|DATAFLOW_ID|KEY|unit</code>. Use the ABS Data Explorer to build an exact key (one series per line).</p>';
 		echo '<form method="get"><input type="hidden" name="page" value="aiww"><input type="hidden" name="tab" value="data"><input type="search" name="abs_q" value="' . esc_attr( sanitize_text_field( wp_unslash( $_GET['abs_q'] ?? '' ) ) ) . '" placeholder="e.g. labour force, vacancies"> <button class="button">Search ABS dataflows</button></form>';
@@ -667,14 +668,23 @@ class AIWW_Admin {
 		$text( 'ai_items_per_run', 'Max articles per run', '', 'small-text', 'number' );
 		$text( 'ai_max_input_chars', 'Max input characters', '', 'small-text', 'number' );
 		$text( 'ai_max_output_tokens', 'Max output tokens', '', 'small-text', 'number' );
-		$text( 'schedule_times', 'Run times', 'Comma-separated HH:MM in the site timezone (' . esc_html( wp_timezone_string() ) . '). Set Settings → General → Timezone to Brisbane.' );
+		echo '<tr><th>Full update</th><td><select name="s[full_update]">';
+		foreach ( array( 'weekly' => 'Once a week', 'daily' => 'Once a day', 'custom' => 'At the run times below' ) as $k => $l ) {
+			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['full_update'], $k, false ) . '>' . esc_html( $l ) . '</option>';
+		}
+		echo '</select> on <select name="s[full_update_day]">';
+		foreach ( array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday' ) as $d ) {
+			echo '<option' . selected( $s['full_update_day'], $d, false ) . '>' . esc_html( $d ) . '</option>';
+		}
+		echo '</select> at <input type="time" name="s[full_update_time]" value="' . esc_attr( $s['full_update_time'] ) . '"><p class="description">The full update pulls ABS statistics and, if the AI engine is on, finds and reads new articles. The day is used for weekly updates only. The Claude feed is still checked every hour, because it is free and brings in each day\'s new events.</p></td></tr>';
+		$text( 'schedule_times', 'Run times', 'Only used when Full update is "At the run times below". Comma-separated HH:MM in the site timezone (' . esc_html( wp_timezone_string() ) . '). Set Settings → General → Timezone to Brisbane.' );
 		$area( 'rss_sources', 'RSS feeds', 'One URL per line: newsrooms, government media releases, unions, industry bodies. Respect each publisher\'s terms.' );
 		$check( 'gdelt_enabled', 'GDELT discovery', 'Query the GDELT DOC 2.0 API (headlines and links only).' );
 		$text( 'gdelt_query', 'GDELT query', '', 'large-text' );
 		$text( 'kw_ai', 'AI keywords', 'An article must match one of these…', 'large-text' );
 		$text( 'kw_jobs', 'Jobs keywords', '…and one of these before any AI call is made.', 'large-text' );
 		echo '</table><h2>ABS series</h2><table class="form-table">';
-		$area( 'abs_series', 'Series', 'One per line: <code>Label|DATAFLOW_ID|KEY|unit</code>. Find IDs on the Data sources tab.' );
+		$area( 'abs_series', 'Series', 'Leave blank to use the built-in headline series: employed persons, unemployment rate, participation rate and job vacancies. To add others, one per line: <code>Label|DATAFLOW_ID|KEY|unit</code> (find IDs on the Data sources tab).' );
 		echo '</table>';
 		submit_button();
 		echo '</form>';
@@ -697,6 +707,15 @@ class AIWW_Admin {
 			} else {
 				$out[ $k ] = sanitize_text_field( $in[ $k ] );
 			}
+		}
+		if ( isset( $out['full_update'] ) && ! in_array( $out['full_update'], array( 'weekly', 'daily', 'custom' ), true ) ) {
+			$out['full_update'] = 'weekly';
+		}
+		if ( isset( $out['full_update_day'] ) && ! in_array( $out['full_update_day'], array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday' ), true ) ) {
+			$out['full_update_day'] = 'Monday';
+		}
+		if ( isset( $out['full_update_time'] ) && ! preg_match( '/^([01]?\d|2[0-3]):[0-5]\d$/', $out['full_update_time'] ) ) {
+			$out['full_update_time'] = '06:00';
 		}
 		if ( isset( $out['accent_color'] ) && ! sanitize_hex_color( $out['accent_color'] ) ) {
 			$out['accent_color'] = $def['accent_color'];
