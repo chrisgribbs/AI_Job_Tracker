@@ -15,6 +15,12 @@ class AIWW_Updater {
 		add_filter( 'update_plugins_github.com', array( __CLASS__, 'check' ), 10, 3 );
 		add_filter( 'http_request_args', array( __CLASS__, 'auth_download' ), 10, 2 );
 		add_filter( 'auto_update_plugin', array( __CLASS__, 'auto_update' ), 10, 2 );
+		// "Check again" on Dashboard > Updates also refreshes our release check.
+		add_action( 'load-update-core.php', static function () {
+			if ( ! empty( $_GET['force-check'] ) ) {
+				delete_site_transient( 'aiww_release' );
+			}
+		} );
 	}
 
 	/** Install new releases automatically unless turned off in Settings. */
@@ -50,7 +56,7 @@ class AIWW_Updater {
 				}
 			}
 		}
-		set_site_transient( 'aiww_release', $out, 6 * HOUR_IN_SECONDS );
+		set_site_transient( 'aiww_release', $out, HOUR_IN_SECONDS );
 		return $out;
 	}
 
