@@ -37,24 +37,16 @@ class AIWW_Sources {
 		'dewr_ministers' => array( 'Employment and Workplace Relations ministers – media releases', 'https://ministers.dewr.gov.au/releases.xml', 'official', 'Government' ),
 		'dewr'           => array( 'Department of Employment and Workplace Relations – announcements', 'https://www.dewr.gov.au/announcements', 'official', 'Government' ),
 		'industry'       => array( 'Department of Industry, Science and Resources – news', 'https://www.industry.gov.au/news', 'official', 'Government' ),
-		'treasury'       => array( 'Treasury ministers – media releases', 'https://ministers.treasury.gov.au/media-releases', 'official', 'Government' ),
 		'jsa'            => array( 'Jobs and Skills Australia – news', 'https://www.jobsandskills.gov.au/news', 'official', 'Government' ),
 		'fwo'            => array( 'Fair Work Ombudsman – news', 'https://www.fairwork.gov.au/newsroom/news', 'official', 'Regulator' ),
-		'fwc'            => array( 'Fair Work Commission – media releases', 'https://www.fwc.gov.au/about-us/news-and-media/media-releases', 'official', 'Regulator' ),
-		'abs'            => array( 'Australian Bureau of Statistics – media releases', 'https://www.abs.gov.au/media-centre/media-releases', 'official', 'Statistics agency' ),
 		// Unions, in their own name.
 		'actu'           => array( 'ACTU – media releases', 'https://www.actu.org.au/media-release/feed/', 'primary', 'Union' ),
 		'fsu'            => array( 'Finance Sector Union – news', 'https://www.fsunion.org.au/feed/', 'primary', 'Union' ),
-		'cpsu'           => array( 'Community and Public Sector Union – news', 'https://www.cpsu.org.au/feed/', 'primary', 'Union' ),
 		// Large employers' own newsrooms.
 		'nab'            => array( 'NAB – news', 'https://news.nab.com.au/feed/', 'primary', 'Company' ),
 		'qantas'         => array( 'Qantas – newsroom', 'https://www.qantasnewsroom.com.au/feed/', 'primary', 'Company' ),
-		'telstra'        => array( 'Telstra – Exchange newsroom', 'https://www.telstra.com.au/exchange/feed/', 'primary', 'Company' ),
 		'cba'            => array( 'Commonwealth Bank – newsroom', 'https://www.commbank.com.au/articles/newsroom.html', 'primary', 'Company' ),
-		'westpac'        => array( 'Westpac – news', 'https://www.westpac.com.au/news/', 'primary', 'Company' ),
-		'anz'            => array( 'ANZ – newsroom', 'https://www.anz.com.au/newsroom/', 'primary', 'Company' ),
 		'woolworths'     => array( 'Woolworths Group – news', 'https://www.woolworthsgroup.com.au/au/en/media/latest-news.html', 'primary', 'Company' ),
-		'suncorp'        => array( 'Suncorp – news', 'https://www.suncorpgroup.com.au/news', 'primary', 'Company' ),
 		// Established news outlets. Reports, so secondary: they often quote
 		// the ABS or a company, and the event links to the original report.
 		'abc_business'   => array( 'ABC News – business', 'https://www.abc.net.au/news/feed/104217374/rss.xml', 'secondary', 'News' ),
@@ -122,7 +114,15 @@ class AIWW_Sources {
 	 */
 	public static function fetch( $key, array $src ) {
 		include_once ABSPATH . WPINC . '/feed.php';
+		// Identify honestly as a feed reader with a contact URL (never pose as a
+		// browser), and allow slow government servers 20 seconds.
+		$opts = static function ( $feed ) {
+			$feed->set_useragent( 'AIWorkWatch/' . AIWW_VERSION . ' (feed reader; +' . home_url( '/' ) . ')' );
+			$feed->set_timeout( 20 );
+		};
+		add_action( 'wp_feed_options', $opts );
 		$feed = fetch_feed( $src['url'] ); // SimplePie: also finds a feed a page advertises.
+		remove_action( 'wp_feed_options', $opts );
 		$h    = array( 'checked' => time(), 'ok' => false, 'feed' => '', 'title' => '', 'items' => 0, 'newest' => '', 'error' => '' );
 		if ( is_wp_error( $feed ) ) {
 			$msg        = $feed->get_error_message();
@@ -163,7 +163,9 @@ class AIWW_Sources {
 
 	/** Weekly from cron (and soon after install), even with the AI engine off. */
 	public static function maybe_check() {
-		if ( time() - (int) get_option( 'aiww_sources_checked', 0 ) >= WEEK_IN_SECONDS ) {
+		// Weekly, and once after each plugin update (the source list may have changed).
+		if ( time() - (int) get_option( 'aiww_sources_checked', 0 ) >= WEEK_IN_SECONDS || get_option( 'aiww_sources_ver' ) !== AIWW_VERSION ) {
+			update_option( 'aiww_sources_ver', AIWW_VERSION, false );
 			self::check_all();
 		}
 	}
