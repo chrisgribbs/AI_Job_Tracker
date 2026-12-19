@@ -1,5 +1,5 @@
 <?php
-define('ABSPATH','/'); define('AIWW_VERSION','0.5.5');
+define('ABSPATH','/'); define('AIWW_VERSION','0.6.0');
 $POSTS=[]; $META=[]; $OPT=['permalink_structure'=>'/%postname%/']; $FLUSH=0; $RULES=[];
 function __($s){return $s;} function get_option($k,$d=false){global $OPT;return $OPT[$k]??$d;} function update_option($k,$v){global $OPT;$OPT[$k]=$v;} function delete_option($k){global $OPT;unset($OPT[$k]);}
 function get_post($id){global $POSTS;return $POSTS[$id]??null;} function has_shortcode($c,$t){return strpos($c,"[$t")!==false;}
@@ -17,6 +17,7 @@ $f=0; function ok($c,$m){global $f; echo ($c?'PASS ':'FAIL ').$m."\n"; $f+=$c?0:
 // 1. fresh site: creates one page with template, rules flushed
 $m=AIWW_App::ensure_page(false); ok(count($POSTS)==1 && $POSTS[10]->post_name=='ai-jobs-tracker','creates page');
 ok(($META[10]['_wp_page_template']??'')=='page-no-title','picks no-title template, not blank');
+ok($FLUSH==1 && strpos(stripslashes(end($RULES)),'ai-jobs-tracker/(explorer|events')!==false,'adds section rules and flushes');
 // 2. run again: no duplicate
 AIWW_App::ensure_page(false); AIWW_App::ensure_page(true); ok(count($POSTS)==1,'never creates a second page');
 // 3. repair: shortcode removed and drafted
@@ -28,5 +29,5 @@ $POSTS=[]; $META=[]; $OPT=['permalink_structure'=>'/%postname%/'];
 $POSTS[5]=(object)['ID'=>5,'post_type'=>'page','post_status'=>'publish','post_name'=>'ai-jobs-tracker','post_content'=>'Intro [ai_workwatch_dashboard]'];
 AIWW_App::setup_once(); ok(count($POSTS)==1 && $POSTS[5]->post_content=='Intro [ai_workwatch_app]','swaps dashboard shortcode on existing page');
 ok(($META[5]['_wp_page_template']??'')=='','leaves existing page template alone on auto run');
-$n=count($POSTS); AIWW_App::setup_once(); ok($OPT['aiww_app_setup']=='0.5.5','setup runs once');
+$n=count($POSTS); AIWW_App::setup_once(); ok($OPT['aiww_app_setup']==AIWW_VERSION,'setup runs once');
 exit($f?1:0);
