@@ -372,7 +372,7 @@ class AIWW_App {
 		};
 
 		$h  = '<div class="aiww-panel aiww-panel-hero">' . AIWW_Public::counter( array( 'wrap' => 0 ) ) . '</div>';
-		$h .= self::mini_ranking();
+		$h .= '<div class="aiww-grid aiww-grid-2">' . self::mini_ranking() . self::mini_exposure() . '</div>';
 		$h .= '<div class="aiww-grid aiww-grid-2">';
 		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Latest verified events', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'events' ) ) . '">' . esc_html__( 'All events', 'ai-workwatch' ) . ' →</a></div>' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 4 ) ) . '</section>';
 		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Latest briefing', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'briefings' ) ) . '">' . esc_html__( 'All briefings', 'ai-workwatch' ) . ' →</a></div>' . AIWW_Public::briefing( array( 'wrap' => 0 ) ) . '</section>';
@@ -450,6 +450,7 @@ class AIWW_App {
 				'empp' => $o['employment_period'],
 				'auto' => $o['automation_exposure'],
 				'aug'  => $o['augmentation_exposure'],
+				'notes'=> (string) ( $o['notes'] ?? '' ),
 			);
 		}
 		$out['exposure_source'] = array( 'name' => (string) ( $occ['source'] ?? '' ), 'url' => (string) ( $occ['source_url'] ?? '' ), 'updated' => (string) ( $occ['updated'] ?? '' ) );
@@ -515,6 +516,30 @@ class AIWW_App {
 			$h .= '<li><span class="aiww-mini-k">' . esc_html( $k ) . '</span><span class="aiww-mini-bar"><i style="width:' . esc_attr( max( 2, round( 100 * $v / $max ) ) ) . '%"></i></span><span class="aiww-mini-v">' . esc_html( number_format_i18n( $v ) ) . '</span></li>';
 		}
 		return $h . '</ol></section>';
+	}
+
+	/** Top occupations by official automation exposure, for the overview. */
+	private static function mini_exposure() {
+		$occ  = get_option( 'aiww_occupations' );
+		$rows = array();
+		foreach ( (array) ( $occ['occupations'] ?? array() ) as $o ) {
+			$v = (float) $o['automation_exposure'];
+			if ( '' !== (string) $o['automation_exposure'] ) {
+				$rows[] = array( $o['name'], $v, $o['automation_exposure'] );
+			}
+		}
+		if ( ! $rows ) {
+			return '';
+		}
+		usort( $rows, static function ( $a, $b ) {
+			return $b[1] <=> $a[1] ?: strcmp( $a[0], $b[0] );
+		} );
+		$h = '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Most exposed to AI automation', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'explorer' ) ) . '">' . esc_html__( 'All occupations', 'ai-workwatch' ) . ' →</a></div><ol class="aiww-mini">';
+		foreach ( array_slice( $rows, 0, 5 ) as $r ) {
+			$h .= '<li><span class="aiww-mini-k">' . esc_html( $r[0] ) . '</span><span class="aiww-mini-bar"><i style="width:' . esc_attr( round( 100 * $r[1] ) ) . '%"></i></span><span class="aiww-mini-v">' . esc_html( $r[2] ) . '</span></li>';
+		}
+		$src = $occ['source_url'] ? '<a href="' . esc_url( $occ['source_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Jobs and Skills Australia', 'ai-workwatch' ) . '</a>' : esc_html__( 'Jobs and Skills Australia', 'ai-workwatch' );
+		return $h . '</ol><p class="aiww-note">' . sprintf( esc_html__( 'Share of tasks Gen AI could potentially automate, 0 to 1. Source: %s. Not the chance of losing a job.', 'ai-workwatch' ), $src ) . '</p></section>';
 	}
 
 	private static function view_events() {
