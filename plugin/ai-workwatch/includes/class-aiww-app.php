@@ -22,6 +22,8 @@ class AIWW_App {
 	const QUERY_VAR = 'aiww_view';
 	const PAGE_OPT  = 'aiww_app_page';
 	const SIG_OPT   = 'aiww_app_rewrite';
+	const SETUP_OPT = 'aiww_app_setup';
+	const SLUG      = 'ai-jobs-tracker';
 
 	/** Section slug => label. The first is the section's home. */
 	public static function views() {
@@ -44,6 +46,9 @@ class AIWW_App {
 		} );
 		add_action( 'init', array( __CLASS__, 'rewrites' ), 20 );
 		add_action( 'save_post_page', array( __CLASS__, 'detect_page' ), 10, 2 );
+		add_action( 'admin_init', array( __CLASS__, 'setup_once' ) );
+		add_action( 'admin_post_aiww_pages', array( __CLASS__, 'do_pages' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'missing_notice' ) );
 		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
 		add_filter( 'redirect_canonical', static function ( $url ) {
 			return self::view() !== 'overview' ? false : $url;
@@ -90,6 +95,161 @@ class AIWW_App {
 			update_option( self::SIG_OPT, $sig );
 			flush_rewrite_rules( false );
 		}
+	}
+
+	/* ---------------------------- Page setup ---------------------------- */
+
+	/** First admin load after install or update: create the page once. */
+	public static function setup_once() {
+		if ( get_option( self::SETUP_OPT ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		update_option( self::SETUP_OPT, AIWW_VERSION );
+		self::ensure_page( false );
+	}
+
+	/** The page that holds the app, if any (published, draft or private; not trashed). */
+	public static function find_page() {
+		$id = (int) get_option( self::PAGE_OPT );
+		$p  = $id ? get_post( $id ) : null;
+		if ( $p && 'page' === $p->post_type && 'trash' !== $p->post_status && has_shortcode( $p->post_content, self::SHORTCODE ) ) {
+			return $id;
+		}
+		global $wpdb;
+		$found = (int) $wpdb->get_var( $wpdb->prepare(
+			"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status NOT IN ('trash','auto-draft','inherit') AND post_content LIKE %s ORDER BY post_status = 'publish' DESC, ID ASC LIMIT 1",
+			'%' . $wpdb->esc_like( '[' . self::SHORTCODE ) . '%'
+		) );
+		if ( $found ) {
+			return $found;
+		}
+		$p = get_page_by_path( self::SLUG );
+		return ( $p && 'trash' !== $p->post_status ) ? (int) $p->ID : 0;
+	}
+
+	/**
+	 * A full-width page template from the active theme, if it has one.
+	 * Templates that drop the site header (blank, canvas) are avoided, so
+	 * readers keep the main site's navigation.
+	 */
+	public static function wide_template() {
+		$templates = wp_get_theme()->get_page_templates( null, 'page' );
+		foreach ( array( '/full[\s_-]*width/i', '/no[\s_-]*title/i', '/wide/i', '/no[\s_-]*sidebar/i' ) as $re ) {
+			foreach ( $templates as $file => $name ) {
+				if ( ( preg_match( $re, $name ) || preg_match( $re, $file ) ) && ! preg_match( '/blank|canvas|landing/i', $name . $file ) ) {
+					return $file;
+				}
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * Creates the tracker page, or with $repair puts the shortcode back,
+	 * publishes it and sets a full-width template. Never makes a second page.
+	 * Returns a message for the admin screen.
+	 */
+	public static function ensure_page( $repair = true ) {
+		$id      = self::find_page();
+		$done    = array();
+		$created = false;
+		if ( ! $id ) {
+			$id = wp_insert_post( array(
+				'post_type'    => 'page',
+				'post_status'  => 'publish',
+				'post_title'   => __( 'AI Jobs Tracker', 'ai-workwatch' ),
+				'post_name'    => self::SLUG,
+				'post_content' => "<!-- wp:shortcode -->\n[" . self::SHORTCODE . "]\n<!-- /wp:shortcode -->",
+				'comment_status' => 'closed',
+				'ping_status'  => 'closed',
+			), true );
+			if ( is_wp_error( $id ) ) {
+				return sprintf( __( 'The tracker page could not be created: %s', 'ai-workwatch' ), $id->get_error_message() );
+			}
+			$created = true;
+			$done[]  = __( 'Created the tracker page.', 'ai-workwatch' );
+		} else {
+			$p      = get_post( $id );
+			$update = array( 'ID' => $id );
+			if ( ! has_shortcode( $p->post_content, self::SHORTCODE ) ) {
+				$block = "<!-- wp:shortcode -->\n[" . self::SHORTCODE . "]\n<!-- /wp:shortcode -->";
+				$old   = '[ai_workwatch_dashboard]';
+				$update['post_content'] = false !== strpos( $p->post_content, $old ) ? str_replace( $old, '[' . self::SHORTCODE . ']', $p->post_content ) : $block . "\n\n" . $p->post_content;
+				$done[] = __( 'Added the tracker to the existing page.', 'ai-workwatch' );
+			}
+			if ( $repair && 'publish' !== $p->post_status ) {
+				$update['post_status'] = 'publish';
+				$done[]                = __( 'Published the page.', 'ai-workwatch' );
+			}
+			if ( count( $update ) > 1 ) {
+				wp_update_post( $update );
+			}
+		}
+		if ( $created || $repair ) {
+			$tpl = self::wide_template();
+			$cur = (string) get_post_meta( $id, '_wp_page_template', true );
+			if ( $tpl && ( '' === $cur || 'default' === $cur ) ) {
+				update_post_meta( $id, '_wp_page_template', $tpl );
+				$done[] = sprintf( __( 'Set the full-width template "%s".', 'ai-workwatch' ), $tpl );
+			}
+		}
+		update_option( self::PAGE_OPT, (int) $id );
+		delete_option( self::SIG_OPT );
+		self::rewrites(); // Adds the section URLs and flushes, since the signature was cleared.
+		if ( ! $done ) {
+			$done[] = __( 'The tracker page was already set up.', 'ai-workwatch' );
+		}
+		$done[] = get_option( 'permalink_structure' ) ? __( 'Section links refreshed.', 'ai-workwatch' ) : __( 'Plain permalinks are in use, so sections open as ?aiww_view=… links. Choose "Post name" under Settings › Permalinks for clean URLs.', 'ai-workwatch' );
+		return implode( ' ', $done );
+	}
+
+	public static function do_pages() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Not allowed.' );
+		}
+		check_admin_referer( 'aiww_pages' );
+		$msg = self::ensure_page( true );
+		wp_safe_redirect( add_query_arg( array( 'page' => 'aiww', 'tab' => 'help', 'aiww_msg' => rawurlencode( $msg ) ), admin_url( 'admin.php' ) ) );
+		exit;
+	}
+
+	private static function pages_button( $label ) {
+		return '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">' . wp_nonce_field( 'aiww_pages', '_wpnonce', true, false )
+			. '<input type="hidden" name="action" value="aiww_pages"><button class="button button-primary">' . esc_html( $label ) . '</button></form>';
+	}
+
+	/** Shown on the WorkWatch screens when the tracker page is missing. */
+	public static function missing_notice() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || false === strpos( (string) $screen->id, 'aiww' ) || ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$id = self::find_page();
+		if ( $id && 'publish' === get_post_status( $id ) ) {
+			return;
+		}
+		echo '<div class="notice notice-warning"><p>' . esc_html( $id ? __( 'The AI WorkWatch tracker page is not published.', 'ai-workwatch' ) : __( 'The AI WorkWatch tracker page does not exist yet.', 'ai-workwatch' ) ) . ' ' . self::pages_button( __( 'Create or repair pages', 'ai-workwatch' ) ) . '</p></div>'; // phpcs:ignore WordPress.Security.EscapeOutput
+	}
+
+	/** Status box for the admin Shortcodes tab: the page, its template and every section link. */
+	public static function admin_box() {
+		$id  = self::find_page();
+		$h   = '<div class="card" style="max-width:900px;margin:0 0 16px"><h2>' . esc_html__( 'Tracker pages', 'ai-workwatch' ) . '</h2>';
+		if ( $id ) {
+			$tpl = (string) get_post_meta( $id, '_wp_page_template', true );
+			$h  .= '<p>' . esc_html__( 'Page:', 'ai-workwatch' ) . ' <a href="' . esc_url( get_permalink( $id ) ) . '" target="_blank">' . esc_html( get_the_title( $id ) ) . '</a> (' . esc_html( get_post_status( $id ) ) . ') · <a href="' . esc_url( (string) get_edit_post_link( $id ) ) . '">' . esc_html__( 'Edit', 'ai-workwatch' ) . '</a> · '
+				. esc_html__( 'Template:', 'ai-workwatch' ) . ' <code>' . esc_html( $tpl ? $tpl : 'default' ) . '</code></p><p>' . esc_html__( 'Sections:', 'ai-workwatch' ) . ' ';
+			$links = array();
+			foreach ( self::views() as $slug => $label ) {
+				$links[] = '<a href="' . esc_url( self::url( $slug ) ) . '" target="_blank">' . esc_html( $label ) . '</a>';
+			}
+			$h .= implode( ' · ', $links ) . '</p>';
+		} else {
+			$h .= '<p>' . esc_html__( 'No tracker page yet.', 'ai-workwatch' ) . '</p>';
+		}
+		$h .= '<p>' . self::pages_button( __( 'Create or repair pages', 'ai-workwatch' ) ) . '</p>';
+		$h .= '<p class="description">' . esc_html__( 'Creates /ai-jobs-tracker/ with the tracker on it if it is missing, never a second copy. Repair puts the shortcode back, publishes the page, picks a full-width template if your theme has one and refreshes the section links.', 'ai-workwatch' ) . '</p>';
+		return $h . '</div>';
 	}
 
 	public static function is_app_page( $post = null ) {
