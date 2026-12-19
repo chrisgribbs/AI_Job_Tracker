@@ -1,0 +1,280 @@
+<?php
+/**
+ * The tracker as its own section of the site: [ai_workwatch_app].
+ *
+ * Wraps the public shortcodes in an app shell with its own top bar,
+ * section navigation, light and dark modes and footer, so readers can
+ * see they are in the data tracker rather than the rest of the site.
+ *
+ * Each section has a clean URL under the page that holds the shortcode,
+ * for example /ai-jobs-tracker/events/. The page is found automatically
+ * when it is saved; no setting is needed. Without pretty permalinks the
+ * sections fall back to ?aiww_view=events.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class AIWW_App {
+
+	const SHORTCODE = 'ai_workwatch_app';
+	const QUERY_VAR = 'aiww_view';
+	const PAGE_OPT  = 'aiww_app_page';
+	const SIG_OPT   = 'aiww_app_rewrite';
+
+	/** Section slug => label. The first is the section's home. */
+	public static function views() {
+		return array(
+			'overview'    => __( 'Overview', 'ai-workwatch' ),
+			'events'      => __( 'Events', 'ai-workwatch' ),
+			'occupations' => __( 'Occupations', 'ai-workwatch' ),
+			'statistics'  => __( 'Statistics', 'ai-workwatch' ),
+			'research'    => __( 'Research', 'ai-workwatch' ),
+			'briefings'   => __( 'Briefings', 'ai-workwatch' ),
+			'methodology' => __( 'Methodology', 'ai-workwatch' ),
+		);
+	}
+
+	public static function init() {
+		add_shortcode( self::SHORTCODE, array( __CLASS__, 'render' ) );
+		add_filter( 'query_vars', static function ( $v ) {
+			$v[] = self::QUERY_VAR;
+			return $v;
+		} );
+		add_action( 'init', array( __CLASS__, 'rewrites' ), 20 );
+		add_action( 'save_post_page', array( __CLASS__, 'detect_page' ), 10, 2 );
+		add_filter( 'body_class', array( __CLASS__, 'body_class' ) );
+		add_filter( 'redirect_canonical', static function ( $url ) {
+			return self::view() !== 'overview' ? false : $url;
+		} );
+		add_filter( 'get_canonical_url', static function ( $url, $post ) {
+			return self::is_app_page( $post ) && 'overview' !== self::view() ? self::url( self::view() ) : $url;
+		}, 10, 2 );
+		add_filter( 'document_title_parts', static function ( $parts ) {
+			if ( self::is_app_page() && 'overview' !== self::view() ) {
+				$parts['title'] = self::views()[ self::view() ] . ' · ' . $parts['title'];
+			}
+			return $parts;
+		} );
+		add_action( 'wp_enqueue_scripts', static function () {
+			if ( self::is_app_page() ) {
+				wp_enqueue_style( 'aiww' );
+			}
+		}, 20 );
+	}
+
+	/** Remember which page holds the app, so its sections get clean URLs. */
+	public static function detect_page( $id, $post ) {
+		if ( wp_is_post_revision( $id ) || wp_is_post_autosave( $id ) ) {
+			return;
+		}
+		$has = 'publish' === $post->post_status && has_shortcode( $post->post_content, self::SHORTCODE );
+		if ( $has ) {
+			update_option( self::PAGE_OPT, (int) $id );
+		} elseif ( (int) get_option( self::PAGE_OPT ) === (int) $id ) {
+			delete_option( self::PAGE_OPT );
+		}
+	}
+
+	/** Adds /{page}/{section}/ rules, flushing only when the page path changes. */
+	public static function rewrites() {
+		$id   = (int) get_option( self::PAGE_OPT );
+		$path = $id ? get_page_uri( $id ) : '';
+		if ( $path ) {
+			$views = implode( '|', array_keys( array_slice( self::views(), 1 ) ) );
+			add_rewrite_rule( '^' . preg_quote( $path, '#' ) . '/(' . $views . ')/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_VAR . '=$matches[1]', 'top' );
+		}
+		$sig = $path . '|' . implode( ',', array_keys( self::views() ) );
+		if ( get_option( self::SIG_OPT ) !== $sig ) {
+			update_option( self::SIG_OPT, $sig );
+			flush_rewrite_rules( false );
+		}
+	}
+
+	public static function is_app_page( $post = null ) {
+		$id = (int) get_option( self::PAGE_OPT );
+		if ( ! $id ) {
+			return false;
+		}
+		if ( $post ) {
+			return (int) ( is_object( $post ) ? $post->ID : $post ) === $id;
+		}
+		return is_page( $id );
+	}
+
+	public static function body_class( $classes ) {
+		if ( self::is_app_page() ) {
+			$classes[] = 'aiww-app-page';
+		}
+		return $classes;
+	}
+
+	public static function view() {
+		$v = sanitize_key( (string) get_query_var( self::QUERY_VAR ) );
+		if ( '' === $v && isset( $_GET[ self::QUERY_VAR ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$v = sanitize_key( wp_unslash( $_GET[ self::QUERY_VAR ] ) ); // phpcs:ignore WordPress.Security.NonceVerification
+		}
+		return isset( self::views()[ $v ] ) ? $v : 'overview';
+	}
+
+	/** URL of a section of the app. */
+	public static function url( $view = 'overview', $args = array() ) {
+		$id   = (int) get_option( self::PAGE_OPT );
+		$base = $id ? get_permalink( $id ) : get_permalink();
+		if ( 'overview' !== $view ) {
+			$base = ( $id && get_option( 'permalink_structure' ) ) ? trailingslashit( $base ) . $view . '/' : add_query_arg( self::QUERY_VAR, $view, $base );
+		}
+		return $args ? add_query_arg( $args, $base ) : $base;
+	}
+
+	public static function render( $atts = array() ) {
+		$a = shortcode_atts( array( 'full' => 1, 'theme' => 'dark', 'home' => '' ), $atts );
+		wp_enqueue_style( 'aiww' );
+		if ( ! get_option( self::PAGE_OPT ) && get_the_ID() && is_page() ) {
+			update_option( self::PAGE_OPT, (int) get_the_ID() );
+		}
+		$view   = self::view();
+		$views  = self::views();
+		$brand  = (string) AIWW_Settings::get( 'brand_name' );
+		$accent = sanitize_hex_color( (string) AIWW_Settings::get( 'accent_color' ) );
+		$theme  = 'light' === $a['theme'] ? 'light' : 'dark';
+		$home   = $a['home'] ? $a['home'] : home_url( '/' );
+		$site   = wp_parse_url( home_url(), PHP_URL_HOST );
+		$site   = preg_replace( '/^www\./', '', (string) $site );
+
+		$h  = '<div id="aiww-app" class="aiww aiww-app' . ( $a['full'] ? ' alignfull aiww-full' : '' ) . '" data-theme="' . esc_attr( $theme ) . '"' . ( $accent ? ' style="--aiww-accent:' . esc_attr( $accent ) . '"' : '' ) . '>';
+		// Apply a saved light/dark choice before paint.
+		$h .= '<script>try{var t=localStorage.getItem("aiww-theme");if(t)document.getElementById("aiww-app").setAttribute("data-theme",t)}catch(e){}</script>';
+
+		// Top bar: where you are on the site, data status, theme switch.
+		$h .= '<div class="aiww-bar"><div class="aiww-wrap aiww-bar-in">';
+		$h .= '<nav class="aiww-crumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'ai-workwatch' ) . '"><a href="' . esc_url( $home ) . '">' . esc_html( $site ) . '</a><span aria-hidden="true">/</span><a href="' . esc_url( self::url() ) . '">' . esc_html__( 'ai-workwatch', 'ai-workwatch' ) . '</a>'
+			. ( 'overview' !== $view ? '<span aria-hidden="true">/</span><span>' . esc_html( $view ) . '</span>' : '' ) . '</nav>';
+		$h .= '<div class="aiww-bar-right">' . self::status_pill()
+			. '<button type="button" class="aiww-mode" aria-label="' . esc_attr__( 'Switch light or dark mode', 'ai-workwatch' ) . '" onclick="var a=document.getElementById(\'aiww-app\'),t=a.getAttribute(\'data-theme\')===\'light\'?\'dark\':\'light\';a.setAttribute(\'data-theme\',t);try{localStorage.setItem(\'aiww-theme\',t)}catch(e){}">'
+			. '<svg class="aiww-i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
+			. '<svg class="aiww-i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>';
+		$h .= '</div></div>';
+
+		// Masthead.
+		$h .= '<header class="aiww-mast"><div class="aiww-wrap">';
+		$h .= '<a class="aiww-logo" href="' . esc_url( self::url() ) . '">' . self::mark() . '<span><strong>' . esc_html( $brand ) . '</strong><small>' . esc_html__( 'Tracking AI and Australian work, from the evidence', 'ai-workwatch' ) . '</small></span></a>';
+		$h .= '</div></header>';
+
+		// Section navigation.
+		$h .= '<nav class="aiww-nav" aria-label="' . esc_attr( sprintf( __( '%s sections', 'ai-workwatch' ), $brand ) ) . '"><div class="aiww-wrap"><ul>';
+		$i  = 0;
+		foreach ( $views as $slug => $label ) {
+			$h .= '<li><a href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $view ? ' aria-current="page"' : '' ) . '><span class="aiww-idx" aria-hidden="true">' . sprintf( '%02d', $i++ ) . '</span>' . esc_html( $label ) . '</a></li>';
+		}
+		$h .= '</ul></div></nav>';
+
+		$h .= '<main class="aiww-view aiww-view-' . esc_attr( $view ) . '"><div class="aiww-wrap">' . self::{ 'view_' . $view }() . '</div></main>';
+
+		$h .= '<footer class="aiww-foot"><div class="aiww-wrap">'
+			. '<p>' . esc_html( sprintf( __( '%1$s is an independent research tracker. It records documented cases, not an estimate of all jobs affected by AI. Method version %2$s.', 'ai-workwatch' ), $brand, AIWW_METHOD_VERSION ) ) . '</p>'
+			. '<p><a href="' . esc_url( self::url( 'methodology' ) ) . '">' . esc_html__( 'Methodology', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( rest_url( 'aiww/v1/counter-history' ) ) . '">' . esc_html__( 'Counter data (JSON)', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( $home ) . '">' . esc_html( sprintf( __( 'Back to %s', 'ai-workwatch' ), $site ) ) . '</a></p>'
+			. '</div></footer>';
+
+		return $h . '</div>';
+	}
+
+	/** Small signal mark: a pulse line in a rounded square. */
+	private static function mark() {
+		return '<svg class="aiww-mark" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9"/><path d="M7 22h7l3-9 5 16 4-11 2 4h5"/></svg>';
+	}
+
+	/** Data status: green when the last refresh worked and is recent. */
+	private static function status_pill() {
+		$last = get_option( 'aiww_feed_last' );
+		if ( empty( $last['time'] ) ) {
+			return '<span class="aiww-pill is-warn"><i></i>' . esc_html__( 'Awaiting first data load', 'ai-workwatch' ) . '</span>';
+		}
+		$age = time() - strtotime( get_gmt_from_date( $last['time'] ) );
+		$ok  = ! empty( $last['ok'] ) && $age <= 2 * DAY_IN_SECONDS;
+		return '<span class="aiww-pill ' . ( $ok ? 'is-ok' : 'is-warn' ) . '"><i></i>' . esc_html( sprintf( $ok ? __( 'Data updated %s', 'ai-workwatch' ) : __( 'Data last updated %s', 'ai-workwatch' ), date_i18n( 'j M Y', strtotime( $last['time'] ) ) ) ) . '</span>';
+	}
+
+	private static function intro( $title, $text ) {
+		return '<div class="aiww-intro"><h2>' . esc_html( $title ) . '</h2><p>' . esc_html( $text ) . '</p></div>';
+	}
+
+	private static function view_overview() {
+		$s     = AIWW_Events::stats();
+		$occ   = get_option( 'aiww_occupations' );
+		$res   = get_option( 'aiww_research' );
+		$brief = (array) get_option( 'aiww_briefings', array() );
+		$n     = static function ( $v ) {
+			return number_format_i18n( (int) $v );
+		};
+
+		$h  = '<div class="aiww-panel aiww-panel-hero">' . AIWW_Public::counter( array( 'wrap' => 0 ) ) . '</div>';
+		$h .= '<div class="aiww-grid aiww-grid-2">';
+		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Latest verified events', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'events' ) ) . '">' . esc_html__( 'All events', 'ai-workwatch' ) . ' →</a></div>' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 4 ) ) . '</section>';
+		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Latest briefing', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'briefings' ) ) . '">' . esc_html__( 'All briefings', 'ai-workwatch' ) . ' →</a></div>' . AIWW_Public::briefing( array( 'wrap' => 0 ) ) . '</section>';
+		$h .= '</div>';
+
+		$cards = array(
+			'events'      => array( sprintf( _n( '%s verified event', '%s verified events', (int) $s['events_total'], 'ai-workwatch' ), $n( $s['events_total'] ) ), __( 'Every documented case, its source and how it was coded.', 'ai-workwatch' ) ),
+			'occupations' => array( empty( $occ['occupations'] ) ? __( 'Coming soon', 'ai-workwatch' ) : sprintf( __( '%s occupations', 'ai-workwatch' ), $n( count( $occ['occupations'] ) ) ), __( 'Official AI exposure measures for Australian occupations.', 'ai-workwatch' ) ),
+			'statistics'  => array( sprintf( __( '%s official series', 'ai-workwatch' ), $n( count( AIWW_ABS::series() ) ) ), __( 'Labour market data from the Australian Bureau of Statistics.', 'ai-workwatch' ) ),
+			'research'    => array( empty( $res['studies'] ) ? __( 'Coming soon', 'ai-workwatch' ) : sprintf( __( '%s studies', 'ai-workwatch' ), $n( count( $res['studies'] ) ) ), __( 'What published research says about AI and jobs.', 'ai-workwatch' ) ),
+			'briefings'   => array( sprintf( _n( '%s briefing', '%s briefings', count( $brief ), 'ai-workwatch' ), $n( count( $brief ) ) ), __( 'Short daily notes on what changed and why it matters.', 'ai-workwatch' ) ),
+			'methodology' => array( sprintf( __( 'Version %s', 'ai-workwatch' ), AIWW_METHOD_VERSION ), __( 'Counting rules, coverage, reliability and limits.', 'ai-workwatch' ) ),
+		);
+		$h .= '<div class="aiww-explore">';
+		foreach ( $cards as $slug => $c ) {
+			$h .= '<a class="aiww-card-link" href="' . esc_url( self::url( $slug ) ) . '"><span class="aiww-card-k">' . esc_html( self::views()[ $slug ] ) . '</span><span class="aiww-card-v">' . esc_html( $c[0] ) . '</span><span class="aiww-card-d">' . esc_html( $c[1] ) . '</span></a>';
+		}
+		return $h . '</div>';
+	}
+
+	private static function view_events() {
+		$cat  = isset( $_GET['aiww_cat'] ) ? sanitize_key( wp_unslash( $_GET['aiww_cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$cat  = isset( AIWW_Events::CATEGORIES[ $cat ] ) ? $cat : '';
+		$h    = self::intro( __( 'Documented events', 'ai-workwatch' ), __( 'Australian employment changes linked to AI in public reports, each checked by an editor against its source. Only events where the employer itself links the change to AI are added to the counter.', 'ai-workwatch' ) );
+		$h   .= '<div class="aiww-chips" role="list">';
+		$h   .= '<a role="listitem" href="' . esc_url( self::url( 'events' ) ) . '"' . ( '' === $cat ? ' aria-current="true"' : '' ) . '>' . esc_html__( 'All', 'ai-workwatch' ) . '</a>';
+		foreach ( AIWW_Events::CATEGORIES as $k => $label ) {
+			if ( 'unrelated' === $k ) {
+				continue;
+			}
+			$h .= '<a role="listitem" href="' . esc_url( self::url( 'events', array( 'aiww_cat' => $k ) ) ) . '"' . ( $k === $cat ? ' aria-current="true"' : '' ) . '>' . esc_html( preg_replace( '/^AI-related /', '', $label ) ) . '</a>';
+		}
+		$h .= '</div>';
+		return $h . '<div class="aiww-panel">' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 100, 'category' => $cat ) ) . '</div>';
+	}
+
+	private static function view_occupations() {
+		return self::intro( __( 'Occupations and AI exposure', 'ai-workwatch' ), __( 'How much of each occupation\'s tasks AI could change, from published Australian research, beside official employment figures.', 'ai-workwatch' ) )
+			. '<div class="aiww-panel">' . AIWW_Public::occupations( array( 'wrap' => 0 ) ) . '</div>';
+	}
+
+	private static function view_statistics() {
+		$h      = self::intro( __( 'Official statistics', 'ai-workwatch' ), __( 'Labour market series from the Australian Bureau of Statistics, on their own release schedules. They show the whole labour market, not AI alone.', 'ai-workwatch' ) );
+		$series = AIWW_ABS::series();
+		if ( ! $series ) {
+			return $h . '<div class="aiww-panel"><p class="aiww-empty">' . esc_html__( 'No official series have been set up yet.', 'ai-workwatch' ) . '</p></div>';
+		}
+		$h .= '<div class="aiww-grid aiww-grid-2">';
+		foreach ( $series as $s ) {
+			$h .= AIWW_Public::stats( array( 'label' => $s['label'], 'wrap' => 0 ) );
+		}
+		return $h . '</div>';
+	}
+
+	private static function view_research() {
+		return '<div class="aiww-panel">' . AIWW_Public::research( array( 'wrap' => 0, 'limit' => 100 ) ) . '</div>';
+	}
+
+	private static function view_briefings() {
+		return self::intro( __( 'Briefings', 'ai-workwatch' ), __( 'Short notes on newly documented events and research, with sources.', 'ai-workwatch' ) )
+			. '<div class="aiww-panel">' . AIWW_Public::briefing( array( 'wrap' => 0, 'count' => 30 ) ) . '</div>';
+	}
+
+	private static function view_methodology() {
+		return self::intro( __( 'Methodology', 'ai-workwatch' ), __( 'How events are found, checked and counted, and what the figures can and cannot tell you.', 'ai-workwatch' ) )
+			. '<div class="aiww-panel">' . AIWW_Public::methodology( array( 'wrap' => 0, 'open' => 1 ) ) . '</div>';
+	}
+}

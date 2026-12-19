@@ -24,12 +24,13 @@ No Laravel, no separate server. Everything runs inside WordPress:
 2. WordPress → Plugins → Add New → Upload Plugin.
 3. Settings → General → Timezone: **Brisbane**.
 4. WorkWatch → Data sources → **Sync feed now**.
-5. Put `[ai_workwatch_dashboard]` on a page (for example `/ai-jobs-tracker/`).
+5. Put `[ai_workwatch_app]` on a page (for example `/ai-jobs-tracker/`). It gives the tracker its own look and navigation inside the site, with a section for each part at a clean URL such as `/ai-jobs-tracker/events/`. Use a full-width page template if your theme has one.
 
 ## Shortcodes
 
 | Shortcode | Shows |
 |---|---|
+| `[ai_workwatch_app theme="dark" full="1" home=""]` | The tracker as its own section: top bar with breadcrumb and data status, section navigation (Overview, Events, Occupations, Statistics, Research, Briefings, Methodology), light and dark modes. `theme` sets the default mode (readers can switch), `full="0"` keeps it inside the content width, `home` changes the "back to site" link. The page holding it is found when saved, and its title is hidden because the tracker has its own masthead. |
 | `[ai_workwatch_dashboard]` | Everything on one page |
 | `[ai_workwatch_counter]` | Documented AI-attributed job cuts, with official figures for scale |
 | `[ai_workwatch_research limit="20" type=""]` | What the research says |
