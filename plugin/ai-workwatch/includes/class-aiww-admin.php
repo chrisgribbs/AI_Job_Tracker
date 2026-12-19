@@ -14,7 +14,7 @@ class AIWW_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'oauth_callback' ) );
-		foreach ( array( 'save_settings', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export' ) as $a ) {
+		foreach ( array( 'save_settings', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export', 'second_code' ) as $a ) {
 			add_action( 'admin_post_aiww_' . $a, array( __CLASS__, 'do_' . $a ) );
 		}
 	}
@@ -53,7 +53,7 @@ class AIWW_Admin {
 			return;
 		}
 		$tab  = sanitize_key( $_GET['tab'] ?? 'review' );
-		$tabs = array( 'review' => 'Review queue', 'data' => 'Data sources', 'ai' => 'AI engine', 'settings' => 'Settings', 'help' => 'Shortcodes' );
+		$tabs = array( 'review' => 'Review queue', 'data' => 'Data sources', 'ai' => 'AI engine', 'quality' => 'Quality checks', 'settings' => 'Settings', 'help' => 'Shortcodes' );
 		echo '<div class="wrap"><h1>AI WorkWatch</h1>';
 		if ( ! empty( $_GET['aiww_msg'] ) ) {
 			echo '<div class="notice notice-info is-dismissible"><p>' . esc_html( wp_unslash( rawurldecode( $_GET['aiww_msg'] ) ) ) . '</p></div>';
@@ -85,7 +85,7 @@ class AIWW_Admin {
 		echo self::action_form( 'export', 'Export verified (CSV)' ) . self::action_form( 'export', 'Export all (JSON)', array( 'format' => 'json' ) ) . '</p>';
 
 		$rows = AIWW_Events::query( array( 'status' => $status, 'limit' => 200 ) );
-		echo '<table class="widefat striped"><thead><tr><th>Date</th><th>Organisation / title</th><th>Category</th><th>AU jobs</th><th>Status</th><th>AI role</th><th>Origin</th></tr></thead><tbody>';
+		echo '<table class="widefat striped"><thead><tr><th>Date</th><th>Organisation / title</th><th>Category</th><th>AU jobs</th><th>Status</th><th>AI link</th><th>Origin</th></tr></thead><tbody>';
 		if ( ! $rows ) {
 			echo '<tr><td colspan="7">Nothing here.</td></tr>';
 		}
@@ -94,7 +94,7 @@ class AIWW_Admin {
 			echo '<tr><td>' . esc_html( $e['effective_date'] ? $e['effective_date'] : ( $e['announcement_date'] ? $e['announcement_date'] : $e['discovered_date'] . ' (found)' ) ) . '</td>'
 				. '<td><a href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=review&event=' . $e['id'] ) ) . '"><strong>' . esc_html( $e['organisation'] ? $e['organisation'] : '(no organisation)' ) . '</strong></a><br>' . esc_html( $e['title'] ) . '</td>'
 				. '<td>' . esc_html( AIWW_Events::CATEGORIES[ $e['category'] ] ?? $e['category'] ) . '</td><td>' . esc_html( $num ) . '</td>'
-				. '<td>' . esc_html( $e['change_status'] ) . '</td><td>' . esc_html( $e['ai_role'] ) . '</td><td>' . esc_html( $e['origin'] ) . '</td></tr>';
+				. '<td>' . esc_html( $e['change_status'] ) . '</td><td>' . esc_html( str_replace( '_', ' ', $e['attribution'] ) . ' / ' . $e['ai_role'] ) . '</td><td>' . esc_html( $e['origin'] ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
 	}
@@ -109,7 +109,7 @@ class AIWW_Admin {
 	}
 
 	private static function edit_event( $id ) {
-		$e = $id ? AIWW_Events::get( $id ) : array_fill_keys( array_merge( AIWW_Events::CONTENT_FIELDS, array( 'id', 'review_status', 'origin', 'review_note', 'ai_model', 'discovered_date', 'event_key', 'ai_original' ) ), '' );
+		$e = $id ? AIWW_Events::get( $id ) : array_fill_keys( array_merge( AIWW_Events::CONTENT_FIELDS, array( 'id', 'review_status', 'origin', 'review_note', 'ai_model', 'discovered_date', 'event_key', 'ai_original', 'followup_due', 'followup_outcome' ) ), '' );
 		if ( ! $e ) {
 			echo '<p>Event not found.</p>';
 			return;
@@ -122,9 +122,9 @@ class AIWW_Admin {
 			}
 			$dups = AIWW_Events::possible_duplicates( $e );
 			if ( $dups ) {
-				echo '<div class="notice notice-error inline"><p><strong>Possible duplicates</strong> (same organisation within 60 days):</p><ul>';
+				echo '<div class="notice notice-error inline"><p><strong>Possible duplicates</strong> (same organisation, after aliases, within 180 days):</p><ul>';
 				foreach ( $dups as $d ) {
-					echo '<li><a href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=review&event=' . $d['id'] ) ) . '">#' . (int) $d['id'] . ' ' . esc_html( $d['title'] ) . '</a> (' . esc_html( $d['review_status'] ) . ') ' . self::action_form( 'event_status', 'Merge this event into #' . $d['id'], array( 'id' => $id, 'status' => 'merged', 'merged_into' => $d['id'] ), 'button-link' ) . '</li>';
+					echo '<li><a href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=review&event=' . $d['id'] ) ) . '">#' . (int) $d['id'] . ' ' . esc_html( $d['organisation'] . ': ' . $d['title'] ) . '</a> (' . esc_html( $d['review_status'] ) . ') ' . self::action_form( 'event_status', 'Merge this event into #' . $d['id'], array( 'id' => $id, 'status' => 'merged', 'merged_into' => $d['id'] ), 'button-link' ) . '</li>';
 				}
 				echo '</ul></div>';
 			}
@@ -152,7 +152,9 @@ class AIWW_Admin {
 		$row( 'Effective date', $in( 'effective_date', $e['effective_date'], 'date', '' ) . ' <span class="description">When the change happened or takes effect.</span>' );
 		$row( 'Australian jobs (min / max)', $in( 'au_jobs_min', $e['au_jobs_min'], 'number', 'small-text' ) . ' – ' . $in( 'au_jobs_max', $e['au_jobs_max'], 'number', 'small-text' ) . ' ' . self::select( 'e[number_precision]', AIWW_Events::PRECISION, $e['number_precision'] ) . ' <span class="description">Leave blank and choose "unknown" if no number was reported.</span>' );
 		$row( 'Global jobs', $in( 'global_jobs', $e['global_jobs'], 'number', 'small-text' ) );
+		$row( 'Who links it to AI', self::select( 'e[attribution]', AIWW_Events::ATTRIBUTION, $e['attribution'] ) . ' <span class="description">Only the employer\'s own words count in the headline. See the codebook.</span>' );
 		$row( 'AI role', self::select( 'e[ai_role]', AIWW_Events::AI_ROLE, $e['ai_role'] ) );
+		$row( 'Other reasons given', $in( 'other_reasons', $e['other_reasons'], 'text', 'large-text' ) . ' <p class="description">Every other reason the source states, e.g. cost reduction, weak demand, restructuring, offshoring.</p>' );
 		$row( 'Occurred or planned', self::select( 'e[change_status]', AIWW_Events::CHANGE, $e['change_status'] ) );
 		$row( 'Scope', self::select( 'e[scope]', AIWW_Events::SCOPES, $e['scope'] ) );
 		$row( 'Industry', $in( 'industry', $e['industry'] ) );
@@ -160,6 +162,7 @@ class AIWW_Admin {
 		$row( 'Source URL', $in( 'source_url', $e['source_url'], 'url', 'large-text' ) . ( $e['source_url'] ? ' <a href="' . esc_url( $e['source_url'] ) . '" target="_blank" rel="noopener">open</a>' : '' ) );
 		$row( 'Source name', $in( 'source_name', $e['source_name'] ) );
 		$row( 'Source reliability', self::select( 'e[source_reliability]', AIWW_Events::RELIABILITY, $e['source_reliability'] ) );
+		$row( 'Follow-up (planned cuts)', $in( 'followup_due', $e['followup_due'] ?? '', 'date', '' ) . ' ' . self::select( 'e[followup_outcome]', AIWW_Events::FOLLOWUP, $e['followup_outcome'] ?? '' ) . ' <span class="description">Set automatically to six months after verification. When a cut has gone ahead, also change "Occurred or planned".</span>' );
 		$row( 'Evidence (quote)', '<textarea class="large-text" rows="3" name="e[evidence]">' . esc_textarea( (string) $e['evidence'] ) . '</textarea>' );
 		$row( 'Reason for change', '<input type="text" class="large-text" name="reason" placeholder="Required when editing: what changed and why">' );
 		echo '</table>';
@@ -356,6 +359,106 @@ class AIWW_Admin {
 		echo '</p><p>Corrected AI examples saved for prompt testing: ' . count( (array) get_option( 'aiww_examples', array() ) ) . '. Prompt version: <code>' . esc_html( AIWW_Engine::PROMPT_VERSION ) . '</code>.</p>';
 	}
 
+	/* -------------------------- Quality tab --------------------------- */
+
+	private static function tab_quality() {
+		global $wpdb;
+		$t = AIWW_DB::t( 'events' );
+
+		// Blind second coding of one event.
+		if ( isset( $_GET['code'] ) ) {
+			$e = AIWW_Events::get( (int) $_GET['code'] );
+			if ( ! $e ) {
+				echo '<p>Event not found.</p>';
+				return;
+			}
+			echo '<p><a href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=quality' ) ) . '">&larr; Back</a></p>';
+			echo '<h2>Blind second coding</h2><p>Read the source and code it from scratch using the <a href="https://github.com/' . esc_attr( AIWW_Settings::get( 'github_repo' ) ) . '/blob/main/docs/CODEBOOK.md" target="_blank" rel="noopener">codebook</a>. The first coder\'s answers are hidden so they cannot influence yours.</p>';
+			echo '<p><strong>' . esc_html( $e['organisation'] ) . '</strong> · <a href="' . esc_url( $e['source_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $e['source_name'] ? $e['source_name'] : $e['source_url'] ) . '</a></p>';
+			echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'aiww_second_code', '_wpnonce', true, false )
+				. '<input type="hidden" name="action" value="aiww_second_code"><input type="hidden" name="id" value="' . (int) $e['id'] . '"><table class="form-table">'
+				. '<tr><th>Category</th><td>' . self::select( 'c[category]', array( '' => '' ) + AIWW_Events::CATEGORIES, '' ) . '</td></tr>'
+				. '<tr><th>Who links it to AI</th><td>' . self::select( 'c[attribution]', array( '' => '' ) + AIWW_Events::ATTRIBUTION, '' ) . '</td></tr>'
+				. '<tr><th>Australian jobs (lower figure)</th><td><input type="number" class="small-text" name="c[au_jobs_min]" min="0"> <span class="description">Leave blank if no Australian number is reported.</span></td></tr>'
+				. '</table>';
+			submit_button( 'Save second coding' );
+			echo '</form>';
+			return;
+		}
+
+		$todo = $wpdb->get_results( "SELECT id, organisation, source_name, reviewed_by FROM $t WHERE needs_second = 1 AND coder2_at IS NULL AND review_status = 'verified' ORDER BY id DESC LIMIT 100", ARRAY_A );
+		echo '<h2>Blind second coding</h2><p>' . count( $todo ) . ' events waiting. Second coding must be done by a different person from the one who verified the event. Set the rate in Settings.</p>';
+		if ( $todo ) {
+			echo '<table class="widefat striped" style="max-width:900px"><tbody>';
+			foreach ( $todo as $r ) {
+				$own = (int) $r['reviewed_by'] === get_current_user_id();
+				echo '<tr><td>#' . (int) $r['id'] . ' ' . esc_html( $r['organisation'] ) . '</td><td>' . esc_html( $r['source_name'] ) . '</td><td>'
+					. ( $own ? '<em>You verified this one</em>' : '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=quality&code=' . $r['id'] ) ) . '">Code it</a>' ) . '</td></tr>';
+			}
+			echo '</tbody></table>';
+		}
+
+		$fmt = static function ( $x ) {
+			$a = null === $x['alpha'] ? '—' : number_format( $x['alpha'], 3 );
+			$g = $x['agree']['n'] ? sprintf( '%d%% (95%% CI %d–%d%%)', round( 100 * $x['agree']['ci'][0] ), round( 100 * $x['agree']['ci'][1] ), round( 100 * $x['agree']['ci'][2] ) ) : '—';
+			return '<td>' . esc_html( $a ) . '</td><td>' . esc_html( AIWW_Reliability::verdict( $x['alpha'] ) ) . '</td><td>' . (int) $x['agree']['n'] . '</td><td>' . esc_html( $g ) . '</td>';
+		};
+		$sc = AIWW_Reliability::second_coder_report();
+		$ai = AIWW_Reliability::ai_report();
+		echo '<h2>Reliability</h2><p>Krippendorff\'s alpha: 0.800 or above is reliable, 0.667 to 0.800 tentative, below 0.667 below standard. Under about 30 compared events, treat any figure as provisional.</p>';
+		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>Comparison</th><th>Field</th><th>Alpha</th><th>Verdict</th><th>Events</th><th>Exact agreement</th></tr></thead><tbody>';
+		foreach ( array( 'category' => 'Category', 'attribution' => 'Who links it to AI', 'number' => 'Australian jobs' ) as $k => $l ) {
+			echo '<tr><td>Editor vs second coder</td><td>' . esc_html( $l ) . '</td>' . $fmt( $sc[ $k ] ) . '</tr>'; // phpcs:ignore
+		}
+		foreach ( array( 'category' => 'Category', 'attribution' => 'Who links it to AI', 'number' => 'Australian jobs' ) as $k => $l ) {
+			echo '<tr><td>AI draft vs editor</td><td>' . esc_html( $l ) . '</td>' . $fmt( $ai[ $k ] ) . '</tr>'; // phpcs:ignore
+		}
+		echo '</tbody></table>';
+		$rel = $ai['relevance'];
+		echo '<p>AI-drafted events accepted by editors: ' . ( $rel['n'] ? esc_html( sprintf( '%d of %d, %d%% (95%% CI %d–%d%%)', $rel['k'], $rel['n'], round( 100 * $rel['ci'][0] ), round( 100 * $rel['ci'][1] ), round( 100 * $rel['ci'][2] ) ) ) : 'none reviewed yet' ) . '. Check these figures before changing the model or prompt.</p>';
+
+		$due = AIWW_Events::followups_due();
+		echo '<h2>Planned cuts due for follow-up</h2><p>Search for news on whether each went ahead, then record the outcome on the event.</p>';
+		if ( ! $due ) {
+			echo '<p>None due.</p>';
+		} else {
+			echo '<table class="widefat striped" style="max-width:900px"><tbody>';
+			foreach ( $due as $e ) {
+				echo '<tr><td>' . esc_html( $e['followup_due'] ) . '</td><td><a href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=review&event=' . $e['id'] ) ) . '">' . esc_html( $e['organisation'] . ': ' . $e['title'] ) . '</a></td><td>' . esc_html( (string) $e['au_jobs_min'] ) . '</td></tr>';
+			}
+			echo '</tbody></table>';
+		}
+	}
+
+	public static function do_second_code() {
+		self::guard( 'aiww_second_code' );
+		$id = (int) ( $_POST['id'] ?? 0 );
+		$e  = AIWW_Events::get( $id );
+		if ( ! $e ) {
+			self::back( 'quality', 'Event not found.' );
+		}
+		if ( (int) $e['reviewed_by'] === get_current_user_id() ) {
+			self::back( 'quality', 'Second coding must be done by someone other than the person who verified the event.' );
+		}
+		$c   = wp_unslash( (array) ( $_POST['c'] ?? array() ) );
+		$cat = sanitize_key( $c['category'] ?? '' );
+		$att = sanitize_key( $c['attribution'] ?? '' );
+		if ( ! isset( AIWW_Events::CATEGORIES[ $cat ] ) || ! isset( AIWW_Events::ATTRIBUTION[ $att ] ) ) {
+			self::back( 'quality', 'Choose a category and who links it to AI.', array( 'code' => $id ) );
+		}
+		$num = isset( $c['au_jobs_min'] ) && '' !== $c['au_jobs_min'] && is_numeric( $c['au_jobs_min'] ) ? max( 0, (int) $c['au_jobs_min'] ) : null;
+		AIWW_Events::update( $id, array(
+			'coder2_category'    => $cat,
+			'coder2_attribution' => $att,
+			'coder2_au_jobs_min' => $num,
+			'coder2_by'          => wp_get_current_user()->user_login,
+			'coder2_at'          => current_time( 'mysql', true ),
+			'needs_second'       => 0,
+		), 'Blind second coding' );
+		$agree = $cat === $e['category'] && $att === $e['attribution'] && (string) $num === (string) $e['au_jobs_min'];
+		self::back( 'quality', $agree ? 'Saved. Your coding matches the first coder.' : 'Saved. Your coding differs from the first coder: discuss the event and, if the published version is wrong, correct it on the review screen (the codebook may need a clearer rule).' );
+	}
+
 	/* -------------------------- Settings tab -------------------------- */
 
 	private static function tab_settings() {
@@ -376,6 +479,12 @@ class AIWW_Admin {
 		$text( 'accent_color', 'Accent colour', '', 'small-text' );
 		$text( 'tracking_start', 'Tracking start date', 'YYYY-MM-DD. Shown as "since" on the counter.', 'regular-text', 'date' );
 		$text( 'cache_minutes', 'Cache (minutes)', '', 'small-text', 'number' );
+		echo '</table><h2>Research method</h2><table class="form-table">';
+		$area( 'source_panel', 'Fixed source panel', 'Domains, one per line (e.g. <code>abc.net.au</code>, <code>asx.com.au</code>). Counts from these sources alone are shown so periods can be compared fairly. Change the panel rarely, and bump the version below when you do.' );
+		$text( 'panel_version', 'Panel version', 'e.g. <code>P1 (from 2027-01-01)</code>. Shown publicly with the panel figure.' );
+		$area( 'org_aliases', 'Organisation aliases', 'One organisation per line: <code>Commonwealth Bank | CBA | CommBank</code>. Used to spot duplicate events.' );
+		$text( 'second_coding_rate', 'Second coding rate (%)', 'Share of verified events drawn at random for blind second coding. 10 to 20% is usual.', 'small-text', 'number' );
+		$text( 'second_coding_threshold', 'Always second-code at', 'Events with at least this many Australian jobs are always second-coded. 0 turns this off.', 'small-text', 'number' );
 		echo '</table><h2>GitHub (Claude feed and updates)</h2><table class="form-table">';
 		$text( 'github_repo', 'Repository', 'owner/name' );
 		$text( 'github_branch', 'Branch', '', 'small-text' );
@@ -428,7 +537,7 @@ class AIWW_Admin {
 				continue;
 			} elseif ( is_int( $d ) || is_float( $d ) ) {
 				$out[ $k ] = max( 0, 0 + ( is_numeric( $in[ $k ] ) ? $in[ $k ] : $d ) );
-			} elseif ( in_array( $k, array( 'rss_sources', 'abs_series' ), true ) ) {
+			} elseif ( in_array( $k, array( 'rss_sources', 'abs_series', 'source_panel', 'org_aliases' ), true ) ) {
 				$out[ $k ] = sanitize_textarea_field( $in[ $k ] );
 			} else {
 				$out[ $k ] = sanitize_text_field( $in[ $k ] );
@@ -453,12 +562,13 @@ class AIWW_Admin {
 	private static function tab_help() {
 		echo '<table class="widefat striped" style="max-width:900px"><tbody>'
 			. '<tr><td><code>[ai_workwatch_dashboard]</code></td><td>Everything below on one page.</td></tr>'
-			. '<tr><td><code>[ai_workwatch_counter]</code></td><td>Verified national counter.</td></tr>'
+			. '<tr><td><code>[ai_workwatch_counter]</code></td><td>Documented AI-attributed job cuts, with official figures for scale.</td></tr>'
 			. '<tr><td><code>[ai_workwatch_events limit="10" category="" scope="QLD"]</code></td><td>Latest verified events.</td></tr>'
 			. '<tr><td><code>[ai_workwatch_occupations]</code></td><td>Searchable occupation and AI exposure table.</td></tr>'
 			. '<tr><td><code>[ai_workwatch_briefing count="1"]</code></td><td>Latest daily briefing.</td></tr>'
 			. '<tr><td><code>[ai_workwatch_stats label="…"]</code></td><td>Chart of one ABS series (label as in Settings).</td></tr>'
-			. '<tr><td><code>[ai_workwatch_methodology]</code></td><td>Methodology and limitations.</td></tr>'
+			. '<tr><td><code>[ai_workwatch_research limit="20" type=""]</code></td><td>What the research says: published studies with method and limits. <code>type</code>: causal, descriptive, exposure, adoption, attribution.</td></tr>'
+			. '<tr><td><code>[ai_workwatch_methodology open="1"]</code></td><td>Methodology, quality and limitations (ABS Data Quality Framework), with live reliability figures.</td></tr>'
 			. '</tbody></table>';
 	}
 }

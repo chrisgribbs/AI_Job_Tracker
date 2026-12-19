@@ -1,7 +1,8 @@
 <?php
 /**
  * Claude-driven data feed. Claude curates JSON files in the GitHub repo
- * (data/events.json, data/occupations.json, data/briefings.json) and this
+ * (data/events.json, data/occupations.json, data/briefings.json,
+ * data/research.json, data/context.json) and this
  * class pulls them into WordPress. Feed events enter the review queue unless
  * the owner has chosen to trust the feed's own review status.
  */
@@ -47,7 +48,7 @@ class AIWW_Feed {
 
 	/** Pull all feed files. Returns a summary array. */
 	public static function sync() {
-		$report = array( 'created' => 0, 'updated' => 0, 'unchanged' => 0, 'occupations' => 0, 'briefings' => 0, 'errors' => array() );
+		$report = array( 'created' => 0, 'updated' => 0, 'unchanged' => 0, 'occupations' => 0, 'briefings' => 0, 'studies' => 0, 'context' => 0, 'errors' => array() );
 
 		$events = self::fetch_json( 'data/events.json' );
 		if ( is_wp_error( $events ) ) {
@@ -91,6 +92,24 @@ class AIWW_Feed {
 			$report['briefings'] = count( $list );
 		}
 
+		$research = self::fetch_json( 'data/research.json' );
+		if ( is_wp_error( $research ) ) {
+			$report['errors'][] = $research->get_error_message();
+		} elseif ( is_array( $research ) ) {
+			$clean = self::clean_research( $research );
+			update_option( 'aiww_research', $clean, false );
+			$report['studies'] = count( $clean['studies'] );
+		}
+
+		$context = self::fetch_json( 'data/context.json' );
+		if ( is_wp_error( $context ) ) {
+			$report['errors'][] = $context->get_error_message();
+		} elseif ( is_array( $context ) ) {
+			$clean = self::clean_context( $context );
+			update_option( 'aiww_context', $clean, false );
+			$report['context'] = count( $clean );
+		}
+
 		update_option( 'aiww_feed_last', array(
 			'time'   => current_time( 'mysql' ),
 			'ok'     => empty( $report['errors'] ),
@@ -106,18 +125,28 @@ class AIWW_Feed {
 		$status  = ( $trust && in_array( $e['review_status'] ?? '', array( 'verified', 'rejected' ), true ) ) ? $e['review_status'] : 'pending';
 		$current = AIWW_Events::get_by_key( $key );
 
+		$clean   = AIWW_Events::sanitize( $e );
+		$hash    = AIWW_Events::hash( $clean );
+
 		if ( ! $current ) {
-			AIWW_Events::create( $e, 'feed', $key, $status );
+			AIWW_Events::create( $e, 'feed', $key, $status, array( 'feed_hash' => $hash ) );
 			return 'created';
 		}
-		$clean = AIWW_Events::sanitize( $e );
-		if ( AIWW_Events::hash( $clean ) === $current['content_hash'] ) {
+		// Compare with what the feed last said, not with the current row, so
+		// an editor's correction here is not undone by the next sync.
+		$seen = $current['feed_hash'] ? $current['feed_hash'] : $current['content_hash'];
+		if ( $hash === $seen ) {
 			return 'unchanged';
 		}
 		// Content changed upstream: keep the old version, and send it back
-		// for review unless the feed is trusted.
-		$changes                  = $clean;
-		$changes['review_status'] = $trust ? $status : 'pending';
+		// for review unless the feed is trusted. Editorial follow-up fields
+		// recorded here are kept.
+		$changes                     = array_diff_key( $clean, array_flip( array( 'followup_due', 'followup_outcome' ) ) );
+		$changes['review_status']    = $trust ? $status : 'pending';
+		$changes['feed_hash']        = $hash;
+		if ( ! empty( $e['followup_outcome'] ) ) {
+			$changes['followup_outcome'] = $clean['followup_outcome'];
+		}
 		AIWW_Events::update( (int) $current['id'], $changes, 'Updated from Claude feed', 'feed' );
 		return 'updated';
 	}
@@ -149,6 +178,61 @@ class AIWW_Feed {
 				'automation_exposure'   => sanitize_text_field( $o['automation_exposure'] ?? '' ),
 				'augmentation_exposure' => sanitize_text_field( $o['augmentation_exposure'] ?? '' ),
 				'notes'                 => sanitize_text_field( $o['notes'] ?? '' ),
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Published studies for the "What the research says" panel. Each entry
+	 * must carry a source link; findings are shown as written.
+	 */
+	private static function clean_research( array $data ) {
+		$types = array( 'causal', 'descriptive', 'exposure', 'adoption', 'attribution' );
+		$out   = array(
+			'updated' => sanitize_text_field( $data['updated'] ?? '' ),
+			'intro'   => sanitize_textarea_field( $data['intro'] ?? '' ),
+			'studies' => array(),
+		);
+		foreach ( array_slice( (array) ( $data['studies'] ?? array() ), 0, 60 ) as $r ) {
+			$url = esc_url_raw( $r['url'] ?? '' );
+			if ( empty( $r['title'] ) || '' === $url ) {
+				continue;
+			}
+			$out['studies'][] = array(
+				'title'       => sanitize_text_field( $r['title'] ),
+				'authors'     => sanitize_text_field( $r['authors'] ?? '' ),
+				'published'   => sanitize_text_field( $r['published'] ?? '' ),
+				'country'     => sanitize_text_field( $r['country'] ?? '' ),
+				'type'        => in_array( $r['type'] ?? '', $types, true ) ? $r['type'] : 'descriptive',
+				'data'        => sanitize_text_field( $r['data'] ?? '' ),
+				'method'      => sanitize_text_field( $r['method'] ?? '' ),
+				'finding'     => sanitize_textarea_field( $r['finding'] ?? '' ),
+				'limitations' => sanitize_textarea_field( $r['limitations'] ?? '' ),
+				'url'         => $url,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Official reference figures used as denominators next to the counter,
+	 * keyed by id (for example "employed"). Each needs a value and a source.
+	 */
+	private static function clean_context( array $data ) {
+		$out = array();
+		foreach ( (array) ( $data['figures'] ?? array() ) as $f ) {
+			$id = sanitize_key( $f['id'] ?? '' );
+			if ( '' === $id || ! isset( $f['value'] ) || ! is_numeric( $f['value'] ) || empty( $f['source_url'] ) ) {
+				continue;
+			}
+			$out[ $id ] = array(
+				'label'      => sanitize_text_field( $f['label'] ?? $id ),
+				'value'      => (float) $f['value'],
+				'period'     => sanitize_text_field( $f['period'] ?? '' ),
+				'source'     => sanitize_text_field( $f['source'] ?? '' ),
+				'source_url' => esc_url_raw( $f['source_url'] ),
+				'note'       => sanitize_text_field( $f['note'] ?? '' ),
 			);
 		}
 		return $out;

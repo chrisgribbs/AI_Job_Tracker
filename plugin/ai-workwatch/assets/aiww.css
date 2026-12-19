@@ -36,3 +36,15 @@
 .aiww-na{color:var(--aiww-muted);font-style:italic}
 .aiww-method{background:var(--aiww-card);border-radius:10px;padding:12px 16px}
 .aiww-method summary{cursor:pointer;font-weight:600}
+.aiww-sub{margin:-.2em 0 .9em}
+.aiww-scale{background:var(--aiww-card);border:1px solid var(--aiww-line);border-radius:10px;padding:10px 14px;font-size:.88rem;margin:.6em 0}
+.aiww-ver{white-space:nowrap}
+.aiww-research{margin:28px 0}
+.aiww-studies{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.aiww-study{background:var(--aiww-card);border:1px solid var(--aiww-line);border-radius:12px;padding:14px 16px}
+.aiww-study h4{font-size:1rem;margin:.3em 0}
+.aiww-study p{margin:.4em 0;font-size:.9rem}
+.type-causal .aiww-tag{border-color:var(--aiww-accent);color:var(--aiww-accent)}
+.aiww-method h4{margin:1em 0 .3em;font-size:.95rem}
+.aiww-method ul{margin:.2em 0 .6em 1.1em;padding:0}
+.aiww-method li{margin:.25em 0;font-size:.9rem}

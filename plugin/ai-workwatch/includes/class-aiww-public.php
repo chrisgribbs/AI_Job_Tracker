@@ -15,7 +15,8 @@ class AIWW_Public {
 			wp_register_style( 'aiww', AIWW_URL . 'assets/aiww.css', array(), AIWW_VERSION );
 		} );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
-		foreach ( array( 'dashboard', 'counter', 'events', 'occupations', 'briefing', 'stats', 'methodology' ) as $s ) {
+		add_action( 'rest_api_init', array( __CLASS__, 'snapshot_route' ) );
+		foreach ( array( 'dashboard', 'counter', 'events', 'occupations', 'briefing', 'stats', 'methodology', 'research' ) as $s ) {
 			add_shortcode( 'ai_workwatch_' . $s, array( __CLASS__, $s ) );
 		}
 	}
@@ -50,6 +51,17 @@ class AIWW_Public {
 		) );
 	}
 
+	/** Public counter history: every daily snapshot, for reproducibility. */
+	public static function snapshot_route() {
+		register_rest_route( 'aiww/v1', '/counter-history', array(
+			'methods'             => 'GET',
+			'permission_callback' => '__return_true',
+			'callback'            => static function () {
+				return array( 'method_version' => AIWW_METHOD_VERSION, 'snapshots' => AIWW_Events::snapshots() );
+			},
+		) );
+	}
+
 	private static function open( $class = '' ) {
 		wp_enqueue_style( 'aiww' );
 		$accent = sanitize_hex_color( (string) AIWW_Settings::get( 'accent_color' ) );
@@ -80,8 +92,9 @@ class AIWW_Public {
 	public static function dashboard( $atts = array() ) {
 		$h  = self::open( 'aiww-dashboard' );
 		$h .= '<header class="aiww-head"><h2>' . esc_html( AIWW_Settings::get( 'brand_name' ) ) . '</h2>'
-			. '<p>' . esc_html__( 'Documented, verified AI-related employment events in Australia, alongside official labour statistics.', 'ai-workwatch' ) . '</p></header>';
+			. '<p>' . esc_html__( 'Documented Australian job changes that employers have linked to AI, set beside official labour statistics and the published research.', 'ai-workwatch' ) . '</p></header>';
 		$h .= self::counter( array( 'wrap' => 0 ) );
+		$h .= self::research( array( 'wrap' => 0, 'limit' => 6 ) );
 		$h .= '<div class="aiww-grid"><section><h3>' . esc_html__( 'Latest verified events', 'ai-workwatch' ) . '</h3>' . self::events( array( 'wrap' => 0, 'limit' => 8 ) ) . '</section>';
 		$h .= '<section><h3>' . esc_html__( 'Daily briefing', 'ai-workwatch' ) . '</h3>' . self::briefing( array( 'wrap' => 0 ) ) . '</section></div>';
 		foreach ( AIWW_ABS::series() as $s ) {
@@ -97,28 +110,80 @@ class AIWW_Public {
 		$s  = AIWW_Events::stats();
 		$h  = $a['wrap'] ? self::open() : '';
 		$h .= self::freshness();
-		$h .= '<div class="aiww-counter" role="group" aria-label="' . esc_attr__( 'Verified AI-related job reductions', 'ai-workwatch' ) . '">';
+		$h .= '<h3>' . esc_html__( 'Documented AI-attributed job cuts', 'ai-workwatch' ) . '</h3>';
+		$h .= '<p class="aiww-note aiww-sub">' . esc_html__( 'Australian job cuts that the employer itself has linked to AI, in verified reports. A record of documented cases, not an estimate of all jobs affected by AI.', 'ai-workwatch' ) . '</p>';
+		$h .= '<div class="aiww-counter" role="group" aria-label="' . esc_attr__( 'Documented AI-attributed job cuts', 'ai-workwatch' ) . '">';
 		$cells = array(
-			array( $s['reductions_today'], __( 'Recorded today', 'ai-workwatch' ), 'neg' ),
+			array( $s['reductions_today'], __( 'Took effect today', 'ai-workwatch' ), 'neg' ),
 			array( $s['reductions_month'], __( 'This month', 'ai-workwatch' ), 'neg' ),
 			array( $s['reductions_year'], __( 'This year', 'ai-workwatch' ), 'neg' ),
 			array( $s['reductions_total'], __( 'Since tracking began', 'ai-workwatch' ), 'neg big' ),
-			array( $s['planned_total'], __( 'Announced future reductions', 'ai-workwatch' ), 'warn' ),
+			array( $s['planned_total'], __( 'Announced, not yet carried out', 'ai-workwatch' ), 'warn' ),
 			array( $s['created_total'], __( 'AI-related jobs created', 'ai-workwatch' ), 'pos' ),
 		);
 		foreach ( $cells as $c ) {
 			$h .= '<div class="aiww-cell ' . esc_attr( $c[2] ) . '"><span class="aiww-num">' . esc_html( self::n( $c[0] ) ) . '</span><span class="aiww-lbl">' . esc_html( $c[1] ) . '</span></div>';
 		}
 		$h .= '</div>';
+		$h .= self::scale( $s );
+
 		$notes = array();
+		$notes[] = sprintf( __( 'Counts Australian jobs in verified events since %s where the employer said AI was the reason or one of the reasons. Dated by when the change took effect (or was announced), not when it was reported. Where a range was reported, the lower figure is used.', 'ai-workwatch' ), self::d( $s['since'] ) );
 		if ( 0 === (int) $s['reductions_today'] ) {
-			$notes[] = __( 'No AI-related job reductions were verified for today. This does not mean no jobs were affected in Australia.', 'ai-workwatch' );
+			$notes[] = __( 'No AI-attributed cuts were documented as taking effect today. This does not mean no jobs were affected in Australia.', 'ai-workwatch' );
+		}
+		if ( $s['reductions_events'] && $s['reductions_other'] ) {
+			$notes[] = sprintf( __( 'In %1$s of the %2$s counted events, the employer also gave other reasons, such as cost cutting or weaker demand.', 'ai-workwatch' ), self::n( $s['reductions_other'] ), self::n( $s['reductions_events'] ) );
+		}
+		if ( $s['inferred_events'] ) {
+			$notes[] = sprintf( _n( '%1$s further event (%2$s jobs) was linked to AI only by journalists or analysts and is not counted.', '%1$s further events (%2$s jobs) were linked to AI only by journalists or analysts and are not counted.', $s['inferred_events'], 'ai-workwatch' ), self::n( $s['inferred_events'] ), self::n( $s['inferred_total'] ) );
 		}
 		if ( $s['events_unknown_num'] ) {
-			$notes[] = sprintf( _n( '%s further verified event reported reductions without a number and is not counted.', '%s further verified events reported reductions without a number and are not counted.', $s['events_unknown_num'], 'ai-workwatch' ), self::n( $s['events_unknown_num'] ) );
+			$notes[] = sprintf( _n( '%s further event reported cuts without a number and is not counted.', '%s further events reported cuts without a number and are not counted.', $s['events_unknown_num'], 'ai-workwatch' ), self::n( $s['events_unknown_num'] ) );
 		}
-		$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'These figures count Australian jobs in verified, documented events captured by this tracker since %s, dated by when the change took effect (or was announced). They are not the total number of Australian jobs affected by AI.', 'ai-workwatch' ), self::d( $s['since'] ) ) ) . ' ' . esc_html( implode( ' ', $notes ) ) . '</p>';
+		if ( $s['planned_reversed'] ) {
+			$notes[] = sprintf( _n( '%s announced cut was later reversed and has been removed from the planned total.', '%s announced cuts were later reversed and have been removed from the planned total.', $s['planned_reversed'], 'ai-workwatch' ), self::n( $s['planned_reversed'] ) );
+		}
+		if ( null !== $s['panel_total'] ) {
+			$notes[] = sprintf( __( 'From the fixed source panel%1$s alone: %2$s jobs. Coverage of the news changes over time, so compare periods only on the panel figure.', 'ai-workwatch' ), $s['panel_version'] ? ' (' . $s['panel_version'] . ')' : '', self::n( $s['panel_total'] ) );
+		}
+		$h .= '<p class="aiww-note">' . esc_html( implode( ' ', $notes ) ) . ' <span class="aiww-ver">' . esc_html( sprintf( __( 'Method version %s.', 'ai-workwatch' ), AIWW_METHOD_VERSION ) ) . '</span></p>';
 		return $h . ( $a['wrap'] ? '</div>' : '' );
+	}
+
+	/**
+	 * Puts the counter beside official figures (employment, retrenchments),
+	 * so readers can judge the scale. Figures come from data/context.json.
+	 */
+	private static function scale( array $s ) {
+		$ctx = (array) get_option( 'aiww_context', array() );
+		$out = array();
+		$pct = static function ( $part, $whole ) {
+			if ( $whole <= 0 ) {
+				return '';
+			}
+			$p = 100 * $part / $whole;
+			return $p > 0 && $p < 0.01 ? '<0.01%' : number_format_i18n( $p, 2 ) . '%';
+		};
+		if ( ! empty( $ctx['employed'] ) ) {
+			$e     = $ctx['employed'];
+			$out[] = sprintf(
+				/* translators: 1 number employed, 2 period, 3 source link, 4 share */
+				__( '%1$s people were employed in Australia (%2$s, %3$s). The documented cuts since tracking began equal %4$s of that.', 'ai-workwatch' ),
+				esc_html( self::n( $e['value'] ) ), esc_html( $e['period'] ),
+				'<a href="' . esc_url( $e['source_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $e['source'] ) . '</a>',
+				esc_html( $pct( $s['reductions_total'], $e['value'] ) )
+			);
+		}
+		if ( ! empty( $ctx['retrenched_year'] ) ) {
+			$r     = $ctx['retrenched_year'];
+			$out[] = sprintf(
+				__( 'For comparison, %1$s people were retrenched from a job in Australia for any reason over %2$s (%3$s).', 'ai-workwatch' ),
+				esc_html( self::n( $r['value'] ) ), esc_html( $r['period'] ),
+				'<a href="' . esc_url( $r['source_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $r['source'] ) . '</a>'
+			);
+		}
+		return $out ? '<p class="aiww-scale">' . implode( ' ', $out ) . '</p>' : '';
 	}
 
 	public static function events( $atts = array() ) {
@@ -143,7 +208,9 @@ class AIWW_Public {
 				. ( $e['scope'] ? ' · ' . esc_html( $e['scope'] ) : '' ) . '</div>'
 				. '<strong>' . esc_html( $e['organisation'] ) . '</strong> ' . esc_html( $e['title'] )
 				. '<div class="aiww-facts">' . esc_html( $num ) . ' · ' . esc_html( 'occurred' === $e['change_status'] ? __( 'Occurred', 'ai-workwatch' ) : __( 'Planned', 'ai-workwatch' ) )
-				. ' · ' . esc_html( sprintf( __( 'AI role: %s', 'ai-workwatch' ), $e['ai_role'] ) ) . '</div>'
+				. ' · ' . esc_html( AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'] ) . '</div>'
+				. ( $e['other_reasons'] ? '<div class="aiww-facts">' . esc_html( sprintf( __( 'Other reasons given: %s', 'ai-workwatch' ), $e['other_reasons'] ) ) . '</div>' : '' )
+				. ( 'planned' === $e['change_status'] && $e['followup_outcome'] ? '<div class="aiww-facts">' . esc_html( sprintf( __( 'Follow-up: %s', 'ai-workwatch' ), AIWW_Events::FOLLOWUP[ $e['followup_outcome'] ] ?? '' ) ) . '</div>' : '' )
 				. ( $e['source_url'] ? '<a class="aiww-src" href="' . esc_url( $e['source_url'] ) . '" rel="nofollow noopener" target="_blank">' . esc_html( $e['source_name'] ? $e['source_name'] : __( 'Source', 'ai-workwatch' ) ) . '</a>' : '' )
 				. '</li>';
 		}
@@ -218,18 +285,119 @@ class AIWW_Public {
 		return $h . '</section>' . ( $a['wrap'] ? '</div>' : '' );
 	}
 
+	/** "What the research says": published studies from data/research.json. */
+	public static function research( $atts = array() ) {
+		$a     = shortcode_atts( array( 'wrap' => 1, 'limit' => 20, 'type' => '' ), $atts );
+		$data  = get_option( 'aiww_research' );
+		$h     = $a['wrap'] ? self::open() : '';
+		$types = array(
+			'causal'      => __( 'Comparison-group study', 'ai-workwatch' ),
+			'descriptive' => __( 'Monitoring report', 'ai-workwatch' ),
+			'exposure'    => __( 'Exposure measure', 'ai-workwatch' ),
+			'adoption'    => __( 'AI use data', 'ai-workwatch' ),
+			'attribution' => __( 'Layoff announcements', 'ai-workwatch' ),
+		);
+		$h .= '<section class="aiww-research"><h3>' . esc_html__( 'What the research says', 'ai-workwatch' ) . '</h3>';
+		if ( empty( $data['studies'] ) ) {
+			return $h . '<p class="aiww-empty">' . esc_html__( 'The research summary has not been loaded yet.', 'ai-workwatch' ) . '</p></section>' . ( $a['wrap'] ? '</div>' : '' );
+		}
+		if ( $data['intro'] ) {
+			$h .= '<p>' . esc_html( $data['intro'] ) . '</p>';
+		}
+		$list = $data['studies'];
+		if ( $a['type'] && isset( $types[ $a['type'] ] ) ) {
+			$list = array_values( array_filter( $list, static function ( $r ) use ( $a ) {
+				return $r['type'] === $a['type'];
+			} ) );
+		}
+		$h .= '<div class="aiww-studies">';
+		foreach ( array_slice( $list, 0, max( 1, (int) $a['limit'] ) ) as $r ) {
+			$h .= '<article class="aiww-study type-' . esc_attr( $r['type'] ) . '">'
+				. '<div class="aiww-meta"><span class="aiww-tag">' . esc_html( $types[ $r['type'] ] ?? $r['type'] ) . '</span> ' . esc_html( trim( $r['country'] . ' · ' . $r['published'], ' ·' ) ) . '</div>'
+				. '<h4><a href="' . esc_url( $r['url'] ) . '" target="_blank" rel="noopener">' . esc_html( $r['title'] ) . '</a></h4>'
+				. ( $r['authors'] ? '<p class="aiww-facts">' . esc_html( $r['authors'] ) . '</p>' : '' )
+				. '<p>' . esc_html( $r['finding'] ) . '</p>'
+				. ( $r['method'] || $r['data'] ? '<p class="aiww-facts"><strong>' . esc_html__( 'How:', 'ai-workwatch' ) . '</strong> ' . esc_html( trim( $r['data'] . ( $r['data'] && $r['method'] ? '; ' : '' ) . $r['method'] ) ) . '</p>' : '' )
+				. ( $r['limitations'] ? '<p class="aiww-facts"><strong>' . esc_html__( 'Limits:', 'ai-workwatch' ) . '</strong> ' . esc_html( $r['limitations'] ) . '</p>' : '' )
+				. '</article>';
+		}
+		$h .= '</div>';
+		if ( $data['updated'] ) {
+			$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Research summary updated %s. Findings are summarised from each study as published; follow the links for the full papers.', 'ai-workwatch' ), $data['updated'] ) ) . '</p>';
+		}
+		return $h . '</section>' . ( $a['wrap'] ? '</div>' : '' );
+	}
+
+	/**
+	 * Methodology, set out under the seven dimensions of the ABS Data
+	 * Quality Framework, with live reliability figures.
+	 */
 	public static function methodology( $atts = array() ) {
-		$a  = shortcode_atts( array( 'wrap' => 1 ), $atts );
-		$h  = $a['wrap'] ? self::open() : '';
-		$h .= '<details class="aiww-method"><summary>' . esc_html__( 'Methodology and limitations', 'ai-workwatch' ) . '</summary><ul>'
-			. '<li>' . esc_html__( 'Only events reviewed and verified by an editor are shown or counted. AI-assisted discovery never publishes on its own.', 'ai-workwatch' ) . '</li>'
-			. '<li>' . esc_html__( 'Job reductions are counted only when AI is reported as the main or a contributing cause and a number of Australian jobs is stated. Where a range is reported, the lower figure is used.', 'ai-workwatch' ) . '</li>'
-			. '<li>' . esc_html__( 'Reductions that have happened and reductions only announced for the future are counted separately.', 'ai-workwatch' ) . '</li>'
-			. '<li>' . esc_html__( 'Events are dated by when the change took effect, or else when it was announced, not when we found the report.', 'ai-workwatch' ) . '</li>'
-			. '<li>' . esc_html__( 'Each real-world event is recorded once, however many outlets report it. Revisions are kept and never overwrite history.', 'ai-workwatch' ) . '</li>'
-			. '<li>' . esc_html__( 'Unknown numbers stay unknown. They are never estimated.', 'ai-workwatch' ) . '</li>'
-			. '<li>' . esc_html__( 'Online job advertisement data (such as the Internet Vacancy Index) measures recruitment demand, not job losses.', 'ai-workwatch' ) . '</li>'
-			. '</ul></details>';
+		$a    = shortcode_atts( array( 'wrap' => 1, 'open' => 0 ), $atts );
+		$h    = $a['wrap'] ? self::open() : '';
+		$repo = 'https://github.com/' . AIWW_Settings::get( 'github_repo' ) . '/blob/main/docs/';
+		$li   = static function ( $t ) {
+			return '<li>' . esc_html( $t ) . '</li>';
+		};
+		$sec  = static function ( $title, array $items ) use ( $li ) {
+			return '<h4>' . esc_html( $title ) . '</h4><ul>' . implode( '', array_map( $li, $items ) ) . '</ul>';
+		};
+		$h .= '<details class="aiww-method"' . ( $a['open'] ? ' open' : '' ) . '><summary>' . esc_html__( 'Methodology, quality and limitations', 'ai-workwatch' ) . '</summary>';
+		$h .= '<p>' . esc_html( sprintf( __( 'Method version %s. This page follows the seven dimensions of the Australian Bureau of Statistics Data Quality Framework.', 'ai-workwatch' ), AIWW_METHOD_VERSION ) ) . '</p>';
+
+		$h .= $sec( __( '1. What is measured (relevance)', 'ai-workwatch' ), array(
+			__( 'The counter records Australian job cuts that the employer itself has linked to AI, as documented in verified public reports. It measures what employers say, not what caused the cuts: companies can blame AI for cuts made for other reasons, and researchers call this "AI washing".', 'ai-workwatch' ),
+			__( 'It is not an estimate of all jobs lost to AI. Research that measures AI\'s effect on employment compares occupations more and less exposed to AI over time; see "What the research says".', 'ai-workwatch' ),
+			__( 'Exposure scores show how much of an occupation\'s tasks AI could change. They are not the probability that workers will lose their jobs.', 'ai-workwatch' ),
+			__( 'Online job advertisement data (such as the Internet Vacancy Index) measures recruitment demand, not job losses.', 'ai-workwatch' ),
+		) );
+		$h .= $sec( __( '2. Counting rules (accuracy)', 'ai-workwatch' ), array(
+			__( 'An event is counted only if an editor has verified it against the source, the employer states that AI is the reason or one of the reasons, and a number of Australian jobs is reported. Links made only by journalists or analysts are shown separately and never added in.', 'ai-workwatch' ),
+			__( 'Where a range is reported, the lower figure is used. Global figures are never shared out to Australia.', 'ai-workwatch' ),
+			__( 'Cuts that have happened and cuts only announced are counted separately. Announced cuts are checked again after six months, and reversed cuts are removed from the planned total.', 'ai-workwatch' ),
+			__( 'Unknown numbers stay unknown. They are never estimated, by people or by AI.', 'ai-workwatch' ),
+			__( 'Each real-world event is recorded once, however many outlets report it. Revisions are kept and never overwrite history.', 'ai-workwatch' ),
+		) );
+		$h .= self::reliability_section();
+		$h .= $sec( __( '4. Coverage and bias', 'ai-workwatch' ), array(
+			__( 'Events found through the news are a biased sample: large and listed companies are reported far more than small businesses, the public sector or contractors. The counter is therefore a lower bound of documented cases.', 'ai-workwatch' ),
+			__( 'If more sources are monitored, the count rises without any change in the world. Comparisons between periods are only meaningful on the fixed source panel figure, when one is shown.', 'ai-workwatch' ),
+		) );
+		$h .= $sec( __( '5. Timeliness', 'ai-workwatch' ), array(
+			__( 'News sources are checked several times a day. Official statistics follow their own release schedules and are never treated as daily data.', 'ai-workwatch' ),
+			__( 'Events are dated by when the change took effect, or else when it was announced, not when we found the report. A newly found report of an old event does not appear as a cut today.', 'ai-workwatch' ),
+		) );
+		$h .= $sec( __( '6. Coherence with official statistics', 'ai-workwatch' ), array(
+			__( 'Occupation data follow the ABS classifications. From September 2026 the ABS Labour Force survey codes occupations to OSCA, while the AI exposure scores and job advertisement series use ANZSCO. Mappings between them use official ABS correspondences, and occupations that split or merge between the two are flagged.', 'ai-workwatch' ),
+			__( 'The 2026 modernisation of the Labour Force survey may cause small breaks in occupation series. Monthly occupation data are not seasonally adjusted, so compare the same month across years.', 'ai-workwatch' ),
+		) );
+		$h .= '<h4>' . esc_html__( '7. Interpretability and access', 'ai-workwatch' ) . '</h4><ul>'
+			. '<li>' . esc_html__( 'Every event links to its source. The full coding rules are published in the codebook, and every daily counter value is kept so any figure shown here can be reproduced.', 'ai-workwatch' )
+			. ' <a href="' . esc_url( $repo . 'CODEBOOK.md' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Codebook', 'ai-workwatch' ) . '</a> · '
+			. '<a href="' . esc_url( $repo . 'METHODOLOGY.md' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Full methodology and change log', 'ai-workwatch' ) . '</a> · '
+			. '<a href="' . esc_url( rest_url( 'aiww/v1/counter-history' ) ) . '">' . esc_html__( 'Counter history (JSON)', 'ai-workwatch' ) . '</a></li>'
+			. '<li>' . esc_html__( 'AI helps find and draft events, but never publishes on its own and never supplies a number that is not in the source text. Calculations are done in the database, not by AI.', 'ai-workwatch' ) . '</li>'
+			. '</ul>';
+		$h .= '</details>';
 		return $h . ( $a['wrap'] ? '</div>' : '' );
+	}
+
+	/** Live inter-coder reliability, reported honestly when there is too little data. */
+	private static function reliability_section() {
+		$r   = AIWW_Reliability::public_summary();
+		$fmt = static function ( $x ) {
+			if ( null === $x['alpha'] ) {
+				return sprintf( __( 'not enough data yet (%d compared)', 'ai-workwatch' ), (int) $x['agree']['n'] );
+			}
+			return sprintf( __( 'alpha %1$s, %2$s (%3$d compared, %4$s%% agree)', 'ai-workwatch' ), number_format_i18n( $x['alpha'], 2 ), AIWW_Reliability::verdict( $x['alpha'] ), (int) $x['agree']['n'], number_format_i18n( 100 * ( $x['agree']['ci'][0] ?? 0 ), 0 ) );
+		};
+		$h  = '<h4>' . esc_html__( '3. Coding reliability', 'ai-workwatch' ) . '</h4><ul>';
+		$h .= '<li>' . esc_html__( 'A random share of verified events, and every large event, is coded again by a second person who cannot see the first coding. Agreement is measured with Krippendorff\'s alpha: 0.80 or above is the usual standard for reliable conclusions, and 0.67 for tentative ones.', 'ai-workwatch' ) . '</li>';
+		$h .= '<li>' . esc_html( sprintf( __( 'Second-coder agreement on category: %1$s. On who linked the change to AI: %2$s. On the number of jobs: %3$s.', 'ai-workwatch' ), $fmt( $r['second']['category'] ), $fmt( $r['second']['attribution'] ), $fmt( $r['second']['number'] ) ) ) . '</li>';
+		$rel = $r['ai']['relevance'];
+		if ( $rel['n'] ) {
+			$h .= '<li>' . esc_html( sprintf( __( 'Of %1$d AI-drafted events reviewed, editors accepted %2$s%% (95%% interval %3$s%% to %4$s%%). AI draft against final category: %5$s.', 'ai-workwatch' ), $rel['n'], number_format_i18n( 100 * $rel['ci'][0], 0 ), number_format_i18n( 100 * $rel['ci'][1], 0 ), number_format_i18n( 100 * $rel['ci'][2], 0 ), $fmt( $r['ai']['category'] ) ) ) . '</li>';
+		}
+		return $h . '</ul>';
 	}
 }

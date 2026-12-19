@@ -1,6 +1,8 @@
 # AI WorkWatch Australia
 
-A lightweight WordPress plugin that tracks **documented, verified** AI-related employment events in Australia, next to official labour statistics.
+A lightweight WordPress plugin that tracks **documented, verified** Australian job changes that employers link to AI, next to official labour statistics and the published research.
+
+Method: [docs/METHODOLOGY.md](docs/METHODOLOGY.md) · Coding rules: [docs/CODEBOOK.md](docs/CODEBOOK.md)
 
 No Laravel, no separate server. Everything runs inside WordPress:
 
@@ -8,11 +10,13 @@ No Laravel, no separate server. Everything runs inside WordPress:
 |---|---|
 | **Claude data feed** | Claude curates `data/*.json` in this repo. The plugin pulls them on schedule or on demand (WorkWatch → Data sources → Sync). |
 | **Review queue** | Every new or changed event lands as *pending*. Only events you approve appear publicly or count. |
-| **Counters** | Verified reductions today / month / year / all time, planned reductions and jobs created, all calculated in SQL. |
+| **Counter** | Documented AI-attributed job cuts (employer's own attribution only) today / month / year / all time, planned cuts (followed up after six months) and jobs created, all calculated in SQL. Shown beside ABS employment and retrenchment figures, with a daily snapshot history. |
+| **Research panel** | "What the research says": curated studies with method and limits, from `data/research.json`. |
+| **Quality checks** | Blind second coding, Krippendorff's alpha, AI-draft accuracy, and planned cuts due for follow-up (WorkWatch → Quality checks). |
 | **ABS statistics** | Pulls series you choose from the ABS Data API (no key). Dataflow search is built in. |
 | **AI engine (optional)** | "Sign in with OpenRouter" (OAuth PKCE, no key to paste). Discovers articles via RSS/GDELT, keyword-filters, de-duplicates, and asks a cheap model for a structured extraction that goes to the review queue. Hard daily and monthly budgets. |
 | **Updates** | Bump the version and push to `main`; the GitHub Action publishes release `vX.Y.Z` with `ai-workwatch.zip`. The plugin turns on WordPress auto-updates for itself (Settings → Auto-update plugin), so new releases install on their own. |
-| **Health check** | `/wp-json/aiww/v1/status` shows plugin version, last feed sync, errors and event counts. No secrets. |
+| **Health check** | `/wp-json/aiww/v1/status` shows plugin version, last feed sync, errors and event counts. No secrets. `/wp-json/aiww/v1/counter-history` returns every daily counter snapshot. |
 
 ## Install
 
@@ -27,17 +31,19 @@ No Laravel, no separate server. Everything runs inside WordPress:
 | Shortcode | Shows |
 |---|---|
 | `[ai_workwatch_dashboard]` | Everything on one page |
-| `[ai_workwatch_counter]` | National verified counter |
+| `[ai_workwatch_counter]` | Documented AI-attributed job cuts, with official figures for scale |
+| `[ai_workwatch_research limit="20" type=""]` | What the research says |
 | `[ai_workwatch_events limit="10" category="" scope="QLD"]` | Latest verified events |
 | `[ai_workwatch_occupations]` | Searchable occupation and AI exposure table |
 | `[ai_workwatch_briefing count="1"]` | Latest daily briefing |
 | `[ai_workwatch_stats label="…"]` | Chart of one ABS series |
-| `[ai_workwatch_methodology]` | Methodology and limitations |
+| `[ai_workwatch_methodology open="1"]` | Methodology, quality and limitations (ABS Data Quality Framework), with live reliability figures |
 
 ## Data rules the code enforces
 
 - Unknown job numbers stay unknown (`NULL`). The AI's numbers are dropped unless its evidence quote is found word for word in the article.
-- Only *verified* events with AI as the primary or a contributing cause are counted. Ranges count at the lower figure.
+- Only *verified* events where the **employer itself** links the cuts to AI, as the primary or a contributing cause, are counted. Links made only by journalists are shown separately. Ranges count at the lower figure.
+- The AI's numbers are also dropped if they do not appear in its evidence quote, and its employer attribution is dropped unless the employer's words are found in the article.
 - Occurred and planned reductions are separate. Events are dated by effective or announcement date, never by discovery date.
 - Edits never overwrite history: every change stores the previous version with a reason. Feed changes send an event back to review.
 - Repeat imports (feed, ABS, articles) update in place; they never duplicate.

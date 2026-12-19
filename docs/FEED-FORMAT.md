@@ -1,6 +1,6 @@
 # Claude feed format
 
-The plugin reads three files from this repo's `main` branch. A missing file is skipped; it is not an error.
+The plugin reads five files from this repo's `main` branch. Code every event to [CODEBOOK.md](CODEBOOK.md). A missing file is skipped; it is not an error.
 
 ## data/events.json
 
@@ -22,6 +22,8 @@ The plugin reads three files from this repo's `main` branch. A missing file is s
       "global_jobs": null,
       "number_precision": "exact",
       "ai_role": "primary",
+      "attribution": "employer_stated",
+      "other_reasons": ["cost reduction"],
       "change_status": "occurred",
       "scope": "national",
       "industry": "Banking",
@@ -44,12 +46,15 @@ The example above shows the shape only. It is not a real event.
 | `category` | `jobs_eliminated`, `reductions_announced`, `jobs_created`, `recruitment_expansion`, `recruitment_slowdown`, `transformation`, `adoption_unquantified`, `restructuring_mixed`, `unrelated` |
 | `number_precision` | `exact`, `approximate`, `unknown` (with `unknown`, numbers are discarded) |
 | `ai_role` | `primary`, `contributing`, `unconfirmed` (only the first two count) |
+| `attribution` | Who links it to AI: `employer_stated`, `employer_mentioned` (only these two count), `reported_inference` (journalist, union or analyst only; shown separately), `unconfirmed` |
+| `other_reasons` | Every other reason the source states, as a list of short phrases |
+| `followup_outcome` | Optional, for planned cuts: `proceeded`, `reduced`, `reversed`, `no_information` |
 | `change_status` | `occurred`, `planned` |
 | `scope` | `national`, `NSW`, `VIC`, `QLD`, `WA`, `SA`, `TAS`, `ACT`, `NT`, or empty |
 | `source_reliability` | `official`, `primary`, `secondary`, `unverified` |
 | `review_status` | Ignored unless "Trust feed status" is on in Settings |
 
-Rules: one entry per real-world event (not per article); never estimate a missing number; when figures are revised, edit the same `event_key` (WordPress keeps the old version and sends it back to review).
+Rules: one entry per real-world event (not per article); never estimate a missing number; Australian figures only in `au_jobs_*` (a global figure goes in `global_jobs` and is never shared out); `evidence` must be the source's exact words; when figures are revised, edit the same `event_key` (WordPress keeps the old version and sends it back to review). A correction an editor makes in WordPress is kept until the feed itself changes that event.
 
 ## data/occupations.json
 
@@ -90,3 +95,41 @@ Exposure values are shown exactly as published. `employment: null` is displayed 
 ```
 
 Newest first. The plugin keeps the latest 60.
+
+## data/research.json
+
+Studies for the "What the research says" panel. Summarise each finding as the study states it, and include its limits.
+
+```json
+{
+  "updated": "2026-12-19",
+  "intro": "One or two sentences on what the research finds overall.",
+  "studies": [
+    {
+      "title": "…", "authors": "…", "published": "November 2026", "country": "Australia",
+      "type": "descriptive",
+      "data": "…", "method": "…", "finding": "…", "limitations": "…",
+      "url": "https://…"
+    }
+  ]
+}
+```
+
+`type`: `causal` (comparison-group study), `descriptive` (monitoring report), `exposure` (exposure measure), `adoption` (AI use data), `attribution` (layoff announcements). Entries without a `url` are skipped.
+
+## data/context.json
+
+Official figures shown beside the counter for scale. Update after each ABS release.
+
+```json
+{
+  "figures": [
+    { "id": "employed", "label": "…", "value": 14731100, "period": "November 2026",
+      "source": "ABS Labour Force, Australia", "source_url": "https://www.abs.gov.au/…", "note": "" },
+    { "id": "retrenched_year", "label": "…", "value": 257900, "period": "the year to February 2026",
+      "source": "ABS Job Mobility", "source_url": "https://www.abs.gov.au/…", "note": "" }
+  ]
+}
+```
+
+Recognised ids: `employed`, `retrenched_year`. Entries without a numeric `value` and a `source_url` are skipped.
