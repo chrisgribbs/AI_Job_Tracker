@@ -1,0 +1,149 @@
+/* AI WorkWatch admin. Scoped to .aiww-admin so the rest of WordPress is untouched. */
+.aiww-admin {
+	--ink: #191919; --ink-2: #5b5f66; --line: #e6e8eb; --bg: #f5f6f8; --card: #fff;
+	--accent: #257de0; --accent-ink: #1a5fb0; --accent-soft: #eaf2fd;
+	--good: #0aac23; --good-ink: #006c10; --warn: #fbb315; --warn-ink: #8a5a00; --bad: #dc3c3d; --bad-ink: #a71f20;
+	--radius: 12px; --shadow: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+	color: var(--ink); max-width: 1320px; margin-right: 20px;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+}
+#wpbody-content:has(.aiww-admin) { background: var(--bg); }
+
+/* Header */
+.aiww-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 18px 0 14px; }
+.aiww-brand { display: flex; align-items: center; gap: 14px; }
+.aiww-brand > .dashicons { width: 44px; height: 44px; font-size: 26px; line-height: 44px; text-align: center; border-radius: 12px; color: #fff; background: linear-gradient(135deg, #257de0, #1a5fb0); }
+.aiww-admin h1 { font-size: 24px; font-weight: 700; margin: 0; padding: 0; line-height: 1.2; letter-spacing: -.01em; }
+.aiww-brand p { margin: 2px 0 0; color: var(--ink-2); }
+.aiww-head-meta { display: flex; align-items: center; gap: 8px; }
+.aiww-chip { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--ink-2); }
+.aiww-chip.is-good { color: var(--good-ink); border-color: #bfe8c6; background: #effaf1; }
+.aiww-chip.is-muted { color: var(--ink-2); }
+.aiww-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--good-ink); }
+.aiww-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 0 rgba(10,172,35,.5); animation: aiww-pulse 2s infinite; }
+.aiww-live.is-stale { color: var(--ink-2); } .aiww-live.is-stale i { background: #9aa0a6; animation: none; }
+@keyframes aiww-pulse { 0% { box-shadow: 0 0 0 0 rgba(10,172,35,.45); } 70% { box-shadow: 0 0 0 8px rgba(10,172,35,0); } 100% { box-shadow: 0 0 0 0 rgba(10,172,35,0); } }
+@media (prefers-reduced-motion: reduce) { .aiww-live i { animation: none; } }
+
+/* Navigation */
+.aiww-nav { display: flex; gap: 4px; flex-wrap: wrap; padding: 5px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); margin: 0 0 20px; position: sticky; top: 32px; z-index: 10; }
+.aiww-nav a { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 10px; color: var(--ink-2); font-weight: 600; font-size: 13px; text-decoration: none; transition: background .15s, color .15s; }
+.aiww-nav a:hover { background: var(--bg); color: var(--ink); }
+.aiww-nav a:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; box-shadow: none; }
+.aiww-nav a.is-active { background: var(--accent); color: #fff; }
+.aiww-nav .dashicons { font-size: 17px; width: 17px; height: 17px; }
+.aiww-count { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--bad); color: #fff; font-size: 11px; line-height: 20px; text-align: center; }
+.aiww-nav a.is-active .aiww-count { background: #fff; color: var(--accent-ink); }
+
+/* Cards and layout */
+.aiww-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.aiww-tile, .aiww-panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.aiww-tile { padding: 16px 18px; }
+.aiww-tile-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-2); }
+.aiww-tile-value { font-size: 30px; font-weight: 700; letter-spacing: -.02em; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+.aiww-tile-value small { font-size: 13px; font-weight: 500; color: var(--ink-2); }
+.aiww-tile-sub { color: var(--ink-2); font-size: 13px; }
+.aiww-muted { color: var(--ink-2); }
+.aiww-tile-value .aiww-muted { font-size: 18px; font-weight: 600; }
+.aiww-link { font-weight: 600; text-decoration: none; }
+.aiww-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; margin-bottom: 18px; }
+.aiww-cols .aiww-panel-wide { grid-column: auto; }
+.aiww-tab-overview .aiww-cols { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); }
+@media (max-width: 1100px) { .aiww-cols, .aiww-tab-overview .aiww-cols { grid-template-columns: 1fr; } }
+.aiww-panel { padding: 4px 18px 16px; margin-bottom: 18px; }
+.aiww-cols > .aiww-panel { margin-bottom: 0; }
+.aiww-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 12px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.aiww-panel h2 { font-size: 15px; margin: 0; }
+
+/* Meter */
+.aiww-meter { height: 8px; border-radius: 999px; background: #eef0f3; overflow: hidden; margin: 6px 0 6px; }
+.aiww-meter span { display: block; height: 100%; border-radius: 999px; }
+.aiww-meter .is-good { background: var(--accent); } .aiww-meter .is-warning { background: var(--warn); } .aiww-meter .is-critical { background: var(--bad); }
+
+/* Alerts */
+.aiww-alert { padding: 12px 16px; border-radius: 10px; margin: 0 0 14px; border: 1px solid; font-size: 14px; }
+.aiww-alert.is-warning { background: #fff8e6; border-color: #f6d58a; color: #5c3d00; }
+.aiww-alert.is-critical { background: #fdecec; border-color: #f3b4b4; color: #7a1616; }
+
+/* Activity feed */
+.aiww-feed { list-style: none; margin: 0; padding: 0; max-height: 520px; overflow: auto; }
+.aiww-feed li { display: grid; grid-template-columns: 74px 1fr auto; gap: 10px; align-items: baseline; padding: 9px 2px; border-bottom: 1px solid #f0f1f3; margin: 0; }
+.aiww-feed li:last-child { border-bottom: 0; }
+.aiww-feed-type { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--accent-ink); background: var(--accent-soft); border-radius: 6px; padding: 2px 6px; text-align: center; }
+.aiww-feed li.is-good .aiww-feed-type { color: var(--good-ink); background: #effaf1; }
+.aiww-feed li.is-bad .aiww-feed-type { color: var(--bad-ink); background: #fdecec; }
+.aiww-feed-text { overflow-wrap: anywhere; }
+.aiww-feed time { color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+.aiww-feed li.is-new { animation: aiww-flash 1.6s ease-out; }
+@keyframes aiww-flash { from { background: #eaf2fd; } to { background: transparent; } }
+
+/* Status list */
+.aiww-status-list { margin: 0; padding: 0; list-style: none; }
+.aiww-status-list li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #f0f1f3; margin: 0; }
+.aiww-status-list li span { color: var(--ink-2); }
+.aiww-status-list strong { text-align: right; font-weight: 600; }
+.aiww-status-list .is-good { color: var(--good-ink); } .aiww-status-list .is-bad { color: var(--bad-ink); } .aiww-status-list .is-warning { color: var(--warn-ink); } .aiww-status-list .is-muted { color: var(--ink-2); }
+.aiww-actions-row { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 12px; }
+
+/* Chart */
+.aiww-chart-wrap { position: relative; }
+.aiww-chart { width: 100%; height: auto; display: block; }
+.aiww-chart .grid { stroke: #eef0f3; stroke-width: 1; }
+.aiww-chart .baseline { stroke: #c9ced4; stroke-width: 1; }
+.aiww-chart .axis { fill: #666; font-size: 11px; font-variant-numeric: tabular-nums; }
+.aiww-chart .mark { fill: var(--accent); }
+.aiww-chart .hit { fill: transparent; }
+.aiww-chart .bar:hover .hit, .aiww-chart .bar:focus .hit { fill: rgba(37,125,224,.07); }
+.aiww-chart .bar:focus { outline: none; }
+.aiww-chart .budget { stroke: #191919; stroke-width: 1; stroke-dasharray: 4 4; opacity: .55; }
+.aiww-chart .budget-label { fill: #191919; }
+.aiww-tip { position: absolute; pointer-events: none; background: #191919; color: #fff; font-size: 12px; padding: 6px 9px; border-radius: 6px; white-space: nowrap; transform: translate(-50%, -110%); box-shadow: var(--shadow); }
+.aiww-table-view summary { cursor: pointer; color: var(--accent-ink); font-weight: 600; margin-top: 6px; }
+
+/* Tables */
+.aiww-table, .aiww-admin table.widefat { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: none; }
+.aiww-table th, .aiww-admin table.widefat thead th { background: #fafbfc; color: var(--ink-2); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.aiww-table td, .aiww-admin table.widefat td { padding: 10px 12px; border-bottom: 1px solid #f0f1f3; vertical-align: top; }
+.aiww-admin table.widefat.striped > tbody > :nth-child(odd) { background: #fff; }
+.aiww-admin table.widefat tbody tr:hover, .aiww-table tbody tr:hover { background: #f8fafc; }
+.aiww-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.aiww-share { display: inline-block; width: 46px; height: 6px; border-radius: 999px; background: #eef0f3; margin-right: 6px; vertical-align: middle; overflow: hidden; }
+.aiww-share i { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+
+/* Existing tab content: headings, forms, buttons, notices */
+.aiww-body > h2, .aiww-body > h3 { font-size: 17px; margin: 26px 0 10px; }
+.aiww-body > h2:first-child { margin-top: 4px; }
+.aiww-tab-settings .form-table, .aiww-tab-ai .form-table { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); margin: 8px 0 18px; }
+.aiww-admin .form-table th { padding: 16px 18px; width: 260px; font-weight: 600; }
+.aiww-admin .form-table td { padding: 14px 18px; }
+.aiww-admin .form-table tr + tr th, .aiww-admin .form-table tr + tr td { border-top: 1px solid #f0f1f3; }
+.aiww-admin input[type=text], .aiww-admin input[type=number], .aiww-admin input[type=url], .aiww-admin input[type=search], .aiww-admin select, .aiww-admin textarea { border: 1px solid #cfd4da; border-radius: 8px; padding: 6px 10px; min-height: 36px; box-shadow: none; }
+.aiww-admin input:focus, .aiww-admin select:focus, .aiww-admin textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,125,224,.18); outline: none; }
+.aiww-admin .button { border-radius: 8px; min-height: 34px; padding: 0 14px; line-height: 32px; font-weight: 600; }
+.aiww-admin .button-primary { background: var(--accent); border-color: var(--accent); }
+.aiww-admin .button-primary:hover, .aiww-admin .button-primary:focus { background: var(--accent-ink); border-color: var(--accent-ink); }
+.aiww-admin .notice { border-radius: 10px; box-shadow: var(--shadow); }
+.aiww-admin pre { background: #0f172a; color: #e2e8f0; padding: 12px 14px; border-radius: 10px; overflow: auto; max-height: 280px; font-size: 12px; }
+.aiww-admin code { border-radius: 4px; }
+
+/* Toggle switches: every checkbox in WorkWatch becomes a switch. */
+.aiww-admin input[type=checkbox] {
+	-webkit-appearance: none; appearance: none; position: relative; width: 40px; height: 22px; min-width: 40px; margin: 0 8px 0 0;
+	border: 0; border-radius: 999px; background: #c9ced4; cursor: pointer; vertical-align: middle; transition: background .18s; box-shadow: none;
+}
+.aiww-admin input[type=checkbox]::before {
+	content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; margin: 0; border-radius: 50%;
+	background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .18s; float: none;
+}
+.aiww-admin input[type=checkbox]:checked { background: var(--accent); }
+.aiww-admin input[type=checkbox]:checked::before { content: ""; transform: translateX(18px); }
+.aiww-admin input[type=checkbox]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; box-shadow: none; }
+.aiww-admin input[type=checkbox]:disabled { opacity: .5; cursor: not-allowed; }
+@media (forced-colors: active) { .aiww-admin input[type=checkbox] { border: 1px solid CanvasText; } .aiww-admin input[type=checkbox]:checked::before { background: CanvasText; } }
+@media (prefers-reduced-motion: reduce) { .aiww-admin input[type=checkbox], .aiww-admin input[type=checkbox]::before { transition: none; } }
+
+/* Review cards sit on the grey background like the other cards. */
+.aiww-admin .aiww-card { border-radius: var(--radius); box-shadow: var(--shadow); max-width: none; }
+.aiww-admin .aiww-filter { margin-top: 0; }
+.aiww-admin input.small-text { min-width: 96px; }
+.aiww-body p > form { display: inline-block; margin: 0 6px 6px 0; }

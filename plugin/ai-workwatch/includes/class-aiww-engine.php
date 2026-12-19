@@ -39,6 +39,7 @@ class AIWW_Engine {
 	public static function tick() {
 		AIWW_Updater::hourly();
 		AIWW_Sources::maybe_check();
+		AIWW_Dashboard::maybe_email();
 		$slot = self::due_slot();
 		if ( ! $slot ) {
 			// Between scheduled runs, still pull the Claude feed every hour.
