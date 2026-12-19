@@ -37,7 +37,7 @@ class AIWW_Admin {
 		exit;
 	}
 
-	private static function action_form( $action, $label, $fields = array(), $class = 'button' ) {
+	public static function action_form( $action, $label, $fields = array(), $class = 'button' ) {
 		$h = '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="display:inline">';
 		$h .= wp_nonce_field( 'aiww_' . $action, '_wpnonce', true, false ) . '<input type="hidden" name="action" value="aiww_' . esc_attr( $action ) . '">';
 		foreach ( $fields as $k => $v ) {
@@ -52,22 +52,44 @@ class AIWW_Admin {
 		if ( ! current_user_can( self::CAP ) ) {
 			return;
 		}
-		$tab  = sanitize_key( $_GET['tab'] ?? 'review' );
-		$tabs = array( 'review' => 'Review queue', 'data' => 'Data sources', 'ai' => 'AI engine', 'quality' => 'Quality checks', 'settings' => 'Settings', 'updates' => 'Updates', 'help' => 'Shortcodes' );
-		echo '<div class="wrap"><h1>AI WorkWatch</h1>';
-		if ( ! empty( $_GET['aiww_msg'] ) ) {
-			if ( empty( $_GET['aiww_last'] ) ) { // An approve/reject shows its own, larger box instead.
-				echo '<div class="notice notice-info is-dismissible"><p>' . esc_html( wp_unslash( rawurldecode( $_GET['aiww_msg'] ) ) ) . '</p></div>';
-			}
+		$tab  = sanitize_key( $_GET['tab'] ?? 'overview' );
+		$pend = AIWW_Events::count_by_status()['pending'];
+		$tabs = array(
+			'overview' => array( 'Overview', 'dashicons-dashboard' ),
+			'review'   => array( 'Review queue', 'dashicons-yes-alt', $pend ),
+			'costs'    => array( 'AI costs', 'dashicons-chart-bar' ),
+			'data'     => array( 'Data sources', 'dashicons-rss' ),
+			'ai'       => array( 'AI engine', 'dashicons-admin-generic' ),
+			'quality'  => array( 'Quality', 'dashicons-awards' ),
+			'settings' => array( 'Settings', 'dashicons-admin-settings' ),
+			'updates'  => array( 'Updates', 'dashicons-update' ),
+			'help'     => array( 'Shortcodes', 'dashicons-shortcode' ),
+		);
+		if ( ! isset( $tabs[ $tab ] ) ) {
+			$tab = 'overview';
 		}
-		echo '<nav class="nav-tab-wrapper">';
-		foreach ( $tabs as $k => $l ) {
-			echo '<a class="nav-tab' . ( $k === $tab ? ' nav-tab-active' : '' ) . '" href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=' . $k ) ) . '">' . esc_html( $l ) . '</a>';
+		$ai = AIWW_Settings::get( 'ai_enabled' );
+		echo '<div class="wrap aiww-admin">';
+		echo '<header class="aiww-head"><div class="aiww-brand"><span class="dashicons dashicons-chart-line"></span><div><h1>AI WorkWatch</h1><p>Tracking AI-related job changes in Australia</p></div></div>'
+			. '<div class="aiww-head-meta"><span class="aiww-chip">v' . esc_html( AIWW_VERSION ) . '</span>'
+			. '<span class="aiww-chip ' . ( $ai ? 'is-good' : 'is-muted' ) . '">AI engine ' . ( $ai ? 'on' : 'off' ) . '</span>'
+			. '<span class="aiww-live"><i></i>Live</span></div></header>';
+		echo '<hr class="wp-header-end">'; // WordPress places its notices after this.
+		if ( ! empty( $_GET['aiww_msg'] ) && empty( $_GET['aiww_last'] ) ) { // An approve/reject shows its own, larger box instead.
+			echo '<div class="notice notice-info is-dismissible"><p>' . esc_html( wp_unslash( rawurldecode( $_GET['aiww_msg'] ) ) ) . '</p></div>';
 		}
-		echo '</nav><div style="margin-top:16px">';
-		$m = 'tab_' . ( isset( $tabs[ $tab ] ) ? $tab : 'review' );
-		self::$m();
-		echo '</div></div>';
+		echo '<nav class="aiww-nav" aria-label="WorkWatch sections">';
+		foreach ( $tabs as $k => $t ) {
+			echo '<a class="' . ( $k === $tab ? 'is-active' : '' ) . '" href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=' . $k ) ) . '"' . ( $k === $tab ? ' aria-current="page"' : '' ) . '><span class="dashicons ' . esc_attr( $t[1] ) . '"></span>' . esc_html( $t[0] ) . ( ! empty( $t[2] ) ? '<b class="aiww-count">' . (int) $t[2] . '</b>' : '' ) . '</a>';
+		}
+		echo '</nav><main class="aiww-body aiww-tab-' . esc_attr( $tab ) . '">';
+		if ( 'overview' === $tab || 'costs' === $tab ) {
+			call_user_func( array( 'AIWW_Dashboard', 'tab_' . $tab ) );
+		} else {
+			$m = 'tab_' . $tab;
+			self::$m();
+		}
+		echo '</main></div>';
 	}
 
 	/* --------------------------- Review tab --------------------------- */
@@ -791,6 +813,9 @@ class AIWW_Admin {
 		$text( 'ai_preferred_providers', 'Preferred providers', 'Comma-separated OpenRouter provider names that get a small boost, e.g. deepseek, qwen, mistralai.', 'large-text' );
 		$text( 'ai_verify_min_jobs', 'Second opinion from', 'Australian jobs. Events at or above this, employer-attributed events and low-confidence readings get an independent check by a different provider.', 'small-text', 'number' );
 		$text( 'ai_monthly_budget', 'Monthly budget (USD)', '', 'small-text', 'number' );
+		$text( 'cost_alert_pct', 'Cost alert at (% of budget)', 'Show a warning across WordPress admin when this month\'s AI spend reaches this share of the monthly budget.', 'small-text', 'number' );
+		$text( 'credit_alert', 'Low OpenRouter balance alert (USD)', 'Warn when your OpenRouter credit balance falls below this.', 'small-text', 'number' );
+		$check( 'cost_alert_email', 'Email cost alerts', 'Also email the site admin address when an alert first triggers (at most once per alert per month).' );
 		$text( 'ai_daily_budget', 'Daily budget (USD)', '', 'small-text', 'number' );
 		$text( 'ai_items_per_run', 'Max articles per run', '', 'small-text', 'number' );
 		$text( 'ai_max_input_chars', 'Max input characters', '', 'small-text', 'number' );
@@ -824,7 +849,7 @@ class AIWW_Admin {
 		$def = AIWW_Settings::defaults();
 		$out = array();
 		foreach ( $def as $k => $d ) {
-			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update' ), true ) ) {
+			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email' ), true ) ) {
 				$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 			} elseif ( ! array_key_exists( $k, $in ) ) {
 				continue;

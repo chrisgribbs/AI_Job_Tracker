@@ -2,7 +2,7 @@
 $GLOBALS['F']=0; function ok($c,$m){ echo ($c?"PASS ":"FAIL ").$m."\n"; if(!$c)$GLOBALS['F']++; }
 global $wpdb;
 AIWW_DB::maybe_upgrade();
-ok((int)$wpdb->get_var("SHOW COLUMNS FROM ".AIWW_DB::t('items')." LIKE 'attempts'")!==null && get_option('aiww_db_version')==='3', 'DB upgraded to v3 with attempts column');
+ok((int)$wpdb->get_var("SHOW COLUMNS FROM ".AIWW_DB::t('items')." LIKE 'attempts'")!==null && version_compare(get_option('aiww_db_version'),'3','>='), 'DB upgraded to v3 with attempts column');
 foreach(['items','ai_log','events','event_revisions'] as $t) $wpdb->query("TRUNCATE ".AIWW_DB::t($t));
 $wpdb->query("DELETE FROM $wpdb->options WHERE option_name LIKE '%aiww_ai_%' OR option_name LIKE '%aiww_route%'");
 AIWW_Settings::update(['ai_model'=>'','ai_model_triage'=>'','ai_model_extract'=>'','ai_model_verify'=>'','ai_daily_budget'=>5,'ai_monthly_budget'=>10,'ai_preferred_providers'=>'deepseek, qwen, mistralai','ai_items_per_run'=>20]);

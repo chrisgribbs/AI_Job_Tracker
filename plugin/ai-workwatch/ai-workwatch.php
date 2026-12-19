@@ -33,6 +33,7 @@ require_once AIWW_DIR . 'includes/class-aiww-abs.php';
 require_once AIWW_DIR . 'includes/class-aiww-openrouter.php';
 require_once AIWW_DIR . 'includes/class-aiww-router.php';
 require_once AIWW_DIR . 'includes/class-aiww-sources.php';
+require_once AIWW_DIR . 'includes/class-aiww-dashboard.php';
 require_once AIWW_DIR . 'includes/class-aiww-engine.php';
 require_once AIWW_DIR . 'includes/class-aiww-updater.php';
 require_once AIWW_DIR . 'includes/class-aiww-public.php';
@@ -54,6 +55,7 @@ add_action( 'plugins_loaded', static function () {
 	AIWW_Public::init();
 	AIWW_App::init();
 	AIWW_Guidance::init();
+	AIWW_Dashboard::init();
 	if ( is_admin() ) {
 		AIWW_Admin::init();
 	}

@@ -142,6 +142,49 @@ class AIWW_OpenRouter {
 		return $out;
 	}
 
+	/**
+	 * What OpenRouter itself reports for the connected key and account:
+	 * usage today / this month for this key, the key's limit, and the
+	 * account's credit balance. Cached 10 minutes; admin screens only.
+	 * Any part OpenRouter refuses (e.g. org accounts for /credits) is null.
+	 */
+	public static function account( $force = false ) {
+		if ( ! self::connected() ) {
+			return null;
+		}
+		$c = get_transient( 'aiww_or_account' );
+		if ( ! $force && is_array( $c ) ) {
+			return $c;
+		}
+		$out = array( 'time' => time(), 'usage_daily' => null, 'usage_monthly' => null, 'usage' => null, 'limit' => null, 'limit_remaining' => null, 'credits' => null, 'credits_used' => null, 'balance' => null, 'error' => '' );
+		$get = static function ( $path ) {
+			$r = wp_remote_get( self::API . $path, array( 'timeout' => 10, 'headers' => self::headers() ) );
+			if ( is_wp_error( $r ) ) {
+				return $r;
+			}
+			$b = json_decode( wp_remote_retrieve_body( $r ), true );
+			return 200 === wp_remote_retrieve_response_code( $r ) && isset( $b['data'] ) ? $b['data'] : new WP_Error( 'aiww_or', 'HTTP ' . wp_remote_retrieve_response_code( $r ) );
+		};
+		$k = $get( 'key' );
+		if ( is_wp_error( $k ) ) {
+			$out['error'] = 'Key info: ' . $k->get_error_message();
+		} else {
+			foreach ( array( 'usage_daily', 'usage_monthly', 'usage', 'limit', 'limit_remaining' ) as $f ) {
+				$out[ $f ] = isset( $k[ $f ] ) && is_numeric( $k[ $f ] ) ? (float) $k[ $f ] : null;
+			}
+		}
+		$cr = $get( 'credits' );
+		if ( is_wp_error( $cr ) ) {
+			$out['error'] .= ( $out['error'] ? '; ' : '' ) . 'Credits: ' . $cr->get_error_message();
+		} elseif ( isset( $cr['total_credits'], $cr['total_usage'] ) ) {
+			$out['credits']      = (float) $cr['total_credits'] + (float) ( $cr['grant_credits'] ?? 0 );
+			$out['credits_used'] = (float) $cr['total_usage'] + (float) ( $cr['grant_usage'] ?? 0 );
+			$out['balance']      = $out['credits'] - $out['credits_used'];
+		}
+		set_transient( 'aiww_or_account', $out, 10 * MINUTE_IN_SECONDS );
+		return $out;
+	}
+
 	public static function spend( $since ) {
 		global $wpdb;
 		return (float) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(cost_usd),0) FROM ' . AIWW_DB::t( 'ai_log' ) . ' WHERE created_at >= %s', $since ) );
