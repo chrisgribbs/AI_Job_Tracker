@@ -14,7 +14,7 @@ class AIWW_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'oauth_callback' ) );
-		foreach ( array( 'save_settings', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export', 'second_code' ) as $a ) {
+		foreach ( array( 'save_settings', 'update_check', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export', 'second_code' ) as $a ) {
 			add_action( 'admin_post_aiww_' . $a, array( __CLASS__, 'do_' . $a ) );
 		}
 	}
@@ -53,7 +53,7 @@ class AIWW_Admin {
 			return;
 		}
 		$tab  = sanitize_key( $_GET['tab'] ?? 'review' );
-		$tabs = array( 'review' => 'Review queue', 'data' => 'Data sources', 'ai' => 'AI engine', 'quality' => 'Quality checks', 'settings' => 'Settings', 'help' => 'Shortcodes' );
+		$tabs = array( 'review' => 'Review queue', 'data' => 'Data sources', 'ai' => 'AI engine', 'quality' => 'Quality checks', 'settings' => 'Settings', 'updates' => 'Updates', 'help' => 'Shortcodes' );
 		echo '<div class="wrap"><h1>AI WorkWatch</h1>';
 		if ( ! empty( $_GET['aiww_msg'] ) ) {
 			echo '<div class="notice notice-info is-dismissible"><p>' . esc_html( wp_unslash( rawurldecode( $_GET['aiww_msg'] ) ) ) . '</p></div>';
@@ -569,6 +569,48 @@ class AIWW_Admin {
 				. '<td>' . esc_html( $record ) . '</td></tr>';
 		}
 		echo '</tbody></table>';
+	}
+
+	/* --------------------------- Updates tab --------------------------- */
+
+	private static function tab_updates() {
+		$base   = plugin_basename( AIWW_FILE );
+		$rel    = AIWW_Updater::latest_release();
+		$diag   = (array) get_option( 'aiww_release_checked', array() );
+		$t      = get_site_transient( 'update_plugins' );
+		$wp_new = isset( $t->response[ $base ] ) ? $t->response[ $base ]->new_version : null;
+		$newer  = ! empty( $rel['version'] ) && version_compare( $rel['version'], AIWW_VERSION, '>' );
+		$hdr    = get_file_data( AIWW_FILE, array( 'uri' => 'Update URI' ) );
+
+		echo '<h2>Plugin updates</h2>';
+		if ( $newer ) {
+			$url = wp_nonce_url( self_admin_url( 'update.php?action=upgrade-plugin&plugin=' . rawurlencode( $base ) ), 'upgrade-plugin_' . $base );
+			echo '<div class="notice notice-warning inline"><p><strong>Version ' . esc_html( $rel['version'] ) . ' is available</strong> (you have ' . esc_html( AIWW_VERSION ) . '). ';
+			echo $wp_new ? '<a class="button button-primary" href="' . esc_url( $url ) . '">Update now</a>' : 'Click <em>Check for updates now</em> first, then <em>Update now</em> appears.';
+			echo '</p></div>';
+		} elseif ( ! empty( $rel['version'] ) ) {
+			echo '<div class="notice notice-success inline"><p>You have the latest version (' . esc_html( AIWW_VERSION ) . ').</p></div>';
+		}
+		echo '<p>' . self::action_form( 'update_check', 'Check for updates now', array(), 'button button-primary' ) . '</p>';
+		echo '<table class="widefat striped" style="max-width:900px"><tbody>'
+			. '<tr><th>Installed version</th><td>' . esc_html( AIWW_VERSION ) . '</td></tr>'
+			. '<tr><th>Latest on GitHub</th><td>' . esc_html( $rel['version'] ?? 'unknown' ) . ( ! empty( $rel['url'] ) ? ' · <a href="' . esc_url( $rel['url'] ) . '" target="_blank" rel="noopener">release notes</a>' : '' ) . '</td></tr>'
+			. '<tr><th>Last checked</th><td>' . esc_html( ( $diag['time'] ?? 'never' ) . ( ! empty( $diag['method'] ) ? ' via ' . $diag['method'] : '' ) ) . '</td></tr>'
+			. '<tr><th>Errors at last check</th><td>' . ( empty( $diag['errors'] ) ? 'None' : '<span style="color:#b32d2e">' . esc_html( implode( ' | ', $diag['errors'] ) ) . '</span>' ) . '</td></tr>'
+			. '<tr><th>WordPress update list</th><td>' . esc_html( $wp_new ? 'Offers ' . $wp_new : ( isset( $t->checked[ $base ] ) ? 'Checked, no update listed' : 'This plugin not checked yet' ) ) . ( isset( $t->last_checked ) ? ' · last WordPress check ' . esc_html( wp_date( 'Y-m-d H:i', $t->last_checked ) ) : '' ) . '</td></tr>'
+			. '<tr><th>Repository</th><td>' . esc_html( (string) AIWW_Settings::get( 'github_repo' ) ) . '</td></tr>'
+			. '<tr><th>Plugin file</th><td><code>' . esc_html( $base ) . '</code> · Update URI: <code>' . esc_html( $hdr['uri'] ? $hdr['uri'] : 'missing' ) . '</code></td></tr>'
+			. '<tr><th>Auto-update</th><td>' . ( AIWW_Settings::get( 'auto_update' ) ? 'On (WordPress installs new versions on its twice-daily run)' : 'Off' ) . '</td></tr>'
+			. '</tbody></table>';
+	}
+
+	public static function do_update_check() {
+		self::guard( 'aiww_update_check' );
+		$r    = AIWW_Updater::check_now();
+		$diag = (array) get_option( 'aiww_release_checked', array() );
+		$msg  = empty( $diag['found'] ) ? 'Could not read the latest release from GitHub: ' . implode( ' | ', (array) ( $diag['errors'] ?? array() ) )
+			: ( $r['wp_update'] ? 'Version ' . $r['wp_update'] . ' is ready. Click Update now.' : 'Latest on GitHub is ' . $diag['found'] . '. ' . ( version_compare( $diag['found'], AIWW_VERSION, '>' ) ? 'WordPress did not list it; see the details below.' : 'You are up to date.' ) );
+		self::back( 'updates', $msg );
 	}
 
 	/* -------------------------- Settings tab -------------------------- */
