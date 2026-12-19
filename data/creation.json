@@ -1,0 +1,89 @@
+{
+  "updated": "2026-12-19",
+  "intro": "AI is creating work in Australia, but so far it shows up mostly as new skills inside existing jobs, demand for specialists and a construction boom in data centres, rather than as announced numbers of new jobs. Australian employers that announce AI hiring almost never give a headcount, so there is no reliable count of jobs created by AI yet.",
+  "why_hard": [
+    "Employers announce investment in dollars, not jobs. The OpenAI and NEXTDC data centre at Eastern Creek and Anthropic's Sydney office were announced without job numbers.",
+    "New AI work is often added to existing roles rather than created as new jobs, so it does not appear as a hiring announcement.",
+    "Jobs and Skills Australia's exposure study measures tasks AI could change and explicitly does not speculate on future job creation.",
+    "Job-ad data shows demand for AI skills, not whether a job is new or would have existed anyway."
+  ],
+  "signals": [
+    {
+      "label": "Job ads mentioning AI",
+      "value": "6.2%",
+      "period": "February 2026",
+      "text": "Share of Australian job ads that mention AI, up from 3.3% a year earlier. 8.5% of employers posted at least one.",
+      "source": "Indeed Hiring Lab",
+      "url": "https://hiringlab.indeed.com/au/blog/2026/04/01/nothing-artificial-about-australian-ai-adoption/"
+    },
+    {
+      "label": "Ads asking for AI skills",
+      "value": "41,000",
+      "period": "2025",
+      "text": "Australian job postings requiring AI skills, up from about 20,000 in 2024. PwC estimates a 62% average wage premium for these roles. This is PwC's own analysis of job ads.",
+      "source": "PwC Australia, 2026 AI Jobs Barometer",
+      "url": "https://www.pwc.com.au/media/2026/2026-AI-Jobs-Barometer.html"
+    },
+    {
+      "label": "Job titles with AI in the name",
+      "value": "71",
+      "period": "March quarter 2026",
+      "text": "Distinct job titles with at least five Australian postings that include AI in the title, more than triple a year earlier and single digits two years before.",
+      "source": "Indeed data, reported by AHRI",
+      "url": "https://www.ahri.com.au/?p=683094"
+    },
+    {
+      "label": "Data centre construction",
+      "value": "$5.3bn → $14bn",
+      "period": "FY26 to FY29 (forecast)",
+      "text": "Construction work on data centres is forecast to rise from about $5.3 billion to a peak of about $14 billion a year, making it the seventh largest construction sector.",
+      "source": "Oxford Economics Australia",
+      "url": "https://www.oxfordeconomics.com/resource/data-centres-a-construction-boom-meets-an-infrastructure-constraint/"
+    },
+    {
+      "label": "Electricians needed a year for data centres",
+      "value": "≈5,200",
+      "period": "2026 to 2030 (forecast)",
+      "text": "Average annual demand from data centre projects, alongside about 4,200 plumbers and pipe fitters and 2,600 mechanical and HVAC technicians (full-time equivalent).",
+      "source": "Oxford Economics, reported by W.Media",
+      "url": "https://w.media/data-centre-boom-to-require-thousands-of-australian-tradespeople-oxford-economics/"
+    }
+  ],
+  "roles": [
+    {
+      "title": "AI and machine learning engineers",
+      "kind": "measured",
+      "what": "People who build, integrate and maintain AI systems. Software development and data roles have the highest share of job ads mentioning AI (about 43%), and titles such as Applied AI Engineer now appear in Australian ads.",
+      "source": "Indeed Hiring Lab",
+      "url": "https://hiringlab.indeed.com/au/blog/2026/04/01/nothing-artificial-about-australian-ai-adoption/"
+    },
+    {
+      "title": "Business roles that put AI to work",
+      "kind": "announced",
+      "what": "Business analysts, prompt engineers, product and program managers, strategists and engagement roles. NAB says these are prominent in its AI hiring and set to grow substantially, but gives no number.",
+      "source": "NAB, 25 February 2026",
+      "url": "https://www.nab.com.au/news/technology-ai/growth-in-ai-jobs-offers-window-into-careers-of-the-future-at-nab"
+    },
+    {
+      "title": "AI governance and leadership",
+      "kind": "announced",
+      "what": "Commonwealth agencies were required to designate Chief AI Officers by July 2026. Most were expected to be existing executives taking on the role, so few are new jobs.",
+      "source": "iTnews, 16 December 2025",
+      "url": "https://www.itnews.com.au/news/federal-chief-ai-officer-roles-set-to-go-to-existing-aps-staffers-622581"
+    },
+    {
+      "title": "Electricians, plumbers and HVAC technicians",
+      "kind": "projected",
+      "what": "Data centres that run AI need power, cooling and fit-out. Forecasts put data centres at about 22% of electrician demand and 40% of plumber demand across major national projects to 2030.",
+      "source": "Oxford Economics, reported by W.Media",
+      "url": "https://w.media/data-centre-boom-to-require-thousands-of-australian-tradespeople-oxford-economics/"
+    },
+    {
+      "title": "Existing jobs with new AI skills",
+      "kind": "measured",
+      "what": "In marketing (17% of ads), legal (16%) and industrial engineering (18%), AI is being added to the job rather than creating a separate one. SEEK found early-career ad shares rose in some roles that AI assists, such as electronics engineering.",
+      "source": "Indeed Hiring Lab; SEEK data via AAP",
+      "url": "https://thenightly.com.au/australia/seek-data-reveals-ai-boom-could-create-more-entry-level-jobs-in-australia-despite-fears-of-white-collar-apocalypse-c-22848222"
+    }
+  ]
+}

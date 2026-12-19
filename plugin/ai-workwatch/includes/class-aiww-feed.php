@@ -110,6 +110,10 @@ class AIWW_Feed {
 			$report['context'] = count( $clean );
 		}
 
+		if ( class_exists( 'AIWW_Guidance' ) ) {
+			$report = AIWW_Guidance::sync( $report ); // data/guidance.json and data/creation.json
+		}
+
 		update_option( 'aiww_feed_last', array(
 			'time'   => current_time( 'mysql' ),
 			'ok'     => empty( $report['errors'] ),
