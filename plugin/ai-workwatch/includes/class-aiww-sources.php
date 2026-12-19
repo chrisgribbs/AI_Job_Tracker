@@ -43,10 +43,7 @@ class AIWW_Sources {
 		'actu'           => array( 'ACTU – media releases', 'https://www.actu.org.au/media-release/feed/', 'primary', 'Union' ),
 		'fsu'            => array( 'Finance Sector Union – news', 'https://www.fsunion.org.au/feed/', 'primary', 'Union' ),
 		// Large employers' own newsrooms.
-		'nab'            => array( 'NAB – news', 'https://news.nab.com.au/feed/', 'primary', 'Company' ),
 		'qantas'         => array( 'Qantas – newsroom', 'https://www.qantasnewsroom.com.au/feed/', 'primary', 'Company' ),
-		'cba'            => array( 'Commonwealth Bank – newsroom', 'https://www.commbank.com.au/articles/newsroom.html', 'primary', 'Company' ),
-		'woolworths'     => array( 'Woolworths Group – news', 'https://www.woolworthsgroup.com.au/au/en/media/latest-news.html', 'primary', 'Company' ),
 		// Established news outlets. Reports, so secondary: they often quote
 		// the ABS or a company, and the event links to the original report.
 		'abc_business'   => array( 'ABC News – business', 'https://www.abc.net.au/news/feed/104217374/rss.xml', 'secondary', 'News' ),
@@ -84,6 +81,23 @@ class AIWW_Sources {
 	}
 
 	const RECHECK_FAILED = WEEK_IN_SECONDS;
+
+	/**
+	 * Off by default: these publishers block or time out requests from web
+	 * servers (checked from the live site). They stay listed so they can be
+	 * switched on if that changes; the block is respected, never bypassed.
+	 */
+	const DEFAULT_OFF = array( 'dewr_ministers', 'dewr', 'industry', 'jsa', 'fwo', 'qantas' );
+
+	/** Apply DEFAULT_OFF once per site, keeping any later choice in the Data sources tab. */
+	public static function apply_defaults() {
+		if ( (int) get_option( 'aiww_sources_defaults', 0 ) >= 1 ) {
+			return;
+		}
+		$off = array_filter( array_map( 'trim', explode( ',', (string) AIWW_Settings::get( 'sources_off' ) ) ) );
+		AIWW_Settings::update( array( 'sources_off' => implode( ',', array_unique( array_merge( $off, self::DEFAULT_OFF ) ) ) ) );
+		update_option( 'aiww_sources_defaults', 1, false );
+	}
 
 	/** All configured sources: key => [name, url, tier, kind, builtin, enabled]. */
 	public static function all() {
@@ -163,6 +177,7 @@ class AIWW_Sources {
 
 	/** Weekly from cron (and soon after install), even with the AI engine off. */
 	public static function maybe_check() {
+		self::apply_defaults();
 		// Weekly, and once after each plugin update (the source list may have changed).
 		if ( time() - (int) get_option( 'aiww_sources_checked', 0 ) >= WEEK_IN_SECONDS || get_option( 'aiww_sources_ver' ) !== AIWW_VERSION ) {
 			update_option( 'aiww_sources_ver', AIWW_VERSION, false );
