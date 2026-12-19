@@ -11,7 +11,7 @@ No Laravel, no separate server. Everything runs inside WordPress:
 | **Counters** | Verified reductions today / month / year / all time, planned reductions and jobs created, all calculated in SQL. |
 | **ABS statistics** | Pulls series you choose from the ABS Data API (no key). Dataflow search is built in. |
 | **AI engine (optional)** | "Sign in with OpenRouter" (OAuth PKCE, no key to paste). Discovers articles via RSS/GDELT, keyword-filters, de-duplicates, and asks a cheap model for a structured extraction that goes to the review queue. Hard daily and monthly budgets. |
-| **Updates** | Tag a release `vX.Y.Z`; the GitHub Action builds `ai-workwatch.zip`, and WordPress offers the update. |
+| **Updates** | Bump the version and push to `main`; the GitHub Action publishes release `vX.Y.Z` with `ai-workwatch.zip`, and WordPress offers the update. |
 
 ## Install
 
@@ -53,7 +53,7 @@ WP-Cron checks hourly and runs at the configured times (default 06:00, 12:00, 18
 ## Releasing an update
 
 1. Bump `Version:` and `AIWW_VERSION` in `plugin/ai-workwatch/ai-workwatch.php`.
-2. Commit, then tag: `git tag v0.1.1 && git push --tags`.
-3. The Action builds the ZIP and attaches it to the release. WordPress shows the update within 6 hours (or click "Check again" on Dashboard → Updates).
+2. Commit and push to `main`.
+3. The Action sees the new version, creates release `vX.Y.Z` and attaches the ZIP. WordPress shows the update within 6 hours (or click "Check again" on Dashboard → Updates).
 
 See [docs/FEED-FORMAT.md](docs/FEED-FORMAT.md) for the JSON feed format.
