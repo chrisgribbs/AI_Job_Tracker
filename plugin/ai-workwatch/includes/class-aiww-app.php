@@ -48,6 +48,7 @@ class AIWW_App {
 			return $v;
 		} );
 		add_action( 'init', array( __CLASS__, 'rewrites' ), 20 );
+		add_filter( 'request', array( __CLASS__, 'request' ) );
 		add_action( 'save_post_page', array( __CLASS__, 'detect_page' ), 10, 2 );
 		add_action( 'admin_init', array( __CLASS__, 'setup_once' ) );
 		add_action( 'admin_post_aiww_pages', array( __CLASS__, 'do_pages' ) );
@@ -86,18 +87,55 @@ class AIWW_App {
 	}
 
 	/** Adds /{page}/{section}/ rules, flushing only when the page path changes. */
+	/**
+	 * Adds /{page}/{section}/ rules. Flushes when the page path, the list
+	 * of sections or the plugin version changes, and whenever the stored
+	 * rules are missing a section (another plugin, a concurrent request on
+	 * old code during an update, or a permalink save can leave them stale).
+	 */
 	public static function rewrites() {
 		$id   = (int) get_option( self::PAGE_OPT );
 		$path = $id ? get_page_uri( $id ) : '';
+		$rule = '';
 		if ( $path ) {
 			$views = implode( '|', array_keys( array_slice( self::views(), 1 ) ) );
-			add_rewrite_rule( '^' . preg_quote( $path, '#' ) . '/(' . $views . ')/?$', 'index.php?pagename=' . $path . '&' . self::QUERY_VAR . '=$matches[1]', 'top' );
+			$rule  = '^' . preg_quote( $path, '#' ) . '/(' . $views . ')/?$';
+			add_rewrite_rule( $rule, 'index.php?pagename=' . $path . '&' . self::QUERY_VAR . '=$matches[1]', 'top' );
 		}
-		$sig = $path . '|' . implode( ',', array_keys( self::views() ) );
-		if ( get_option( self::SIG_OPT ) !== $sig ) {
+		$sig    = $path . '|' . implode( ',', array_keys( self::views() ) ) . '|' . AIWW_VERSION;
+		$stored = get_option( 'rewrite_rules' );
+		$stale  = $rule && get_option( 'permalink_structure' ) && is_array( $stored ) && ! isset( $stored[ $rule ] );
+		if ( get_option( self::SIG_OPT ) !== $sig || $stale ) {
 			update_option( self::SIG_OPT, $sig );
 			flush_rewrite_rules( false );
 		}
+	}
+
+	/**
+	 * Safety net: if a request for /{page}/{section}/ reaches WordPress as a
+	 * child page that does not exist, serve the section anyway.
+	 */
+	public static function request( $vars ) {
+		global $wp;
+		if ( ! empty( $vars[ self::QUERY_VAR ] ) || ! isset( $wp->request ) ) {
+			return $vars;
+		}
+		$id   = (int) get_option( self::PAGE_OPT );
+		$path = $id ? get_page_uri( $id ) : '';
+		if ( ! $path ) {
+			return $vars;
+		}
+		$req = trim( (string) $wp->request, '/' );
+		$pre = $path . '/';
+		if ( 0 !== strpos( $req, $pre ) ) {
+			return $vars;
+		}
+		$view = substr( $req, strlen( $pre ) );
+		if ( 'overview' === $view || ! isset( self::views()[ $view ] ) || get_page_by_path( $req ) ) {
+			return $vars;
+		}
+		$keep = array_diff_key( (array) $vars, array_flip( array( 'pagename', 'name', 'attachment', 'error', 'page', 'category_name', 'post_type', 'p', 'page_id' ) ) );
+		return array_merge( $keep, array( 'pagename' => $path, self::QUERY_VAR => $view ) );
 	}
 
 	/* ---------------------------- Page setup ---------------------------- */
