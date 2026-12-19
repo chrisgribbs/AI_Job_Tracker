@@ -56,7 +56,23 @@ class AIWW_Updater {
 				}
 			}
 		}
-		set_site_transient( 'aiww_release', $out, HOUR_IN_SECONDS );
+		// Fallback for public repos: github.com/…/releases/latest redirects to the
+		// newest tag and is not subject to the API's 60-requests-an-hour limit,
+		// which shared hosting often exhausts.
+		if ( ! $out && ! $tok ) {
+			$r = wp_remote_head( "https://github.com/$repo/releases/latest", array( 'timeout' => 15, 'redirection' => 0 ) );
+			$loc = is_wp_error( $r ) ? '' : (string) wp_remote_retrieve_header( $r, 'location' );
+			if ( preg_match( '#/releases/tag/v?([0-9][0-9A-Za-z.\-]*)$#', $loc, $m ) ) {
+				$out = array(
+					'version' => $m[1],
+					'package' => "https://github.com/$repo/releases/download/v{$m[1]}/ai-workwatch.zip",
+					'url'     => "https://github.com/$repo/releases/tag/v{$m[1]}",
+				);
+			}
+		}
+		// Remember a failed check only briefly, so one bad response can't hide updates.
+		set_site_transient( 'aiww_release', $out, $out ? HOUR_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+		update_option( 'aiww_release_checked', array( 'time' => current_time( 'mysql' ), 'found' => $out['version'] ?? null ), false );
 		return $out;
 	}
 
