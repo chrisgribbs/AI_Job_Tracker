@@ -67,3 +67,7 @@ WP-Cron checks hourly and runs at the configured times (default 06:00, 12:00, 18
 3. The Action sees the new version, creates release `vX.Y.Z` and attaches the ZIP. WordPress shows the update within about an hour (or click "Check again" on Dashboard → Updates).
 
 See [docs/FEED-FORMAT.md](docs/FEED-FORMAT.md) for the JSON feed format.
+
+## Credits
+
+Icons: [Phosphor Icons](https://phosphoricons.com) (MIT licence, `plugin/ai-workwatch/assets/LICENSE-phosphor.txt`), bundled as inline SVG.

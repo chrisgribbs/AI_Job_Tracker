@@ -350,13 +350,12 @@ class AIWW_App {
 
 		// Top bar: where you are on the site, data status, theme switch.
 		$h .= '<div class="aiww-bar"><div class="aiww-wrap aiww-bar-in">';
-		$h .= '<div class="aiww-bar-left"><a class="aiww-back" href="' . esc_url( $home ) . '">← ' . esc_html( sprintf( __( 'Back to %s', 'ai-workwatch' ), $site ) ) . '</a>';
+		$h .= '<div class="aiww-bar-left"><a class="aiww-back" href="' . esc_url( $home ) . '">' . AIWW_Icons::svg( 'back' ) . esc_html( sprintf( __( 'Back to %s', 'ai-workwatch' ), $site ) ) . '</a>';
 		$h .= '<nav class="aiww-crumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'ai-workwatch' ) . '"><a href="' . esc_url( $home ) . '">' . esc_html( $site ) . '</a><span aria-hidden="true">/</span><a href="' . esc_url( self::url() ) . '">' . esc_html__( 'ai-workwatch', 'ai-workwatch' ) . '</a>'
 			. ( 'overview' !== $view ? '<span aria-hidden="true">/</span><span>' . esc_html( $view ) . '</span>' : '' ) . '</nav></div>';
 		$h .= '<div class="aiww-bar-right">' . self::status_pill()
 			. '<button type="button" class="aiww-mode" aria-label="' . esc_attr__( 'Switch light or dark mode', 'ai-workwatch' ) . '" onclick="var a=document.getElementById(\'aiww-app\'),t=a.getAttribute(\'data-theme\')===\'light\'?\'dark\':\'light\';a.setAttribute(\'data-theme\',t);try{localStorage.setItem(\'aiww-theme\',t)}catch(e){}">'
-			. '<svg class="aiww-i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
-			. '<svg class="aiww-i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>';
+			. AIWW_Icons::svg( 'sun', 'aiww-i-sun' ) . AIWW_Icons::svg( 'moon', 'aiww-i-moon' ) . '</button></div>';
 		$h .= '</div></div>';
 
 		// Masthead.
@@ -368,7 +367,7 @@ class AIWW_App {
 		$h .= '<nav class="aiww-nav" aria-label="' . esc_attr( sprintf( __( '%s sections', 'ai-workwatch' ), $brand ) ) . '"><div class="aiww-wrap"><ul>';
 		$i  = 0;
 		foreach ( $views as $slug => $label ) {
-			$h .= '<li><a href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $view ? ' aria-current="page"' : '' ) . '><span class="aiww-idx" aria-hidden="true">' . sprintf( '%02d', $i++ ) . '</span>' . esc_html( $label ) . '</a></li>';
+			$h .= '<li><a href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $view ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::svg( $slug ) . '</span>' . esc_html( $label ) . '</a></li>';
 		}
 		$h .= '</ul></div></nav>';
 
@@ -414,8 +413,8 @@ class AIWW_App {
 		$h  = '<div class="aiww-panel aiww-panel-hero">' . AIWW_Public::counter( array( 'wrap' => 0 ) ) . '</div>';
 		$h .= '<div class="aiww-grid aiww-grid-2">' . self::mini_ranking() . self::mini_exposure() . '</div>';
 		$h .= '<div class="aiww-grid aiww-grid-2">';
-		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Latest verified events', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'events' ) ) . '">' . esc_html__( 'All events', 'ai-workwatch' ) . ' →</a></div>' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 4 ) ) . '</section>';
-		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Latest briefing', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'briefings' ) ) . '">' . esc_html__( 'All briefings', 'ai-workwatch' ) . ' →</a></div>' . AIWW_Public::briefing( array( 'wrap' => 0 ) ) . '</section>';
+		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'events' ) . esc_html__( 'Latest verified events', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'events' ) ) . '">' . esc_html__( 'All events', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 4 ) ) . '</section>';
+		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'briefings' ) . esc_html__( 'Latest briefing', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'briefings' ) ) . '">' . esc_html__( 'All briefings', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>' . AIWW_Public::briefing( array( 'wrap' => 0 ) ) . '</section>';
 		$h .= '</div>';
 
 		$cards = array(
@@ -431,7 +430,7 @@ class AIWW_App {
 		);
 		$h .= '<div class="aiww-explore">';
 		foreach ( $cards as $slug => $c ) {
-			$h .= '<a class="aiww-card-link" href="' . esc_url( self::url( $slug ) ) . '"><span class="aiww-card-k">' . esc_html( self::views()[ $slug ] ) . '</span><span class="aiww-card-v">' . esc_html( $c[0] ) . '</span><span class="aiww-card-d">' . esc_html( $c[1] ) . '</span></a>';
+			$h .= '<a class="aiww-card-link" href="' . esc_url( self::url( $slug ) ) . '"><span class="aiww-card-ic">' . AIWW_Icons::svg( $slug ) . '</span><span class="aiww-card-k">' . esc_html( self::views()[ $slug ] ) . AIWW_Icons::svg( 'arrow' ) . '</span><span class="aiww-card-v">' . esc_html( $c[0] ) . '</span><span class="aiww-card-d">' . esc_html( $c[1] ) . '</span></a>';
 		}
 		return $h . '</div>';
 	}
@@ -520,13 +519,13 @@ class AIWW_App {
 		$h  .= '<div class="aiww-panel aiww-x" data-aiww-explorer>';
 		$h  .= '<div class="aiww-x-controls">'
 			. '<div class="aiww-seg" role="tablist" aria-label="' . esc_attr__( 'Rank by', 'ai-workwatch' ) . '">'
-			. '<button type="button" role="tab" data-mode="industry" aria-selected="true">' . esc_html__( 'Industry', 'ai-workwatch' ) . '</button>'
-			. '<button type="button" role="tab" data-mode="org" aria-selected="false">' . esc_html__( 'Employer', 'ai-workwatch' ) . '</button>'
-			. '<button type="button" role="tab" data-mode="occ" aria-selected="false">' . esc_html__( 'Occupation', 'ai-workwatch' ) . '</button>'
-			. '<button type="button" role="tab" data-mode="exposure" aria-selected="false">' . esc_html__( 'AI exposure', 'ai-workwatch' ) . '</button>'
+			. '<button type="button" role="tab" data-mode="industry" aria-selected="true">' . AIWW_Icons::svg( 'industry' ) . esc_html__( 'Industry', 'ai-workwatch' ) . '</button>'
+			. '<button type="button" role="tab" data-mode="org" aria-selected="false">' . AIWW_Icons::svg( 'employer' ) . esc_html__( 'Employer', 'ai-workwatch' ) . '</button>'
+			. '<button type="button" role="tab" data-mode="occ" aria-selected="false">' . AIWW_Icons::svg( 'occupation' ) . esc_html__( 'Occupation', 'ai-workwatch' ) . '</button>'
+			. '<button type="button" role="tab" data-mode="exposure" aria-selected="false">' . AIWW_Icons::svg( 'exposure' ) . esc_html__( 'AI exposure', 'ai-workwatch' ) . '</button>'
 			. '</div>'
 			. '<input type="search" class="aiww-search aiww-x-q" placeholder="' . esc_attr__( 'Search employers, industries, occupations, events…', 'ai-workwatch' ) . '" aria-label="' . esc_attr__( 'Search the data', 'ai-workwatch' ) . '">'
-			. '<button type="button" class="aiww-x-sort" aria-pressed="false">' . esc_html__( 'Most first', 'ai-workwatch' ) . '</button>'
+			. '<button type="button" class="aiww-x-sort" aria-pressed="false">' . AIWW_Icons::svg( 'sort' ) . '<span>' . esc_html__( 'Most first', 'ai-workwatch' ) . '</span></button>'
 			. '</div>';
 		$h .= '<p class="aiww-x-desc aiww-note" aria-live="polite"></p>';
 		$h .= '<div class="aiww-x-legend"></div>';
@@ -548,7 +547,7 @@ class AIWW_App {
 	private static function mini_ranking() {
 		$d    = self::explorer_data();
 		$rank = array_slice( self::rank_industries( $d['events'] ), 0, 5, true );
-		$h    = '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Where counted cuts fall, by industry', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'explorer' ) ) . '">' . esc_html__( 'Explore the data', 'ai-workwatch' ) . ' →</a></div>';
+		$h    = '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'industry' ) . esc_html__( 'Where counted cuts fall, by industry', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'explorer' ) ) . '">' . esc_html__( 'Explore the data', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>';
 		if ( ! $rank ) {
 			return $h . '<p class="aiww-empty">' . esc_html__( 'No counted cuts are recorded yet.', 'ai-workwatch' ) . '</p></section>';
 		}
@@ -576,7 +575,7 @@ class AIWW_App {
 		usort( $rows, static function ( $a, $b ) {
 			return $b[1] <=> $a[1] ?: strcmp( $a[0], $b[0] );
 		} );
-		$h = '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . esc_html__( 'Most exposed to AI automation', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'explorer' ) ) . '">' . esc_html__( 'All occupations', 'ai-workwatch' ) . ' →</a></div><ol class="aiww-mini">';
+		$h = '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'exposure' ) . esc_html__( 'Most exposed to AI automation', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'explorer' ) ) . '">' . esc_html__( 'All occupations', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div><ol class="aiww-mini">';
 		foreach ( array_slice( $rows, 0, 5 ) as $r ) {
 			$h .= '<li><span class="aiww-mini-k">' . esc_html( $r[0] ) . '</span><span class="aiww-mini-bar"><i style="width:' . esc_attr( round( 100 * $r[1] ) ) . '%"></i></span><span class="aiww-mini-v">' . esc_html( $r[2] ) . '</span></li>';
 		}
