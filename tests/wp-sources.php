@@ -1,0 +1,41 @@
+<?php
+$GLOBALS['F']=0; function ok($c,$m){ echo ($c?"PASS ":"FAIL ").$m."\n"; if(!$c)$GLOBALS['F']++; }
+global $wpdb;
+AIWW_DB::maybe_upgrade();
+ok(get_option('aiww_db_version')==='4' && $wpdb->get_var("SHOW COLUMNS FROM ".AIWW_DB::t('items')." LIKE 'reliability'"),'DB v4 with reliability column');
+foreach(['items','ai_log'] as $t) $wpdb->query("TRUNCATE ".AIWW_DB::t($t));
+$wpdb->query("DELETE FROM $wpdb->options WHERE option_name LIKE '%feed_%' OR option_name LIKE 'aiww_source%'");
+AIWW_Settings::update(['sources_off'=>'','rss_sources'=>"https://custom.example.org/feed | official\nhttps://blog.example.net/rss",'gdelt_enabled'=>1,'gdelt_query'=>'AI jobs','news_domains'=>'']);
+$rss=fn($title,$items)=>'<?xml version="1.0"?><rss version="2.0"><channel><title>'.$title.'</title><link>https://x</link><description>d</description>'.implode('',array_map(fn($i)=>"<item><title>{$i[0]}</title><link>{$i[1]}</link><description>{$i[0]} artificial intelligence jobs cut</description><pubDate>Fri, 18 Dec 2026 10:00:00 +1000</pubDate></item>",$items)).'</channel></rss>';
+add_filter('pre_http_request', function($p,$a,$u) use($rss){
+  $r=fn($b,$c=200,$ct='application/rss+xml')=>['headers'=>new WpOrg\Requests\Utility\CaseInsensitiveDictionary(['content-type'=>$ct]),'body'=>$b,'response'=>['code'=>$c,'message'=>'X'],'cookies'=>[],'filename'=>null];
+  if(str_contains($u,'ministers.dewr.gov.au/releases.xml')) return $r($rss('DEWR ministers',[['Minister on AI and jobs','https://ministers.dewr.gov.au/r/1']]));
+  if(str_contains($u,'actu.org.au')) return $r($rss('ACTU',[['Unions on AI job cuts at bank','https://www.actu.org.au/media-release/ai-cuts/']]));
+  if(str_contains($u,'abc.net.au/news/feed/104217374')) return $r($rss('ABC Business',[['Bank to cut 300 jobs as AI takes over','https://www.abc.net.au/news/2026-12-18/bank-ai/1']]));
+  if(str_contains($u,'dewr.gov.au/announcements/rss.xml')) return $r($rss('DEWR announcements',[['Department statement on AI','https://www.dewr.gov.au/a/2']]));
+  if(str_contains($u,'www.dewr.gov.au/announcements')) return $r('<html><head><link rel="alternate" type="application/rss+xml" href="https://www.dewr.gov.au/announcements/rss.xml"></head><body>x</body></html>',200,'text/html');
+  if(str_contains($u,'custom.example.org')) return $r($rss('Custom',[['Custom AI jobs item','https://custom.example.org/1']]));
+  if(str_contains($u,'api.gdeltproject.org')) return $r(json_encode(['articles'=>[['url'=>'https://www.afr.com/companies/ai-cuts-1','title'=>'Firm cuts 200 jobs citing AI','domain'=>'afr.com','seendate'=>'20261218T010000Z'],['url'=>'https://randomblog.example.com/ai-jobs','title'=>'AI will take ALL jobs','domain'=>'randomblog.example.com','seendate'=>'20261218T010000Z']]]),200,'application/json');
+  if(str_contains($u,'cba') || str_contains($u,'commbank')) return $r('<html><body>No feed here</body></html>',200,'text/html');
+  return $r('Not found',404,'text/html');
+},10,3);
+list($okn,$bad)=AIWW_Sources::check_all(); echo "check: $okn ok, $bad bad\n";
+$h=AIWW_Sources::health();
+ok($h['dewr_ministers']['ok'] && $h['actu']['ok'] && $h['abc_business']['ok'],'working feeds marked working');
+ok($h['dewr']['ok'] && str_contains($h['dewr']['feed'],'rss.xml'),'feed advertised by a page is found: '.$h['dewr']['feed']);
+ok(!$h['cba']['ok'] && $h['cba']['error']!=='','page without feed marked not usable: '.$h['cba']['error']);
+ok(!$h['nab']['ok'],'404 feed marked not usable: '.$h['nab']['error']);
+$n=AIWW_Engine::discover(); echo "discovered $n\n";
+$rows=$wpdb->get_results("SELECT url,source,reliability,status FROM ".AIWW_DB::t('items')." WHERE status<>'alias'",ARRAY_A);
+foreach($rows as $r) echo "  {$r['reliability']}\t{$r['status']}\t{$r['url']}\n";
+$by=array_column($rows,'reliability','url');
+ok(($by['https://ministers.dewr.gov.au/r/1']??'')==='official','minister release tagged official');
+ok(($by['https://www.actu.org.au/media-release/ai-cuts/']??'')==='primary','union release tagged primary');
+ok(($by['https://www.abc.net.au/news/2026-12-18/bank-ai/1']??'')==='secondary','ABC report tagged secondary (news)');
+ok(($by['https://custom.example.org/1']??'')==='official','your own feed keeps the rating you gave it');
+ok(isset($by['https://www.afr.com/companies/ai-cuts-1']) && !isset($by['https://randomblog.example.com/ai-jobs']),'GDELT keeps AFR, drops unknown blog');
+ok((int)get_option('aiww_discover_dropped')===1,'dropped count recorded');
+ok(AIWW_Sources::is_trusted_news('https://amp.abc.net.au/x') && !AIWW_Sources::is_trusted_news('https://fakeabc.net.au/x') && !AIWW_Sources::is_trusted_news('https://abc.net.au.evil.com/x'),'domain matching is exact (no look-alikes)');
+$s=AIWW_Sources::summary(); echo json_encode(['ok'=>$s['ok'],'failed'=>$s['failed']]),"\n";
+AIWW_Settings::update(['rss_sources'=>'','gdelt_enabled'=>0]);
+echo $GLOBALS['F']?"\n{$GLOBALS['F']} FAILED\n":"\nALL PASSED\n";

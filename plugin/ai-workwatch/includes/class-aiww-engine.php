@@ -38,6 +38,7 @@ class AIWW_Engine {
 	/** Runs hourly; does work only when a configured time slot has passed. */
 	public static function tick() {
 		AIWW_Updater::hourly();
+		AIWW_Sources::maybe_check();
 		$slot = self::due_slot();
 		if ( ! $slot ) {
 			// Between scheduled runs, still pull the Claude feed every hour.
@@ -159,7 +160,7 @@ class AIWW_Engine {
 	}
 
 	/** Same story syndicated under the same headline is caught by the title hash. */
-	private static function add_item( $url, $title, $body, $source, $published ) {
+	private static function add_item( $url, $title, $body, $source, $published, $reliability = 'secondary' ) {
 		global $wpdb;
 		$title = wp_strip_all_tags( html_entity_decode( (string) $title ) );
 		$body  = wp_strip_all_tags( html_entity_decode( (string) $body ) );
@@ -182,6 +183,7 @@ class AIWW_Engine {
 				'body'       => mb_substr( $body, 0, 8000 ),
 				'source'     => mb_substr( sanitize_text_field( $source ), 0, 191 ),
 				'published'  => $published,
+				'reliability' => in_array( $reliability, AIWW_Sources::TIERS, true ) ? $reliability : 'secondary',
 				'status'     => 0 === $i ? $status : 'alias',
 				'created_at' => current_time( 'mysql', true ),
 			) );
@@ -189,20 +191,24 @@ class AIWW_Engine {
 		return 'queued' === $status;
 	}
 
+	/**
+	 * Reads the authoritative sources (see AIWW_Sources): publishers' own
+	 * feeds, tagged official / primary / secondary. Open discovery (GDELT)
+	 * only keeps reports from the established-outlet allowlist.
+	 */
 	public static function discover() {
-		$n = 0;
-		include_once ABSPATH . WPINC . '/feed.php';
-		foreach ( preg_split( '/\r\n|\n/', (string) AIWW_Settings::get( 'rss_sources' ) ) as $feed_url ) {
-			$feed_url = trim( $feed_url );
-			if ( ! $feed_url ) {
+		$n       = 0;
+		$dropped = 0;
+		foreach ( AIWW_Sources::all() as $key => $src ) {
+			if ( ! $src['enabled'] || ! AIWW_Sources::usable( $key ) ) {
 				continue;
 			}
-			$feed = fetch_feed( $feed_url );
+			$feed = AIWW_Sources::fetch( $key, $src );
 			if ( is_wp_error( $feed ) ) {
 				continue;
 			}
 			foreach ( $feed->get_items( 0, 50 ) as $item ) {
-				$n += (int) self::add_item( $item->get_permalink(), $item->get_title(), $item->get_description(), $feed->get_title(), $item->get_date( 'Y-m-d H:i:s' ) );
+				$n += (int) self::add_item( $item->get_permalink(), $item->get_title(), $item->get_description(), $src['name'], $item->get_date( 'Y-m-d H:i:s' ), $src['tier'] );
 			}
 		}
 		if ( AIWW_Settings::get( 'gdelt_enabled' ) ) {
@@ -218,11 +224,16 @@ class AIWW_Engine {
 			if ( ! is_wp_error( $res ) ) {
 				$b = json_decode( wp_remote_retrieve_body( $res ), true );
 				foreach ( (array) ( $b['articles'] ?? array() ) as $a ) {
+					if ( ! AIWW_Sources::is_trusted_news( $a['url'] ?? '' ) ) {
+						$dropped++;
+						continue;
+					}
 					$d  = isset( $a['seendate'] ) ? gmdate( 'Y-m-d H:i:s', strtotime( $a['seendate'] ) ) : null;
-					$n += (int) self::add_item( $a['url'] ?? '', $a['title'] ?? '', '', $a['domain'] ?? 'GDELT', $d );
+					$n += (int) self::add_item( $a['url'] ?? '', $a['title'] ?? '', '', $a['domain'] ?? 'GDELT', $d, 'secondary' );
 				}
 			}
 		}
+		update_option( 'aiww_discover_dropped', $dropped, false );
 		return $n;
 	}
 
@@ -364,7 +375,7 @@ class AIWW_Engine {
 		$event['evidence']           = $quote;
 		$event['source_url']         = $it['url'];
 		$event['source_name']        = $it['source'];
-		$event['source_reliability'] = 'secondary';
+		$event['source_reliability'] = in_array( $it['reliability'] ?? '', AIWW_Sources::TIERS, true ) ? $it['reliability'] : 'secondary';
 
 		$id = AIWW_Events::create( $event, 'ai', 'ai-' . $it['hash'], 'pending', array(
 			'ai_model'    => sanitize_text_field( $data['_model'] ?? '' ),

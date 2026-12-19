@@ -111,6 +111,7 @@ class AIWW_DB {
 			published datetime NULL,
 			status varchar(16) NOT NULL DEFAULT 'queued',
 			attempts tinyint(3) unsigned NOT NULL DEFAULT 0,
+			reliability varchar(16) NOT NULL DEFAULT 'secondary',
 			event_id bigint(20) unsigned NULL,
 			note varchar(255) NOT NULL DEFAULT '',
 			created_at datetime NOT NULL,

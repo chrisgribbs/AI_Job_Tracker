@@ -14,7 +14,7 @@ class AIWW_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'oauth_callback' ) );
-		foreach ( array( 'save_settings', 'update_check', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export', 'second_code' ) as $a ) {
+		foreach ( array( 'save_settings', 'update_check', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export', 'second_code', 'sources_check', 'sources_save' ) as $a ) {
 			add_action( 'admin_post_aiww_' . $a, array( __CLASS__, 'do_' . $a ) );
 		}
 	}
@@ -114,7 +114,7 @@ class AIWW_Admin {
 			echo '<div style="color:#50575e">' . esc_html( AIWW_Events::CATEGORIES[ $e['category'] ] ?? $e['category'] ) . ' · ' . esc_html( ucfirst( $e['change_status'] ) ) . ' · ' . esc_html( $e['origin'] ) . ' · #' . (int) $e['id'] . '</div>';
 			echo '<h3>' . esc_html( $e['organisation'] ? $e['organisation'] : '(no organisation)' ) . ': ' . esc_html( $e['title'] ) . '</h3>';
 			if ( $e['source_url'] ) {
-				echo '<p><a class="aiww-src" href="' . esc_url( $e['source_url'] ) . '" target="_blank" rel="noopener noreferrer">Open source article ↗</a> &nbsp;' . esc_html( ( $e['source_name'] ? $e['source_name'] : wp_parse_url( $e['source_url'], PHP_URL_HOST ) ) . ' · ' . $e['source_reliability'] ) . '<br><code style="font-size:11px">' . esc_html( $e['source_url'] ) . '</code></p>';
+				echo '<p><a class="aiww-src" href="' . esc_url( $e['source_url'] ) . '" target="_blank" rel="noopener noreferrer">Open source article ↗</a> &nbsp;' . esc_html( ( $e['source_name'] ? $e['source_name'] : wp_parse_url( $e['source_url'], PHP_URL_HOST ) ) . ' · ' . ( array( 'official' => 'Official source', 'primary' => 'Primary source (the organisation\'s own words)', 'secondary' => 'News report', 'unverified' => 'Unverified source' )[ $e['source_reliability'] ] ?? $e['source_reliability'] ) ) . '<br><code style="font-size:11px">' . esc_html( $e['source_url'] ) . '</code></p>';
 			}
 			echo '<p>' . esc_html( $e['summary'] ) . '</p>';
 			if ( $e['evidence'] ) {
@@ -423,6 +423,8 @@ class AIWW_Admin {
 		$when = 'weekly' === $s['full_update'] ? 'every ' . $s['full_update_day'] . ' at ' . $s['full_update_time'] : ( 'daily' === $s['full_update'] ? 'every day at ' . $s['full_update_time'] : 'at ' . $s['schedule_times'] );
 		echo '<p><strong>Automatic:</strong> the Claude feed syncs every hour; the full update (ABS statistics' . ( $s['ai_enabled'] ? ' and AI article discovery' : '' ) . ') runs ' . esc_html( $when ) . ' (' . esc_html( wp_timezone_string() ) . '). Change this in Settings.</p><p> Next check: ' . esc_html( $next ? get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $next ) ) : 'not scheduled' ) . '. WP-Cron runs on site traffic; for reliable timing add a real cron hitting <code>wp-cron.php</code>.</p>';
 
+		self::sources_table();
+
 		echo '<h2>ABS Data API</h2><p>Find a dataflow, then add a series line in Settings as <code>Label|DATAFLOW_ID|KEY|unit</code>. Use the ABS Data Explorer to build an exact key (one series per line).</p>';
 		echo '<form method="get"><input type="hidden" name="page" value="aiww"><input type="hidden" name="tab" value="data"><input type="search" name="abs_q" value="' . esc_attr( sanitize_text_field( wp_unslash( $_GET['abs_q'] ?? '' ) ) ) . '" placeholder="e.g. labour force, vacancies"> <button class="button">Search ABS dataflows</button></form>';
 		if ( ! empty( $_GET['abs_q'] ) ) {
@@ -443,6 +445,50 @@ class AIWW_Admin {
 		if ( $abs ) {
 			echo '<pre>' . esc_html( $abs['time'] . "\n" . implode( "\n", $abs['report'] ) ) . '</pre>';
 		}
+	}
+
+	private static function sources_table() {
+		$health  = AIWW_Sources::health();
+		$checked = (int) get_option( 'aiww_sources_checked', 0 );
+		$tiers   = array(
+			'official'  => array( 'Official', '#00700f' ),
+			'primary'   => array( 'Primary', '#2271b1' ),
+			'secondary' => array( 'News report', '#50575e' ),
+		);
+		echo '<h2>Article sources</h2><p>The AI engine reads only feeds that publishers themselves offer. Each article keeps its source\'s rating, shown on the review card: <strong>Official</strong> (government, regulators, ABS), <strong>Primary</strong> (the organisation\'s own announcement or a union\'s own release; it shows what they said, not that it is true) and <strong>News report</strong> (established outlets only). Every source is checked from this site; one without a working feed is marked and skipped, and checked again weekly.</p>'
+			. '<p><strong>ASX announcements:</strong> the ASX website terms do not allow automated monitoring or commercial use of announcements without ASX\'s written consent, so they are not read directly. Companies\' own newsroom and investor feeds, which carry the same announcements, are used instead.</p>';
+		echo '<p>' . self::action_form( 'sources_check', 'Check all sources now', array(), 'button button-primary' ) . ' Last checked: ' . esc_html( $checked ? get_date_from_gmt( gmdate( 'Y-m-d H:i:s', $checked ), 'j M Y, g:i a' ) : 'never' ) . '</p>';
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'aiww_sources_save', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="aiww_sources_save">';
+		echo '<table class="widefat striped" style="max-width:1200px"><thead><tr><th style="width:40px">Use</th><th>Source</th><th>Type</th><th>Rating</th><th>Status</th></tr></thead><tbody>';
+		foreach ( AIWW_Sources::all() as $k => $src ) {
+			$h  = $health[ $k ] ?? null;
+			$t  = $tiers[ $src['tier'] ] ?? $tiers['secondary'];
+			$st = ! $h ? '<span style="color:#8c8f94">Not checked yet</span>'
+				: ( $h['ok'] ? '<span style="color:#00700f;font-weight:600">✓ Working</span> · ' . (int) $h['items'] . ' items, newest ' . esc_html( $h['newest'] ) . ( $h['feed'] && $h['feed'] !== $src['url'] ? '<br><small>Feed found: <code>' . esc_html( $h['feed'] ) . '</code></small>' : '' )
+				: '<span style="color:#b32d2e;font-weight:600">✗ Not usable</span> · ' . esc_html( $h['error'] ) );
+			echo '<tr><td>' . ( $src['builtin'] ? '<input type="checkbox" name="use[]" value="' . esc_attr( $k ) . '"' . checked( $src['enabled'], true, false ) . '>' : '✓' ) . '</td>'
+				. '<td><a href="' . esc_url( $src['url'] ) . '" target="_blank" rel="noopener">' . esc_html( $src['name'] ) . '</a></td>'
+				. '<td>' . esc_html( $src['kind'] ) . '</td>'
+				. '<td><span style="color:' . esc_attr( $t[1] ) . ';font-weight:600">' . esc_html( $t[0] ) . '</span></td>'
+				. '<td>' . $st . '</td></tr>'; // phpcs:ignore -- escaped above.
+		}
+		echo '</tbody></table><p>';
+		submit_button( 'Save source choices', 'secondary', 'submit', false );
+		echo ' <span class="description">Add your own feeds in Settings. Open discovery (GDELT) keeps only reports from the trusted outlets list in Settings.</span></p></form>';
+	}
+
+	public static function do_sources_check() {
+		self::guard( 'aiww_sources_check' );
+		list( $ok, $bad ) = AIWW_Sources::check_all();
+		self::back( 'data', sprintf( 'Sources checked: %d working, %d not usable.', $ok, $bad ) );
+	}
+
+	public static function do_sources_save() {
+		self::guard( 'aiww_sources_save' );
+		$use = array_map( 'sanitize_key', (array) ( $_POST['use'] ?? array() ) );
+		$off = array_diff( array_keys( AIWW_Sources::BUILTIN ), $use );
+		AIWW_Settings::update( array( 'sources_off' => implode( ',', $off ) ) );
+		self::back( 'data', 'Source choices saved: ' . ( count( AIWW_Sources::BUILTIN ) - count( $off ) ) . ' built-in sources in use.' );
 	}
 
 	public static function do_sync() {
@@ -759,7 +805,8 @@ class AIWW_Admin {
 		}
 		echo '</select> at <input type="time" name="s[full_update_time]" value="' . esc_attr( $s['full_update_time'] ) . '"><p class="description">The full update pulls ABS statistics and, if the AI engine is on, finds and reads new articles. The day is used for weekly updates only. The Claude feed is still checked every hour, because it is free and brings in each day\'s new events.</p></td></tr>';
 		$text( 'schedule_times', 'Run times', 'Only used when Full update is "At the run times below". Comma-separated HH:MM in the site timezone (' . esc_html( wp_timezone_string() ) . '). Set Settings → General → Timezone to Brisbane.' );
-		$area( 'rss_sources', 'RSS feeds', 'One URL per line: newsrooms, government media releases, unions, industry bodies. Respect each publisher\'s terms.' );
+		$area( 'rss_sources', 'Your own feeds', 'Added to the built-in sources (Data sources tab). One per line: <code>URL</code> or <code>URL | official</code> / <code>| primary</code> / <code>| secondary</code> (default secondary). Use only feeds the publisher offers.' );
+		$area( 'news_domains', 'Trusted news outlets', 'Reports found by open discovery (GDELT) are kept only from these domains (subdomains included). Leave blank for the built-in list: ' . esc_html( AIWW_Sources::NEWS_DOMAINS ) . '.' );
 		$check( 'gdelt_enabled', 'GDELT discovery', 'Query the GDELT DOC 2.0 API (headlines and links only).' );
 		$text( 'gdelt_query', 'GDELT query', '', 'large-text' );
 		$text( 'kw_ai', 'AI keywords', 'An article must match one of these…', 'large-text' );
@@ -783,7 +830,7 @@ class AIWW_Admin {
 				continue;
 			} elseif ( is_int( $d ) || is_float( $d ) ) {
 				$out[ $k ] = max( 0, 0 + ( is_numeric( $in[ $k ] ) ? $in[ $k ] : $d ) );
-			} elseif ( in_array( $k, array( 'rss_sources', 'abs_series', 'source_panel', 'org_aliases' ), true ) ) {
+			} elseif ( in_array( $k, array( 'rss_sources', 'news_domains', 'abs_series', 'source_panel', 'org_aliases' ), true ) ) {
 				$out[ $k ] = sanitize_textarea_field( $in[ $k ] );
 			} else {
 				$out[ $k ] = sanitize_text_field( $in[ $k ] );

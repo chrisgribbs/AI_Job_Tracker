@@ -88,6 +88,12 @@ List every other reason the source states, in short plain words: cost reduction,
 
 Prefer the most primary source available, and add others in the summary.
 
+**Trusted news outlets** (for `secondary`): ABC, AFR, Sydney Morning Herald, The Age, Brisbane Times, WAtoday, Canberra Times, The Australian, Reuters, AAP, AP, Bloomberg, Financial Times, BBC, Guardian Australia, SBS, iTnews, InnovationAus, The Conversation. Reports from other outlets are not used as the source of an event; find the original announcement or one of these outlets instead. This list matches the plugin's default "Trusted news outlets" setting.
+
+**ASX announcements:** the ASX website terms prohibit automated or systematic monitoring and commercial use of Market Announcements without ASX's written consent. Do not scrape or monitor ASX pages. Use the company's own newsroom or investor-relations page, which publishes the same announcement, and rate it `primary`.
+
+A union's release is `primary` for what the union says, but its claim that an employer is cutting jobs because of AI is still `reported_inference` (section 3) unless the employer says so.
+
 ## 10. Verification checklist (editor)
 
 Before approving:

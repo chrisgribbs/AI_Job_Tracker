@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AI WorkWatch Australia
  * Description:       Lightweight tracker of documented AI-related employment events in Australia, with an editorial review queue, verified counters, official statistics and an optional OpenRouter AI engine.
- * Version:           0.6.0
+ * Version:           0.6.1
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            Chris Gribble
@@ -15,11 +15,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AIWW_VERSION', '0.6.0' );
+define( 'AIWW_VERSION', '0.6.1' );
 define( 'AIWW_FILE', __FILE__ );
 define( 'AIWW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AIWW_URL', plugin_dir_url( __FILE__ ) );
-define( 'AIWW_DB_VERSION', '3' );
+define( 'AIWW_DB_VERSION', '4' );
 // Public methodology version. Change it whenever a counting rule changes,
 // and add an entry to docs/METHODOLOGY.md.
 define( 'AIWW_METHOD_VERSION', '2.0 (December 2026)' );
@@ -32,6 +32,7 @@ require_once AIWW_DIR . 'includes/class-aiww-feed.php';
 require_once AIWW_DIR . 'includes/class-aiww-abs.php';
 require_once AIWW_DIR . 'includes/class-aiww-openrouter.php';
 require_once AIWW_DIR . 'includes/class-aiww-router.php';
+require_once AIWW_DIR . 'includes/class-aiww-sources.php';
 require_once AIWW_DIR . 'includes/class-aiww-engine.php';
 require_once AIWW_DIR . 'includes/class-aiww-updater.php';
 require_once AIWW_DIR . 'includes/class-aiww-public.php';

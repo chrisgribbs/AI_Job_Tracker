@@ -34,6 +34,7 @@ class AIWW_Public {
 				return array(
 					'plugin_version'  => AIWW_VERSION,
 					'latest_release'  => $rel['version'] ?? null,
+					'sources'         => AIWW_Sources::summary(),
 					'release_check'   => array_intersect_key( (array) get_option( 'aiww_release_checked', array() ), array_flip( array( 'time', 'method', 'found', 'errors' ) ) ),
 					'auto_update'     => (bool) AIWW_Settings::get( 'auto_update' ),
 					'timezone'        => wp_timezone_string(),

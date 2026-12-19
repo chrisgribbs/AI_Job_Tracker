@@ -49,6 +49,8 @@ class AIWW_Settings {
 			'full_update_day'     => 'Monday',
 			'full_update_time'    => '06:00',
 			'rss_sources'         => '',
+			'sources_off'         => '',
+			'news_domains'        => '',
 			'gdelt_enabled'       => 0,
 			'gdelt_query'         => '("artificial intelligence" OR AI OR automation) (jobs OR redundancies OR layoffs OR "job cuts" OR hiring) sourcecountry:australia',
 			'kw_ai'               => 'artificial intelligence, AI, automation, generative, chatbot, machine learning, ChatGPT, Copilot, LLM',
