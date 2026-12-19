@@ -120,6 +120,9 @@ class AIWW_Feed {
 	}
 
 	private static function upsert_event( array $e ) {
+		if ( empty( $e['source_url'] ) || ! preg_match( '#^https?://#i', (string) $e['source_url'] ) ) {
+			return 'unchanged'; // No source link: never imported.
+		}
 		$key     = 'feed-' . sanitize_text_field( $e['event_key'] );
 		$trust   = (int) AIWW_Settings::get( 'feed_trust_status' );
 		$status  = ( $trust && in_array( $e['review_status'] ?? '', array( 'verified', 'rejected' ), true ) ) ? $e['review_status'] : 'pending';
