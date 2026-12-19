@@ -1,3 +1,18 @@
 {
-  "briefings": []
+  "briefings": [
+    {
+      "date": "2026-12-20",
+      "title": "First batch: seven documented Australian events",
+      "body": "<p>The tracker starts with seven events from 2025 and 2026, each checked against its source. Two meet the counting rule (the employer itself links the change to AI): Qantas's planned 850 corporate roles (November 2026), where AI is named alongside outsourcing to Accenture; and Commonwealth Bank's 45 customer service roles after an AI voice bot (July 2025), which the bank later reversed. WiseTech Global's restructure is AI-led by the company's own account, but gave a global figure of about 2,000 jobs and no Australian number, so it is listed but not counted.</p><p>Bendigo Bank and a further CBA round of 119 roles were linked to AI by reporters or the union, not the employers, and are shown separately. Telstra and Westpac cuts are listed for transparency: Telstra's CEO said no role was directly replaced by AI, and Westpac said its changes were not AI-related.</p>",
+      "sources": [
+        "https://www.1news.co.nz/2026/11/11/qantas-blames-ai-impact-for-making-850-job-cuts/",
+        "https://www.itnews.com.au/news/cba-to-keep-roles-it-had-reviewed-after-installing-ai-bot-619751",
+        "https://finance.yahoo.com/news/ai-disruption-prompts-australias-wisetech-085804027.html",
+        "https://www.marketscreener.com/news/bendigo-and-adelaide-bank-flags-job-cuts-in-ai-push-posts-q3-earnings-rise-ce7e50dbdd81f722",
+        "https://www.investordaily.com.au/cba-to-axe-over-100-more-jobs-in-ai-push/",
+        "https://ia.acs.org.au/article/2026/telstra-posts--1-2b-half-year-profit-as-1-000-jobs-cut.html",
+        "https://www.investing.com/news/stock-market-news/factboxjob-cuts-mount-at-australian-companies-in-2026-5047124"
+      ]
+    }
+  ]
 }
