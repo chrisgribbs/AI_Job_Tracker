@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-20T06:30:00+10:00",
+  "generated": "2026-12-20T07:00:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -42,9 +42,9 @@
       "event_key": "cba-2025-07-voicebot-45",
       "organisation": "Commonwealth Bank of Australia",
       "title": "CBA reviews 45 customer service roles after AI voice bot rollout, then reverses the cuts",
-      "summary": "In late July 2025 CBA put 45 direct banking customer service roles up for redundancy after introducing an AI voice bot to triage calls. After a Finance Sector Union challenge at the Fair Work Commission, CBA said in August 2025 the roles were not redundant, apologised, and offered staff the choice to stay, redeploy or take voluntary exit.",
+      "summary": "On 29 July 2025 CBA confirmed it had put 45 direct banking customer service roles under review after deploying an AI voice bot to triage calls, saying that as a result of its investments in technology, including AI, some roles and work can change. After a Finance Sector Union challenge at the Fair Work Commission, CBA said on 21 August 2025 the roles were not redundant, apologised, and offered staff the choice to stay, redeploy or take voluntary exit.",
       "category": "reductions_announced",
-      "announcement_date": null,
+      "announcement_date": "2025-07-29",
       "effective_date": null,
       "au_jobs_min": 45,
       "au_jobs_max": 45,
@@ -61,7 +61,7 @@
         "Customer service officers",
         "Contact centre workers"
       ],
-      "source_url": "https://www.itnews.com.au/news/cba-to-keep-roles-it-had-reviewed-after-installing-ai-bot-619751",
+      "source_url": "https://www.itnews.com.au/news/cba-ai-voice-bot-deployment-linked-to-review-of-45-roles-619088",
       "source_name": "iTnews",
       "source_reliability": "secondary",
       "evidence": "some roles and work can change",
@@ -73,7 +73,7 @@
       "title": "WiseTech Global to cut about 2,000 jobs worldwide in two-year AI restructure",
       "summary": "Sydney-based WiseTech announced with its first-half results a two-year restructure cutting about 2,000 jobs, roughly 29% of its global workforce, starting with product, development and customer service, as it integrates AI into its software and operations. No Australian figure was given; the global figure is not shared out to Australia.",
       "category": "reductions_announced",
-      "announcement_date": null,
+      "announcement_date": "2026-02-25",
       "effective_date": null,
       "au_jobs_min": null,
       "au_jobs_max": null,
@@ -189,9 +189,9 @@
       "event_key": "westpac-2026-11-140-roles",
       "organisation": "Westpac",
       "title": "Westpac says about 140 roles affected by restructure, not related to AI",
-      "summary": "Westpac said about 140 roles would be affected by workforce changes in November 2026 as part of a broader restructure, and said the changes were not related to artificial intelligence. Listed for transparency; not counted.",
+      "summary": "On 22 October 2026 a Westpac spokesperson said about 140 roles would be affected by workforce changes as part of a broader organisational restructure, and that the changes were not related to AI. Listed for transparency; not counted.",
       "category": "restructuring_mixed",
-      "announcement_date": null,
+      "announcement_date": "2026-10-22",
       "effective_date": null,
       "au_jobs_min": 140,
       "au_jobs_max": 140,
@@ -206,10 +206,10 @@
       "scope": "national",
       "industry": "Banking",
       "occupations": [],
-      "source_url": "https://www.investing.com/news/stock-market-news/factboxjob-cuts-mount-at-australian-companies-in-2026-5047124",
-      "source_name": "Reuters via Investing.com",
+      "source_url": "https://wsau.com/2026/10/22/westpacs-latest-job-cuts-not-ai-driven-spokesperson-says/",
+      "source_name": "Reuters",
       "source_reliability": "secondary",
-      "evidence": "Australian lender Westpac said about 140 roles would be affected by workforce changes in November.",
+      "evidence": "These changes are not related to AI but rather a broader organisational restructure that's been underway for some time",
       "review_status": "pending"
     }
   ]

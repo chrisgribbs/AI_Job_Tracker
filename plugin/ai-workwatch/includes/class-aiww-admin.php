@@ -85,18 +85,85 @@ class AIWW_Admin {
 		echo self::action_form( 'export', 'Export verified (CSV)' ) . self::action_form( 'export', 'Export all (JSON)', array( 'format' => 'json' ) ) . '</p>';
 
 		$rows = AIWW_Events::query( array( 'status' => $status, 'limit' => 200 ) );
-		echo '<table class="widefat striped"><thead><tr><th>Date</th><th>Organisation / title</th><th>Category</th><th>AU jobs</th><th>Status</th><th>AI link</th><th>Origin</th></tr></thead><tbody>';
+		echo '<style>.aiww-card{background:#fff;border:1px solid #dcdcde;border-left:4px solid #2271b1;border-radius:6px;padding:16px 20px;margin:0 0 16px;max-width:1100px}.aiww-card.blocked{border-left-color:#d63638}.aiww-card h3{margin:.2em 0 .4em;font-size:1.15em}.aiww-card dl{display:grid;grid-template-columns:190px 1fr;gap:4px 12px;margin:12px 0}.aiww-card dt{color:#50575e;font-weight:600}.aiww-card dd{margin:0}.aiww-card blockquote{margin:10px 0;padding:8px 12px;background:#f6f7f7;border-left:3px solid #8c8f94;font-style:italic}.aiww-card .aiww-src{font-size:1.05em;font-weight:600}.aiww-card .aiww-actions{margin-top:12px}.aiww-missing{color:#d63638;font-weight:600}.aiww-ns{color:#8c8f94;font-style:italic}</style>';
 		if ( ! $rows ) {
-			echo '<tr><td colspan="7">Nothing here.</td></tr>';
+			echo '<p>Nothing here.</p>';
 		}
+		$ns = '<span class="aiww-ns">Not stated in source</span>';
 		foreach ( $rows as $e ) {
-			$num = 'unknown' === $e['number_precision'] ? 'unknown' : $e['au_jobs_min'] . ( $e['au_jobs_max'] !== $e['au_jobs_min'] ? '–' . $e['au_jobs_max'] : '' ) . ( 'approximate' === $e['number_precision'] ? ' (approx)' : '' );
-			echo '<tr><td>' . esc_html( $e['effective_date'] ? $e['effective_date'] : ( $e['announcement_date'] ? $e['announcement_date'] : $e['discovered_date'] . ' (found)' ) ) . '</td>'
-				. '<td><a href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=review&event=' . $e['id'] ) ) . '"><strong>' . esc_html( $e['organisation'] ? $e['organisation'] : '(no organisation)' ) . '</strong></a><br>' . esc_html( $e['title'] ) . '</td>'
-				. '<td>' . esc_html( AIWW_Events::CATEGORIES[ $e['category'] ] ?? $e['category'] ) . '</td><td>' . esc_html( $num ) . '</td>'
-				. '<td>' . esc_html( $e['change_status'] ) . '</td><td>' . esc_html( str_replace( '_', ' ', $e['attribution'] ) . ' / ' . $e['ai_role'] ) . '</td><td>' . esc_html( $e['origin'] ) . '</td></tr>';
+			$missing = self::missing_for_approval( $e );
+			$num     = 'unknown' === $e['number_precision'] ? 'Not stated (not counted)' : number_format_i18n( (int) $e['au_jobs_min'] ) . ( $e['au_jobs_max'] && $e['au_jobs_max'] !== $e['au_jobs_min'] ? '–' . number_format_i18n( (int) $e['au_jobs_max'] ) : '' ) . ' (' . $e['number_precision'] . ')';
+			$attr    = AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'];
+			$counted = in_array( $e['attribution'], AIWW_Events::COUNTED_ATTRIBUTION, true );
+			$dups    = AIWW_Events::possible_duplicates( $e );
+			echo '<div class="aiww-card' . ( $missing ? ' blocked' : '' ) . '" id="ev-' . (int) $e['id'] . '">';
+			echo '<div style="color:#50575e">' . esc_html( AIWW_Events::CATEGORIES[ $e['category'] ] ?? $e['category'] ) . ' · ' . esc_html( ucfirst( $e['change_status'] ) ) . ' · ' . esc_html( $e['origin'] ) . ' · #' . (int) $e['id'] . '</div>';
+			echo '<h3>' . esc_html( $e['organisation'] ? $e['organisation'] : '(no organisation)' ) . ': ' . esc_html( $e['title'] ) . '</h3>';
+			if ( $e['source_url'] ) {
+				echo '<p><a class="aiww-src" href="' . esc_url( $e['source_url'] ) . '" target="_blank" rel="noopener noreferrer">Open source article ↗</a> &nbsp;' . esc_html( ( $e['source_name'] ? $e['source_name'] : wp_parse_url( $e['source_url'], PHP_URL_HOST ) ) . ' · ' . $e['source_reliability'] ) . '<br><code style="font-size:11px">' . esc_html( $e['source_url'] ) . '</code></p>';
+			}
+			echo '<p>' . esc_html( $e['summary'] ) . '</p>';
+			if ( $e['evidence'] ) {
+				echo '<blockquote>“' . esc_html( $e['evidence'] ) . '”<br><small>Check this quote appears in the article.</small></blockquote>';
+			}
+			echo '<dl>'
+				. '<dt>Announced</dt><dd>' . ( $e['announcement_date'] ? esc_html( date_i18n( 'j F Y', strtotime( $e['announcement_date'] ) ) ) : '<span class="aiww-missing">Missing</span>' ) . '</dd>'
+				. '<dt>Takes effect</dt><dd>' . ( $e['effective_date'] ? esc_html( date_i18n( 'j F Y', strtotime( $e['effective_date'] ) ) ) : $ns ) . '</dd>'
+				. '<dt>Australian jobs</dt><dd>' . esc_html( $num ) . '</dd>'
+				. '<dt>Global jobs</dt><dd>' . ( null !== $e['global_jobs'] && '' !== $e['global_jobs'] ? esc_html( number_format_i18n( (int) $e['global_jobs'] ) ) . ' (never shared out to Australia)' : $ns ) . '</dd>'
+				. '<dt>Who links it to AI</dt><dd>' . esc_html( $attr ) . ' · AI role: ' . esc_html( $e['ai_role'] ) . ' · <strong>' . ( $counted ? 'counts in headline' : 'not counted' ) . '</strong></dd>'
+				. '<dt>Other stated reasons</dt><dd>' . ( $e['other_reasons'] ? esc_html( $e['other_reasons'] ) : $ns ) . '</dd>'
+				. '<dt>Scope · industry</dt><dd>' . esc_html( ( $e['scope'] ? $e['scope'] : 'not stated' ) . ' · ' . ( $e['industry'] ? $e['industry'] : 'not stated' ) ) . '</dd>'
+				. '<dt>Occupations</dt><dd>' . ( $e['occupations'] ? esc_html( $e['occupations'] ) : $ns ) . '</dd>'
+				. ( ! empty( $e['followup_outcome'] ) ? '<dt>Follow-up</dt><dd>' . esc_html( $e['followup_outcome'] ) . '</dd>' : '' )
+				. '</dl>';
+			if ( $e['review_note'] ) {
+				echo '<div class="notice notice-warning inline"><p>' . esc_html( $e['review_note'] ) . '</p></div>';
+			}
+			if ( $dups ) {
+				$links = array();
+				foreach ( $dups as $d ) {
+					$links[] = '#' . (int) $d['id'] . ' ' . esc_html( $d['title'] );
+				}
+				echo '<div class="notice notice-error inline"><p><strong>Possible duplicate of:</strong> ' . implode( '; ', $links ) . ' (merge from Edit)</p></div>';
+			}
+			echo '<div class="aiww-actions">';
+			$back = array( 'id' => $e['id'], 'return_status' => $status );
+			if ( $missing ) {
+				echo '<p class="aiww-missing">Cannot approve: missing ' . esc_html( implode( ', ', $missing ) ) . '. Use Edit to add it.</p>';
+			} elseif ( 'verified' !== $e['review_status'] ) {
+				echo self::action_form( 'event_status', '✓ Approve', $back + array( 'status' => 'verified' ), 'button button-primary' );
+			}
+			if ( 'rejected' !== $e['review_status'] ) {
+				echo self::action_form( 'event_status', 'Reject', $back + array( 'status' => 'rejected' ) );
+			}
+			if ( 'pending' !== $e['review_status'] ) {
+				echo self::action_form( 'event_status', 'Back to pending', $back + array( 'status' => 'pending' ) );
+			}
+			echo '<a class="button" href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=review&event=' . $e['id'] ) ) . '">Edit / history</a>';
+			echo '</div></div>';
 		}
-		echo '</tbody></table>';
+	}
+
+	/** Fields an event must have before it can be verified. */
+	public static function missing_for_approval( array $e ) {
+		$m = array();
+		if ( empty( $e['source_url'] ) || ! preg_match( '#^https?://#', (string) $e['source_url'] ) ) {
+			$m[] = 'source link';
+		}
+		if ( empty( $e['announcement_date'] ) ) {
+			$m[] = 'announcement date';
+		}
+		if ( '' === trim( (string) $e['organisation'] ) ) {
+			$m[] = 'organisation';
+		}
+		if ( '' === trim( (string) $e['title'] ) ) {
+			$m[] = 'headline';
+		}
+		if ( '' === trim( (string) $e['summary'] ) ) {
+			$m[] = 'summary';
+		}
+		return $m;
 	}
 
 	private static function select( $name, $options, $current ) {
@@ -214,11 +281,22 @@ class AIWW_Admin {
 		if ( ! in_array( $status, AIWW_Events::REVIEW, true ) ) {
 			self::back( 'review', 'Unknown status.' );
 		}
+		if ( 'verified' === $status ) {
+			$ev      = AIWW_Events::get( $id );
+			$missing = $ev ? self::missing_for_approval( $ev ) : array( 'event' );
+			if ( $missing ) {
+				self::back( 'review', 'Not approved: missing ' . implode( ', ', $missing ) . '.', array( 'event' => $id ) );
+			}
+		}
 		$changes = array( 'review_status' => $status );
 		if ( 'merged' === $status ) {
 			$changes['merged_into'] = (int) ( $_POST['merged_into'] ?? 0 );
 		}
 		AIWW_Events::update( $id, $changes, 'Status set to ' . $status );
+		$ret = sanitize_key( $_POST['return_status'] ?? '' );
+		if ( $ret ) {
+			self::back( 'review', 'Event #' . $id . ' marked ' . $status . '.', array( 'status' => $ret ) );
+		}
 		self::back( 'review', 'Event #' . $id . ' marked ' . $status . '.', 'verified' === $status || 'rejected' === $status ? array() : array( 'event' => $id ) );
 	}
 

@@ -54,6 +54,8 @@ The example above shows the shape only. It is not a real event.
 | `source_reliability` | `official`, `primary`, `secondary`, `unverified` |
 | `review_status` | Ignored unless "Trust feed status" is on in Settings |
 
+Required: `event_key`, `organisation`, `title`, `summary`, `announcement_date` and `source_url`. Events without a `source_url` are skipped on import; events without the others are imported but cannot be approved until completed.
+
 Rules: one entry per real-world event (not per article); never estimate a missing number; Australian figures only in `au_jobs_*` (a global figure goes in `global_jobs` and is never shared out); `evidence` must be the source's exact words; when figures are revised, edit the same `event_key` (WordPress keeps the old version and sends it back to review). A correction an editor makes in WordPress is kept until the feed itself changes that event.
 
 ## data/occupations.json

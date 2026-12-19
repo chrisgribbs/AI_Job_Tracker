@@ -66,9 +66,11 @@ List every other reason the source states, in short plain words: cost reduction,
 
 ## 7. Dates
 
-- `announcement_date`: when the organisation first announced it, not when the article was published (unless they are the same day).
+- `announcement_date`: **required.** When the organisation first announced it, not when the article was published (unless they are the same day). If no source states the announcement date, use the publication date of the earliest report and say so in the summary ("first reported on …").
 - `effective_date`: when the cuts took effect or will take effect, if stated.
 - Never use the date we found the report.
+
+- Every event must also have a `source_url` that opens the source. Events without one are not imported and cannot be approved.
 
 ## 8. Occurred or planned
 
