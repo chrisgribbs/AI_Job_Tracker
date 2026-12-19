@@ -30,4 +30,17 @@ $POSTS[5]=(object)['ID'=>5,'post_type'=>'page','post_status'=>'publish','post_na
 AIWW_App::setup_once(); ok(count($POSTS)==1 && $POSTS[5]->post_content=='Intro [ai_workwatch_app]','swaps dashboard shortcode on existing page');
 ok(($META[5]['_wp_page_template']??'')=='','leaves existing page template alone on auto run');
 $n=count($POSTS); AIWW_App::setup_once(); ok($OPT['aiww_app_setup']==AIWW_VERSION,'setup runs once');
+// 5. stale stored rules (section missing) trigger a flush even when the signature matches
+$POSTS=[]; $META=[]; $OPT=['permalink_structure'=>'/%postname%/']; $FLUSH=0;
+$POSTS[7]=(object)['ID'=>7,'post_type'=>'page','post_status'=>'publish','post_name'=>'ai-jobs-tracker','post_content'=>'[ai_workwatch_app]'];
+$OPT['aiww_app_page']=7; AIWW_App::rewrites(); $n=$FLUSH;
+$OPT['rewrite_rules']=['(.?.+?)/?$'=>'x']; AIWW_App::rewrites(); ok($FLUSH==$n+1,'flushes when stored rules lack the sections');
+$OPT['rewrite_rules']=[end($RULES)=>'x']; $n=$FLUSH; AIWW_App::rewrites(); ok($FLUSH==$n,'no flush when rules are current');
+$OPT['aiww_app_rewrite']='old'; AIWW_App::rewrites(); ok($FLUSH==$n+1,'flushes when the plugin version changes');
+// 6. request safety net
+global $wp; $wp=(object)['request'=>'ai-jobs-tracker/explorer'];
+$v=AIWW_App::request(['pagename'=>'ai-jobs-tracker/explorer','error'=>'404']);
+ok(($v['pagename']??'')=='ai-jobs-tracker' && ($v['aiww_view']??'')=='explorer' && !isset($v['error']),'serves a section even without its rewrite rule');
+$wp->request='ai-jobs-tracker/nothing'; $v=AIWW_App::request(['pagename'=>'ai-jobs-tracker/nothing']); ok($v['pagename']=='ai-jobs-tracker/nothing','leaves unknown paths alone');
+$wp->request='other-page'; $v=AIWW_App::request(['pagename'=>'other-page']); ok($v==['pagename'=>'other-page'],'leaves other pages alone');
 exit($f?1:0);
