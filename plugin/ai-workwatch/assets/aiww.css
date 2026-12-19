@@ -1,0 +1,38 @@
+.aiww{--aiww-accent:#14b8a6;--aiww-bg:#0b1324;--aiww-card:#111c33;--aiww-fg:#e6edf7;--aiww-muted:#94a3b8;--aiww-line:#22314f;--aiww-neg:#f59e0b;--aiww-bad:#f87171;--aiww-pos:#34d399;background:var(--aiww-bg);color:var(--aiww-fg);border-radius:14px;padding:clamp(14px,3vw,28px);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;margin:1.5em 0}
+@media (prefers-color-scheme:light){.aiww.aiww-auto{--aiww-bg:#fff;--aiww-card:#f6f8fb;--aiww-fg:#0f172a;--aiww-muted:#475569;--aiww-line:#e2e8f0;--aiww-neg:#b45309;--aiww-bad:#b91c1c;--aiww-pos:#047857}}
+.aiww h2,.aiww h3,.aiww h4{color:var(--aiww-fg);margin:0 0 .5em;line-height:1.2}
+.aiww h3{font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;color:var(--aiww-muted)}
+.aiww a{color:var(--aiww-accent)}
+.aiww-head p{color:var(--aiww-muted);margin:0 0 1.2em}
+.aiww-counter{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 .75em}
+.aiww-cell{background:var(--aiww-card);border:1px solid var(--aiww-line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.aiww-cell.big{grid-column:span 2;border-color:var(--aiww-accent)}
+.aiww-num{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.aiww-cell.neg .aiww-num{color:var(--aiww-bad)}.aiww-cell.warn .aiww-num{color:var(--aiww-neg)}.aiww-cell.pos .aiww-num{color:var(--aiww-pos)}
+.aiww-cell.big .aiww-num{font-size:clamp(2.4rem,6vw,3.6rem)}
+.aiww-lbl{color:var(--aiww-muted);font-size:.85rem}
+.aiww-note{color:var(--aiww-muted);font-size:.82rem;margin:.6em 0 0}
+.aiww-stale{background:rgba(245,158,11,.12);border-left:3px solid var(--aiww-neg);padding:8px 12px;border-radius:6px;font-size:.88rem}
+.aiww-empty{color:var(--aiww-muted);font-style:italic}
+.aiww-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px;margin:28px 0}
+.aiww section{margin:0 0 24px}
+.aiww-events{list-style:none;margin:0;padding:0}
+.aiww-event{border-bottom:1px solid var(--aiww-line);padding:12px 0}
+.aiww-meta{font-size:.78rem;color:var(--aiww-muted);margin-bottom:4px}
+.aiww-tag{display:inline-block;background:var(--aiww-card);border:1px solid var(--aiww-line);border-radius:999px;padding:1px 8px}
+.cat-jobs_eliminated .aiww-tag,.cat-reductions_announced .aiww-tag{border-color:var(--aiww-bad);color:var(--aiww-bad)}
+.cat-jobs_created .aiww-tag,.cat-recruitment_expansion .aiww-tag{border-color:var(--aiww-pos);color:var(--aiww-pos)}
+.aiww-facts{font-size:.85rem;color:var(--aiww-muted)}
+.aiww-src{font-size:.8rem}
+.aiww-brief time{font-size:.8rem;color:var(--aiww-muted)}
+.aiww-stat{background:var(--aiww-card);border:1px solid var(--aiww-line);border-radius:12px;padding:16px}
+.aiww-latest{margin:0}
+.aiww-chart{width:100%;height:120px;color:var(--aiww-accent);display:block;margin-top:8px}
+.aiww-search{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--aiww-line);background:var(--aiww-card);color:var(--aiww-fg);margin-bottom:10px}
+.aiww-scroll{overflow-x:auto}
+.aiww-table{width:100%;border-collapse:collapse;font-size:.9rem}
+.aiww-table th,.aiww-table td{text-align:left;padding:8px;border-bottom:1px solid var(--aiww-line);color:var(--aiww-fg)}
+.aiww-table th{color:var(--aiww-muted);font-weight:600}
+.aiww-na{color:var(--aiww-muted);font-style:italic}
+.aiww-method{background:var(--aiww-card);border-radius:10px;padding:12px 16px}
+.aiww-method summary{cursor:pointer;font-weight:600}

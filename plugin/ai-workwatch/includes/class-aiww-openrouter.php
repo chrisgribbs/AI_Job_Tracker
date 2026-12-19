@@ -1,0 +1,217 @@
+<?php
+/**
+ * OpenRouter: "Sign in with OpenRouter" (OAuth PKCE), model list,
+ * structured JSON calls, cost logging and budget enforcement.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class AIWW_OpenRouter {
+
+	const API = 'https://openrouter.ai/api/v1/';
+
+	private static function b64url( $bin ) {
+		return rtrim( strtr( base64_encode( $bin ), '+/', '-_' ), '=' );
+	}
+
+	public static function callback_url() {
+		return admin_url( 'admin.php?page=aiww&tab=ai&aiww_or_callback=1' );
+	}
+
+	/** Build the sign-in URL and remember the verifier for this admin user. */
+	public static function auth_url() {
+		$verifier = self::b64url( random_bytes( 48 ) );
+		$state    = wp_generate_password( 24, false );
+		set_transient( 'aiww_pkce_' . get_current_user_id(), array( 'v' => $verifier, 's' => $state ), 15 * MINUTE_IN_SECONDS );
+		return add_query_arg( array(
+			'callback_url'          => rawurlencode( self::callback_url() ),
+			'code_challenge'        => self::b64url( hash( 'sha256', $verifier, true ) ),
+			'code_challenge_method' => 'S256',
+			'state'                 => $state,
+			'key_label'             => rawurlencode( 'AI WorkWatch ' . wp_parse_url( home_url(), PHP_URL_HOST ) ),
+		), 'https://openrouter.ai/auth' );
+	}
+
+	/** Exchange the callback code for a key and store it encrypted. */
+	public static function handle_callback( $code, $state ) {
+		$saved = get_transient( 'aiww_pkce_' . get_current_user_id() );
+		delete_transient( 'aiww_pkce_' . get_current_user_id() );
+		if ( ! is_array( $saved ) ) {
+			return new WP_Error( 'aiww_or', 'Sign-in expired. Please try again.' );
+		}
+		if ( $state && ! hash_equals( $saved['s'], (string) $state ) ) {
+			return new WP_Error( 'aiww_or', 'Sign-in state did not match. Please try again.' );
+		}
+		$res = wp_remote_post( self::API . 'auth/keys', array(
+			'timeout' => 20,
+			'headers' => array( 'Content-Type' => 'application/json' ),
+			'body'    => wp_json_encode( array(
+				'code'                  => $code,
+				'code_verifier'         => $saved['v'],
+				'code_challenge_method' => 'S256',
+			) ),
+		) );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		$body = json_decode( wp_remote_retrieve_body( $res ), true );
+		if ( empty( $body['key'] ) ) {
+			return new WP_Error( 'aiww_or', 'OpenRouter did not return a key (HTTP ' . wp_remote_retrieve_response_code( $res ) . ').' );
+		}
+		AIWW_Settings::set_secret( 'openrouter_key', $body['key'] );
+		return true;
+	}
+
+	public static function connected() {
+		return AIWW_Settings::has_secret( 'openrouter_key' );
+	}
+
+	public static function disconnect() {
+		AIWW_Settings::set_secret( 'openrouter_key', '' );
+	}
+
+	private static function headers() {
+		return array(
+			'Authorization' => 'Bearer ' . AIWW_Settings::get_secret( 'openrouter_key' ),
+			'Content-Type'  => 'application/json',
+			'HTTP-Referer'  => home_url(),
+			'X-Title'       => (string) AIWW_Settings::get( 'brand_name' ),
+		);
+	}
+
+	/** Key info (usage / limit) from OpenRouter. */
+	public static function key_info() {
+		$res = wp_remote_get( self::API . 'key', array( 'timeout' => 15, 'headers' => self::headers() ) );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		$b = json_decode( wp_remote_retrieve_body( $res ), true );
+		return $b['data'] ?? new WP_Error( 'aiww_or', 'Could not read key info.' );
+	}
+
+	/**
+	 * Models that support structured outputs, cheapest first.
+	 * Cached for a day; never hard-coded.
+	 */
+	public static function models( $refresh = false ) {
+		$cached = get_transient( 'aiww_or_models' );
+		if ( ! $refresh && is_array( $cached ) ) {
+			return $cached;
+		}
+		$res = wp_remote_get( self::API . 'models', array( 'timeout' => 20 ) );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		$b   = json_decode( wp_remote_retrieve_body( $res ), true );
+		$out = array();
+		foreach ( (array) ( $b['data'] ?? array() ) as $m ) {
+			$params = (array) ( $m['supported_parameters'] ?? array() );
+			if ( ! in_array( 'structured_outputs', $params, true ) && ! in_array( 'response_format', $params, true ) ) {
+				continue;
+			}
+			$in  = (float) ( $m['pricing']['prompt'] ?? 0 ) * 1e6;
+			$outp = (float) ( $m['pricing']['completion'] ?? 0 ) * 1e6;
+			$out[] = array(
+				'id'         => $m['id'],
+				'name'       => $m['name'] ?? $m['id'],
+				'in'         => $in,
+				'out'        => $outp,
+				'structured' => in_array( 'structured_outputs', $params, true ),
+			);
+		}
+		usort( $out, static function ( $a, $b ) {
+			return ( $a['in'] + $a['out'] ) <=> ( $b['in'] + $b['out'] );
+		} );
+		set_transient( 'aiww_or_models', $out, DAY_IN_SECONDS );
+		return $out;
+	}
+
+	public static function spend( $since ) {
+		global $wpdb;
+		return (float) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(cost_usd),0) FROM ' . AIWW_DB::t( 'ai_log' ) . ' WHERE created_at >= %s', $since ) );
+	}
+
+	/** Remaining budget check. Uses UTC month/day boundaries for simplicity. */
+	public static function budget_ok() {
+		$month = self::spend( gmdate( 'Y-m-01 00:00:00' ) );
+		$day   = self::spend( gmdate( 'Y-m-d 00:00:00' ) );
+		return $month < (float) AIWW_Settings::get( 'ai_monthly_budget' ) && $day < (float) AIWW_Settings::get( 'ai_daily_budget' );
+	}
+
+	/**
+	 * Call a model for a JSON object matching $schema.
+	 * Tries the main model, then the fallback. Logs every attempt.
+	 */
+	public static function structured( $system, $user, array $schema, $purpose, $prompt_version, $item_id = null ) {
+		if ( ! self::connected() ) {
+			return new WP_Error( 'aiww_or', 'OpenRouter is not connected.' );
+		}
+		$models = array_values( array_filter( array( AIWW_Settings::get( 'ai_model' ), AIWW_Settings::get( 'ai_fallback_model' ) ) ) );
+		if ( ! $models ) {
+			return new WP_Error( 'aiww_or', 'No AI model selected.' );
+		}
+		$last = null;
+		foreach ( $models as $model ) {
+			if ( ! self::budget_ok() ) {
+				return new WP_Error( 'aiww_budget', 'AI budget reached. Processing suspended until the budget resets.' );
+			}
+			$res = wp_remote_post( self::API . 'chat/completions', array(
+				'timeout' => 60,
+				'headers' => self::headers(),
+				'body'    => wp_json_encode( array(
+					'model'           => $model,
+					'messages'        => array(
+						array( 'role' => 'system', 'content' => $system ),
+						array( 'role' => 'user', 'content' => $user ),
+					),
+					'max_tokens'      => (int) AIWW_Settings::get( 'ai_max_output_tokens' ),
+					'temperature'     => 0,
+					'response_format' => array(
+						'type'        => 'json_schema',
+						'json_schema' => array( 'name' => $purpose, 'strict' => true, 'schema' => $schema ),
+					),
+					'provider'        => array( 'require_parameters' => true ),
+					'usage'           => array( 'include' => true ),
+				) ),
+			) );
+			$log = array( 'model' => $model, 'purpose' => $purpose, 'prompt_version' => $prompt_version, 'item_id' => $item_id, 'created_at' => current_time( 'mysql', true ) );
+			if ( is_wp_error( $res ) ) {
+				self::log( $log + array( 'ok' => 0, 'error' => $res->get_error_message() ) );
+				$last = $res;
+				continue;
+			}
+			$b     = json_decode( wp_remote_retrieve_body( $res ), true );
+			$usage = (array) ( $b['usage'] ?? array() );
+			$log  += array(
+				'input_tokens'  => (int) ( $usage['prompt_tokens'] ?? 0 ),
+				'output_tokens' => (int) ( $usage['completion_tokens'] ?? 0 ),
+				'cost_usd'      => (float) ( $usage['cost'] ?? 0 ),
+			);
+			$text = $b['choices'][0]['message']['content'] ?? '';
+			$data = is_string( $text ) ? json_decode( $text, true ) : null;
+			if ( ! is_array( $data ) ) {
+				$err  = $b['error']['message'] ?? 'Response was not valid JSON';
+				self::log( $log + array( 'ok' => 0, 'error' => mb_substr( $err, 0, 255 ) ) );
+				$last = new WP_Error( 'aiww_or', $err );
+				continue;
+			}
+			$missing = array_diff( $schema['required'] ?? array(), array_keys( $data ) );
+			if ( $missing ) {
+				self::log( $log + array( 'ok' => 0, 'error' => 'Missing fields: ' . implode( ',', $missing ) ) );
+				$last = new WP_Error( 'aiww_or', 'Response missing fields' );
+				continue;
+			}
+			self::log( $log + array( 'ok' => 1 ) );
+			$data['_model'] = $model;
+			return $data;
+		}
+		return $last ? $last : new WP_Error( 'aiww_or', 'AI call failed' );
+	}
+
+	private static function log( array $row ) {
+		global $wpdb;
+		$wpdb->insert( AIWW_DB::t( 'ai_log' ), $row );
+	}
+}

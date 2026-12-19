@@ -1,0 +1,92 @@
+# Claude feed format
+
+The plugin reads three files from this repo's `main` branch. A missing file is skipped; it is not an error.
+
+## data/events.json
+
+```json
+{
+  "version": 1,
+  "generated": "2026-12-19T08:00:00+10:00",
+  "events": [
+    {
+      "event_key": "examplebank-2026-11-ai-contact-centre",
+      "organisation": "Example Bank",
+      "title": "Contact-centre roles cut after AI assistant rollout",
+      "summary": "One or two plain sentences, supported by the source.",
+      "category": "jobs_eliminated",
+      "announcement_date": "2026-11-03",
+      "effective_date": "2026-12-01",
+      "au_jobs_min": 120,
+      "au_jobs_max": 120,
+      "global_jobs": null,
+      "number_precision": "exact",
+      "ai_role": "primary",
+      "change_status": "occurred",
+      "scope": "national",
+      "industry": "Banking",
+      "occupations": ["Contact centre workers"],
+      "source_url": "https://…",
+      "source_name": "Publisher",
+      "source_reliability": "primary",
+      "evidence": "Exact quote from the source supporting the number and the AI link.",
+      "review_status": "pending"
+    }
+  ]
+}
+```
+
+The example above shows the shape only. It is not a real event.
+
+| Field | Values |
+|---|---|
+| `event_key` | Stable unique id. Keep it the same when revising an event. |
+| `category` | `jobs_eliminated`, `reductions_announced`, `jobs_created`, `recruitment_expansion`, `recruitment_slowdown`, `transformation`, `adoption_unquantified`, `restructuring_mixed`, `unrelated` |
+| `number_precision` | `exact`, `approximate`, `unknown` (with `unknown`, numbers are discarded) |
+| `ai_role` | `primary`, `contributing`, `unconfirmed` (only the first two count) |
+| `change_status` | `occurred`, `planned` |
+| `scope` | `national`, `NSW`, `VIC`, `QLD`, `WA`, `SA`, `TAS`, `ACT`, `NT`, or empty |
+| `source_reliability` | `official`, `primary`, `secondary`, `unverified` |
+| `review_status` | Ignored unless "Trust feed status" is on in Settings |
+
+Rules: one entry per real-world event (not per article); never estimate a missing number; when figures are revised, edit the same `event_key` (WordPress keeps the old version and sends it back to review).
+
+## data/occupations.json
+
+```json
+{
+  "source": "Jobs and Skills Australia, Generative AI capacity study",
+  "source_url": "https://www.jobsandskills.gov.au/…",
+  "updated": "2026-12-19",
+  "notes": "",
+  "occupations": [
+    {
+      "slug": "accountants",
+      "name": "Accountants",
+      "classification": "ANZSCO 2022",
+      "code": "2211",
+      "group": "Accounting and finance",
+      "aliases": ["CPA", "Chartered accountant"],
+      "employment": null,
+      "employment_period": "",
+      "automation_exposure": "",
+      "augmentation_exposure": "",
+      "notes": ""
+    }
+  ]
+}
+```
+
+Exposure values are shown exactly as published. `employment: null` is displayed as "Not available".
+
+## data/briefings.json
+
+```json
+{
+  "briefings": [
+    { "date": "2026-12-19", "title": "…", "body": "Paragraphs (basic HTML allowed).", "sources": ["https://…"] }
+  ]
+}
+```
+
+Newest first. The plugin keeps the latest 60.

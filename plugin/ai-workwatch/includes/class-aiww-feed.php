@@ -1,0 +1,156 @@
+<?php
+/**
+ * Claude-driven data feed. Claude curates JSON files in the GitHub repo
+ * (data/events.json, data/occupations.json, data/briefings.json) and this
+ * class pulls them into WordPress. Feed events enter the review queue unless
+ * the owner has chosen to trust the feed's own review status.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class AIWW_Feed {
+
+	public static function fetch_json( $path ) {
+		$repo   = trim( (string) AIWW_Settings::get( 'github_repo' ) );
+		$branch = trim( (string) AIWW_Settings::get( 'github_branch' ) );
+		if ( ! preg_match( '#^[\w.-]+/[\w.-]+$#', $repo ) ) {
+			return new WP_Error( 'aiww_repo', 'GitHub repository is not set (owner/name).' );
+		}
+		$token = AIWW_Settings::get_secret( 'github_token' );
+		if ( $token ) {
+			$url  = "https://api.github.com/repos/$repo/contents/" . $path . '?ref=' . rawurlencode( $branch );
+			$args = array( 'headers' => array( 'Accept' => 'application/vnd.github.raw', 'Authorization' => 'Bearer ' . $token ) );
+		} else {
+			$url  = "https://raw.githubusercontent.com/$repo/" . rawurlencode( $branch ) . '/' . $path;
+			$args = array();
+		}
+		$args['timeout'] = 20;
+		$res = wp_remote_get( $url, $args );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		$code = wp_remote_retrieve_response_code( $res );
+		if ( 404 === $code ) {
+			return null; // File not published yet.
+		}
+		if ( 200 !== $code ) {
+			return new WP_Error( 'aiww_http', "GitHub returned HTTP $code for $path" );
+		}
+		$json = json_decode( wp_remote_retrieve_body( $res ), true );
+		if ( ! is_array( $json ) ) {
+			return new WP_Error( 'aiww_json', "$path is not valid JSON" );
+		}
+		return $json;
+	}
+
+	/** Pull all feed files. Returns a summary array. */
+	public static function sync() {
+		$report = array( 'created' => 0, 'updated' => 0, 'unchanged' => 0, 'occupations' => 0, 'briefings' => 0, 'errors' => array() );
+
+		$events = self::fetch_json( 'data/events.json' );
+		if ( is_wp_error( $events ) ) {
+			$report['errors'][] = $events->get_error_message();
+		} elseif ( is_array( $events ) ) {
+			foreach ( (array) ( $events['events'] ?? array() ) as $e ) {
+				if ( ! is_array( $e ) || empty( $e['event_key'] ) ) {
+					continue;
+				}
+				$r = self::upsert_event( $e );
+				$report[ $r ]++;
+			}
+		}
+
+		$occ = self::fetch_json( 'data/occupations.json' );
+		if ( is_wp_error( $occ ) ) {
+			$report['errors'][] = $occ->get_error_message();
+		} elseif ( is_array( $occ ) ) {
+			$clean = self::clean_occupations( $occ );
+			update_option( 'aiww_occupations', $clean, false );
+			$report['occupations'] = count( $clean['occupations'] );
+		}
+
+		$brief = self::fetch_json( 'data/briefings.json' );
+		if ( is_wp_error( $brief ) ) {
+			$report['errors'][] = $brief->get_error_message();
+		} elseif ( is_array( $brief ) ) {
+			$list = array();
+			foreach ( array_slice( (array) ( $brief['briefings'] ?? array() ), 0, 60 ) as $b ) {
+				if ( empty( $b['date'] ) || empty( $b['body'] ) ) {
+					continue;
+				}
+				$list[] = array(
+					'date'    => sanitize_text_field( $b['date'] ),
+					'title'   => sanitize_text_field( $b['title'] ?? '' ),
+					'body'    => wp_kses_post( $b['body'] ),
+					'sources' => array_values( array_filter( array_map( 'esc_url_raw', (array) ( $b['sources'] ?? array() ) ) ) ),
+				);
+			}
+			update_option( 'aiww_briefings', $list, false );
+			$report['briefings'] = count( $list );
+		}
+
+		update_option( 'aiww_feed_last', array(
+			'time'   => current_time( 'mysql' ),
+			'ok'     => empty( $report['errors'] ),
+			'report' => $report,
+		), false );
+		AIWW_Events::flush_cache();
+		return $report;
+	}
+
+	private static function upsert_event( array $e ) {
+		$key     = 'feed-' . sanitize_text_field( $e['event_key'] );
+		$trust   = (int) AIWW_Settings::get( 'feed_trust_status' );
+		$status  = ( $trust && in_array( $e['review_status'] ?? '', array( 'verified', 'rejected' ), true ) ) ? $e['review_status'] : 'pending';
+		$current = AIWW_Events::get_by_key( $key );
+
+		if ( ! $current ) {
+			AIWW_Events::create( $e, 'feed', $key, $status );
+			return 'created';
+		}
+		$clean = AIWW_Events::sanitize( $e );
+		if ( AIWW_Events::hash( $clean ) === $current['content_hash'] ) {
+			return 'unchanged';
+		}
+		// Content changed upstream: keep the old version, and send it back
+		// for review unless the feed is trusted.
+		$changes                  = $clean;
+		$changes['review_status'] = $trust ? $status : 'pending';
+		AIWW_Events::update( (int) $current['id'], $changes, 'Updated from Claude feed', 'feed' );
+		return 'updated';
+	}
+
+	private static function clean_occupations( array $data ) {
+		$out = array(
+			'source'      => sanitize_text_field( $data['source'] ?? '' ),
+			'source_url'  => esc_url_raw( $data['source_url'] ?? '' ),
+			'notes'       => sanitize_textarea_field( $data['notes'] ?? '' ),
+			'updated'     => sanitize_text_field( $data['updated'] ?? '' ),
+			'occupations' => array(),
+		);
+		$num = static function ( $v ) {
+			return is_numeric( $v ) ? (float) $v : null;
+		};
+		foreach ( (array) ( $data['occupations'] ?? array() ) as $o ) {
+			if ( empty( $o['name'] ) ) {
+				continue;
+			}
+			$out['occupations'][] = array(
+				'slug'                  => sanitize_title( $o['slug'] ?? $o['name'] ),
+				'name'                  => sanitize_text_field( $o['name'] ),
+				'classification'        => sanitize_text_field( $o['classification'] ?? '' ),
+				'code'                  => sanitize_text_field( $o['code'] ?? '' ),
+				'group'                 => sanitize_text_field( $o['group'] ?? '' ),
+				'aliases'               => sanitize_text_field( is_array( $o['aliases'] ?? null ) ? implode( ', ', $o['aliases'] ) : ( $o['aliases'] ?? '' ) ),
+				'employment'            => $num( $o['employment'] ?? null ),
+				'employment_period'     => sanitize_text_field( $o['employment_period'] ?? '' ),
+				'automation_exposure'   => sanitize_text_field( $o['automation_exposure'] ?? '' ),
+				'augmentation_exposure' => sanitize_text_field( $o['augmentation_exposure'] ?? '' ),
+				'notes'                 => sanitize_text_field( $o['notes'] ?? '' ),
+			);
+		}
+		return $out;
+	}
+}
