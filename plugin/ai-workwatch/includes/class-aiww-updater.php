@@ -23,6 +23,14 @@ class AIWW_Updater {
 		add_filter( 'update_plugins_github.com', array( __CLASS__, 'check' ), 10, 3 );
 		add_filter( 'http_request_args', array( __CLASS__, 'auth_download' ), 10, 2 );
 		add_filter( 'auto_update_plugin', array( __CLASS__, 'auto_update' ), 10, 2 );
+		// WordPress only re-asks plugins about updates every 12 hours (hourly
+		// on the Plugins screen) and stores the answer. Our release check is
+		// applied whenever that stored answer is read, so a new release shows
+		// as soon as we have seen it, whatever WordPress's own timing.
+		add_filter( 'site_transient_update_plugins', array( __CLASS__, 'inject' ) );
+		foreach ( array( 'load-plugins.php', 'load-update-core.php', 'load-update.php', 'load-index.php', 'toplevel_page_aiww' ) as $screen ) {
+			add_action( $screen, array( __CLASS__, 'refresh_if_stale' ) );
+		}
 		// "Check again" on Dashboard > Updates also refreshes our release check.
 		add_action( 'load-update-core.php', static function () {
 			if ( ! empty( $_GET['force-check'] ) ) {
@@ -111,8 +119,70 @@ class AIWW_Updater {
 		$diag['found'] = $out['version'] ?? null;
 		update_option( 'aiww_release_checked', $diag, false );
 		// Remember a failed check only briefly, so one bad response can't hide updates.
-		set_site_transient( self::cache_key(), $out, $out ? HOUR_IN_SECONDS : 10 * MINUTE_IN_SECONDS );
+		set_site_transient( self::cache_key(), $out, self::TTL );
 		return $out;
+	}
+
+	/** How long one GitHub answer is trusted (well inside GitHub's 60/hour limit). */
+	const TTL = 600;
+
+	/** Ask GitHub again if our last check is older than the cache lifetime. */
+	public static function refresh_if_stale() {
+		$diag = get_option( 'aiww_release_checked' );
+		$age  = empty( $diag['time'] ) ? PHP_INT_MAX : strtotime( current_time( 'mysql' ) ) - strtotime( $diag['time'] );
+		return self::latest_release( $age >= self::TTL );
+	}
+
+	/**
+	 * Put our release into WordPress's stored update list when it is read.
+	 * Uses only the cached answer, so it never adds a request to a page load.
+	 */
+	public static function inject( $t ) {
+		if ( ! is_object( $t ) ) {
+			return $t;
+		}
+		$r    = get_site_transient( self::cache_key() );
+		$base = plugin_basename( AIWW_FILE );
+		if ( empty( $r['version'] ) ) {
+			return $t;
+		}
+		if ( version_compare( $r['version'], AIWW_VERSION, '>' ) ) {
+			if ( ! isset( $t->response ) || ! is_array( $t->response ) ) {
+				$t->response = array();
+			}
+			$t->response[ $base ] = (object) array(
+				'id'          => 'github.com/' . AIWW_Settings::get( 'github_repo' ),
+				'slug'        => dirname( $base ),
+				'plugin'      => $base,
+				'new_version' => $r['version'],
+				'url'         => $r['url'],
+				'package'     => $r['package'],
+			);
+			unset( $t->no_update[ $base ] );
+		} elseif ( isset( $t->response[ $base ] ) && version_compare( $t->response[ $base ]->new_version ?? '0', AIWW_VERSION, '<=' ) ) {
+			unset( $t->response[ $base ] ); // Already installed; don't nag.
+		}
+		return $t;
+	}
+
+	/**
+	 * Hourly, from the plugin's own cron: check GitHub and, when auto-update
+	 * is on, install a new release straight away rather than waiting for
+	 * WordPress's twice-daily auto-update run. Each version is attempted at
+	 * most once this way; WordPress's own run still retries after that.
+	 */
+	public static function hourly() {
+		$r = self::refresh_if_stale();
+		if ( empty( $r['version'] ) || ! version_compare( $r['version'], AIWW_VERSION, '>' ) || ! AIWW_Settings::get( 'auto_update' ) ) {
+			return;
+		}
+		// Only from cron: outside cron WordPress deactivates a plugin while
+		// updating it and expects a browser to switch it back on.
+		if ( ! wp_doing_cron() || get_option( 'aiww_autoupdate_tried' ) === $r['version'] || ! function_exists( 'wp_maybe_auto_update' ) ) {
+			return;
+		}
+		update_option( 'aiww_autoupdate_tried', $r['version'], false );
+		wp_maybe_auto_update();
 	}
 
 	public static function check( $update, $plugin_data, $plugin_file ) {
@@ -120,9 +190,7 @@ class AIWW_Updater {
 			return $update;
 		}
 		// WordPress is doing its own update check: make sure our answer is fresh.
-		$diag  = get_option( 'aiww_release_checked' );
-		$stale = empty( $diag['time'] ) || strtotime( $diag['time'] ) < strtotime( current_time( 'mysql' ) ) - 15 * MINUTE_IN_SECONDS;
-		$r     = self::latest_release( $stale );
+		$r = self::refresh_if_stale();
 		if ( empty( $r['version'] ) ) {
 			return $update;
 		}

@@ -37,6 +37,7 @@ class AIWW_Engine {
 
 	/** Runs hourly; does work only when a configured time slot has passed. */
 	public static function tick() {
+		AIWW_Updater::hourly();
 		$slot = self::due_slot();
 		if ( ! $slot ) {
 			// Between scheduled runs, still pull the Claude feed every hour.
