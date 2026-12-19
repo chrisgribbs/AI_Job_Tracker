@@ -11,7 +11,8 @@ No Laravel, no separate server. Everything runs inside WordPress:
 | **Counters** | Verified reductions today / month / year / all time, planned reductions and jobs created, all calculated in SQL. |
 | **ABS statistics** | Pulls series you choose from the ABS Data API (no key). Dataflow search is built in. |
 | **AI engine (optional)** | "Sign in with OpenRouter" (OAuth PKCE, no key to paste). Discovers articles via RSS/GDELT, keyword-filters, de-duplicates, and asks a cheap model for a structured extraction that goes to the review queue. Hard daily and monthly budgets. |
-| **Updates** | Bump the version and push to `main`; the GitHub Action publishes release `vX.Y.Z` with `ai-workwatch.zip`, and WordPress offers the update. |
+| **Updates** | Bump the version and push to `main`; the GitHub Action publishes release `vX.Y.Z` with `ai-workwatch.zip`. The plugin turns on WordPress auto-updates for itself (Settings → Auto-update plugin), so new releases install on their own. |
+| **Health check** | `/wp-json/aiww/v1/status` shows plugin version, last feed sync, errors and event counts. No secrets. |
 
 ## Install
 

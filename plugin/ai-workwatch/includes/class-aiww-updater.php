@@ -14,6 +14,15 @@ class AIWW_Updater {
 	public static function init() {
 		add_filter( 'update_plugins_github.com', array( __CLASS__, 'check' ), 10, 3 );
 		add_filter( 'http_request_args', array( __CLASS__, 'auth_download' ), 10, 2 );
+		add_filter( 'auto_update_plugin', array( __CLASS__, 'auto_update' ), 10, 2 );
+	}
+
+	/** Install new releases automatically unless turned off in Settings. */
+	public static function auto_update( $update, $item ) {
+		if ( isset( $item->plugin ) && plugin_basename( AIWW_FILE ) === $item->plugin && AIWW_Settings::get( 'auto_update' ) ) {
+			return true;
+		}
+		return $update;
 	}
 
 	public static function latest_release( $force = false ) {

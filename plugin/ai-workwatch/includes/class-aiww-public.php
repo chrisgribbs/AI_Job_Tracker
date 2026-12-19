@@ -14,9 +14,40 @@ class AIWW_Public {
 		add_action( 'wp_enqueue_scripts', static function () {
 			wp_register_style( 'aiww', AIWW_URL . 'assets/aiww.css', array(), AIWW_VERSION );
 		} );
+		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		foreach ( array( 'dashboard', 'counter', 'events', 'occupations', 'briefing', 'stats', 'methodology' ) as $s ) {
 			add_shortcode( 'ai_workwatch_' . $s, array( __CLASS__, $s ) );
 		}
+	}
+
+	/** Public health check: no secrets, only versions, times and counts. */
+	public static function routes() {
+		register_rest_route( 'aiww/v1', '/status', array(
+			'methods'             => 'GET',
+			'permission_callback' => '__return_true',
+			'callback'            => static function () {
+				$feed = get_option( 'aiww_feed_last' );
+				$run  = get_option( 'aiww_last_run' );
+				$abs  = get_option( 'aiww_abs_last' );
+				$rel  = AIWW_Updater::latest_release();
+				return array(
+					'plugin_version'  => AIWW_VERSION,
+					'latest_release'  => $rel['version'] ?? null,
+					'auto_update'     => (bool) AIWW_Settings::get( 'auto_update' ),
+					'timezone'        => wp_timezone_string(),
+					'feed_last_sync'  => $feed['time'] ?? null,
+					'feed_ok'         => $feed['ok'] ?? null,
+					'feed_errors'     => $feed['report']['errors'] ?? array(),
+					'last_run'        => $run['time'] ?? null,
+					'last_run_trigger'=> $run['trigger'] ?? null,
+					'abs_last'        => $abs['time'] ?? null,
+					'next_check'      => wp_next_scheduled( AIWW_Engine::HOOK ) ? gmdate( 'c', wp_next_scheduled( AIWW_Engine::HOOK ) ) : null,
+					'events'          => AIWW_Events::count_by_status(),
+					'ai_enabled'      => (bool) AIWW_Settings::get( 'ai_enabled' ),
+					'ai_connected'    => AIWW_OpenRouter::connected(),
+				);
+			},
+		) );
 	}
 
 	private static function open( $class = '' ) {

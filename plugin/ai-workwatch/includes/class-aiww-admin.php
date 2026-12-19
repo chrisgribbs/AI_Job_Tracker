@@ -380,6 +380,7 @@ class AIWW_Admin {
 		$text( 'github_repo', 'Repository', 'owner/name' );
 		$text( 'github_branch', 'Branch', '', 'small-text' );
 		echo '<tr><th>GitHub token</th><td><input type="password" class="regular-text" name="github_token" autocomplete="new-password" placeholder="' . ( AIWW_Settings::has_secret( 'github_token' ) ? 'Saved (leave blank to keep)' : 'Only needed for a private repo' ) . '"> <label><input type="checkbox" name="github_token_clear" value="1"> clear</label></td></tr>';
+		$check( 'auto_update', 'Auto-update plugin', 'Install new releases from GitHub automatically (WordPress checks twice a day).' );
 		$check( 'feed_trust_status', 'Trust feed status', 'Accept "verified"/"rejected" from the Claude feed without re-review here. Off is safer.' );
 		echo '</table><h2>AI engine (OpenRouter)</h2><table class="form-table">';
 		$check( 'ai_enabled', 'Enable AI engine', 'Discover articles and extract events on schedule. Results always go to the review queue.' );
@@ -421,7 +422,7 @@ class AIWW_Admin {
 		$def = AIWW_Settings::defaults();
 		$out = array();
 		foreach ( $def as $k => $d ) {
-			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled' ), true ) ) {
+			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update' ), true ) ) {
 				$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 			} elseif ( ! array_key_exists( $k, $in ) ) {
 				continue;

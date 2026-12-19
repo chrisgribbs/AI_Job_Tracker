@@ -21,6 +21,7 @@ class AIWW_Settings {
 			'github_repo'         => 'chrisgribbs/AI_Job_Tracker',
 			'github_branch'       => 'main',
 			'feed_trust_status'   => 0,
+			'auto_update'         => 1,
 			// Public cache.
 			'cache_minutes'       => 30,
 			// AI engine.
