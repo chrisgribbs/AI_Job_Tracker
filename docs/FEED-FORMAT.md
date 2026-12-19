@@ -1,6 +1,6 @@
 # Claude feed format
 
-The plugin reads five files from this repo's `main` branch. Code every event to [CODEBOOK.md](CODEBOOK.md). A missing file is skipped; it is not an error.
+The plugin reads seven files from this repo's `main` branch. Code every event to [CODEBOOK.md](CODEBOOK.md). A missing file is skipped; it is not an error.
 
 ## data/events.json
 
@@ -135,3 +135,15 @@ Official figures shown beside the counter for scale. Update after each ABS relea
 ```
 
 Recognised ids: `employed`, `retrenched_year`. Entries without a numeric `value` and a `source_url` are skipped.
+
+## data/guidance.json
+
+Career guidance for the Careers section: `intro`, `disclaimer`, `facts` (each `text`, `source`, `date`, `url`), `audiences` (each `id`, `label`, `title`, `summary`, `steps` of `title`, `text`, `links` of `label` and `url`), `questions`, `cautions` and `help` (each `name`, `who`, `what`, `url`). A link may be an https URL or `#section` for a section of the tracker, such as `#occupations`. Facts and help entries without a source link are dropped.
+
+Rules: general information only, never advice about a person's own situation; every figure must come from a linked source, preferably official (Jobs and Skills Australia, ABS, RBA, Your Career); say what a measure does not show (exposure is not job loss; projections exclude AI).
+
+## data/creation.json
+
+Evidence for the New jobs section: `intro`, `why_hard` (list of strings), `signals` (each `label`, `value`, `period`, `text`, `source`, `url`) and `roles` (each `title`, `kind` of `measured`, `announced` or `projected`, `what`, `source`, `url`). Entries without a source link are dropped.
+
+Employer announcements of AI-related hiring do not go here. Add them to `data/events.json` as `jobs_created`, `recruitment_expansion` or `transformation`, coded to the codebook like cuts. The New jobs section lists the verified ones, and counts created jobs only when the employer links them to AI and states an Australian number.

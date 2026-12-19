@@ -31,7 +31,9 @@ class AIWW_App {
 			'overview'    => __( 'Overview', 'ai-workwatch' ),
 			'explorer'    => __( 'Explorer', 'ai-workwatch' ),
 			'events'      => __( 'Events', 'ai-workwatch' ),
+			'new-jobs'    => __( 'New jobs', 'ai-workwatch' ),
 			'occupations' => __( 'Occupations', 'ai-workwatch' ),
+			'careers'     => __( 'Careers', 'ai-workwatch' ),
 			'statistics'  => __( 'Statistics', 'ai-workwatch' ),
 			'research'    => __( 'Research', 'ai-workwatch' ),
 			'briefings'   => __( 'Briefings', 'ai-workwatch' ),
@@ -332,7 +334,7 @@ class AIWW_App {
 		}
 		$h .= '</ul></div></nav>';
 
-		$h .= '<main class="aiww-view aiww-view-' . esc_attr( $view ) . '"><div class="aiww-wrap">' . self::{ 'view_' . $view }() . '</div></main>';
+		$h .= '<main class="aiww-view aiww-view-' . esc_attr( $view ) . '"><div class="aiww-wrap">' . self::{ 'view_' . str_replace( '-', '_', $view ) }() . '</div></main>';
 
 		$h .= '<footer class="aiww-foot"><div class="aiww-wrap">'
 			. '<p>' . esc_html( sprintf( __( '%1$s is an independent research tracker. It records documented cases, not an estimate of all jobs affected by AI. Method version %2$s.', 'ai-workwatch' ), $brand, AIWW_METHOD_VERSION ) ) . '</p>'
@@ -381,6 +383,8 @@ class AIWW_App {
 		$cards = array(
 			'explorer'    => array( __( 'Interactive', 'ai-workwatch' ), __( 'Rank and search cuts by industry, employer and occupation, and see AI exposure.', 'ai-workwatch' ) ),
 			'events'      => array( sprintf( _n( '%s verified event', '%s verified events', (int) $s['events_total'], 'ai-workwatch' ), $n( $s['events_total'] ) ), __( 'Every documented case, its source and how it was coded.', 'ai-workwatch' ) ),
+			'new-jobs'    => array( __( 'What is AI creating?', 'ai-workwatch' ), __( 'New roles, AI skills in demand and verified hiring announcements, with sources.', 'ai-workwatch' ) ),
+			'careers'     => array( __( 'Workers and students', 'ai-workwatch' ), __( 'Evidence-based steps and free official tools for deciding what to do next.', 'ai-workwatch' ) ),
 			'occupations' => array( empty( $occ['occupations'] ) ? __( 'Coming soon', 'ai-workwatch' ) : sprintf( __( '%s occupations', 'ai-workwatch' ), $n( count( $occ['occupations'] ) ) ), __( 'Official AI exposure measures for Australian occupations.', 'ai-workwatch' ) ),
 			'statistics'  => array( sprintf( __( '%s official series', 'ai-workwatch' ), $n( count( AIWW_ABS::series() ) ) ), __( 'Labour market data from the Australian Bureau of Statistics.', 'ai-workwatch' ) ),
 			'research'    => array( empty( $res['studies'] ) ? __( 'Coming soon', 'ai-workwatch' ) : sprintf( __( '%s studies', 'ai-workwatch' ), $n( count( $res['studies'] ) ) ), __( 'What published research says about AI and jobs.', 'ai-workwatch' ) ),
@@ -556,6 +560,18 @@ class AIWW_App {
 		}
 		$h .= '</div>';
 		return $h . '<div class="aiww-panel">' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 100, 'category' => $cat ) ) . '</div>';
+	}
+
+	private static function view_new_jobs() {
+		$d = get_option( AIWW_Guidance::CREATION_OPT );
+		return self::intro( __( 'What jobs is AI creating?', 'ai-workwatch' ), ! empty( $d['intro'] ) ? $d['intro'] : __( 'New roles, demand for AI skills and employer hiring announcements in Australia, recorded with the same evidence rules as job cuts.', 'ai-workwatch' ) )
+			. AIWW_Guidance::new_jobs( array( 'wrap' => 0 ) );
+	}
+
+	private static function view_careers() {
+		$d = get_option( AIWW_Guidance::GUIDANCE_OPT );
+		return self::intro( __( 'Making good decisions about work and study', 'ai-workwatch' ), ! empty( $d['intro'] ) ? $d['intro'] : __( 'What the Australian evidence says so far, and free official tools for workers and students.', 'ai-workwatch' ) )
+			. AIWW_Guidance::careers( array( 'wrap' => 0 ) );
 	}
 
 	private static function view_occupations() {

@@ -1,0 +1,225 @@
+{
+  "updated": "2026-12-19",
+  "intro": "Worried about AI and your job, your subjects or your degree? This page brings together what the Australian evidence says so far and the free official tools that can help you decide. It is general information, not advice about your own situation.",
+  "disclaimer": "This is general information drawn from published Australian sources, not personal career, financial or legal advice. Nobody can reliably predict which individual jobs AI will change. For a decision about your own situation, talk to a qualified career practitioner, your school or university careers service, or the official services listed below.",
+  "facts": [
+    {
+      "text": "Jobs and Skills Australia found that generative AI is more likely to augment (assist) jobs than replace them. Its scores show potential if AI were fully adopted, not actual job losses.",
+      "source": "Jobs and Skills Australia, Our Gen AI Transition",
+      "date": "August 2025",
+      "url": "https://www.jobsandskills.gov.au/studies/generative-artificial-intelligence-capacity-study"
+    },
+    {
+      "text": "The Reserve Bank found little evidence to date of material AI disruption. Job ads fell most in the occupations most exposed to AI, and hours worked by 15 to 24 year olds fell in the two most exposed groups.",
+      "source": "Reserve Bank of Australia, Insight 2026-09",
+      "date": "November 2026",
+      "url": "https://rba.gov.au/publications/insights/australian-economy/2026/monitoring-early-effects-of-ai-on-the-labour-market.html"
+    },
+    {
+      "text": "Employment is projected to grow by about 2.4 million jobs between 2026 and 2036. Health care and social assistance accounts for about 30% of that growth. About 94% of growth is in jobs that usually need a post-school qualification, from a certificate to a degree. These projections do not yet include the effects of generative AI.",
+      "source": "Jobs and Skills Australia, Employment Projections 2026 to 2036",
+      "date": "December 2026",
+      "url": "https://www.jobsandskills.gov.au/sites/default/files/2026-12/jsa_detailed_employment_projections_-_2026_to_2036.pdf"
+    },
+    {
+      "text": "6.2% of Australian job ads mentioned AI in February 2026, up from 3.3% a year earlier. The share was highest in software and data (about 43%), IT systems (27%), industrial engineering (18%), marketing (17%) and legal (16%).",
+      "source": "Indeed Hiring Lab",
+      "date": "April 2026",
+      "url": "https://hiringlab.indeed.com/au/blog/2026/04/01/nothing-artificial-about-australian-ai-adoption/"
+    },
+    {
+      "text": "SEEK reported that job ads asking for AI skills grew most in IT, marketing and consulting, while healthcare, construction and hospitality were largely unaffected. In some roles that AI assists rather than automates, the share of ads for early-career workers rose.",
+      "source": "SEEK data, reported by AAP",
+      "date": "September 2026",
+      "url": "https://thenightly.com.au/australia/seek-data-reveals-ai-boom-could-create-more-entry-level-jobs-in-australia-despite-fears-of-white-collar-apocalypse-c-22848222"
+    }
+  ],
+  "audiences": [
+    {
+      "id": "worker",
+      "label": "I'm worried about my job",
+      "title": "If you're in work and worried about AI",
+      "summary": "Most of the evidence so far points to AI changing tasks inside jobs more than removing whole jobs, but the effects are uneven. These steps help you find out where your own role stands.",
+      "steps": [
+        {
+          "title": "Look up your occupation, and read the score carefully",
+          "text": "Find your occupation in the Occupations section. Automation exposure means AI could do some of the tasks. Augmentation exposure means AI could help you do them. Neither is the chance that you will lose your job.",
+          "links": [
+            { "label": "Occupations and AI exposure", "url": "#occupations" },
+            { "label": "JSA AI exposure data", "url": "https://www.jobsandskills.gov.au/studies/generative-artificial-intelligence-capacity-study" }
+          ]
+        },
+        {
+          "title": "Learn the AI tools used in your field",
+          "text": "The share of job ads that mention AI almost doubled in a year, and AI skills are spreading well beyond IT. Free, short, non-technical introductions are available, such as the Introduction to AI microskill from TAFE NSW and the National AI Centre (about 2.5 hours).",
+          "links": [
+            { "label": "Free Introduction to AI microskill (NSW Government)", "url": "https://www.nsw.gov.au/media-releases/one-million-introduction-to-ai-scholarships-available-to-australians" }
+          ]
+        },
+        {
+          "title": "Ask your employer what is planned",
+          "text": "Ask how AI will change your team's work and what training is on offer. Some large employers now publish reskilling programs. For example, the Commonwealth Bank's Future Workforce program maps roles to skills and offers transition placements.",
+          "links": [
+            { "label": "CBA Future Workforce program", "url": "https://www.commbank.com.au/articles/newsroom/2026/02/future-workforce-media-release.html" }
+          ]
+        },
+        {
+          "title": "Know your workplace rights",
+          "text": "Most modern awards and enterprise agreements require employers to consult staff about major workplace change, which can include new technology. The Fair Work Ombudsman explains how consultation works. Your union can also advise you.",
+          "links": [
+            { "label": "Fair Work: consultation in the workplace", "url": "https://www.fairwork.gov.au/tools-and-resources/best-practice-guides/consultation-and-cooperation-in-the-workplace" }
+          ]
+        },
+        {
+          "title": "Map your transferable skills before you need to",
+          "text": "Use Your Career to see which occupations use similar skills and which are projected to grow. Skills you already have can often be recognised through recognised prior learning (RPL) at a registered training provider.",
+          "links": [
+            { "label": "Your Career (Australian Government)", "url": "https://www.yourcareer.gov.au/" },
+            { "label": "JSA occupation profiles", "url": "https://www.jobsandskills.gov.au/data/occupation-and-industry-profiles" }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "school",
+      "label": "I'm at school",
+      "title": "If you're choosing subjects or what to do after school",
+      "summary": "No one can tell you exactly which jobs will exist in 15 years. What the projections do show is that most new jobs will need some training after school, and that both TAFE and university pathways matter.",
+      "steps": [
+        {
+          "title": "Pick subjects that keep options open",
+          "text": "About 94% of projected job growth to 2036 is in jobs that usually need a post-school qualification. Roughly half needs a degree and much of the rest a VET qualification. Choose subjects you can do well in and that keep the pathways you're interested in open.",
+          "links": [
+            { "label": "JSA Employment Projections", "url": "https://www.jobsandskills.gov.au/data/employment-projections/occupation" }
+          ]
+        },
+        {
+          "title": "Explore careers with the national tools",
+          "text": "myfuture is Australia's national career information service for secondary students. Your Career has a quiz, occupation information and course search. Both are free.",
+          "links": [
+            { "label": "myfuture", "url": "https://myfuture.edu.au/" },
+            { "label": "Your Career", "url": "https://www.yourcareer.gov.au/" }
+          ]
+        },
+        {
+          "title": "Look at where the jobs are growing",
+          "text": "Health care and social assistance is projected to provide about 30% of new jobs to 2036, led by registered nurses, aged and disability carers and allied health roles. The computer system design industry is projected to grow by about 26%. These jobs combine technical skills with work with people.",
+          "links": [
+            { "label": "JSA Employment Projections 2026 to 2036", "url": "https://www.jobsandskills.gov.au/sites/default/files/2026-12/jsa_detailed_employment_projections_-_2026_to_2036.pdf" }
+          ]
+        },
+        {
+          "title": "Build human skills and digital confidence together",
+          "text": "Employers increasingly ask for AI skills alongside communication, problem solving and teamwork. Learn how AI tools work and where they make mistakes, within your school's rules on using AI.",
+          "links": [
+            { "label": "PwC 2026 AI Jobs Barometer (Australia)", "url": "https://www.pwc.com.au/media/2026/2026-AI-Jobs-Barometer.html" }
+          ]
+        },
+        {
+          "title": "Talk to a person",
+          "text": "Your school's career adviser knows local pathways, apprenticeships and entry requirements. Bring what you find here to that conversation.",
+          "links": []
+        }
+      ]
+    },
+    {
+      "id": "tertiary",
+      "label": "I'm at uni or TAFE",
+      "title": "If you're studying at university or TAFE",
+      "summary": "The evidence on entry-level jobs is mixed. Youth hours have fallen in the most AI-exposed occupations, but in some roles where AI assists workers, demand for junior staff has risen. Experience and evidence of applied skills matter more than ever.",
+      "steps": [
+        {
+          "title": "Check graduate outcomes for your field",
+          "text": "ComparED publishes Australian Government survey data on graduate employment and student experience by study area and institution. Use it to compare courses and see how graduates in your field are faring.",
+          "links": [
+            { "label": "ComparED", "url": "https://www.compared.edu.au/" },
+            { "label": "QILT graduate employment", "url": "https://www.qilt.edu.au/qilt-surveys/graduate-employment" }
+          ]
+        },
+        {
+          "title": "Learn the AI tools of your discipline",
+          "text": "AI mentions in job ads are now common in software, data, marketing, legal and engineering roles. Learn the tools your future employers use, and follow your institution's academic integrity rules on AI.",
+          "links": [
+            { "label": "Indeed: AI in Australian job ads", "url": "https://hiringlab.indeed.com/au/blog/2026/04/01/nothing-artificial-about-australian-ai-adoption/" }
+          ]
+        },
+        {
+          "title": "Get real work experience",
+          "text": "Placements, internships, part-time work and projects give you evidence of skills that AI cannot show for you. Your careers service can help you find them.",
+          "links": []
+        },
+        {
+          "title": "Read job ads as data",
+          "text": "Before your final year, look at 20 or so current ads for jobs you want. Note the skills, tools and qualifications they ask for, and fill the gaps you can.",
+          "links": [
+            { "label": "Your Career", "url": "https://www.yourcareer.gov.au/" }
+          ]
+        },
+        {
+          "title": "Keep an eye on what is changing",
+          "text": "The Research and Events sections here track new Australian evidence, including where AI is linked to job cuts and where it is creating roles.",
+          "links": [
+            { "label": "What jobs is AI creating?", "url": "#new-jobs" },
+            { "label": "Research", "url": "#research" }
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    "Which tasks in this job could AI do, and which need a person?",
+    "Is this occupation projected to grow over the next ten years, according to Jobs and Skills Australia?",
+    "What do current job ads for it ask for, including AI skills?",
+    "Is there more than one pathway in (TAFE, university, apprenticeship, on-the-job)?",
+    "What do people already working in the job say about how it is changing?"
+  ],
+  "cautions": [
+    "Headlines that say a set percentage of jobs will disappear. Exposure studies measure tasks AI could affect, not jobs that will be lost.",
+    "Courses that promise a guaranteed job in AI. Check that a training provider is registered on training.gov.au before paying.",
+    "Advice that ignores where you live, what you enjoy and what you are good at. National trends are a starting point, not a decision."
+  ],
+  "help": [
+    {
+      "name": "Your Career",
+      "who": "Everyone",
+      "what": "Australian Government careers site with a career quiz, occupation information, course search and resume help.",
+      "url": "https://www.yourcareer.gov.au/"
+    },
+    {
+      "name": "myfuture",
+      "who": "Secondary students, parents and teachers",
+      "what": "Australia's national career information service for school students.",
+      "url": "https://myfuture.edu.au/"
+    },
+    {
+      "name": "Jobs and Skills Australia",
+      "who": "Anyone researching a career",
+      "what": "Official employment projections, occupation profiles and AI exposure research.",
+      "url": "https://www.jobsandskills.gov.au/data/employment-projections"
+    },
+    {
+      "name": "ComparED",
+      "who": "University applicants and students",
+      "what": "Government survey data on student experience and graduate employment by course and institution.",
+      "url": "https://www.compared.edu.au/"
+    },
+    {
+      "name": "training.gov.au",
+      "who": "Anyone choosing a course",
+      "what": "The national register of training providers and accredited qualifications.",
+      "url": "https://training.gov.au/"
+    },
+    {
+      "name": "Fair Work Ombudsman",
+      "who": "Employees",
+      "what": "Free information about consultation, redundancy and your workplace rights.",
+      "url": "https://www.fairwork.gov.au/"
+    },
+    {
+      "name": "Register of Professional Career Development Practitioners",
+      "who": "Anyone wanting one-to-one advice",
+      "what": "Career Industry Council of Australia's register of qualified career practitioners.",
+      "url": "https://cica.org.au/practitioners/"
+    }
+  ]
+}

@@ -196,3 +196,36 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-x-ev.is-counted .aiww-x-flag{color:var(--aiww-bad)}
 .aiww-x-occ{margin-bottom:12px}
 @media (max-width:640px){.aiww-x-row{grid-template-columns:1fr auto;grid-template-areas:"n v" "t t"}.aiww-x-name{grid-area:n}.aiww-x-val{grid-area:v}.aiww-x-track{grid-area:t}}
+/* ---------- Careers and New jobs ---------- */
+.aiww-disclaimer{background:color-mix(in srgb,var(--aiww-accent) 10%,transparent);border-left:3px solid var(--aiww-accent);border-radius:8px;padding:10px 14px;font-size:.9rem;margin:0 0 20px;max-width:900px}
+.aiww-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.aiww-tabs a{border:1px solid var(--aiww-line);border-radius:999px;padding:8px 16px;font-size:.92rem;color:var(--aiww-fg)!important;text-decoration:none!important}
+.aiww-tabs a:hover{border-color:var(--aiww-accent)}
+.aiww-tabs a[aria-selected=true]{border-color:var(--aiww-accent);background:color-mix(in srgb,var(--aiww-accent) 18%,transparent);font-weight:600}
+.aiww-guide-title{font-size:1.15rem;margin:0 0 .3em}
+.aiww-guide-sum{color:var(--aiww-muted);margin:0 0 14px;max-width:820px}
+.aiww-steps{list-style:none;counter-reset:aiww-step;margin:0;padding:0;display:grid;gap:12px}
+.aiww-steps li{counter-increment:aiww-step;position:relative;padding:12px 14px 12px 52px;border:1px solid var(--aiww-line);border-radius:12px;background:var(--aiww-bg2,var(--aiww-card))}
+.aiww-app[data-theme=dark] .aiww-steps li{background:rgba(3,8,18,.45)}
+.aiww-steps li::before{content:counter(aiww-step);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:.8rem;font-weight:700;color:var(--aiww-bg);background:var(--aiww-accent)}
+.aiww-steps p{margin:.3em 0 0;font-size:.92rem}
+.aiww-step-links{font-size:.85rem}
+.aiww-facts-list,.aiww-check,.aiww-warn-list{margin:0;padding:0;list-style:none}
+.aiww-facts-list li{padding:10px 0;border-bottom:1px solid var(--aiww-line)}
+.aiww-facts-list li:last-child{border-bottom:0}
+.aiww-facts-list p{margin:0 0 .2em;font-size:.93rem}
+.aiww-check li,.aiww-warn-list li{position:relative;padding:6px 0 6px 24px;font-size:.92rem}
+.aiww-check li::before{content:"?";position:absolute;left:0;color:var(--aiww-accent);font-weight:700}
+.aiww-warn-list li::before{content:"!";position:absolute;left:4px;color:var(--aiww-neg);font-weight:700}
+.aiww-help{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.aiww-help-card{display:flex;flex-direction:column;gap:4px;border:1px solid var(--aiww-line);border-radius:12px;padding:12px 14px;color:var(--aiww-fg)!important;text-decoration:none!important;font-size:.88rem}
+.aiww-help-card:hover{border-color:var(--aiww-accent)}
+.aiww-help-card strong{color:var(--aiww-accent-text,var(--aiww-accent))}
+.aiww-signals{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.aiww-signal{display:flex;flex-direction:column;gap:3px;border:1px solid var(--aiww-line);border-radius:12px;padding:14px;background:var(--aiww-bg2,var(--aiww-card))}
+.aiww-app[data-theme=dark] .aiww-signal{background:rgba(3,8,18,.45)}
+.aiww-signal .aiww-num{font-size:1.45rem;color:var(--aiww-pos)}
+.aiww-signal p{margin:.3em 0;font-size:.86rem;color:var(--aiww-muted)}
+.kind-announced .aiww-tag{border-color:var(--aiww-pos);color:var(--aiww-pos)}
+.kind-projected .aiww-tag{border-color:var(--aiww-neg);color:var(--aiww-neg)}
+.kind-measured .aiww-tag{border-color:var(--aiww-accent);color:var(--aiww-accent)}
