@@ -32,8 +32,13 @@ class AIWW_Settings {
 			'cache_minutes'       => 30,
 			// AI engine.
 			'ai_enabled'          => 0,
-			'ai_model'            => '',
+			'ai_model'            => '', // Legacy; migrated to ai_model_extract.
 			'ai_fallback_model'   => '',
+			'ai_model_triage'     => '', // Blank = automatic.
+			'ai_model_extract'    => '',
+			'ai_model_verify'     => '',
+			'ai_preferred_providers' => 'deepseek, qwen, mistralai',
+			'ai_verify_min_jobs'  => 100,
 			'ai_monthly_budget'   => 10,
 			'ai_daily_budget'     => 1,
 			'ai_max_input_chars'  => 6000,

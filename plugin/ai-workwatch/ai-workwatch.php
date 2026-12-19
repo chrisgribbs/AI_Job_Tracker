@@ -31,6 +31,7 @@ require_once AIWW_DIR . 'includes/class-aiww-reliability.php';
 require_once AIWW_DIR . 'includes/class-aiww-feed.php';
 require_once AIWW_DIR . 'includes/class-aiww-abs.php';
 require_once AIWW_DIR . 'includes/class-aiww-openrouter.php';
+require_once AIWW_DIR . 'includes/class-aiww-router.php';
 require_once AIWW_DIR . 'includes/class-aiww-engine.php';
 require_once AIWW_DIR . 'includes/class-aiww-updater.php';
 require_once AIWW_DIR . 'includes/class-aiww-public.php';
