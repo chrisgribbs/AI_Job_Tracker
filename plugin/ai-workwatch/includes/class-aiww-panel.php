@@ -76,6 +76,60 @@ class AIWW_Panel {
 	public static function init() {
 		add_shortcode( 'ai_workwatch_model_panel', array( __CLASS__, 'shortcode' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'route' ) );
+		add_action( self::BG_HOOK, array( __CLASS__, 'run_background' ) );
+	}
+
+	const BG_HOOK     = 'aiww_panel_run_bg';
+	const RUNNING_OPT = 'aiww_panel_running';
+	const RESULT_OPT  = 'aiww_panel_result';
+	const STALE_AFTER = 1800; // A run marked as running for longer than this is treated as dead.
+
+	/**
+	 * Start a run in the background (WP-Cron), so the admin request returns at once
+	 * and never hits a proxy timeout such as Cloudflare's 100 seconds.
+	 */
+	public static function start_background( $trigger = 'manual' ) {
+		$cur = get_option( self::RUNNING_OPT, array() );
+		if ( is_array( $cur ) && ! empty( $cur['since'] ) && time() - (int) $cur['since'] < self::STALE_AFTER ) {
+			return new WP_Error( 'aiww_panel', 'A model comparison is already running. Refresh this page in a few minutes.' );
+		}
+		update_option( self::RUNNING_OPT, array( 'since' => time(), 'trigger' => $trigger ), false );
+		wp_clear_scheduled_hook( self::BG_HOOK, array( $trigger ) );
+		wp_schedule_single_event( time(), self::BG_HOOK, array( $trigger ) );
+		if ( function_exists( 'spawn_cron' ) ) {
+			spawn_cron();
+		}
+		return true;
+	}
+
+	public static function run_background( $trigger = 'manual' ) {
+		if ( function_exists( 'ignore_user_abort' ) ) {
+			ignore_user_abort( true );
+		}
+		$r = self::run( $trigger );
+		delete_option( self::RUNNING_OPT );
+		update_option( self::RESULT_OPT, array( 'time' => time(), 'message' => self::summary( $r ) ), false );
+		if ( ! is_wp_error( $r ) && class_exists( 'AIWW_Events' ) ) {
+			AIWW_Events::flush_cache();
+		}
+	}
+
+	/** One line on how a run went. */
+	public static function summary( $r ) {
+		if ( is_wp_error( $r ) ) {
+			return $r->get_error_message();
+		}
+		$ok = count( array_filter( $r['answers'], static function ( $a ) {
+			return ! empty( $a['ok'] );
+		} ) );
+		return sprintf( 'Model comparison run: %d of %d models answered, cost $%.4f.', $ok, count( $r['answers'] ), $r['cost_usd'] );
+	}
+
+	/** Running state for the admin page: array( running, since, last ). */
+	public static function status() {
+		$cur = get_option( self::RUNNING_OPT, array() );
+		$run = is_array( $cur ) && ! empty( $cur['since'] ) && time() - (int) $cur['since'] < self::STALE_AFTER;
+		return array( 'running' => $run, 'since' => $run ? (int) $cur['since'] : 0, 'last' => get_option( self::RESULT_OPT, array() ) );
 	}
 
 	/* ------------------------------- Feed ------------------------------- */

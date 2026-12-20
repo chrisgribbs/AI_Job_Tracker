@@ -629,15 +629,8 @@ class AIWW_Admin {
 
 	public static function do_panel_run() {
 		self::guard( 'aiww_panel_run' );
-		$r = AIWW_Panel::run( 'manual' );
-		if ( is_wp_error( $r ) ) {
-			self::back( 'ai', $r->get_error_message() );
-		}
-		$ok = count( array_filter( $r['answers'], static function ( $a ) {
-			return ! empty( $a['ok'] );
-		} ) );
-		AIWW_Events::flush_cache();
-		self::back( 'ai', sprintf( 'Model comparison run: %d of %d models answered, cost $%.4f.', $ok, count( $r['answers'] ), $r['cost_usd'] ) );
+		$r = AIWW_Panel::start_background( 'manual' );
+		self::back( 'ai', is_wp_error( $r ) ? $r->get_error_message() : 'Model comparison started in the background. It takes a few minutes: refresh this page to see the result under Recent runs.' );
 	}
 
 	private static function sources_table() {
@@ -770,7 +763,15 @@ class AIWW_Admin {
 		foreach ( AIWW_Panel::pick_models() as $p => $m ) {
 			echo '<tr><td>' . esc_html( AIWW_Panel::PROVIDER_NAMES[ $p ] ?? $p ) . '</td><td>' . ( $m ? '<code>' . esc_html( $m ) . '</code>' : '<em>none available under the price ceiling</em>' ) . '</td></tr>';
 		}
-		echo '</tbody></table><p>' . self::action_form( 'panel_run', 'Run model comparison now', array(), 'button button-primary' ) . ' <span class="description">Takes up to a few minutes.</span></p>';
+		$st = AIWW_Panel::status();
+		if ( $st['running'] ) {
+			echo '<div class="notice notice-info inline"><p>' . esc_html( sprintf( 'A model comparison has been running since %s. Refresh this page in a few minutes to see the result.', wp_date( 'g:i a', $st['since'] ) ) ) . '</p></div>';
+		} else {
+			echo '<p>' . self::action_form( 'panel_run', 'Run model comparison now', array(), 'button button-primary' ) . ' <span class="description">Runs in the background and takes a few minutes.</span></p>';
+		}
+		if ( ! empty( $st['last']['message'] ) ) {
+			echo '<p class="description">' . esc_html( sprintf( 'Last run finished %s: %s', wp_date( 'j M Y, g:i a', (int) $st['last']['time'] ), $st['last']['message'] ) ) . '</p>';
+		}
 		$runs = AIWW_Panel::runs();
 		if ( $runs ) {
 			echo '<h3>Recent runs</h3><table class="widefat striped" style="max-width:900px"><thead><tr><th>Run</th><th>Trigger</th><th>Answered</th><th>Cost (USD)</th><th>Data fingerprint</th></tr></thead><tbody>';
