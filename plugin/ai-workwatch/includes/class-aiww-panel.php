@@ -272,17 +272,14 @@ class AIWW_Panel {
 		if ( ! array_filter( $found ) ) {
 			$h .= '<p class="aiww-empty">' . esc_html__( 'The historical data has not been loaded yet.', 'ai-workwatch' ) . '</p>';
 		}
-		$h .= '<p>' . esc_html( sprintf(
-			__( 'These are descriptive patterns. The formal tests (%1$d hypotheses, H1 to H%1$d below) have %2$s. They run once the plan is registered publicly, so the tests are fixed before the results are known; every result will be published, including "no effect".', 'ai-workwatch' ),
-			count( $q['hypotheses'] ),
-			0 === $tested ? __( 'not been run yet', 'ai-workwatch' ) : sprintf( _n( '%d result so far', '%d results so far', $tested, 'ai-workwatch' ), $tested )
-		) ) . '</p>';
+		$h .= self::tests_summary( $q, $tested );
 		$h .= '<h3>' . esc_html__( 'Limits of the study', 'ai-workwatch' ) . '</h3><ul class="aiww-limits">';
 		foreach ( array(
 			__( 'It shows patterns, not proof of cause: other changes since 2022, such as interest rates or the end of the post-COVID hiring boom, may also hit some occupations harder.', 'ai-workwatch' ),
 			__( 'Exposure measures what AI could do in a job, not whether employers are actually using it.', 'ai-workwatch' ),
 			__( 'Occupation-level employment comes from a survey and is noisy for small jobs; the ABS stopped publishing it at this detail after February 2026.', 'ai-workwatch' ),
 			__( 'Job ads measure hiring plans, not jobs, and cover only online ads.', 'ai-workwatch' ),
+			__( 'The formal tests have little statistical power: a simulation before they were run showed they would usually miss an effect of 1 to 2% per step of exposure, so "inconclusive" is the expected result while effects are small.', 'ai-workwatch' ),
 			__( 'It has less data than the large US studies (Stanford uses payroll records for millions of workers), so small effects may not show up yet.', 'ai-workwatch' ),
 		) as $l ) {
 			$h .= '<li>' . esc_html( $l ) . '</li>';
@@ -292,6 +289,36 @@ class AIWW_Panel {
 			$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Figures computed in code from the data loaded on %s; they update when new data arrives.', 'ai-workwatch' ), $trends['time'] ) ) . '</p>';
 		}
 		return $h . '</section>';
+	}
+
+	/** Plain-English paragraph on the formal tests: when they were fixed and what they found. */
+	public static function tests_summary( array $q, $tested ) {
+		$n     = count( $q['hypotheses'] );
+		$fixed = $q['fixed'] ?? null;
+		$when  = $fixed ? sprintf( __( 'The hypotheses and their tests were fixed on %s, before the tests were run, and the record is public in the code history.', 'ai-workwatch' ), self::day( $fixed['date'] ) ) : '';
+		if ( 0 === $tested ) {
+			return '<p>' . esc_html( trim( sprintf( __( 'These are descriptive patterns. The formal tests (%1$d hypotheses, H1 to H%1$d below) have not been run yet. %2$s Every result will be published, including "no effect".', 'ai-workwatch' ), $n, $when ) ) ) . '</p>';
+		}
+		$count = array( 'supported' => 0, 'rejected' => 0, 'inconclusive' => 0 );
+		$by    = array();
+		foreach ( $q['hypotheses'] as $hy ) {
+			if ( $hy['result'] ) {
+				$count[ $hy['result']['verdict'] ]++;
+				$by[ $hy['id'] ] = $hy['result']['verdict'];
+			}
+		}
+		$p = sprintf(
+			/* translators: 1: descriptive caveat, 2: fixed sentence, 3: tested, 4: total, 5: supported, 6: rejected, 7: inconclusive */
+			__( 'These are descriptive patterns. %1$s The formal tests have now been run on %2$d of the %3$d hypotheses: %4$d supported, %5$d rejected (no effect of a size that matters) and %6$d inconclusive.', 'ai-workwatch' ),
+			$when, $tested, $n, $count['supported'], $count['rejected'], $count['inconclusive']
+		);
+		if ( $count['inconclusive'] === $tested ) {
+			$p .= ' ' . __( 'None is clear enough to call yet: the data cannot yet tell a small AI effect apart from none, which the power check expected for effects this small. "Inconclusive" is not the same as "no effect".', 'ai-workwatch' );
+		}
+		if ( isset( $by['H6'] ) && 'supported' !== $by['H6'] ) {
+			$p .= ' ' . __( 'The placebo check (H6), the same test at a fake date before ChatGPT, did not come out clean, so the method may be picking up more than AI; read every result with that in mind.', 'ai-workwatch' );
+		}
+		return '<p>' . esc_html( $p ) . '</p>';
 	}
 
 	/** A hypothesis label with a hover (and keyboard-focus) explanation in plain English. */
@@ -355,6 +382,26 @@ class AIWW_Panel {
 		return is_numeric( $v ) ? (float) $v : null;
 	}
 
+	/** The informal date-stamp: when the hypotheses were fixed, and the public commit that shows it. */
+	private static function fixed( $f ) {
+		if ( ! is_array( $f ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $f['date'] ?? '' ) ) ) {
+			return null;
+		}
+		$url = esc_url_raw( (string) ( $f['url'] ?? '' ) );
+		return array(
+			'date'   => $f['date'],
+			'commit' => preg_replace( '/[^A-Za-z0-9._-]/', '', (string) ( $f['tag'] ?? ( $f['commit'] ?? '' ) ) ),
+			'url'    => 0 === strpos( $url, 'https://github.com/' ) ? $url : '',
+			'note'   => self::txt( $f['note'] ?? '' ),
+		);
+	}
+
+	/** "20 December 2026" from a Y-m-d date. */
+	public static function day( $ymd ) {
+		$t = strtotime( $ymd . ' 12:00:00 UTC' );
+		return $t ? gmdate( 'j F Y', $t ) : $ymd;
+	}
+
 	/** Clean the data file. A forecast without a complete baseline range is dropped. */
 	public static function clean( array $d ) {
 		$out = array(
@@ -364,6 +411,7 @@ class AIWW_Panel {
 			'intro'         => self::txt( $d['intro'] ?? '' ),
 			'method'        => self::txt( $d['method'] ?? '' ),
 			'verdict_rules' => self::txt( $d['verdict_rules'] ?? '' ),
+			'fixed'         => self::fixed( $d['fixed'] ?? null ),
 			'hypotheses'    => array(),
 			'forecasts'     => array(),
 		);
@@ -1087,11 +1135,16 @@ class AIWW_Panel {
 			. ( $q['verdict_rules'] ? '<p class="aiww-facts"><strong>' . esc_html__( 'Verdict rules, fixed in advance:', 'ai-workwatch' ) . '</strong> ' . esc_html( $q['verdict_rules'] ) . '</p>' : '' )
 			. '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Hypothesis', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Test', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Smallest effect worth detecting', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Result', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
 		foreach ( $q['hypotheses'] as $hy ) {
-			$h .= '<tr><td>' . self::hlabel( $hy ) . ' ' . esc_html( $hy['statement'] ) . ( ! empty( $hy['plain'] ) ? '<br><span class="aiww-plain">' . esc_html( sprintf( __( 'In plain words: %s', 'ai-workwatch' ), $hy['plain'] ) ) . '</span>' : '' ) . '</td><td>' . esc_html( $hy['test'] ) . '</td><td>' . esc_html( $hy['smallest_effect'] ) . '</td><td>' . esc_html( $hy['result'] ? ucfirst( $hy['result']['verdict'] ) : __( 'Not yet tested', 'ai-workwatch' ) ) . '</td></tr>';
+			$h .= '<tr><td>' . self::hlabel( $hy ) . ' ' . esc_html( $hy['statement'] ) . ( ! empty( $hy['plain'] ) ? '<br><span class="aiww-plain">' . esc_html( sprintf( __( 'In plain words: %s', 'ai-workwatch' ), $hy['plain'] ) ) . '</span>' : '' ) . '</td><td>' . esc_html( $hy['test'] ) . '</td><td>' . esc_html( $hy['smallest_effect'] ) . '</td><td>' . ( $hy['result'] ? '<strong>' . esc_html( ucfirst( $hy['result']['verdict'] ) ) . '</strong>' . ( $hy['result']['estimate'] ? '<br><span class="aiww-plain">' . esc_html( $hy['result']['estimate'] ) . '</span>' : '' ) : esc_html__( 'Not yet tested', 'ai-workwatch' ) ) . '</td></tr>';
 		}
 		$h .= '</tbody></table>';
-		if ( 'draft' === $q['status'] ) {
-			$h .= '<p class="aiww-note">' . esc_html__( 'Draft: the specification will be frozen and registered publicly before post-2022 occupation data are analysed.', 'ai-workwatch' ) . '</p>';
+		if ( ! empty( $q['fixed'] ) ) {
+			$f  = $q['fixed'];
+			$h .= '<p class="aiww-note aiww-fixed"><strong>' . esc_html( sprintf( __( 'Hypotheses fixed on %s.', 'ai-workwatch' ), self::day( $f['date'] ) ) ) . '</strong> '
+				. ( $f['url'] ? '<a href="' . esc_url( $f['url'] ) . '">' . esc_html( sprintf( __( 'See the public record (%s)', 'ai-workwatch' ), $f['commit'] ) ) . '</a>. ' : '' )
+				. esc_html( $f['note'] ) . '</p>';
+		} elseif ( 'draft' === $q['status'] ) {
+			$h .= '<p class="aiww-note">' . esc_html__( 'Draft: the hypotheses and tests will be fixed, with a public date-stamp, before the formal tests are run.', 'ai-workwatch' ) . '</p>';
 		}
 		return $h . '</section>';
 	}

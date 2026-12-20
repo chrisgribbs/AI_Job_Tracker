@@ -1,10 +1,10 @@
-# Pre-registration: exposure-gradient test of AI's effect on Australian employment
+# Fixed test plan: exposure-gradient test of AI's effect on Australian employment
 
-Draft for filing on the Open Science Framework (OSF). Status: **not yet filed**. It must be filed, with this file and `analysis/` frozen at a tagged commit, **before any post-2022 occupation outcome data is downloaded or opened**. Once filed, the OSF link and its timestamp go at the top of this file and on the tracker's methodology page.
+**Hypotheses fixed on 20 December 2026**, in commit [`c6655ca`](https://github.com/chrisgribbs/ai_job_tracker/commit/c6655ca13be7789c0b7ab78a60f664df6f316a76) on `main` (to be tagged `hypotheses-v1`). That commit holds this file, `data/hypotheses.json` and the code in `analysis/` as they stood before the tests below were run. This is an informal, public date-stamp in the code history, not a formal registration: the plan was not filed with a registry such as the Open Science Framework. The results were added afterwards (section 10).
 
-**Disclosure.** The occupation outcome files (ABS EQ08 employment and hours by unit group to February 2026, and the JSA Internet Vacancy Index by occupation) were added to `data/history/` by the v0.9.1 data work, and the tracker's descriptive trend view (method 2.1, step 1) can display them. So this cannot be a pre-registration made blind to the post-2022 data. What it can do, and what it fixes, is the model, the hypotheses, the verdict rules and the code **before any of the tests below is run**. Filing should say so plainly. Only pre-2020 data was used to measure noise for the power check (section 7).
+**Disclosure.** The occupation outcome files (ABS EQ08 employment and hours by unit group to February 2026, and the JSA Internet Vacancy Index by occupation) were added to `data/history/` by the v0.9.1 data work, and the tracker's descriptive trend view (method 2.1, step 1) can display them. So this plan was not written blind to the post-2022 data. What it fixes is the model, the hypotheses, the verdict rules and the code **before any of the tests below was run**. Only pre-2020 data was used to measure noise for the power check (section 7).
 
-The hypotheses are the ones in [`data/hypotheses.json`](../data/hypotheses.json) (H1 to H7). This document fixes how they are tested. Any change after filing is reported as a deviation, with results shown both ways.
+The hypotheses are the ones in [`data/hypotheses.json`](../data/hypotheses.json) (H1 to H7). This document fixes how they are tested. Any change after 20 December 2026 is reported as a deviation, with results shown both ways.
 
 ## 1. Question
 
@@ -12,17 +12,17 @@ Since ChatGPT's release (30 November 2022), have Australian occupations more exp
 
 ## 2. Data
 
-| Input | Source | Status at filing |
+| Input | Source | Status on 20 Dec 2026 |
 |---|---|---|
 | Exposure (treatment dose) | Jobs and Skills Australia, Generative AI Capacity Study, automation and augmentation scores for 357 ANZSCO v1.3 unit groups (`data/occupations.json`) | In the repository |
 | Employment and hours by unit group | ABS Labour Force, Detailed, EQ08 (ANZSCO unit groups), Feb 2014 to Feb 2026, quarterly (`data/history/abs_eq08_*.csv`) | In the repository (v0.9.1). The last unit-group release: after the 2026 modernisation the ABS publishes occupation by OSCA major group only |
-| Age split (H2) | ABS Labour Force, Detailed, occupation by age (sub-major groups), or TableBuilder | Not downloaded |
+| Age split (H2) | ABS Labour Force, Detailed, EQ07a, employed persons by age and occupation sub-major group, released 26 March 2026 (`data/history/abs_eq07a_employment_1524.csv`, `abs_eq07a_employment_35plus.csv`) | Downloaded for the run, after the plan was fixed |
 | Job ads | JSA Internet Vacancy Index by ANZSCO 4-digit occupation, monthly (`data/history/jsa_ivi_ads.csv`) | In the repository (v0.9.1) |
 | ANZSCO to OSCA mapping | ABS correspondence | Needed only to extend past February 2026 |
 | Business cycle | ABS seasonally adjusted unemployment rate, quarterly average | Public; aggregate only |
-| Weights | 2021 employment by occupation (ABS Census or LFS four-quarter average 2021) | Not downloaded |
+| Weights | 2021 employment by occupation: EQ08 four-quarter average for 2021 | Computed from EQ08 |
 
-Before filing, no model in this document may be run on data after 2019 Q4. Run `python -I analysis/gradient.py fit --history --panel data/history/abs_eq08_employment.csv --outcome log_emp` only after the filing is timestamped.
+The business-cycle term uses the ABS seasonally adjusted unemployment rate (LF, M13.3.1599.20.AUS.M), averaged by quarter (`data/history/abs_unemployment_rate.csv`). `python -I analysis/hypotheses.py` builds the panels with these weights and the cycle term and runs every command in section 4.
 
 ## 3. Sample and exclusions (fixed now)
 
@@ -78,7 +78,7 @@ y~_ot = alpha_o + gamma_(major group, quarter) + beta * E_o * Post_t + u_ot
 4. Exposure interacted with post for the share working from home, share with a degree, share female, and the interest-rate sensitivity of the main industry.
 5. Leave one major group out, in turn, and all ICT occupations out.
 
-## 7. Power (simulated before filing)
+## 7. Power (simulated before the plan was fixed)
 
 Simulated on the 357 real JSA exposure scores: occupation-specific levels and trends, AR(1) noise (persistence 0.5), major-group shocks, the true effect switched on at 2022 Q4, 40 runs per cell, 199 bootstrap draws. `sigma` is the quarterly SD of an occupation's log employment around its own trend.
 
@@ -113,21 +113,20 @@ So unit groups stay the main specification for H1, H3 and H5, and sub-major grou
 
 *S1.* On 41 unit groups at sigma 0.11, a true gap of 3% is Supported in 30% of 30 simulated runs, and a gap of 5% in 37%.
 
-Decisions to make before filing (owner: Chris):
+Decisions recorded before the plan was fixed:
 
-1. Keep the rule, or change "Supported" to "the 95% interval excludes zero in the stated direction", with the SESOI used only for the equivalence test. The second is the more common convention and has about twice the power at the SESOI.
+1. *(Not changed before the plan was fixed, so the rule as written applies.)* Keep the rule, or change "Supported" to "the 95% interval excludes zero in the stated direction", with the SESOI used only for the equivalence test. The second is the more common convention and has about twice the power at the SESOI.
 2. *(Superseded 20 December 2026: see above. Sub-major groups lose power, so unit groups stay the main specification.)* The measured sigma is above 0.08, so the recommendation was to make **sub-major groups** (about 40 units, aggregated from EQ08, exposure employment-weighted within each group) the main specification for H1, H3 and H5, with unit groups as the robustness check. Job ads (H4) are far less noisy at unit-group level and can stay there. Re-run the power check at sub-major-group noise before filing.
 
 ## 8. What is published
 
 Every estimate, interval and verdict, including nulls and inconclusives; the event-study charts; the code at the frozen commit; the exact ABS and JSA release dates used; and every deviation from this document, with both results.
 
-## 9. Filing checklist
+## 9. Record
 
 - [x] Estimate sigma on 2014–2019 data only (done 20 Dec 2026: median 0.17, weighted 0.11).
 - [x] Aggregate EQ08 to sub-major groups, measure sigma there, and re-run section 7 (done 20 Dec 2026: sigma 0.049; power lower than unit groups, so unit groups stay the main specification).
-- [ ] Decide question 1 in section 7 and update this file.
-- [ ] Tag the commit (for example `prereg-v1`).
-- [ ] File on OSF (osf.io, "OSF Preregistration" template), attaching this file and the tagged code.
-- [ ] Put the OSF link and timestamp at the top of this file and on the methodology page.
-- [ ] Only then download the occupation tables.
+- [x] Question 1 in section 7: not changed, so the rule as written applies.
+- [x] Fix the plan in a public, dated commit (c6655ca, 20 Dec 2026), instead of an OSF filing.
+- [ ] Tag that commit `hypotheses-v1`.
+- [x] Run the tests (`python -I analysis/hypotheses.py --write`) and publish every result (section 10).
