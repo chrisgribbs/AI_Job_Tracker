@@ -64,5 +64,54 @@ ok(h["quarter"].iloc[0] == "2014Q1" and h["quarter"].iloc[-1] == "2026Q1", "hist
 ok(g.noise_sd(h)["median"] < 0.01, "noise SD is measured on the pre-period only")
 os.unlink(fh.name)
 
+
+# Additions from the JSA comparison (Dec 2026).
+# Two-sided verdict (H5): an effect in either direction can be Supported.
+up = g.Estimate("E x post", 0.02, 0.005, 0.0, (0.01, 0.03), (0.012, 0.028), 100, 10)
+ok(g.verdict(up, 0.01, direction=0) == "Supported" and g.verdict(up, 0.01) != "Supported",
+   "two-sided verdict supports a rise; the one-sided (fall) verdict does not")
+
+# JSA groups: losers 1, gainers 0, everything else dropped; entry share parsed from notes.
+ok(set(EX["jsa"].dropna().unique()) == {0.0, 1.0} and EX.loc[EX["code"] == "5311", "jsa"].iloc[0] == 1.0
+   and EX.loc[EX["code"] == "8111", "jsa"].iloc[0] == 0.0, "JSA scenario losers and gainers are flagged by minor group")
+ok(EX["entry"].dropna().between(0, 1).all() and EX["entry"].notna().sum() > 200, "entry-level share of ads is read from the notes")
+
+# S1: a planted 3% gap between JSA losers and gainers is recovered with quarter fixed effects.
+sim = g.simulate_panel(EX, effect=0.0, sigma=0.01, seed=5)
+gap = sim["code"].map(EX.set_index("code")["jsa"]).fillna(0).to_numpy()
+post = (g.quarter_index(sim["quarter"]) >= g.qnum(g.BREAK)).to_numpy(float)
+sim["y"] = sim["y"] - 0.03 * gap * post
+dfj = g.prepare(sim, EX, dose="jsa", group_fe=False)
+ej = g.pooled(dfj, draws=199)[0]
+ok(dfj["code"].nunique() == 41 and ej.ci95[0] < -0.03 < ej.ci95[1] and ej.ci95[1] < 0,
+   f"S1 recovers a planted 3% gap between JSA losers and gainers (got {ej.beta:.4f})")
+
+# H2b: an effect that grows with the entry-level share is picked up by the E x M term.
+sim2 = g.simulate_panel(EX, effect=0.0, sigma=0.01, seed=6)
+ent = EX.set_index("code")["entry"]
+Ez = g.standardise(EX.set_index("code")["automation"])
+Mz = g.standardise(ent.dropna())
+em = sim2["code"].map(Ez * Mz).fillna(0).to_numpy()
+post2 = (g.quarter_index(sim2["quarter"]) >= g.qnum(g.BREAK)).to_numpy(float)
+sim2["y"] = sim2["y"] - 0.02 * em * post2
+dfm = g.prepare(sim2, EX, moderator="entry")
+e_e, e_m, e_em = g.pooled(dfm, terms=("E", "M", "EM"), draws=199)
+ok(e_em.ci95[1] < 0 and abs(e_e.beta) < 0.01, f"H2b moderator term recovers a planted interaction (got {e_em.beta:.4f})")
+
+# Sub-major groups: unit-group levels are summed by the first two digits, then logged.
+rows = ["code,period,value"]
+for per in g.pd.period_range("2014-02", "2015-02", freq="3M"):
+    rows += [f"1111,{per.strftime('%Y-%m')},100", f"1112,{per.strftime('%Y-%m')},300", f"1211,{per.strftime('%Y-%m')},50"]
+with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as fh:
+    fh.write("\n".join(rows))
+hs = g.load_history(fh.name, level="submajor")
+ok(sorted(hs["code"].unique()) == ["11", "12"] and abs(hs.loc[hs["code"] == "11", "y"].iloc[0] - np.log(400)) < 1e-9,
+   "sub-major aggregation sums unit groups before taking logs")
+w = g.pre_weights(fh.name)
+sm = g.to_submajor(EX[EX["code"].isin(["1111", "1112"])], w)
+x1, x2 = EX.set_index("code").loc[["1111", "1112"], "automation"]
+ok(abs(sm["automation"].iloc[0] - (100 * x1 + 300 * x2) / 400) < 1e-9, "sub-major exposure is weighted by pre-2020 employment")
+os.unlink(fh.name)
+
 print(f"{fails} failed" if fails else "All passed")
 sys.exit(1 if fails else 0)
