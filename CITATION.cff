@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use the AI WorkWatch Australia event data or analysis code, please cite it as below."
+title: "AI WorkWatch Australia: documented AI-attributed job changes and exposure-gradient monitor"
+type: dataset
+authors:
+  - name: "AI WorkWatch Australia"
+repository-code: "https://github.com/chrisgribbs/ai_job_tracker"
+url: "https://chrisgribble.com/ai-jobs-tracker/"
+license: CC-BY-4.0
+version: "0.9.0"
+date-released: "2026-12-20"
+keywords:
+  - artificial intelligence
+  - labour market
+  - Australia
+  - job cuts
+  - difference-in-differences
+abstract: >-
+  Verified Australian job changes that employers themselves link to AI, coded to a
+  published codebook with blind second coding, plus a log of redundancy rounds with
+  no AI link for comparison, and pre-registered code for an exposure-gradient
+  difference-in-differences test on official ABS and JSA data.

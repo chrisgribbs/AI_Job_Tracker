@@ -1,0 +1,30 @@
+{
+  "audit_date": "2026-12-20",
+  "method": "Every Australian AI-linked job event listed by the trackers below was checked against this tracker. Each is marked 'in_tracker' (present, whatever its coding), 'excluded' (looked at and left out under the codebook, with the reason) or 'missing' (not yet added). Recall is in_tracker as a share of in_tracker plus missing. Excluded events are not misses.",
+  "compared_with": [
+    { "name": "Changing Careers AI redundancy tracker", "url": "https://changingcareers.com.au/ai-redundancy-tracker", "checked": "2026-12-20" },
+    { "name": "TEKVA AI Displacement Monitor", "url": "https://tekva.org.au/monitor", "checked": "2026-12-20" },
+    { "name": "AI Layoffs Tracker, Australia", "url": "https://www.ailayofftracker.com/country/australia", "checked": "2026-12-20" },
+    { "name": "DMA Academy, AI-linked job cuts in Australia: the 2026 list", "url": "https://blog.dmaacademy.com.au/news/ai-job-cuts-australia-2026/", "checked": "2026-12-20" }
+  ],
+  "items": [
+    { "organisation": "Qantas", "period": "Nov 2026", "status": "in_tracker", "event_key": "qantas-2026-11-accenture-850" },
+    { "organisation": "Commonwealth Bank (voice bot)", "period": "Jul 2025", "status": "in_tracker", "event_key": "cba-2025-07-voicebot-45" },
+    { "organisation": "Commonwealth Bank (119 roles)", "period": "Apr 2026", "status": "in_tracker", "event_key": "cba-2026-04-119-roles" },
+    { "organisation": "WiseTech Global", "period": "Feb 2026", "status": "in_tracker", "event_key": "wisetech-2026-02-ai-restructure" },
+    { "organisation": "Bendigo and Adelaide Bank", "period": "Apr 2026", "status": "in_tracker", "event_key": "bendigo-2026-04-infosys-genpact" },
+    { "organisation": "Telstra", "period": "Feb 2026", "status": "in_tracker", "event_key": "telstra-2025-h2-1000-roles" },
+    { "organisation": "Westpac", "period": "Oct 2026", "status": "in_tracker", "event_key": "westpac-2026-11-140-roles" },
+    { "organisation": "Atlassian", "period": "Mar 2026", "status": "in_tracker", "event_key": "atlassian-2026-03-1600-ai-investment" },
+    { "organisation": "Envato", "period": "Mar 2026", "status": "in_tracker", "event_key": "envato-2026-03-up-to-200" },
+    { "organisation": "Finder", "period": "Apr 2026", "status": "in_tracker", "event_key": "finder-2026-04-54-roles" },
+    { "organisation": "Bunnings", "period": "Nov 2026", "status": "in_tracker", "event_key": "bunnings-2026-11-tcs-350" },
+    { "organisation": "Telstra (up to 2,800 roles)", "period": "May 2024", "status": "missing", "note": "Before the tracking start of January 2025 used by Changing Careers; TEKVA lists it. Telstra's own statement did not cite AI, so it would be a comparison round. Needs a trusted source." },
+    { "organisation": "Nine (publishing, about 30 roles)", "period": "Jul 2026", "status": "missing", "note": "The AI quote from Nine's publishing director appears only in Happy Mag; Mediaweek's report has no AI quote and no number. Needs a trusted source before it can be added." },
+    { "organisation": "Seek", "period": "Nov 2026", "status": "missing", "note": "Changing Careers cites an ABC report that AI is 'understood to be playing a role'. The ABC report has not been found yet. If found, it is reported_inference." },
+    { "organisation": "Culture Amp", "period": "2026", "status": "missing", "note": "Capital Brief reports 70 roles without an AI reason or exact date. If added, it is a comparison round." },
+    { "organisation": "Immutable", "period": "2025", "status": "missing", "note": "Listed by AI Layoffs Tracker (74 roles). Not yet checked." },
+    { "organisation": "Officeworks", "period": "2026", "status": "missing", "note": "Reported as 'hundreds' of roles moving offshore while AI use expands. No number; not yet checked." },
+    { "organisation": "WiseTech Global (2025 round)", "period": "Jul 2025", "status": "missing", "note": "Listed by AI Layoffs Tracker with an undisclosed number. Not yet checked." }
+  ]
+}

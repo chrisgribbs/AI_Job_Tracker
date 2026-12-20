@@ -1,6 +1,6 @@
 # Claude feed format
 
-The plugin reads seven files from this repo's `main` branch. Code every event to [CODEBOOK.md](CODEBOOK.md). A missing file is skipped; it is not an error.
+The plugin reads the files below from this repo's `main` branch. Code every event to [CODEBOOK.md](CODEBOOK.md). A missing file is skipped; it is not an error.
 
 ## data/events.json
 
@@ -43,7 +43,7 @@ The example above shows the shape only. It is not a real event.
 | Field | Values |
 |---|---|
 | `event_key` | Stable unique id. Keep it the same when revising an event. |
-| `category` | `jobs_eliminated`, `reductions_announced`, `jobs_created`, `recruitment_expansion`, `recruitment_slowdown`, `transformation`, `adoption_unquantified`, `restructuring_mixed`, `unrelated` |
+| `category` | `jobs_eliminated`, `reductions_announced`, `jobs_created`, `recruitment_expansion`, `recruitment_slowdown`, `transformation`, `adoption_unquantified`, `restructuring_mixed`, `reductions_not_ai` (comparison round, never counted), `unrelated` |
 | `number_precision` | `exact`, `approximate`, `unknown` (with `unknown`, numbers are discarded) |
 | `ai_role` | `primary`, `contributing`, `unconfirmed` (only the first two count) |
 | `attribution` | Who links it to AI: `employer_stated`, `employer_mentioned` (only these two count), `reported_inference` (journalist, union or analyst only; shown separately), `unconfirmed` |
@@ -160,3 +160,21 @@ Pre-registered hypotheses and forecast questions for the exposure gradient monit
 | `forecasts[]` | `id` (F1…), `question`, ABS `dataflow` and `key`, `target_period` (`YYYY-MM`), `unit`, and `baseline` with `lo80`, `hi80`, `lo95`, `hi95`, `method` and `computed`. A forecast without a complete 80% baseline range is dropped. |
 
 When a hypothesis result or a forecast's ABS figure arrives, each model's earlier answer is scored in code (Brier score; hit and interval score).
+
+## data/recall_audit.json
+
+Quarterly check of this tracker against other Australian trackers ([CODEBOOK.md](CODEBOOK.md) section 12). The methodology page shows recall and lists the misses.
+
+```json
+{
+  "audit_date": "2026-12-20",
+  "method": "One or two sentences.",
+  "compared_with": [ { "name": "…", "url": "https://…", "checked": "2026-12-20" } ],
+  "items": [
+    { "organisation": "…", "period": "Nov 2026", "status": "in_tracker", "event_key": "…" },
+    { "organisation": "…", "period": "Jul 2026", "status": "missing", "note": "Why it is not in yet." }
+  ]
+}
+```
+
+`status`: `in_tracker`, `excluded` (left out under the codebook; give the reason in `note`) or `missing`. Recall is `in_tracker` over `in_tracker` plus `missing`.

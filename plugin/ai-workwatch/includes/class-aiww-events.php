@@ -18,6 +18,7 @@ class AIWW_Events {
 		'transformation'         => 'AI-related job transformation',
 		'adoption_unquantified'  => 'AI adoption without quantified workforce impact',
 		'restructuring_mixed'    => 'Restructuring with mixed or uncertain causes',
+		'reductions_not_ai'      => 'Job cuts with no AI link stated (logged for comparison)',
 		'unrelated'              => 'Unrelated employment change',
 	);
 
@@ -32,6 +33,15 @@ class AIWW_Events {
 		'unconfirmed'        => 'AI link not confirmed',
 	);
 	const COUNTED_ATTRIBUTION = array( 'employer_stated', 'employer_mentioned' );
+
+	/**
+	 * Every redundancy round the tracker logs, whatever its cause. This is
+	 * the denominator for the share of rounds that cite AI.
+	 */
+	const ROUND_CATEGORIES = array( 'jobs_eliminated', 'reductions_announced', 'restructuring_mixed', 'reductions_not_ai' );
+
+	/** Fewest verified rounds before the AI share is shown publicly. */
+	const MIN_ROUNDS = 20;
 
 	/** What happened to a planned cut when it was followed up. */
 	const FOLLOWUP = array(
@@ -380,6 +390,7 @@ class AIWW_Events {
 		$date  = 'COALESCE(effective_date, announcement_date)';
 		$red   = "category IN ('jobs_eliminated','reductions_announced')";
 		$num   = 'au_jobs_min IS NOT NULL';
+		$rounds = "category IN ('" . implode( "','", self::ROUND_CATEGORIES ) . "')";
 
 		$sum = static function ( $sql ) use ( $wpdb ) {
 			return (int) $wpdb->get_var( $sql );
@@ -401,6 +412,9 @@ class AIWW_Events {
 			'inferred_events'      => $sum( "SELECT COUNT(*) $ver AND attribution = 'reported_inference' AND $red" ),
 			'events_total'         => $sum( "SELECT COUNT(*) $ver" ),
 			'events_unknown_num'   => $sum( "SELECT COUNT(*) $base AND $red AND au_jobs_min IS NULL" ),
+			'rounds_total'         => $sum( "SELECT COUNT(*) $ver AND $rounds" ),
+			'rounds_ai_employer'   => $sum( "SELECT COUNT(*) $base AND $rounds" ),
+			'rounds_ai_reported'   => $sum( "SELECT COUNT(*) $ver AND $rounds AND attribution = 'reported_inference'" ),
 			'panel_total'          => null,
 			'today'                => $today,
 			'since'                => (string) AIWW_Settings::get( 'tracking_start' ),
@@ -418,6 +432,21 @@ class AIWW_Events {
 		}
 		set_transient( 'aiww_stats', $s, 60 * max( 1, (int) AIWW_Settings::get( 'cache_minutes' ) ) );
 		return $s;
+	}
+
+	/**
+	 * Share of logged redundancy rounds in which the employer linked the
+	 * cuts to AI, with a Wilson 95% interval. Null until MIN_ROUNDS
+	 * verified rounds exist, because a share of a handful is noise.
+	 */
+	public static function ai_share( array $s ) {
+		$n = (int) ( $s['rounds_total'] ?? 0 );
+		if ( $n < self::MIN_ROUNDS ) {
+			return null;
+		}
+		$k = (int) ( $s['rounds_ai_employer'] ?? 0 );
+		$r = (int) ( $s['rounds_ai_reported'] ?? 0 );
+		return array( 'n' => $n, 'k' => $k, 'reported' => $r, 'ci' => AIWW_Reliability::wilson( $k, $n ) );
 	}
 
 	/** Store today's counter once, exactly as shown. */

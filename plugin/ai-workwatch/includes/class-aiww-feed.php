@@ -110,6 +110,15 @@ class AIWW_Feed {
 			$report['context'] = count( $clean );
 		}
 
+		$recall = self::fetch_json( 'data/recall_audit.json' );
+		if ( is_wp_error( $recall ) ) {
+			$report['errors'][] = $recall->get_error_message();
+		} elseif ( is_array( $recall ) ) {
+			$clean = self::clean_recall( $recall );
+			update_option( 'aiww_recall', $clean, false );
+			$report['recall'] = count( $clean['items'] );
+		}
+
 		if ( class_exists( 'AIWW_Guidance' ) ) {
 			$report = AIWW_Guidance::sync( $report ); // data/guidance.json and data/creation.json
 		}
@@ -229,6 +238,35 @@ class AIWW_Feed {
 	 * Official reference figures used as denominators next to the counter,
 	 * keyed by id (for example "employed"). Each needs a value and a source.
 	 */
+	/** Recall audit against other trackers (data/recall_audit.json). */
+	public static function clean_recall( array $data ) {
+		$out = array(
+			'audit_date'    => preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $data['audit_date'] ?? '' ) ) ? $data['audit_date'] : '',
+			'method'        => sanitize_text_field( $data['method'] ?? '' ),
+			'compared_with' => array(),
+			'items'         => array(),
+		);
+		foreach ( (array) ( $data['compared_with'] ?? array() ) as $t ) {
+			if ( ! empty( $t['name'] ) && ! empty( $t['url'] ) && preg_match( '#^https?://#i', (string) $t['url'] ) ) {
+				$out['compared_with'][] = array( 'name' => sanitize_text_field( $t['name'] ), 'url' => esc_url_raw( $t['url'] ) );
+			}
+		}
+		foreach ( (array) ( $data['items'] ?? array() ) as $i ) {
+			$status = (string) ( $i['status'] ?? '' );
+			if ( empty( $i['organisation'] ) || ! in_array( $status, array( 'in_tracker', 'excluded', 'missing' ), true ) ) {
+				continue;
+			}
+			$out['items'][] = array(
+				'organisation' => sanitize_text_field( $i['organisation'] ),
+				'period'       => sanitize_text_field( $i['period'] ?? '' ),
+				'status'       => $status,
+				'event_key'    => sanitize_text_field( $i['event_key'] ?? '' ),
+				'note'         => sanitize_text_field( $i['note'] ?? '' ),
+			);
+		}
+		return $out;
+	}
+
 	private static function clean_context( array $data ) {
 		$out = array();
 		foreach ( (array) ( $data['figures'] ?? array() ) as $f ) {
