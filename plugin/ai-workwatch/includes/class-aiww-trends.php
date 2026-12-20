@@ -577,6 +577,82 @@ class AIWW_Trends {
 		return array_values( $out );
 	}
 
+	/**
+	 * Lines for the overview: the summed series of the most exposed fifth of
+	 * occupations against the least exposed fifth, each indexed to 100 in the
+	 * same month of BASE_YEAR, from 2019 on. Only occupations with a value in
+	 * every period shown are summed, so the lines never jump when one drops
+	 * out. Also each occupation's change since the base month. Pure.
+	 */
+	public static function lines( array $series, array $exposure, array $corr = array() ) {
+		$latest = '';
+		foreach ( $series as $s ) {
+			$latest = max( $latest, (string) max( array_keys( $s ) ) );
+		}
+		if ( '' === $latest ) {
+			return null;
+		}
+		$base = self::BASE_YEAR . substr( $latest, 4 );
+		$from = '2019-01';
+		$per  = array();
+		foreach ( $series as $s ) {
+			foreach ( $s as $p => $v ) {
+				if ( $p >= $from ) {
+					$per[ $p ] = true;
+				}
+			}
+		}
+		ksort( $per );
+		$per    = array_keys( $per );
+		$rows   = array();
+		$change = array();
+		foreach ( $series as $code => $s ) {
+			$code = (string) $code;
+			if ( isset( $exposure[ $code ] ) ) {
+				$e = $exposure[ $code ];
+			} elseif ( isset( $corr[ $code ] ) && ( $vals = array_values( array_intersect_key( $exposure, array_flip( $corr[ $code ] ) ) ) ) ) {
+				$e = array_sum( $vals ) / count( $vals );
+			} else {
+				continue;
+			}
+			if ( ( $s[ $base ] ?? 0 ) > 0 && isset( $s[ $latest ] ) ) {
+				$change[ $code ] = $s[ $latest ] / $s[ $base ] - 1;
+			}
+			foreach ( $per as $p ) {
+				if ( ! isset( $s[ $p ] ) ) {
+					continue 2;
+				}
+			}
+			$rows[] = array( 'code' => $code, 'e' => $e, 's' => $s );
+		}
+		if ( count( $rows ) < 10 || ! in_array( $base, $per, true ) ) {
+			return null;
+		}
+		usort( $rows, static function ( $a, $b ) {
+			return $a['e'] <=> $b['e'] ?: strcmp( $a['code'], $b['code'] );
+		} );
+		$k   = (int) floor( count( $rows ) / 5 );
+		$out = array( 'base' => $base, 'latest' => $latest, 'periods' => $per, 'change' => $change );
+		foreach ( array( 'least' => array_slice( $rows, 0, $k ), 'most' => array_slice( $rows, -$k ) ) as $g => $list ) {
+			$sum = array();
+			foreach ( $per as $p ) {
+				$sum[ $p ] = array_sum( array_map( static function ( $r ) use ( $p ) {
+					return $r['s'][ $p ];
+				}, $list ) );
+			}
+			$b           = $sum[ $base ];
+			$out[ $g ]   = array(
+				'occupations'  => count( $list ),
+				'exposure_min' => $list[0]['e'],
+				'exposure_max' => end( $list )['e'],
+				'index'        => array_map( static function ( $v ) use ( $b ) {
+					return $b > 0 ? round( 100 * $v / $b, 2 ) : null;
+				}, array_values( $sum ) ),
+			);
+		}
+		return $out;
+	}
+
 	/** Run the analysis on every uploaded dataset (all ages) and store it. */
 	public static function compute() {
 		global $wpdb;
@@ -593,6 +669,7 @@ class AIWW_Trends {
 			}
 			if ( $s ) {
 				$res['datasets'][ $ds ] = self::analyse( $s, $exp, $corr );
+				$res['lines'][ $ds ]    = self::lines( $s, $exp, $corr );
 			}
 		}
 		update_option( self::OPT, $res, false );
@@ -602,6 +679,20 @@ class AIWW_Trends {
 	public static function results() {
 		$r = get_option( self::OPT );
 		return is_array( $r ) ? $r : array( 'datasets' => array() );
+	}
+
+	/**
+	 * Overview lines by dataset. Results stored before the overview showed
+	 * trends have none, so the analysis runs again once (database only, no
+	 * outside calls), at most every 12 hours if it fails.
+	 */
+	public static function overview_lines() {
+		$r = self::results();
+		if ( ! isset( $r['lines'] ) && ! empty( $r['datasets'] ) && ! get_transient( 'aiww_lines_try' ) ) {
+			set_transient( 'aiww_lines_try', 1, 12 * HOUR_IN_SECONDS );
+			$r = self::compute();
+		}
+		return array_filter( (array) ( $r['lines'] ?? array() ) );
 	}
 
 	/* ------------------------------ Public ------------------------------ */

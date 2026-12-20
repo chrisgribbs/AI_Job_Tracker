@@ -159,6 +159,19 @@ ok( 60 === $a['occupations'] && 1 === $a['skipped']['no_exposure'] && '2026-11' 
 $gd = $a['gradient']['deviation_weighted'];
 ok( $gd['hi95'] < 0 && $gd['slope'] < -0.03 && $gd['slope'] > -0.07, 'negative exposure gradient is found with a 95% interval below zero' );
 ok( 5 === count( $a['quintiles'] ) && $a['quintiles'][4]['deviation'] < $a['quintiles'][0]['deviation'], 'most exposed quintile is furthest below its path' );
+// Overview lines: most against least exposed fifth, indexed to the base month.
+$l = AIWW_Trends::lines( $series, $exp );
+ok( '2022-11' === $l['base'] && '2026-11' === $l['latest'] && 8 === count( $l['periods'] ) && '2019-11' === $l['periods'][0], 'overview lines run from 2019 with base Nov 2022' );
+ok( 12 === $l['most']['occupations'] && 12 === $l['least']['occupations'] && $l['most']['exposure_min'] > $l['least']['exposure_max'], 'lines split the most and least exposed fifths' );
+$bi = array_search( '2022-11', $l['periods'], true );
+ok( 100.0 == $l['most']['index'][ $bi ] && 100.0 == $l['least']['index'][ $bi ], 'both lines are 100 in the base month' );
+ok( end( $l['most']['index'] ) < end( $l['least']['index'] ), 'the most exposed line ends below the least exposed one' );
+ok( isset( $l['change']['2059'] ) && $l['change']['2059'] < $l['change']['2000'] && ! isset( $l['change']['9999'] ), 'each scored occupation has its change since the base month' );
+$gap = $series;
+unset( $gap['2000']['2020-11'] );
+ok( 11 === AIWW_Trends::lines( $gap, $exp )['least']['occupations'], 'an occupation with a missing period is left out of the lines' );
+ok( null === AIWW_Trends::lines( array( '1' => array( '2026-11' => 5 ) ), array( '1' => 0.5 ) ), 'no lines from too little data' );
+
 $flat = $series;
 foreach ( $flat as $k => $s ) {
 	foreach ( $s as $per => $v ) {
