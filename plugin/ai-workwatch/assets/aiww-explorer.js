@@ -230,7 +230,8 @@
 		}
 
 		function render() {
-			sortBtn.textContent = state.asc ? 'Least first' : 'Most first';
+			(sortBtn.querySelector('span') || sortBtn).textContent = state.asc ? 'Least first' : 'Most first';
+			sortBtn.classList.toggle('is-asc', state.asc);
 			sortBtn.setAttribute('aria-pressed', state.asc ? 'true' : 'false');
 			if (state.mode === 'exposure') { renderExposure(); } else { renderGroups(); }
 		}
