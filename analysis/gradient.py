@@ -79,6 +79,40 @@ def load_exposure(path: str) -> pd.DataFrame:
     return pd.DataFrame(rows).dropna(subset=["automation"])
 
 
+def load_history(path: str, name: str = "y", log: bool = True) -> pd.DataFrame:
+    """A data/history/*.csv file (code, period YYYY-MM, value) as a quarterly panel.
+
+    ABS EQ08 periods are mid-quarter months; monthly series (JSA IVI) are
+    averaged within the quarter. Zero or missing values are dropped before
+    taking logs.
+    """
+    d = pd.read_csv(path, dtype={"code": str})
+    d["quarter"] = pd.PeriodIndex(d["period"], freq="M").asfreq("Q").astype(str)
+    d = d.groupby(["code", "quarter"], as_index=False)["value"].mean()
+    d = d[d["value"] > 0]
+    d[name] = np.log(d["value"]) if log else d["value"]
+    return d[["code", "quarter", name]]
+
+
+def noise_sd(panel: pd.DataFrame, outcome: str = "y", window=TREND_WINDOW) -> dict:
+    """Quarterly SD of each occupation's outcome around its own linear trend,
+    on the pre-period window only. This is the sigma the power check needs,
+    and it never looks at data after the window."""
+    lo, hi = qnum(window[0]), qnum(window[1])
+    d = panel.copy()
+    d["t"] = quarter_index(d["quarter"])
+    d = d[(d["t"] >= lo) & (d["t"] <= hi)].dropna(subset=[outcome])
+    sds = []
+    for _, g in d.groupby("code"):
+        if len(g) < 8:
+            continue
+        X = np.column_stack([np.ones(len(g)), g["t"] - lo])
+        b, *_ = np.linalg.lstsq(X, g[outcome].to_numpy(float), rcond=None)
+        sds.append(float(np.std(g[outcome].to_numpy(float) - X @ b, ddof=2)))
+    q = np.quantile(sds, [0.1, 0.25, 0.5, 0.75, 0.9])
+    return {"occupations": len(sds), "median": float(q[2]), "quantiles_10_25_50_75_90": [round(float(x), 4) for x in q]}
+
+
 def quarter_index(q: pd.Series) -> pd.Series:
     """'2014Q1' -> integer quarter count."""
     p = pd.PeriodIndex(q.astype(str), freq="Q")
@@ -330,7 +364,8 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     f = sub.add_parser("fit", help="Estimate Model 1 on a panel CSV (code, quarter, outcome columns, optional weight, cycle)")
-    f.add_argument("--panel", required=True)
+    f.add_argument("--panel", required=True, help="Panel CSV (code, quarter, outcome columns), or a data/history/*.csv file with --history")
+    f.add_argument("--history", action="store_true", help="Read --panel as a data/history file; the outcome is its log value")
     f.add_argument("--exposure", default="data/occupations.json")
     f.add_argument("--outcome", required=True)
     f.add_argument("--minus", help="Second outcome to subtract, for the H2 triple difference (e.g. young minus 35+)")
@@ -340,6 +375,9 @@ def main(argv=None):
     f.add_argument("--placebo", action="store_true", help="H6: fake break 2018Q4, data to 2019Q4, trend window 2014Q1-2016Q4")
     f.add_argument("--below", type=float, help="H6 placebo group: only occupations with automation exposure below this (0.15)")
     f.add_argument("--draws", type=int, default=999)
+    n = sub.add_parser("sigma", help="Pre-period noise of a data/history series (reads 2014Q1-2019Q4 only)")
+    n.add_argument("--history", required=True)
+    n.add_argument("--exposure", default="data/occupations.json")
     p = sub.add_parser("power", help="Simulated power on the real exposure scores")
     p.add_argument("--exposure", default="data/occupations.json")
     p.add_argument("--sigma", type=float, nargs="+", default=[0.02, 0.05, 0.10])
@@ -349,6 +387,13 @@ def main(argv=None):
     a = ap.parse_args(argv)
     ex = load_exposure(a.exposure)
 
+    if a.cmd == "sigma":
+        panel = load_history(a.history)
+        panel = panel[quarter_index(panel["quarter"]) <= qnum(TREND_WINDOW[1])]
+        panel = panel[panel["code"].isin(ex["code"])]  # Occupations with an exposure score only.
+        print(json.dumps(noise_sd(panel), indent=1))
+        return 0
+
     if a.cmd == "power":
         out = {}
         for s in a.sigma:
@@ -357,7 +402,7 @@ def main(argv=None):
         print(json.dumps(out, indent=1))
         return 0
 
-    panel = pd.read_csv(a.panel)
+    panel = load_history(a.panel, a.outcome) if a.history else pd.read_csv(a.panel, dtype={"code": str})
     if a.below is not None:
         ex = ex[ex["automation"] < a.below]
     if a.placebo:

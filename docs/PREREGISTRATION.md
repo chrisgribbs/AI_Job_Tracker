@@ -2,6 +2,8 @@
 
 Draft for filing on the Open Science Framework (OSF). Status: **not yet filed**. It must be filed, with this file and `analysis/` frozen at a tagged commit, **before any post-2022 occupation outcome data is downloaded or opened**. Once filed, the OSF link and its timestamp go at the top of this file and on the tracker's methodology page.
 
+**Disclosure.** The occupation outcome files (ABS EQ08 employment and hours by unit group to February 2026, and the JSA Internet Vacancy Index by occupation) were added to `data/history/` by the v0.9.1 data work, and the tracker's descriptive trend view (method 2.1, step 1) can display them. So this cannot be a pre-registration made blind to the post-2022 data. What it can do, and what it fixes, is the model, the hypotheses, the verdict rules and the code **before any of the tests below is run**. Filing should say so plainly. Only pre-2020 data was used to measure noise for the power check (section 7).
+
 The hypotheses are the ones in [`data/hypotheses.json`](../data/hypotheses.json) (H1 to H7). This document fixes how they are tested. Any change after filing is reported as a deviation, with results shown both ways.
 
 ## 1. Question
@@ -13,17 +15,18 @@ Since ChatGPT's release (30 November 2022), have Australian occupations more exp
 | Input | Source | Status at filing |
 |---|---|---|
 | Exposure (treatment dose) | Jobs and Skills Australia, Generative AI Capacity Study, automation and augmentation scores for 357 ANZSCO v1.3 unit groups (`data/occupations.json`) | In the repository |
-| Employment, hours, age split | ABS Labour Force, Australia, Detailed: occupation tables (OSCA, back-cast to 2014) | Not downloaded |
-| Job ads | JSA Internet Vacancy Index by occupation | Not downloaded |
-| ANZSCO to OSCA mapping | ABS correspondence | Not downloaded |
+| Employment and hours by unit group | ABS Labour Force, Detailed, EQ08 (ANZSCO unit groups), Feb 2014 to Feb 2026, quarterly (`data/history/abs_eq08_*.csv`) | In the repository (v0.9.1). The last unit-group release: after the 2026 modernisation the ABS publishes occupation by OSCA major group only |
+| Age split (H2) | ABS Labour Force, Detailed, occupation by age (sub-major groups), or TableBuilder | Not downloaded |
+| Job ads | JSA Internet Vacancy Index by ANZSCO 4-digit occupation, monthly (`data/history/jsa_ivi_ads.csv`) | In the repository (v0.9.1) |
+| ANZSCO to OSCA mapping | ABS correspondence | Needed only to extend past February 2026 |
 | Business cycle | ABS seasonally adjusted unemployment rate, quarterly average | Public; aggregate only |
 | Weights | 2021 employment by occupation (ABS Census or LFS four-quarter average 2021) | Not downloaded |
 
-Before filing, only the exposure scores and the aggregate unemployment rate may be opened. The occupation tables may be downloaded after filing.
+Before filing, no model in this document may be run on data after 2019 Q4. Run `python -I analysis/gradient.py fit --history --panel data/history/abs_eq08_employment.csv --outcome log_emp` only after the filing is timestamped.
 
 ## 3. Sample and exclusions (fixed now)
 
-- Unit: occupation (unit group after mapping) by quarter, 2014 Q1 to the latest quarter at the time of the run.
+- Unit: ANZSCO unit group by quarter, 2014 Q1 to 2026 Q1 (EQ08 mid-quarter months mapped to quarters). Extending past 2026 Q1 needs the OSCA mapping and is a separate, later registration.
 - COVID quarters 2020 Q2 to 2021 Q4 are dropped.
 - Occupations with fewer than 7 pre-period quarters with data are dropped (they cannot support a trend and a cycle term).
 - Split and merged occupations between ANZSCO and OSCA are flagged. The main result uses all occupations. A sensitivity run drops the flagged ones. Both are published.
@@ -73,7 +76,9 @@ y~_ot = alpha_o + gamma_(major group, quarter) + beta * E_o * Post_t + u_ot
 
 ## 7. Power (simulated before filing)
 
-Simulated on the 357 real JSA exposure scores: occupation-specific levels and trends, AR(1) noise (persistence 0.5), major-group shocks, the true effect switched on at 2022 Q4, 40 runs per cell, 199 bootstrap draws. `sigma` is the quarterly SD of an occupation's log employment around its trend. The real value is estimated from 2014–2019 data before filing and this table is re-run at it (`python -I analysis/gradient.py power --sigma <estimate>`).
+Simulated on the 357 real JSA exposure scores: occupation-specific levels and trends, AR(1) noise (persistence 0.5), major-group shocks, the true effect switched on at 2022 Q4, 40 runs per cell, 199 bootstrap draws. `sigma` is the quarterly SD of an occupation's log employment around its own trend.
+
+**Measured on 2014 Q1 to 2019 Q4 only** (EQ08, 357 unit groups with an exposure score; `python -I analysis/gradient.py sigma --history data/history/abs_eq08_employment.csv`): median 0.17, employment-weighted mean 0.11, 10th to 90th percentile 0.08 to 0.37. That is at the noisy end of the table below.
 
 | Noise (sigma) | True effect −1%/SD: Supported | True effect −2%/SD: Supported | No effect: Supported (false positive) | No effect: Rejected |
 |---|---|---|---|---|
@@ -86,12 +91,12 @@ What this shows:
 
 - The false-positive rate holds at the nominal 5%, so the bootstrap is calibrated.
 - **A true effect exactly at the SESOI can be Supported at most about half the time**, because the rule asks the point estimate itself to reach the SESOI. That is a property of the rule, not of the data.
-- With noisy unit-group data (sigma of 0.10 or more), H1 is likely to come out Inconclusive even if the effect is twice the SESOI. Small Labour Force cells make that plausible.
+- At the measured noise (0.11 weighted, 0.17 median), unit-group H1 would most likely come out Inconclusive even if the true effect were twice the SESOI: about 20 to 50% power at −2%, under 20% at −1%. Small Labour Force cells cause this, not the model.
 
 Decisions to make before filing (owner: Chris):
 
 1. Keep the rule, or change "Supported" to "the 95% interval excludes zero in the stated direction", with the SESOI used only for the equivalence test. The second is the more common convention and has about twice the power at the SESOI.
-2. If the measured sigma is above 0.08, run H1 on sub-major groups (about 40 units) with ABS relative standard errors carried into the weights, as the main specification. Unit groups then become the robustness check.
+2. The measured sigma is above 0.08, so the recommendation is to make **sub-major groups** (about 40 units, aggregated from EQ08, exposure employment-weighted within each group) the main specification for H1, H3 and H5, with unit groups as the robustness check. Job ads (H4) are far less noisy at unit-group level and can stay there. Re-run the power check at sub-major-group noise before filing.
 
 ## 8. What is published
 
@@ -99,7 +104,8 @@ Every estimate, interval and verdict, including nulls and inconclusives; the eve
 
 ## 9. Filing checklist
 
-- [ ] Estimate sigma on 2014–2019 data only and re-run section 7.
+- [x] Estimate sigma on 2014–2019 data only (done 20 Dec 2026: median 0.17, weighted 0.11).
+- [ ] Aggregate EQ08 to sub-major groups, measure sigma there, and re-run section 7.
 - [ ] Decide the two questions in section 7 and update this file.
 - [ ] Tag the commit (for example `prereg-v1`).
 - [ ] File on OSF (osf.io, "OSF Preregistration" template), attaching this file and the tagged code.

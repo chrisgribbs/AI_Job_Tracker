@@ -51,5 +51,18 @@ df2 = g.prepare(panel, EX)
 e_aut, e_aug = g.pooled(df2, terms=("E", "A"), draws=199)
 ok(e_aut.beta < -0.02 and e_aug.ci95[0] < 0 < e_aug.ci95[1], "H3 model separates the two doses when only automation acts")
 
+# History files (data/history/*.csv): mid-quarter months become quarters, noise uses the pre-period only.
+import tempfile, numpy as np  # noqa: E402
+rows = ["code,period,value"]
+for i, per in enumerate(g.pd.period_range("2014-02", "2026-02", freq="3M")):
+    v = 1000 * (1.01 ** i) * (1.5 if per.year >= 2023 else 1.0)  # A jump after 2022 must not affect sigma.
+    rows.append(f"1111,{per.strftime('%Y-%m')},{v:.0f}")
+with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as fh:
+    fh.write("\n".join(rows))
+h = g.load_history(fh.name)
+ok(h["quarter"].iloc[0] == "2014Q1" and h["quarter"].iloc[-1] == "2026Q1", "history periods map to quarters")
+ok(g.noise_sd(h)["median"] < 0.01, "noise SD is measured on the pre-period only")
+os.unlink(fh.name)
+
 print(f"{fails} failed" if fails else "All passed")
 sys.exit(1 if fails else 0)
