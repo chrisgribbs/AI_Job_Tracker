@@ -698,9 +698,9 @@ class AIWW_Admin {
 			foreach ( array_slice( $runs, 0, 6 ) as $r ) {
 				$ok = array();
 				foreach ( $r['answers'] as $p => $a ) {
-					$ok[] = ( empty( $a['ok'] ) ? '✗ ' : '✓ ' ) . $p . ( empty( $a['ok'] ) && $a['error'] ? ' (' . $a['error'] . ')' : '' );
+					$ok[] = ( empty( $a['ok'] ) ? '✗ ' : '✓ ' ) . $p . ( empty( $a['ok'] ) && ! empty( $a['error'] ) ? ' (' . $a['error'] . ')' : '' );
 				}
-				echo '<tr><td>' . esc_html( get_date_from_gmt( $r['time'] ) ) . '</td><td>' . esc_html( $r['trigger'] ) . '</td><td>' . esc_html( implode( ', ', $ok ) ) . '</td><td>' . esc_html( number_format( (float) $r['cost_usd'], 4 ) ) . '</td><td><code>' . esc_html( substr( $r['packet_sha1'], 0, 12 ) ) . '</code></td></tr>';
+				echo '<tr><td>' . esc_html( get_date_from_gmt( $r['time'] ?? '' ) ) . '</td><td>' . esc_html( $r['trigger'] ?? '' ) . '</td><td>' . esc_html( implode( ', ', $ok ) ) . '</td><td>' . esc_html( number_format( (float) ( $r['cost_usd'] ?? 0 ), 4 ) ) . '</td><td><code>' . esc_html( substr( (string) ( $r['packet_sha1'] ?? '' ), 0, 12 ) ) . '</code></td></tr>';
 			}
 			echo '</tbody></table>';
 		}

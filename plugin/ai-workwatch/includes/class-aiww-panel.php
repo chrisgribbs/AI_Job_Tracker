@@ -676,10 +676,17 @@ class AIWW_Panel {
 			$run['answers'][ $prov ] = $row;
 		}
 		$run['synthesis'] = self::synthesis( $run['answers'], $q );
-		$runs             = (array) get_option( self::RUNS_OPT, array() );
+		$runs = self::runs();
 		array_unshift( $runs, $run );
-		update_option( self::RUNS_OPT, array_slice( $runs, 0, self::KEEP_RUNS ), false );
+		// Stored as ASCII-only JSON: a serialized PHP array with model text in it can be
+		// corrupted by the database character set and then reads back as false.
+		update_option( self::RUNS_OPT, wp_json_encode( array_slice( $runs, 0, self::KEEP_RUNS ) ), false );
 		update_option( 'aiww_panel_last', time(), false );
+		$saved = self::runs();
+		if ( ( $saved[0]['id'] ?? '' ) !== $run['id'] ) {
+			global $wpdb;
+			return new WP_Error( 'aiww_panel', sprintf( 'The run finished (%d models asked, cost $%.4f) but could not be saved.%s', count( $run['answers'] ), $run['cost_usd'], ! empty( $wpdb->last_error ) ? ' Database error: ' . $wpdb->last_error : '' ) );
+		}
 		return $run;
 	}
 
@@ -705,7 +712,14 @@ class AIWW_Panel {
 	}
 
 	public static function runs() {
-		return (array) get_option( self::RUNS_OPT, array() );
+		$v = get_option( self::RUNS_OPT, array() );
+		if ( is_string( $v ) ) {
+			$v = json_decode( $v, true );
+		}
+		// Drop anything unreadable, such as a run saved by an earlier version that the database corrupted.
+		return array_values( array_filter( is_array( $v ) ? $v : array(), static function ( $r ) {
+			return is_array( $r ) && isset( $r['id'], $r['answers'] ) && is_array( $r['answers'] );
+		} ) );
 	}
 
 	/* ------------------------------ Public ------------------------------ */
