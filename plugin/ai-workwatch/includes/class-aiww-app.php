@@ -630,7 +630,10 @@ class AIWW_App {
 	}
 
 	private static function view_research() {
-		return '<div class="aiww-panel">' . AIWW_Public::research( array( 'wrap' => 0, 'limit' => 100 ) ) . '</div>';
+		return '<div class="aiww-panel">' . AIWW_Public::research( array( 'wrap' => 0, 'limit' => 100 ) ) . '</div>'
+			. '<div class="aiww-panel">' . AIWW_Panel::plan() . '</div>'
+			. '<div class="aiww-panel">' . AIWW_Trends::render() . '</div>'
+			. '<div class="aiww-panel">' . AIWW_Panel::render() . '</div>';
 	}
 
 	private static function view_briefings() {

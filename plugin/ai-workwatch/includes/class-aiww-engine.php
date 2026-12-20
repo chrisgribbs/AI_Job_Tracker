@@ -40,6 +40,7 @@ class AIWW_Engine {
 		AIWW_Updater::hourly();
 		AIWW_Sources::maybe_check();
 		AIWW_Dashboard::maybe_email();
+		AIWW_Panel::maybe_run(); // Monthly model comparison, only when switched on.
 		$slot = self::due_slot();
 		if ( ! $slot ) {
 			// Between scheduled runs, still pull the Claude feed every hour.

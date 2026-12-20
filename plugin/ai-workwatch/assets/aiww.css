@@ -261,3 +261,15 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-app input.aiww-search{padding-left:38px;background:var(--aiww-card) url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 256 256%22 fill=%22%238ea0bb%22%3E%3Cpath d=%22M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z%22/%3E%3C/svg%3E") no-repeat 12px 50%/16px 16px}
 @media (prefers-reduced-motion:reduce){.aiww-panel-head a .aiww-i,.aiww-card-k .aiww-i{transition:none}}
 .aiww-panel-head{align-items:center}
+
+/* Research plan, trends and model comparison (v0.8.0) */
+.aiww-callout{border-left:4px solid var(--aiww-accent,#14b8a6);padding:10px 14px;background:rgba(20,184,166,.08);border-radius:6px}
+.aiww-model-panel .aiww-q,.aiww-trends .aiww-table{margin:0 0 18px}
+.aiww-model-panel .aiww-table,.aiww-plan .aiww-table,.aiww-trends .aiww-table{display:block;overflow-x:auto}
+.aiww-model-panel h5{font-size:1rem;margin:14px 0 6px}
+.aiww-model-panel code{font-size:.75rem;word-break:break-all}
+.aiww-baseline td{background:rgba(127,127,127,.08)}
+.aiww-spark{display:block;width:100%;max-width:420px;height:70px;color:var(--aiww-accent,#14b8a6)}
+.aiww-steps{padding-left:1.2em}
+.aiww-steps li{margin:0 0 6px}
+.aiww-nowrap{white-space:nowrap}

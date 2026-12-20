@@ -1,6 +1,6 @@
 # AI WorkWatch methodology
 
-Current version: **2.0 (December 2026)**. It updates the project brief (sections 8, 9, 17, 18 and 22) to meet published research standards. The review behind it is in the project's methodology review document. The coding rules are in [CODEBOOK.md](CODEBOOK.md).
+Current version: **2.1 (December 2026)**. It updates the project brief (sections 8, 9, 17, 18 and 22) to meet published research standards. The review behind it is in the project's methodology review document. The coding rules are in [CODEBOOK.md](CODEBOOK.md).
 
 ## 1. What the tracker measures
 
@@ -9,7 +9,8 @@ The tracker has two layers. They answer different questions and are never added 
 | Layer | Question | Method | Status |
 |---|---|---|---|
 | **Documented AI-attributed job cuts** (the counter) | Which Australian employers have said they cut or created jobs because of AI, and how many jobs did they report? | Verified event records from public sources, coded to [CODEBOOK.md](CODEBOOK.md) | Built (v0.2.0) |
-| **Exposure gradient monitor** | Are occupations more exposed to AI faring worse than less exposed ones? | Comparison-group design on official data (see section 5) | Planned |
+| **Exposure gradient monitor** | Are occupations more exposed to AI faring worse than less exposed ones? | Step 1, trend identification on uploaded historical data, built (v0.8.0); step 2, pre-registered comparison-group design (see section 5), planned | Partly built |
+| **Multi-model comparison** | What do five AI model families expect each hypothesis and forecast to show, and how well do they do? | Same prompt and data packet to each model via OpenRouter; scored in code (see section 6) | Built (v0.8.0) |
 
 The counter records **stated attribution, not cause**. Employers can blame AI for cuts made for other reasons ("AI washing"). The counter is a lower bound of documented cases, not an estimate of all jobs affected by AI. The public page says so wherever the numbers appear.
 
@@ -55,18 +56,49 @@ The AI drafts events for review. It cannot publish. After every extraction, PHP 
 
 ## 5. Exposure gradient monitor (next phase)
 
-This follows the Reserve Bank's published approach (RBA Insight 2026-09), then extends it:
+This follows the Reserve Bank's published approach (RBA Insight 2026-09), then extends it. The full proposal, with the hypotheses, the data each needs and what forecasts are defensible, is in the project's forecasting method document; the hypotheses themselves are in `data/hypotheses.json`.
+
+**Step 1: identify trends in historical data (built, `class-aiww-trends.php`).** The site owner uploads historical occupation series as CSV (WorkWatch → Data sources → Historical occupation data): ABS Labour Force employment and hours by occupation, and the JSA Internet Vacancy Index by occupation, plus the ABS ANZSCO-to-OSCA correspondence when codes are OSCA. In code, the plugin then:
+
+- keeps only the same calendar month each year as the latest observation (monthly occupation data are not seasonally adjusted);
+- fits a straight line through each occupation's logged values for 2014 to 2019 and measures how far the latest value sits from that line's projection, and the change since the same month of 2022;
+- regresses that deviation on standardised JSA automation exposure, weighted by 2022 size, with HC1 robust standard errors and a 95% interval, and reports employment-weighted exposure quintiles;
+- flags occupations with no exposure score, too little history, or a split or merged OSCA mapping.
+
+This is descriptive, not causal, and is labelled so on the public Research page. Its results go into the model comparison packet for review.
+
+**Step 2: the pre-registered test (planned).**
+
 
 1. Map JSA automation and augmentation exposure (ANZSCO) to OSCA using the ABS correspondence. Flag split and merged occupations, and report results with and without them.
 2. Group occupations into employment-weighted exposure quintiles.
 3. Track employment, hours and unemployment (ABS Labour Force, OSCA back-cast from 2014) and job ads (JSA Internet Vacancy Index), indexed to November 2022, split by age (15–24, 25–34, 35+).
 4. Compare like months only, because monthly occupation data are not seasonally adjusted. Mark the 2026 Labour Force modernisation as a possible break.
-5. Then estimate an event-study or difference-in-differences model with occupation and month fixed effects, a business-cycle sensitivity control, pre-trend checks and confidence intervals. Use synthetic difference-in-differences if pre-trends differ (Yale Budget Lab method). Pre-register the specification before looking at results.
+5. Then estimate an event-study or difference-in-differences model with occupation and month fixed effects, a business-cycle sensitivity control, pre-trend checks and confidence intervals. Use synthetic difference-in-differences if pre-trends differ (Yale Budget Lab method). Pre-register the specification before looking at results. The draft hypotheses H1 to H6 (employment, young workers, automation against augmentation, job ads leading, hours, and a placebo) are in `data/hypotheses.json`, each with its test, smallest effect worth detecting and fixed verdict rules.
 6. Repeat with a second exposure index (ILO 2025) and report where the two agree.
 
 The data needed is downloadable from the ABS and JSA. This can't be fetched from the build environment used so far, so it needs to run on the production server or be downloaded once by hand.
 
-## 6. Quality framework
+## 6. Multi-model comparison
+
+Each pre-registered hypothesis and each forecast question in `data/hypotheses.json` is also put to five AI model families through the plugin's OpenRouter connection: DeepSeek, Claude (Anthropic), ChatGPT (OpenAI), Qwen and Mistral. Each model's answer is published under its model id. Each model also describes the trends it sees in the forecast series and the step 1 results, and reviews the method and the outcomes so far.
+
+These are **model judgements, not statistical results**. No model output is ever used to compute a statistic, an estimate or an interval. Statistics are computed in code; the models are asked what they expect those statistics to show.
+
+Rules (enforced in `class-aiww-panel.php`):
+
+1. **Same input.** Every model gets the same system prompt (`panel-v1`) and the same data packet: the hypotheses, the JSA exposure summary, the latest ABS observations for each forecast series and the code-computed baseline ranges. The packet's SHA-1 fingerprint is stored with each run and published.
+2. **Same settings.** Temperature 0, strict JSON schema, one call per model per run, no fallback to another provider (a failed model is recorded as failed, not replaced). No model sees another's answer.
+3. **Model choice.** For each provider, the newest flagship-tier model on OpenRouter that supports strict JSON and is under the panel price ceiling, unless the site owner pins a model id in Settings. The exact model id is recorded.
+4. **Answers.** Per hypothesis: expected verdict (`supported`, `rejected` or `inconclusive`), probability of `supported` (0 to 1) and a reason of up to 60 words. Per forecast: the low and high ends of an 80% range. No single-number forecasts are requested or shown. Per forecast series: the trend's direction (rising, falling, flat or mixed) and a description of up to 60 words. A review of the method (strengths, weaknesses, one suggestion) and of the outcomes so far, up to 80 words each. Charts are always drawn from the official data, never by a model.
+5. **Validation in code.** Unknown ids, probabilities outside 0 to 1, non-numeric values and ranges with low above high are dropped, and the number dropped is shown.
+6. **Scoring in code.** When a hypothesis gets its pre-registered statistical verdict in `data/hypotheses.json`, each model's probability gets a Brier score (inconclusive results are not scored). When the ABS figure for a forecast period arrives, each 80% range is checked for a hit and given an interval score (Gneiting and Raftery 2007, alpha 0.2), which penalises both width and misses. The code-computed baseline is scored the same way as the benchmark.
+7. **Budget.** Runs are started by hand or monthly (Settings). Each run has its own cost cap, and the site's daily and monthly AI budgets still apply: a run stops when any of them is reached.
+8. **Publication.** The public panel shows each model's answer in its own row, the code-computed baseline in a labelled row, and the spread across models (range of probabilities, count of each verdict, widest and narrowest ranges). Every run is published in full at `/wp-json/aiww/v1/model-panel`.
+
+Limits: the models share much of their training data and may have read the same reports, so agreement between them is weak evidence. Providers update models under the same name, so each answer belongs to its model id and date. The comparison can show whether models agree and whether any beats the statistical baseline; it cannot show whether AI is affecting jobs.
+
+## 7. Quality framework
 
 The public methodology page is set out under the seven dimensions of the ABS Data Quality Framework: institutional environment, relevance, timeliness, accuracy, coherence, interpretability and accessibility.
 
@@ -76,10 +108,11 @@ Still to do before claiming research standing:
 - Pre-register the gradient analysis (Open Science Framework).
 - Ask one or two Australian labour economists to review this methodology, and list them and any conflicts of interest.
 
-## 7. Change log
+## 8. Change log
 
 | Version | Date | Change |
 |---|---|---|
+| 2.1 | December 2026 | Added step 1 of the exposure gradient monitor (historical data upload and trend identification in code) and the multi-model comparison (section 6): pre-registered hypotheses and forecast questions in `data/hypotheses.json`, put to DeepSeek, Claude, ChatGPT, Qwen and Mistral with the same prompt and data, scored in code, published separately from statistical results. |
 | 2.0 | December 2026 | Counter renamed to "Documented AI-attributed job cuts". Added attribution source, other stated reasons, six-month follow-up of planned cuts, blind second coding and reliability reporting, fixed source panel, alias-based duplicate matching, daily snapshots, official denominators, research panel and AI extraction guardrails (prompt `extract-v2`). Counting now requires the employer's own attribution; journalist-only links are shown separately. |
 | 1.0 | December 2026 | First release (plugin v0.1.0): verified events only, AI primary or contributing, lower bound of ranges, occurred and planned separate. |
 
@@ -92,6 +125,7 @@ Still to do before claiming research standing:
 - Department of Employment and Workplace Relations (2026). The AI and employment in Australia report. https://www.dewr.gov.au/node/17696
 - Earl, J., Martin, A., McCarthy, J. D. & Soule, S. A. (2004). The Use of Newspaper Data in the Study of Collective Action. *Annual Review of Sociology*, 30. https://www.annualreviews.org/doi/abs/10.1146/annurev.soc.30.012703.110603
 - Gmyrek, P., Berg, J. et al. (2025). Generative AI and Jobs: A Refined Global Index of Occupational Exposure. ILO Working Paper 140. https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure
+- Gneiting, T. & Raftery, A. E. (2007). Strictly Proper Scoring Rules, Prediction, and Estimation. *Journal of the American Statistical Association*, 102(477). https://doi.org/10.1198/016214506000001437
 - Hayes, A. F. & Krippendorff, K. (2007). Answering the Call for a Standard Reliability Measure for Coding Data. *Communication Methods and Measures*, 1(1). https://doi.org/10.1080/19312450709336664
 - Humlum, A. & Vestergaard, E. (2025). Large Language Models, Small Labor Market Effects. NBER w33777. https://www.nber.org/papers/w33777
 - Jobs and Skills Australia (2025). Our Gen AI Transition. https://www.jobsandskills.gov.au/studies/generative-artificial-intelligence-capacity-study
