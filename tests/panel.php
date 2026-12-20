@@ -35,7 +35,7 @@ class WPDB { public $q = 0; function prepare( $q, ...$a ) { return $q; } functio
 $wpdb = new WPDB();
 class AIWW_DB { static function t( $n ) { return 'wp_aiww_' . $n; } }
 class AIWW_Settings { static $s = array( 'panel_providers' => 'deepseek, anthropic, openai, qwen, mistralai', 'panel_models' => "anthropic/claude-pinned", 'panel_max_price' => 30 ); static function get( $k ) { return self::$s[ $k ] ?? ''; } }
-class AIWW_Feed { public static function fetch_json( $p ) { return json_decode( file_get_contents( __DIR__ . '/../' . $p ), true ); } public static function fetch_raw( $p ) { return file_get_contents( __DIR__ . '/../' . $p ); } }
+class AIWW_Feed { public static function save( $k, array $v ) { update_option( $k, $v ); } public static function fetch_json( $p ) { return json_decode( file_get_contents( __DIR__ . '/../' . $p ), true ); } public static function fetch_raw( $p ) { return file_get_contents( __DIR__ . '/../' . $p ); } }
 class AIWW_Router {
 	static function provider( $id ) { return strtok( (string) $id, '/' ); }
 	static function suitable( $m ) { return false === strpos( $m['id'], ':' ); }

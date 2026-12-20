@@ -13,6 +13,42 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class AIWW_Feed {
 
+	/**
+	 * Options filled from the feed. Each is stored as ASCII-only JSON. A
+	 * serialized PHP array holding characters such as "−" or "→" is
+	 * corrupted when the database character set cannot hold them, and then
+	 * reads back as false: the page says the data "has not been loaded yet"
+	 * although the sync reported no error. JSON escapes those characters as
+	 * \uXXXX, so it survives any character set. Model runs already do this.
+	 */
+	const STORED = array( 'aiww_occupations', 'aiww_briefings', 'aiww_research', 'aiww_context', 'aiww_recall', 'aiww_guidance', 'aiww_creation', 'aiww_hypotheses', 'aiww_trends' );
+
+	/** Reads decode the JSON, so every get_option() caller still gets an array. */
+	public static function init() {
+		foreach ( self::STORED as $name ) {
+			add_filter( 'option_' . $name, array( __CLASS__, 'decode_option' ) );
+		}
+	}
+
+	/**
+	 * Save one of the STORED options as ASCII-only JSON. Written directly,
+	 * not through a pre_update_option filter, because WordPress skips that
+	 * filter when the option is new or currently unreadable (add_option).
+	 */
+	public static function save( $name, array $value ) {
+		$json = wp_json_encode( $value );
+		return update_option( $name, is_string( $json ) ? $json : $value, false );
+	}
+
+	/** JSON read back as an array; older serialized arrays pass through unchanged. */
+	public static function decode_option( $value ) {
+		if ( is_string( $value ) && '' !== $value && ( '{' === $value[0] || '[' === $value[0] ) ) {
+			$d = json_decode( $value, true );
+			return is_array( $d ) ? $d : $value;
+		}
+		return $value;
+	}
+
 	/** Raw text of a file in the repo (CSV), or null if not published, or WP_Error. */
 	public static function fetch_raw( $path, $timeout = 60 ) {
 		$repo   = trim( (string) AIWW_Settings::get( 'github_repo' ) );
@@ -94,7 +130,7 @@ class AIWW_Feed {
 			$report['errors'][] = $occ->get_error_message();
 		} elseif ( is_array( $occ ) ) {
 			$clean = self::clean_occupations( $occ );
-			update_option( 'aiww_occupations', $clean, false );
+			self::save( 'aiww_occupations', $clean );
 			$report['occupations'] = count( $clean['occupations'] );
 		}
 
@@ -114,7 +150,7 @@ class AIWW_Feed {
 					'sources' => array_values( array_filter( array_map( 'esc_url_raw', (array) ( $b['sources'] ?? array() ) ) ) ),
 				);
 			}
-			update_option( 'aiww_briefings', $list, false );
+			self::save( 'aiww_briefings', $list );
 			$report['briefings'] = count( $list );
 		}
 
@@ -123,7 +159,7 @@ class AIWW_Feed {
 			$report['errors'][] = $research->get_error_message();
 		} elseif ( is_array( $research ) ) {
 			$clean = self::clean_research( $research );
-			update_option( 'aiww_research', $clean, false );
+			self::save( 'aiww_research', $clean );
 			$report['studies'] = count( $clean['studies'] );
 		}
 
@@ -132,7 +168,7 @@ class AIWW_Feed {
 			$report['errors'][] = $context->get_error_message();
 		} elseif ( is_array( $context ) ) {
 			$clean = self::clean_context( $context );
-			update_option( 'aiww_context', $clean, false );
+			self::save( 'aiww_context', $clean );
 			$report['context'] = count( $clean );
 		}
 
@@ -141,7 +177,7 @@ class AIWW_Feed {
 			$report['errors'][] = $recall->get_error_message();
 		} elseif ( is_array( $recall ) ) {
 			$clean = self::clean_recall( $recall );
-			update_option( 'aiww_recall', $clean, false );
+			self::save( 'aiww_recall', $clean );
 			$report['recall'] = count( $clean['items'] );
 		}
 

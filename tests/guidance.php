@@ -31,7 +31,7 @@ class AIWW_App {
 	public static function views() { return array( 'overview' => 1, 'occupations' => 1, 'new-jobs' => 1, 'research' => 1, 'careers' => 1 ); }
 	public static function url( $v ) { return '/ai-jobs-tracker/' . $v . '/'; }
 }
-class AIWW_Feed { public static function fetch_json( $p ) { return json_decode( file_get_contents( __DIR__ . '/../' . $p ), true ); } }
+class AIWW_Feed { public static function save( $k, array $v ) { update_option( $k, $v ); } public static function fetch_json( $p ) { return json_decode( file_get_contents( __DIR__ . '/../' . $p ), true ); } }
 require __DIR__ . '/../plugin/ai-workwatch/includes/class-aiww-guidance.php';
 
 $f = 0;
