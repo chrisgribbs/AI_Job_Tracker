@@ -229,6 +229,36 @@ class AIWW_Dashboard {
 
 	/* --------------------------- Overview ---------------------------- */
 
+	/**
+	 * Getting started: the steps that make the tracker work, each with a link
+	 * to do it. Shown until every required step is done.
+	 */
+	private static function setup_checklist( array $ev, $feed, $url ) {
+		$page   = (int) get_option( AIWW_App::PAGE_OPT );
+		$series = AIWW_ABS::series();
+		$abs    = $series ? count( AIWW_ABS::latest( $series[0]['label'], 1 ) ) > 0 : false;
+		$steps  = array(
+			array( ! empty( $feed['ok'] ), 'Load the data', 'Pull events, research and occupation data from the Claude feed.', AIWW_Admin::action_form( 'sync', 'Sync feed now', array(), 'button button-small' ) ),
+			array( $page && 'publish' === get_post_status( $page ), 'Publish the tracker page', 'The public tracker lives on its own page with [ai_workwatch_app].', '<a class="button button-small" href="' . $url( 'tab=help' ) . '">Create or repair page</a>' ),
+			array( $ev['verified'] > 0, 'Approve your first events', 'Nothing appears publicly until you approve it.', '<a class="button button-small" href="' . $url( 'tab=review' ) . '">Open review queue</a>' ),
+			array( $abs, 'Import official statistics', 'ABS labour market figures give the counts their scale.', '<a class="button button-small" href="' . $url( 'tab=data' ) . '">Data sources</a>' ),
+			array( (bool) AIWW_Settings::get( 'auto_update' ), 'Turn on automatic updates', 'New plugin releases install by themselves.', '<a class="button button-small" href="' . $url( 'tab=settings' ) . '">Settings</a>' ),
+		);
+		$left = count( array_filter( $steps, static function ( $st ) {
+			return ! $st[0];
+		} ) );
+		if ( ! $left ) {
+			return '';
+		}
+		$done = count( $steps ) - $left;
+		$h    = '<section class="aiww-panel aiww-setup"><header><h2>Get set up <span class="aiww-muted">' . (int) $done . ' of ' . count( $steps ) . ' done</span></h2><span class="aiww-meter" style="width:160px;margin:0"><span class="is-good" style="width:' . (int) round( 100 * $done / count( $steps ) ) . '%"></span></span></header><ol class="aiww-steps-admin">';
+		foreach ( $steps as $st ) {
+			$h .= '<li class="' . ( $st[0] ? 'is-done' : '' ) . '"><span class="aiww-step-dot" aria-hidden="true">' . ( $st[0] ? '✓' : '' ) . '</span><span class="aiww-step-text"><strong>' . esc_html( $st[1] ) . '</strong><span class="aiww-muted">' . esc_html( $st[2] ) . '</span></span>'
+				. ( $st[0] ? '<span class="aiww-chip is-good">Done</span>' : '<span class="aiww-step-act">' . $st[3] . '</span>' ) . '</li>';
+		}
+		return $h . '</ol></section>';
+	}
+
 	public static function tab_overview() {
 		$ev   = AIWW_Events::count_by_status();
 		$c    = self::costs();
@@ -242,6 +272,7 @@ class AIWW_Dashboard {
 			return esc_url( admin_url( 'admin.php?page=aiww&' . $q ) );
 		};
 
+		echo self::setup_checklist( $ev, $feed, $url );
 		echo '<div class="aiww-grid">';
 		echo self::tile( 'Waiting for review', '<span data-live="events.pending">' . (int) $ev['pending'] . '</span>', $ev['pending'] ? '<a class="aiww-link" href="' . $url( 'tab=review' ) . '">Review now →</a>' : 'All caught up' );
 		echo self::tile( 'Approved events', '<span data-live="events.verified">' . (int) $ev['verified'] . '</span>', '<span data-live="events.rejected">' . (int) $ev['rejected'] . '</span> rejected' );

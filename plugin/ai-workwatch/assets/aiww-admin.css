@@ -147,3 +147,45 @@
 .aiww-admin .aiww-filter { margin-top: 0; }
 .aiww-admin input.small-text { min-width: 96px; }
 .aiww-body p > form { display: inline-block; margin: 0 6px 6px 0; }
+
+/* Help and getting started (v0.10) */
+.aiww-helpbtn { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 10px 0 6px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--accent-ink); font-size: 12px; font-weight: 600; cursor: pointer; }
+.aiww-helpbtn:hover { border-color: var(--accent); background: var(--accent-soft); }
+.aiww-helpbtn .dashicons { font-size: 18px; width: 18px; height: 18px; }
+.aiww-tabintro { display: flex; align-items: flex-start; gap: 8px; margin: -8px 0 16px; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); color: #23354d; font-size: 13px; line-height: 1.5; }
+.aiww-tabintro .dashicons { color: var(--accent); flex: none; margin-top: 1px; }
+.aiww-tabintro a { font-weight: 600; white-space: nowrap; }
+.aiww-setup h2 { display: flex; align-items: baseline; gap: 10px; }
+.aiww-setup h2 .aiww-muted { font-size: 13px; font-weight: 500; }
+.aiww-steps-admin { list-style: none; margin: 0; padding: 0; }
+.aiww-steps-admin li { display: grid; grid-template-columns: 26px 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid #f0f1f3; margin: 0; }
+.aiww-steps-admin li:last-child { border-bottom: 0; }
+.aiww-step-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #c9ced4; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; }
+.aiww-steps-admin li.is-done .aiww-step-dot { background: var(--good); border-color: var(--good); }
+.aiww-steps-admin li.is-done strong { color: var(--ink-2); }
+.aiww-step-text { display: flex; flex-direction: column; gap: 2px; }
+.aiww-step-text .aiww-muted { font-size: 12.5px; }
+.aiww-step-act form { margin: 0; }
+
+/* Phones and small tablets: nothing wider than the screen */
+@media (max-width: 782px) {
+	.aiww-admin { margin-right: 10px; }
+	.aiww-head { margin-top: 10px; }
+	.aiww-head-meta { flex-wrap: wrap; }
+	.aiww-nav { position: static; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+	.aiww-nav::-webkit-scrollbar { display: none; }
+	.aiww-nav a { flex: none; padding: 8px 12px; }
+	.aiww-admin table.widefat, .aiww-admin .aiww-table, .aiww-admin .form-table + table.widefat { display: block; max-width: 100% !important; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+	.aiww-admin table.widefat thead th, .aiww-admin .aiww-table th { white-space: nowrap; }
+	.aiww-chart-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+	.aiww-chart-wrap .aiww-chart { min-width: 560px; }
+	.aiww-feed li { grid-template-columns: 64px 1fr; }
+	.aiww-feed time { grid-column: 2; }
+	.aiww-panel { padding: 4px 14px 14px; }
+	.aiww-steps-admin li { grid-template-columns: 26px 1fr; }
+	.aiww-step-act, .aiww-steps-admin .aiww-chip { grid-column: 2; justify-self: start; }
+	.aiww-admin .form-table th { width: auto; padding-bottom: 4px; }
+	.aiww-admin input[type=text], .aiww-admin input[type=url], .aiww-admin input[type=search], .aiww-admin select, .aiww-admin textarea { max-width: 100%; }
+	.aiww-admin .aiww-card { padding: 14px; }
+	.aiww-admin pre, .aiww-admin code { white-space: pre-wrap; word-break: break-word; }
+}
