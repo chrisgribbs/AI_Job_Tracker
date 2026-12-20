@@ -16,6 +16,7 @@ class AIWW_Public {
 		} );
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'snapshot_route' ) );
+		add_action( 'rest_api_init', array( __CLASS__, 'export_route' ) );
 		foreach ( array( 'dashboard', 'counter', 'events', 'occupations', 'briefing', 'stats', 'methodology', 'research' ) as $s ) {
 			add_shortcode( 'ai_workwatch_' . $s, array( __CLASS__, $s ) );
 		}
@@ -62,6 +63,97 @@ class AIWW_Public {
 				return array( 'method_version' => AIWW_METHOD_VERSION, 'snapshots' => AIWW_Events::snapshots() );
 			},
 		) );
+	}
+
+	/** Fields published in the open event dataset (verified events only). */
+	const EXPORT_FIELDS = array(
+		'event_key', 'organisation', 'title', 'summary', 'category', 'announcement_date', 'effective_date',
+		'au_jobs_min', 'au_jobs_max', 'global_jobs', 'number_precision', 'ai_role', 'attribution', 'other_reasons',
+		'change_status', 'followup_outcome', 'scope', 'industry', 'occupations', 'source_url', 'source_name',
+		'source_reliability', 'evidence', 'reviewed_at', 'updated_at',
+	);
+
+	/**
+	 * Open data: every verified event as JSON, or CSV with ?format=csv.
+	 * Licensed CC BY 4.0, with the method version on every download.
+	 */
+	public static function export_route() {
+		register_rest_route( 'aiww/v1', '/events', array(
+			'methods'             => 'GET',
+			'permission_callback' => '__return_true',
+			'callback'            => array( __CLASS__, 'export' ),
+		) );
+	}
+
+	public static function export( $request ) {
+		$rows = AIWW_Events::query( array( 'status' => 'verified', 'limit' => 5000 ) );
+		$rows = array_map( array( __CLASS__, 'export_row' ), $rows );
+		$meta = array(
+			'licence'        => 'CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)',
+			'citation'       => 'AI WorkWatch Australia, documented AI-attributed job changes, method version ' . AIWW_METHOD_VERSION,
+			'method_version' => AIWW_METHOD_VERSION,
+			'codebook'       => 'https://github.com/' . AIWW_Settings::get( 'github_repo' ) . '/blob/main/docs/CODEBOOK.md',
+			'generated'      => current_time( 'c' ),
+			'count'          => count( $rows ),
+		);
+		if ( 'csv' !== $request->get_param( 'format' ) ) {
+			return array_merge( $meta, array( 'events' => $rows ) );
+		}
+		$csv = self::to_csv( $rows );
+		$out = new WP_REST_Response( null, 200 );
+		$out->header( 'Content-Type', 'text/csv; charset=utf-8' );
+		$out->header( 'Content-Disposition', 'attachment; filename="ai-workwatch-events.csv"' );
+		// WordPress would JSON-encode the body; send the CSV as it is instead.
+		add_filter( 'rest_pre_serve_request', static function ( $served, $result, $req ) use ( $csv ) {
+			if ( ! $served && '/aiww/v1/events' === $req->get_route() && 'csv' === $req->get_param( 'format' ) ) {
+				echo $csv; // phpcs:ignore -- CSV body, cells escaped in to_csv().
+				return true;
+			}
+			return $served;
+		}, 10, 3 );
+		return $out;
+	}
+
+	/** One event in the published shape. */
+	public static function export_row( array $r ) {
+		$out = array();
+		foreach ( self::EXPORT_FIELDS as $f ) {
+			$out[ $f ] = $r[ $f ] ?? null;
+		}
+		$out['event_key'] = preg_replace( '/^feed-/', '', (string) $out['event_key'] );
+		foreach ( array( 'au_jobs_min', 'au_jobs_max', 'global_jobs' ) as $f ) {
+			$out[ $f ] = null === $out[ $f ] || '' === $out[ $f ] ? null : (int) $out[ $f ];
+		}
+		$out['counted'] = in_array( $r['attribution'] ?? '', AIWW_Events::COUNTED_ATTRIBUTION, true )
+			&& in_array( $r['ai_role'] ?? '', array( 'primary', 'contributing' ), true )
+			&& in_array( $r['category'] ?? '', array( 'jobs_eliminated', 'reductions_announced' ), true )
+			&& null !== $out['au_jobs_min'];
+		return $out;
+	}
+
+	/**
+	 * RFC 4180 CSV. Cells that a spreadsheet would run as a formula are
+	 * prefixed with an apostrophe.
+	 */
+	public static function to_csv( array $rows ) {
+		if ( ! $rows ) {
+			return implode( ',', array_merge( self::EXPORT_FIELDS, array( 'counted' ) ) ) . "\r\n";
+		}
+		$cell = static function ( $v ) {
+			if ( is_bool( $v ) ) {
+				$v = $v ? 'true' : 'false';
+			}
+			$v = (string) $v;
+			if ( '' !== $v && in_array( $v[0], array( '=', '+', '-', '@' ), true ) && ! is_numeric( $v ) ) {
+				$v = "'" . $v;
+			}
+			return preg_match( '/[",\r\n]/', $v ) ? '"' . str_replace( '"', '""', $v ) . '"' : $v;
+		};
+		$lines = array( implode( ',', array_map( $cell, array_keys( $rows[0] ) ) ) );
+		foreach ( $rows as $r ) {
+			$lines[] = implode( ',', array_map( $cell, array_values( $r ) ) );
+		}
+		return implode( "\r\n", $lines ) . "\r\n";
 	}
 
 	private static function open( $class = '' ) {
@@ -128,6 +220,7 @@ class AIWW_Public {
 		}
 		$h .= '</div>';
 		$h .= self::scale( $s );
+		$h .= self::share_line( $s );
 
 		$notes = array();
 		$notes[] = sprintf( __( 'Counts Australian jobs in verified events since %s where the employer said AI was the reason or one of the reasons. Dated by when the change took effect (or was announced), not when it was reported. Where a range was reported, the lower figure is used.', 'ai-workwatch' ), self::d( $s['since'] ) );
@@ -151,6 +244,28 @@ class AIWW_Public {
 		}
 		$h .= '<p class="aiww-note">' . esc_html( implode( ' ', $notes ) ) . ' <span class="aiww-ver">' . esc_html( sprintf( __( 'Method version %s.', 'ai-workwatch' ), AIWW_METHOD_VERSION ) ) . '</span></p>';
 		return $h . ( $a['wrap'] ? '</div>' : '' );
+	}
+
+	/**
+	 * What employers say, in proportion: the share of all logged
+	 * redundancy rounds where the employer itself linked the cuts to AI.
+	 * Shown only once enough rounds are logged to mean something.
+	 */
+	private static function share_line( array $s ) {
+		$sh = AIWW_Events::ai_share( $s );
+		if ( null === $sh ) {
+			$n = (int) ( $s['rounds_total'] ?? 0 );
+			return '<p class="aiww-scale">' . esc_html( sprintf(
+				__( 'Share of redundancy rounds that cite AI: not shown yet. The tracker logs every reported redundancy round, whatever its cause, and shows the share once %1$d rounds are verified (%2$d so far).', 'ai-workwatch' ),
+				AIWW_Events::MIN_ROUNDS, $n
+			) ) . '</p>';
+		}
+		return '<p class="aiww-scale">' . esc_html( sprintf(
+			__( 'Of %1$s reported Australian redundancy rounds logged and verified, the employer itself linked %2$s to AI: %3$s%% (95%% interval %4$s%% to %5$s%%). In %6$s more, only journalists, unions or analysts made the link.', 'ai-workwatch' ),
+			self::n( $sh['n'] ), self::n( $sh['k'] ),
+			number_format_i18n( 100 * $sh['ci'][0], 0 ), number_format_i18n( 100 * $sh['ci'][1], 0 ), number_format_i18n( 100 * $sh['ci'][2], 0 ),
+			self::n( $sh['reported'] )
+		) ) . '</p>';
 	}
 
 	/**
@@ -365,6 +480,7 @@ class AIWW_Public {
 			__( 'Events found through the news are a biased sample: large and listed companies are reported far more than small businesses, the public sector or contractors. The counter is therefore a lower bound of documented cases.', 'ai-workwatch' ),
 			__( 'If more sources are monitored, the count rises without any change in the world. Comparisons between periods are only meaningful on the fixed source panel figure, when one is shown.', 'ai-workwatch' ),
 		) );
+		$h .= self::recall_section();
 		$h .= $sec( __( '5. Timeliness', 'ai-workwatch' ), array(
 			__( 'News sources are checked several times a day. Official statistics follow their own release schedules and are never treated as daily data.', 'ai-workwatch' ),
 			__( 'Events are dated by when the change took effect, or else when it was announced, not when we found the report. A newly found report of an old event does not appear as a cut today.', 'ai-workwatch' ),
@@ -377,7 +493,9 @@ class AIWW_Public {
 			. '<li>' . esc_html__( 'Every event links to its source. The full coding rules are published in the codebook, and every daily counter value is kept so any figure shown here can be reproduced.', 'ai-workwatch' )
 			. ' <a href="' . esc_url( $repo . 'CODEBOOK.md' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Codebook', 'ai-workwatch' ) . '</a> · '
 			. '<a href="' . esc_url( $repo . 'METHODOLOGY.md' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Full methodology and change log', 'ai-workwatch' ) . '</a> · '
-			. '<a href="' . esc_url( rest_url( 'aiww/v1/counter-history' ) ) . '">' . esc_html__( 'Counter history (JSON)', 'ai-workwatch' ) . '</a></li>'
+			. '<a href="' . esc_url( rest_url( 'aiww/v1/counter-history' ) ) . '">' . esc_html__( 'Counter history (JSON)', 'ai-workwatch' ) . '</a> · '
+			. '<a href="' . esc_url( add_query_arg( 'format', 'csv', rest_url( 'aiww/v1/events' ) ) ) . '">' . esc_html__( 'Verified events (CSV, CC BY 4.0)', 'ai-workwatch' ) . '</a> · '
+			. '<a href="' . esc_url( rest_url( 'aiww/v1/events' ) ) . '">' . esc_html__( 'JSON', 'ai-workwatch' ) . '</a></li>'
 			. '<li>' . esc_html__( 'AI helps find and draft events, but never publishes on its own and never supplies a number that is not in the source text. Calculations are done in the database, not by AI.', 'ai-workwatch' ) . '</li>'
 			. '</ul>';
 		$h .= $sec( __( '8. Testing whether AI is affecting jobs (research plan)', 'ai-workwatch' ), array(
@@ -398,14 +516,54 @@ class AIWW_Public {
 		return $h . ( $a['wrap'] ? '</div>' : '' );
 	}
 
+	/**
+	 * Recall audit: how many events listed by other Australian trackers
+	 * are in this one. Read from data/recall_audit.json.
+	 */
+	private static function recall_section() {
+		$a = (array) get_option( 'aiww_recall', array() );
+		if ( empty( $a['items'] ) ) {
+			return '';
+		}
+		$c = array( 'in_tracker' => 0, 'excluded' => 0, 'missing' => 0 );
+		foreach ( $a['items'] as $i ) {
+			if ( isset( $c[ $i['status'] ] ) ) {
+				$c[ $i['status'] ]++;
+			}
+		}
+		$den = $c['in_tracker'] + $c['missing'];
+		$pct = $den ? number_format_i18n( 100 * $c['in_tracker'] / $den, 0 ) : '0';
+		$names = array();
+		foreach ( (array) ( $a['compared_with'] ?? array() ) as $t ) {
+			$names[] = '<a href="' . esc_url( $t['url'] ) . '" target="_blank" rel="noopener">' . esc_html( $t['name'] ) . '</a>';
+		}
+		$h  = '<ul><li>' . sprintf(
+			/* translators: 1 date, 2 found, 3 total, 4 percent, 5 excluded, 6 tracker links */
+			esc_html__( 'Recall audit, %1$s: %2$s of %3$s Australian events listed by other trackers are in this tracker (%4$s%%). %5$s were left out under the codebook. Compared with: %6$s.', 'ai-workwatch' ),
+			esc_html( self::d( $a['audit_date'] ?? '' ) ), (int) $c['in_tracker'], (int) $den, esc_html( $pct ), (int) $c['excluded'], implode( ', ', $names )
+		) . '</li>';
+		$miss = array();
+		foreach ( $a['items'] as $i ) {
+			if ( 'missing' === $i['status'] ) {
+				$miss[] = $i['organisation'] . ' (' . $i['period'] . ')';
+			}
+		}
+		if ( $miss ) {
+			$h .= '<li>' . esc_html( sprintf( __( 'Not yet added: %s. Each is checked against the codebook before it goes in.', 'ai-workwatch' ), implode( '; ', $miss ) ) ) . '</li>';
+		}
+		return $h . '</ul>';
+	}
+
 	/** Live inter-coder reliability, reported honestly when there is too little data. */
 	private static function reliability_section() {
 		$r   = AIWW_Reliability::public_summary();
 		$fmt = static function ( $x ) {
-			if ( null === $x['alpha'] ) {
-				return sprintf( __( 'not enough data yet (%d compared)', 'ai-workwatch' ), (int) $x['agree']['n'] );
+			$n = (int) $x['agree']['n'];
+			if ( null === $x['alpha'] || ! AIWW_Reliability::reportable( $n ) ) {
+				return sprintf( __( 'not yet measured (%1$d of the %2$d double-coded events needed)', 'ai-workwatch' ), $n, AIWW_Reliability::MIN_UNITS );
 			}
-			return sprintf( __( 'alpha %1$s, %2$s (%3$d compared, %4$s%% agree)', 'ai-workwatch' ), number_format_i18n( $x['alpha'], 2 ), AIWW_Reliability::verdict( $x['alpha'] ), (int) $x['agree']['n'], number_format_i18n( 100 * ( $x['agree']['ci'][0] ?? 0 ), 0 ) );
+			$ci = empty( $x['ci'] ) ? '' : sprintf( __( ', 95%% interval %1$s to %2$s', 'ai-workwatch' ), number_format_i18n( $x['ci'][0], 2 ), number_format_i18n( $x['ci'][1], 2 ) );
+			return sprintf( __( 'alpha %1$s%2$s, %3$s (%4$d compared, %5$s%% agree)', 'ai-workwatch' ), number_format_i18n( $x['alpha'], 2 ), $ci, AIWW_Reliability::verdict( $x['alpha'] ), $n, number_format_i18n( 100 * ( $x['agree']['ci'][0] ?? 0 ), 0 ) );
 		};
 		$h  = '<h4>' . esc_html__( '3. Coding reliability', 'ai-workwatch' ) . '</h4><ul>';
 		$h .= '<li>' . esc_html__( 'A random share of verified events, and every large event, is coded again by a second person who cannot see the first coding. Agreement is measured with Krippendorff\'s alpha: 0.80 or above is the usual standard for reliable conclusions, and 0.67 for tentative ones.', 'ai-workwatch' ) . '</li>';

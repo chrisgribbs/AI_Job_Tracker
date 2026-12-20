@@ -1,6 +1,6 @@
 # Claude feed format
 
-The plugin reads seven files from this repo's `main` branch. Code every event to [CODEBOOK.md](CODEBOOK.md). A missing file is skipped; it is not an error.
+The plugin reads the files below from this repo's `main` branch. Code every event to [CODEBOOK.md](CODEBOOK.md). A missing file is skipped; it is not an error.
 
 ## data/events.json
 
@@ -43,7 +43,7 @@ The example above shows the shape only. It is not a real event.
 | Field | Values |
 |---|---|
 | `event_key` | Stable unique id. Keep it the same when revising an event. |
-| `category` | `jobs_eliminated`, `reductions_announced`, `jobs_created`, `recruitment_expansion`, `recruitment_slowdown`, `transformation`, `adoption_unquantified`, `restructuring_mixed`, `unrelated` |
+| `category` | `jobs_eliminated`, `reductions_announced`, `jobs_created`, `recruitment_expansion`, `recruitment_slowdown`, `transformation`, `adoption_unquantified`, `restructuring_mixed`, `reductions_not_ai` (comparison round, never counted), `unrelated` |
 | `number_precision` | `exact`, `approximate`, `unknown` (with `unknown`, numbers are discarded) |
 | `ai_role` | `primary`, `contributing`, `unconfirmed` (only the first two count) |
 | `attribution` | Who links it to AI: `employer_stated`, `employer_mentioned` (only these two count), `reported_inference` (journalist, union or analyst only; shown separately), `unconfirmed` |
@@ -164,3 +164,21 @@ When a hypothesis result or a forecast's ABS figure arrives, each model's earlie
 ## data/history/
 
 Historical occupation series for trend identification. `manifest.json` lists `datasets` (each with `id`, `dataset` (`employment`, `hours` or `ads`), `file`, `title`, `unit`, `source_url`, `source_file`, `first_period`, `last_period`, `frequency`, `status` (`final` when no further releases are expected) and `status_note`) and `expected` datasets the site owner uploads (with `source_url` and a `file_hint`). Each CSV is long format with the header `code,period,value`: ANZSCO 4-digit code, `YYYY-MM`, value. A CSV is imported again only when its contents change. Committed now: ABS EQ08 employment and hours (quarterly, final) and the JSA Internet Vacancy Index job ads (`jsa_ivi_ads.csv`, monthly 3-month moving average, national rows, converted from the official ANZSCO 4-digit workbook with `AIWW_Trends::parse_ivi_xlsx`).
+
+## data/recall_audit.json
+
+Quarterly check of this tracker against other Australian trackers ([CODEBOOK.md](CODEBOOK.md) section 12). The methodology page shows recall and lists the misses.
+
+```json
+{
+  "audit_date": "2026-12-20",
+  "method": "One or two sentences.",
+  "compared_with": [ { "name": "…", "url": "https://…", "checked": "2026-12-20" } ],
+  "items": [
+    { "organisation": "…", "period": "Nov 2026", "status": "in_tracker", "event_key": "…" },
+    { "organisation": "…", "period": "Jul 2026", "status": "missing", "note": "Why it is not in yet." }
+  ]
+}
+```
+
+`status`: `in_tracker`, `excluded` (left out under the codebook; give the reason in `note`) or `missing`. Recall is `in_tracker` over `in_tracker` plus `missing`.

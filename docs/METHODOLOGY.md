@@ -1,6 +1,6 @@
 # AI WorkWatch methodology
 
-Current version: **2.2 (December 2026)**. It updates the project brief (sections 8, 9, 17, 18 and 22) to meet published research standards. The review behind it is in the project's methodology review document. The coding rules are in [CODEBOOK.md](CODEBOOK.md).
+Current version: **2.3 (December 2026)**. It updates the project brief (sections 8, 9, 17, 18 and 22) to meet published research standards. The review behind it is in the project's methodology review document. The coding rules are in [CODEBOOK.md](CODEBOOK.md).
 
 ## 1. What the tracker measures
 
@@ -32,6 +32,12 @@ Shown separately, never added in:
 
 Dates are effective dates, else announcement dates, never discovery dates. Global figures are never shared out to Australia.
 
+### Share of redundancy rounds that cite AI
+
+A count of AI-attributed cuts says nothing on its own about how common AI is as a reason. So the tracker also logs **every reported Australian redundancy round**, whatever its cause, coded `reductions_not_ai` when no one links it to AI ([CODEBOOK.md](CODEBOOK.md) section 2a). These comparison rounds are never counted as AI cuts.
+
+The share is: verified rounds where the employer itself links the cuts to AI (the counting rule's attribution and AI-role tests), over all verified rounds (`jobs_eliminated`, `reductions_announced`, `restructuring_mixed`, `reductions_not_ai`). It is shown with a Wilson 95% interval, and only once 20 rounds are verified. Rounds linked to AI only by journalists, unions or analysts are shown beside it. News coverage, and this tracker's own search, favour AI-linked cuts, so the share probably overstates how often AI is cited across all Australian redundancy rounds. Read it as a trend over time more than as a level.
+
 ## 3. Guardrails on the AI draft (prompt `extract-v2`)
 
 The AI drafts events for review. It cannot publish. After every extraction, PHP checks the draft against the article. Each check can only remove or downgrade a claim:
@@ -47,12 +53,15 @@ The AI drafts events for review. It cannot publish. After every extraction, PHP 
 
 ## 4. Quality and bias controls
 
-- **Inter-coder reliability.** A random share (default 15%) of verified events, and every event of 100+ jobs, is blind second-coded by a different person. Krippendorff's alpha is reported publicly for category, attribution and number. Standard: ≥ 0.800 reliable, ≥ 0.667 tentative.
+- **Inter-coder reliability.** A random share (default 15%) of verified events, and every event of 100+ jobs, is blind second-coded by a different person. Krippendorff's alpha is reported publicly for category, attribution and number, with a bootstrap 95% interval (1,000 resamples of events, fixed seed, Hayes & Krippendorff 2007). Standard: ≥ 0.800 reliable, ≥ 0.667 tentative. **Alpha is not published until 20 events are double-coded**; until then the page says "not yet measured" and gives the count. Blind second coding needs a second person: until one is recruited, the page shows "not yet measured" rather than implying the control is running.
 - **AI accuracy.** The AI draft is compared with the editor's final decision on every reviewed event. Acceptance rate (with a Wilson 95% interval) and alpha are shown on the Quality checks screen. Check them before changing a model or prompt.
 - **Coverage bias.** News-derived event counts over-represent large and listed companies and change as sources are added (Earl et al., 2004). A **fixed source panel** (Settings) gives a separately reported figure that is comparable across periods. Change the panel rarely, and version it.
+- **Recall audit.** Each quarter, every Australian event listed by other trackers (Changing Careers, TEKVA, AI Layoffs Tracker, DMA Academy) is checked against this tracker and marked in the tracker, left out under the codebook (with the reason), or missing. Recall, in-tracker over in-tracker plus missing, is shown on the methodology page with the list of misses (`data/recall_audit.json`). The first audit (20 December 2026) found 11 of 18. The AI drafter's acceptance rate cannot measure recall, because articles it never finds are never reviewed; this audit can.
+- **Data checks in CI.** `tests/v090.php` checks every event in `data/events.json` on each release: unique key, source, evidence and date present, known codes, consistent numbers, comparison rounds without AI attribution, and an evidence quote that names AI or automation wherever the employer is said to make the link.
 - **Duplicates.** Organisation names are normalised (legal suffixes removed, owner-defined aliases applied) and matched within 180 days.
 - **Scale.** The counter is shown beside ABS total employment and annual retrenchments (`data/context.json`), so readers can judge size.
 - **Reproducibility.** The counter is snapshotted daily with the method version, and served at `/wp-json/aiww/v1/counter-history`. Every event keeps its full revision history.
+- **Open data.** Every verified event is published at `/wp-json/aiww/v1/events` (JSON) and `?format=csv`, under CC BY 4.0 ([data/LICENSE.md](../data/LICENSE.md)), with the method version and a `counted` flag on each row. `CITATION.cff` and `.zenodo.json` are ready for a versioned DOI.
 
 ## 5. Exposure gradient monitor (next phase)
 
@@ -105,14 +114,16 @@ The public methodology page is set out under the seven dimensions of the ABS Dat
 
 Still to do before claiming research standing:
 
-- Publish the verified event dataset and codebook under an open licence, with a versioned DOI (for example Zenodo).
-- Pre-register the gradient analysis (Open Science Framework).
+- Mint a versioned DOI: switch on the Zenodo GitHub integration for this repository (the licence, `CITATION.cff` and `.zenodo.json` are in place), then cut a release.
+- File the pre-registration on the Open Science Framework before opening post-2022 occupation data ([PREREGISTRATION.md](PREREGISTRATION.md) has the text, the analysis code in `analysis/`, simulated power and a filing checklist).
+- Recruit a second coder, so blind second coding and alpha can start.
 - Ask one or two Australian labour economists to review this methodology, and list them and any conflicts of interest.
 
 ## 8. Change log
 
 | Version | Date | Change |
 |---|---|---|
+| 2.3 | December 2026 | Rechecked the first events against the codebook: CBA's July 2025 voice-bot cuts and WiseTech's restructure moved to `reported_inference` (the employers' quoted words do not name AI); CBA's reversal recorded; Qantas re-sourced to Reuters with the CEO's AI quote. Added comparison rounds (`reductions_not_ai`) and the share of redundancy rounds that cite AI; a bootstrap interval for alpha and a 20-event minimum before alpha is published; a quarterly recall audit against other Australian trackers; the open event export (JSON and CSV, CC BY 4.0) and citation files; codebook rules for paraphrase, syndicated copy, trade press and open-ended figures; data checks in CI; and the pre-registration draft with analysis code and simulated power. |
 | 2.2 | December 2026 | Multi-model synthesis computed in code (consensus, agreement, leave-one-out robustness, differences explained by fixed reason tags); prompt `panel-v2`. ABS EQ08 occupation history committed to the repo; admin prompts when historical data are missing or due. JSA Internet Vacancy Index job ads by occupation committed (to November 2026); Excel upload for its monthly updates. |
 | 2.1 | December 2026 | Added step 1 of the exposure gradient monitor (historical data upload and trend identification in code) and the multi-model comparison (section 6): pre-registered hypotheses and forecast questions in `data/hypotheses.json`, put to DeepSeek, Claude, ChatGPT, Qwen and Mistral with the same prompt and data, scored in code, published separately from statistical results. |
 | 2.0 | December 2026 | Counter renamed to "Documented AI-attributed job cuts". Added attribution source, other stated reasons, six-month follow-up of planned cuts, blind second coding and reliability reporting, fixed source panel, alias-based duplicate matching, daily snapshots, official denominators, research panel and AI extraction guardrails (prompt `extract-v2`). Counting now requires the employer's own attribution; journalist-only links are shown separately. |

@@ -2,8 +2,21 @@
   "briefings": [
     {
       "date": "2026-12-20",
-      "title": "First batch: seven documented Australian events",
-      "body": "<p>The tracker starts with seven events from 2025 and 2026, each checked against its source. Two meet the counting rule (the employer itself links the change to AI): Qantas's planned 850 corporate roles (November 2026), where AI is named alongside outsourcing to Accenture; and Commonwealth Bank's 45 customer service roles after an AI voice bot (July 2025), which the bank later reversed. WiseTech Global's restructure is AI-led by the company's own account, but gave a global figure of about 2,000 jobs and no Australian number, so it is listed but not counted.</p><p>Bendigo Bank and a further CBA round of 119 roles were linked to AI by reporters or the union, not the employers, and are shown separately. Telstra and Westpac cuts are listed for transparency: Telstra's CEO said no role was directly replaced by AI, and Westpac said its changes were not AI-related.</p>",
+      "title": "Corrections, 13 more events, and a new comparison measure",
+      "body": "<p>A recheck of the first events against the codebook changed three codings. Commonwealth Bank's 45 voice-bot roles (July 2025) move from employer-attributed to reported by the union and the press: the bank's own quoted words did not name AI, and the bank reversed the cuts in August 2025. WiseTech Global's 2,000 global roles move the same way, because none of the company's quoted words name AI. Qantas's 850 roles stay employer-attributed, now on a Reuters quote in which the chief executive ties the Accenture deal to data and AI skills.</p><p>Thirteen events were added for review. Atlassian, Envato and Finder linked their cuts to AI themselves; only Finder gave an Australian figure (8 roles). Bunnings' 350 technology roles were linked to AI by the reporter, not the company. Nine further redundancy rounds with no AI link, at ANZ, NAB, David Jones, KPMG, Canva, Woodside, Southern Cross Media, GrainCorp and Reliance Worldwide, are logged for comparison. Once 20 rounds are verified, the tracker will show what share of all reported redundancy rounds cite AI, with a confidence interval.</p><p>A recall audit against four other Australian trackers found 11 of the 18 events they list already in this tracker. The other seven are listed on the methodology page until each is checked.</p>",
+      "sources": [
+        "https://www.timeslive.co.za/news/sci-tech/2026-11-10-australias-qantas-to-cut-850-jobs-in-accenture-offshoring-move/",
+        "https://www.itnews.com.au/news/cba-to-keep-roles-it-had-reviewed-after-installing-ai-bot-619751",
+        "https://aapnews.aap.com.au/news/ai-writing-on-the-wall-as-wisetech-to-cut-2000-coders",
+        "https://www.atlassian.com/blog/company-news/atlassian-team-update-march-2026",
+        "https://www.smartcompany.com.au/finance/finder-redundancies-54-jobs/",
+        "https://www.reuters.com/business/world-at-work/job-cuts-mount-across-corporate-australia-2026-2026-11-18/"
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "title": "First batch: seven documented Australian events (corrected)",
+      "body": "<p><strong>Corrected on 20 December 2026.</strong> A recheck against the codebook changed three of these codings; see the briefing above.</p><p>The tracker starts with seven events from 2025 and 2026, each checked against its source. Two meet the counting rule (the employer itself links the change to AI): Qantas's planned 850 corporate roles (November 2026), where AI is named alongside outsourcing to Accenture; and Commonwealth Bank's 45 customer service roles after an AI voice bot (July 2025), which the bank later reversed. WiseTech Global's restructure is AI-led by the company's own account, but gave a global figure of about 2,000 jobs and no Australian number, so it is listed but not counted.</p><p>Bendigo Bank and a further CBA round of 119 roles were linked to AI by reporters or the union, not the employers, and are shown separately. Telstra and Westpac cuts are listed for transparency: Telstra's CEO said no role was directly replaced by AI, and Westpac said its changes were not AI-related.</p>",
       "sources": [
         "https://www.1news.co.nz/2026/11/11/qantas-blames-ai-impact-for-making-850-job-cuts/",
         "https://www.itnews.com.au/news/cba-ai-voice-bot-deployment-linked-to-review-of-45-roles-619088",

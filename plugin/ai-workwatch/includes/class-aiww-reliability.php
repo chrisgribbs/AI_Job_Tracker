@@ -17,6 +17,13 @@ class AIWW_Reliability {
 	const ALPHA_TENTATIVE = 0.667;
 
 	/**
+	 * Fewest double-coded units before alpha is reported publicly. Below
+	 * this the interval is too wide to tell reliable from unreliable
+	 * coding, so the page says "not yet measured" instead.
+	 */
+	const MIN_UNITS = 20;
+
+	/**
 	 * Krippendorff's alpha, nominal data, two coders, no missing values.
 	 * $pairs: list of [value_a, value_b]. Returns null when undefined
 	 * (fewer than two units, or every value identical).
@@ -62,6 +69,51 @@ class AIWW_Reliability {
 			return null;
 		}
 		return 1 - ( $n - 1 ) * $disagree / $expected;
+	}
+
+	/**
+	 * Bootstrap 95% interval for nominal alpha: resample units with
+	 * replacement (Hayes & Krippendorff 2007). A fixed seed keeps the
+	 * published interval reproducible. Returns array( low, high ) or null.
+	 */
+	public static function alpha_bootstrap( array $pairs, $draws = 1000, $seed = 20261220 ) {
+		$units = array_values( array_filter( $pairs, static function ( $p ) {
+			return is_array( $p ) && 2 === count( $p ) && null !== $p[0] && null !== $p[1];
+		} ) );
+		$n = count( $units );
+		if ( $n < 2 ) {
+			return null;
+		}
+		mt_srand( (int) $seed );
+		$vals = array();
+		for ( $d = 0; $d < $draws; $d++ ) {
+			$sample = array();
+			for ( $i = 0; $i < $n; $i++ ) {
+				$sample[] = $units[ mt_rand( 0, $n - 1 ) ];
+			}
+			$a = self::alpha_nominal( $sample );
+			// A resample with no variation has perfect agreement on what it holds.
+			$vals[] = null === $a ? 1.0 : $a;
+		}
+		mt_srand();
+		sort( $vals );
+		$lo = $vals[ (int) floor( 0.025 * ( $draws - 1 ) ) ];
+		$hi = $vals[ (int) ceil( 0.975 * ( $draws - 1 ) ) ];
+		return array( $lo, $hi );
+	}
+
+	/** Alpha, its bootstrap interval and simple agreement for one field. */
+	public static function field( array $pairs ) {
+		return array(
+			'alpha' => self::alpha_nominal( $pairs ),
+			'ci'    => self::alpha_bootstrap( $pairs ),
+			'agree' => self::agreement( $pairs ),
+		);
+	}
+
+	/** Whether enough units were double-coded to publish an alpha. */
+	public static function reportable( $units ) {
+		return (int) $units >= self::MIN_UNITS;
 	}
 
 	/** Wilson score interval for k successes in n trials (95%). */
@@ -119,9 +171,9 @@ class AIWW_Reliability {
 		}
 		return array(
 			'units'       => count( $rows ),
-			'category'    => array( 'alpha' => self::alpha_nominal( $cat ), 'agree' => self::agreement( $cat ) ),
-			'attribution' => array( 'alpha' => self::alpha_nominal( $att ), 'agree' => self::agreement( $att ) ),
-			'number'      => array( 'alpha' => self::alpha_nominal( $num ), 'agree' => self::agreement( $num ) ),
+			'category'    => self::field( $cat ),
+			'attribution' => self::field( $att ),
+			'number'      => self::field( $num ),
 		);
 	}
 
