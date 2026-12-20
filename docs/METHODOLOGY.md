@@ -83,7 +83,7 @@ This is descriptive, not causal, and is labelled so on the public Research page.
 2. Group occupations into employment-weighted exposure quintiles.
 3. Track employment, hours and unemployment (ABS Labour Force, OSCA back-cast from 2014) and job ads (JSA Internet Vacancy Index), indexed to November 2022, split by age (15–24, 25–34, 35+).
 4. Compare like months only, because monthly occupation data are not seasonally adjusted. Mark the 2026 Labour Force modernisation as a possible break.
-5. Then estimate an event-study or difference-in-differences model with occupation and month fixed effects, a business-cycle sensitivity control, pre-trend checks and confidence intervals. Use synthetic difference-in-differences if pre-trends differ (Yale Budget Lab method). Pre-register the specification before running the test. The outcome data are public and step 1 has already described them, so the pre-registration is not blind to the data: it freezes the model, the hypotheses and the verdict rules, and says so. The draft hypotheses H1 to H6 (employment, young workers, automation against augmentation, job ads leading, hours, and a placebo), with secondary checks H2b (entry-level share of ads) and S1 (JSA's scenario winners and losers), are in `data/hypotheses.json`, each with its test, smallest effect worth detecting and fixed verdict rules.
+5. Then estimate an event-study or difference-in-differences model with occupation and month fixed effects, a business-cycle sensitivity control, pre-trend checks and confidence intervals. Use synthetic difference-in-differences if pre-trends differ (Yale Budget Lab method). Fix the specification before running the test (done in commit c6655ca on 20 December 2026, an informal public date-stamp). The outcome data are public and step 1 has already described them, so the plan is not blind to the data: it freezes the model, the hypotheses and the verdict rules, and says so. The draft hypotheses H1 to H6 (employment, young workers, automation against augmentation, job ads leading, hours, and a placebo), with secondary checks H2b (entry-level share of ads) and S1 (JSA's scenario winners and losers), are in `data/hypotheses.json`, each with its test, smallest effect worth detecting and fixed verdict rules.
 6. Repeat with a second exposure index (ILO 2025) and report where the two agree.
 
 The data needed is downloadable from the ABS and JSA. This can't be fetched from the build environment used so far, so it needs to run on the production server or be downloaded once by hand.
@@ -116,7 +116,7 @@ The public methodology page is set out under the seven dimensions of the ABS Dat
 Still to do before claiming research standing:
 
 - Mint a versioned DOI: switch on the Zenodo GitHub integration for this repository (the licence, `CITATION.cff` and `.zenodo.json` are in place), then cut a release.
-- File the pre-registration on the Open Science Framework before opening post-2022 occupation data ([PREREGISTRATION.md](PREREGISTRATION.md) has the text, the analysis code in `analysis/`, simulated power and a filing checklist).
+- The hypotheses, tests and verdict rules were fixed in a public, dated commit (c6655ca, 20 December 2026) before the tests were run: an informal date-stamp, not a registry filing ([PREREGISTRATION.md](PREREGISTRATION.md) has the plan, the analysis code in `analysis/` and the power check).
 - Recruit a second coder, so blind second coding and alpha can start.
 - Ask one or two Australian labour economists to review this methodology, and list them and any conflicts of interest.
 

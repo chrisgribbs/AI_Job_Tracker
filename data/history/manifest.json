@@ -53,5 +53,37 @@
       "source_url": "https://www.jobsandskills.gov.au/data/internet-vacancy-index",
       "file_hint": "internet_vacancies_anzsco4_occupations_states_and_territories_-_<month>_<year>.xlsx"
     }
+  ],
+  "analysis_inputs": [
+    {
+      "file": "data/history/abs_eq07a_employment_1524.csv",
+      "title": "ABS Labour Force, Detailed: EQ07a employed persons aged 15 to 24 by occupation sub-major group (ANZSCO 2-digit code)",
+      "unit": "persons (full-time plus part-time)",
+      "source_url": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia-detailed/mar-2026",
+      "source_file": "EQ07a.xlsx (released 26 March 2026)",
+      "first_period": "2014-02",
+      "last_period": "2026-02",
+      "note": "Summed across sex; 'not further defined' groups dropped. Used by analysis/hypotheses.py (H2) only."
+    },
+    {
+      "file": "data/history/abs_eq07a_employment_35plus.csv",
+      "title": "ABS Labour Force, Detailed: EQ07a employed persons aged 35 and over by occupation sub-major group",
+      "unit": "persons",
+      "source_url": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia-detailed/mar-2026",
+      "source_file": "EQ07a.xlsx (released 26 March 2026)",
+      "first_period": "2014-02",
+      "last_period": "2026-02",
+      "note": "Ages 35-44, 45-54, 55-64 and 65+ summed, across sex. H2 only."
+    },
+    {
+      "file": "data/history/abs_unemployment_rate.csv",
+      "title": "ABS Labour Force: unemployment rate, seasonally adjusted, Australia",
+      "unit": "%",
+      "source_url": "https://data.api.abs.gov.au/rest/data/ABS,LF/M13.3.1599.20.AUS.M",
+      "source_file": "ABS Data API (SDMX), fetched 20 December 2026",
+      "first_period": "2014-01",
+      "last_period": "2026-11",
+      "note": "Business-cycle term in the occupation trends (analysis/gradient.py, step 1)."
+    }
   ]
 }
