@@ -58,7 +58,9 @@ ok( 6 === count( $q['hypotheses'] ) && 2 === count( $q['forecasts'] ) && ! $r['e
 ok( isset( $r['history']['employment'], $r['history']['hours'], $r['history']['ads'] ) && $r['history']['employment'] > 20000 && $r['history']['ads'] > 80000 && $wpdb->q < 400, 'the committed ABS history loads with the feed, in batches' );
 $n = $wpdb->q; $r2 = AIWW_Panel::sync( array( 'errors' => array() ) );
 ok( $n === $wpdb->q && empty( $r2['history'] ), 'unchanged history files are not imported again' );
-ok( 'H1' === $q['hypotheses'][0]['id'] && null === $q['hypotheses'][0]['result'], 'no result until one is published' );
+ok( 'H1' === $q['hypotheses'][0]['id'] && 'inconclusive' === $q['hypotheses'][0]['result']['verdict'] && false !== strpos( $q['hypotheses'][0]['result']['estimate'], '357 occupations' ), 'the published test results are carried, with a plain-English estimate' );
+ok( '2026-12-20' === $q['fixed']['date'] && 'c6655ca' === $q['fixed']['commit'] && 0 === strpos( $q['fixed']['url'], 'https://github.com/' ), 'the date the hypotheses were fixed, and the public commit, are carried' );
+ok( null === AIWW_Panel::clean( array( 'fixed' => array( 'date' => 'soon' ) ) )['fixed'] && '' === AIWW_Panel::clean( array( 'fixed' => array( 'date' => '2026-12-20', 'url' => 'javascript:alert(1)' ) ) )['fixed']['url'], 'a malformed date-stamp or link is dropped' );
 ok( '' !== $q['method'] && '' !== $q['verdict_rules'], 'method and verdict rules are carried' );
 $bad = AIWW_Panel::clean( array( 'forecasts' => array( array( 'id' => 'F9', 'target_period' => '2027-11', 'baseline' => array( 'lo80' => 5, 'hi80' => 4 ) ), array( 'id' => 'F8', 'target_period' => '2027', 'baseline' => array( 'lo80' => 1, 'hi80' => 2 ) ) ), 'hypotheses' => array( array( 'id' => 'H1', 'statement' => 'x', 'result' => array( 'verdict' => 'maybe' ) ) ) ) );
 ok( ! $bad['forecasts'], 'forecasts with an inverted range or bad period are dropped' );
@@ -231,12 +233,20 @@ $tr = array( 'time' => '2026-12-20 10:00:00', 'datasets' => array(
 $rep = AIWW_Panel::report( $tr );
 ok( false !== strpos( $rep, 'Early warning sign: job ads are falling fastest in AI-exposed jobs, but employment shows no AI effect yet.' ), 'the headline says what the data shows: ads falling, employment not yet' );
 ok( false !== strpos( $rep, 'since November 2022, online job ads fell 42.7% in the fifth of jobs most exposed to AI, against 27.5% in the least exposed fifth' ) && false !== strpos( $rep, 'no measurable AI effect on employment yet' ), 'the summary gives the outcomes in plain words with the figures' );
-ok( false !== strpos( $rep, 'have not been run yet' ) && false !== strpos( $rep, 'Limits of the study' ) && false !== strpos( $rep, 'not proof of cause' ), 'the summary says what is not yet tested and the limits' );
+ok( false !== strpos( $rep, 'fixed on 20 December 2026, before the tests were run' ) && false !== strpos( $rep, '0 supported, 0 rejected (no effect of a size that matters) and 6 inconclusive' ) && false !== strpos( $rep, 'Limits of the study' ) && false !== strpos( $rep, 'not proof of cause' ), 'the summary says when the tests were fixed, what they found, and the limits' );
+ok( false !== strpos( $rep, 'none of H1 to H5 can yet be treated as credible' ) && false !== strpos( $rep, 'is not the same as' ), 'an unclean placebo and all-inconclusive results are explained in plain words' );
+$saved = $OPT[ AIWW_Panel::OPT ];
+$draft = $saved;
+$draft['fixed'] = null;
+foreach ( $draft['hypotheses'] as $i => $hh ) { $draft['hypotheses'][ $i ]['result'] = null; }
+$OPT[ AIWW_Panel::OPT ] = $draft;
+ok( false !== strpos( AIWW_Panel::report( $tr ), 'have not been run yet' ) && false !== strpos( AIWW_Panel::plan(), 'Not yet tested' ), 'before any result, the report and plan say the tests have not been run' );
+$OPT[ AIWW_Panel::OPT ] = $saved;
 $tr['datasets']['ads']['gradient']['deviation_unweighted'] = $g( -0.01, 0.05 );
 $tr['datasets']['ads']['gradient']['deviation_weighted']   = $g( -0.01, 0.05 );
 ok( false !== strpos( AIWW_Panel::report( $tr ), 'No clear AI effect on Australian jobs yet.' ), 'with no signal the headline says so' );
 ok( false !== strpos( AIWW_Panel::report( array( 'datasets' => array() ) ), 'no findings yet' ), 'with no data the report says so' );
-ok( false !== strpos( $plan, 'Not yet tested' ) && false !== strpos( $plan, 'Identify trends.' ), 'research plan lists the hypotheses and the steps' );
+ok( false !== strpos( $plan, '<strong>Inconclusive</strong>' ) && false !== strpos( $plan, 'Identify trends.' ) && false !== strpos( $plan, 'Hypotheses fixed on 20 December 2026.' ) && false !== strpos( $plan, 'commit/c6655ca' ), 'research plan lists the hypotheses with results, the steps and the date-stamp link' );
 
 // Synthesis (computed in code).
 $mk = static function ( $v, $p, $tags, $lo, $hi, $reason = 'r' ) {

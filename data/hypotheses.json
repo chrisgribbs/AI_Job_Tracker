@@ -11,7 +11,12 @@
       "statement": "Employment in more automation-exposed occupations has grown more slowly since 2022 Q4 than their pre-2022 path predicts.",
       "test": "Continuous-dose event study, occupation by quarter, 2014 Q1 onwards, pooled post-2022 coefficient on log employment, at ANZSCO unit-group level (sub-major groups reported as a robustness check: simulated power is lower there, 5% against 20% at the smallest effect, because 43 groups are too few). Secondary check S1: JSA's scenario modelling (2025) names five occupation groups expected to lose most (general clerks, receptionists, accounting clerks and bookkeepers, sales and marketing professionals, business analysts and programmers) and five to gain most (cleaners, nurses and midwives, business administration managers, construction labourers, hospitality workers); S1 tests whether the first five have fallen behind the second since 2022 Q4, smallest effect 2%.",
       "smallest_effect": "1% lower employment per standard deviation of JSA automation exposure.",
-      "result": null,
+      "result": {
+        "verdict": "inconclusive",
+        "estimate": "Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive.",
+        "date": "2026-12-20",
+        "details": "analysis/results/hypotheses-v1.json"
+      },
       "plain": "Are jobs that AI could do more of growing more slowly than they used to, since ChatGPT arrived in late 2022?"
     },
     {
@@ -19,7 +24,12 @@
       "statement": "The H1 gap is larger for workers aged 15 to 24 than for workers aged 35 and over.",
       "test": "Triple difference: exposure x post-2022 x aged 15 to 24. Secondary (H2b): in job ads, whether the exposure gap is larger in occupations where JSA finds a bigger entry-level share of ads (exposure x post x entry-level share), which can be compared directly with JSA's finding that entry-level ads held steady to 2024.",
       "smallest_effect": "Young-worker coefficient at least 2 percentage points below the 35-and-over coefficient.",
-      "result": null,
+      "result": {
+        "verdict": "inconclusive",
+        "estimate": "Young (15 to 24) minus 35-and-over gap +1.5% per SD (95% range −9.7% to +12.7%, 43 sub-major groups). Secondary check H2b, job ads in exposed occupations that hire many beginners: −4.5% (95% range −18.5% to +9.5%), inconclusive.",
+        "date": "2026-12-20",
+        "details": "analysis/results/hypotheses-v1.json"
+      },
       "plain": "Is any slowdown worse for young workers (15 to 24) than for workers 35 and over, as US studies found?"
     },
     {
@@ -27,7 +37,12 @@
       "statement": "The effect runs through automation, not augmentation: holding automation exposure fixed, augmentation exposure has no negative effect.",
       "test": "Both JSA exposure scores in one model, unit groups. Augmentation is judged two-sided. The two scores are correlated 0.73 across occupations, so the simulated chance of a clear result is near zero at the measured noise: expect Inconclusive unless effects are large. A clearly negative augmentation effect would favour JSA's scenario model, which assumes time saved by augmentation also displaces labour.",
       "smallest_effect": "Automation coefficient at most -1%; augmentation coefficient within plus or minus 1%.",
-      "result": null,
+      "result": {
+        "verdict": "inconclusive",
+        "estimate": "Automation −7.1% (95% range −13.2% to −0.9%); augmentation +5.7% (95% range +0.3% to +11.2%), both in one model. H3 needs automation clearly negative and augmentation clearly within 1% of zero.",
+        "date": "2026-12-20",
+        "details": "analysis/results/hypotheses-v1.json"
+      },
       "plain": "Is it AI doing the work (automation) that matters, rather than AI helping people work (augmentation)?"
     },
     {
@@ -35,7 +50,12 @@
       "statement": "Job ads fall first: the exposure gap in JSA Internet Vacancy Index ads is larger than, and leads, the gap in employment.",
       "test": "Event study on log job ads; local projections of employment on lagged ads.",
       "smallest_effect": "Ads coefficient at least twice the employment coefficient, with a lead of 1 to 4 quarters.",
-      "result": null,
+      "result": {
+        "verdict": "inconclusive",
+        "estimate": "Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%).",
+        "date": "2026-12-20",
+        "details": "analysis/results/hypotheses-v1.json"
+      },
       "plain": "Do job ads for AI-exposed jobs fall first, before employment does?"
     },
     {
@@ -43,7 +63,12 @@
       "statement": "Hours per worker change in more exposed occupations after 2022 Q4, in either direction.",
       "test": "Event study on log hours per employed person, two-sided, with both exposure scores reported. JSA (2025) expects fewer hours in some jobs and longer hours for some highly skilled workers, so a fall and a rise both count.",
       "smallest_effect": "0.5% change in hours per standard deviation of exposure, either way.",
-      "result": null,
+      "result": {
+        "verdict": "inconclusive",
+        "estimate": "Hours per worker +0.7% per SD (95% range −0.5% to +1.8%), tested for a change either way.",
+        "date": "2026-12-20",
+        "details": "analysis/results/hypotheses-v1.json"
+      },
       "plain": "Are people in AI-exposed jobs working different hours, fewer or more?"
     },
     {
@@ -51,7 +76,12 @@
       "statement": "Placebo: no effect appears at a fake break of 2018 Q4, or among occupations with automation exposure below 0.15.",
       "test": "Same model on 2014 to 2019 only, and on the placebo group. Must be Rejected for H1 to H5 to be credible.",
       "smallest_effect": "1% per standard deviation, as H1.",
-      "result": null,
+      "result": {
+        "verdict": "inconclusive",
+        "estimate": "Fake break at 2018 Q4: +2.7% (95% range −0.8% to +6.2%); jobs AI barely touches: +2.1% (95% range −4.7% to +8.9%). For this check, Rejected is the good outcome: it means the placebo found no effect.",
+        "date": "2026-12-20",
+        "details": "analysis/results/hypotheses-v1.json"
+      },
       "plain": "A check on the method: the same test at a fake date (late 2018, before ChatGPT) or on jobs AI barely touches should find nothing. If it does, the method is picking up something other than AI."
     }
   ],

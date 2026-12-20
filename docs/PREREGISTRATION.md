@@ -130,3 +130,33 @@ Every estimate, interval and verdict, including nulls and inconclusives; the eve
 - [x] Fix the plan in a public, dated commit (c6655ca, 20 Dec 2026), instead of an OSF filing.
 - [ ] Tag that commit `hypotheses-v1`.
 - [x] Run the tests (`python -I analysis/hypotheses.py --write`) and publish every result (section 10).
+
+## 10. Results (run 20 December 2026)
+
+Run with `python -I analysis/hypotheses.py --write` on the files in `data/history/` (EQ08 and EQ07a to February 2026, job ads to November 2026), 999 bootstrap draws, seed 20261220. Every estimate, interval and event study is in [`analysis/results/hypotheses-v1.json`](../analysis/results/hypotheses-v1.json). Effects are per standard deviation of exposure, against each occupation's own 2014–2019 path.
+
+| Test | Estimate | 95% interval | Verdict |
+|---|---|---|---|
+| H1 employment, 357 unit groups | −3.7% | −8.4% to +1.0% | Inconclusive |
+| H1 robustness, 43 sub-major groups | −3.0% | −6.9% to +0.9% | Inconclusive |
+| H2 young minus 35+, sub-major groups | +1.5% | −9.7% to +12.7% | Inconclusive |
+| H2b entry-level share x exposure, job ads (secondary) | −4.5% | −18.5% to +9.5% | Inconclusive |
+| H3 automation (both doses) | −7.1% | −13.2% to −0.9% | Supported on its own |
+| H3 augmentation (both doses, two-sided) | +5.7% | +0.3% to +11.2% | Not within ±1% |
+| H3 overall | | | Inconclusive |
+| H4 job ads, unit groups | −7.3% | −19.0% to +4.3% | Inconclusive |
+| H5 hours per worker, two-sided | +0.7% | −0.5% to +1.8% | Inconclusive |
+| H6 fake break at 2018 Q4 | +2.7% | −0.8% to +6.2% | Inconclusive |
+| H6 low-exposure group (20 occupations) | +2.1% | −4.7% to +8.9% | Inconclusive |
+| S1 JSA losers minus gainers, employment (secondary) | +1.7% | −5.9% to +9.3% | Inconclusive |
+
+Holm-adjusted p-values (H1 to H5): H3 0.13, H1 0.54, H4 0.58, H5 0.58, H2 0.79.
+
+What this means:
+
+- No hypothesis reaches a verdict. That matches the power check (section 7): with this much noise, effects of 1 to 2% per SD would usually be missed.
+- **H6 did not come out Rejected**, so under section 5 H1 to H5 are reported as not credible whatever their estimates: the fake 2018 break could not be shown to be free of an "effect", so the method may be picking up differences in occupations' paths that have nothing to do with AI.
+- The one interval that excludes zero is H3's: holding augmentation fixed, more automation-exposed occupations sit below their path, while holding automation fixed, more augmentation-exposed occupations sit *above* it. That is the opposite of what JSA's scenario model assumes for augmentation. It does not survive the Holm correction, and the H6 caveat applies.
+- H4 local projections were not run: the rule needs them only if the ads effect is Supported.
+
+Deviations and notes: none from the commands in section 4. `analysis/hypotheses.py` adds what the plan specifies but the `fit --history` shortcut leaves out (2021 employment weights and the unemployment-rate cycle term). Before c6655ca was merged, a different draft specification from a parallel branch (sub-major groups as the main test) was run once in that branch; its results were not published and were not available to the branch that wrote c6655ca.

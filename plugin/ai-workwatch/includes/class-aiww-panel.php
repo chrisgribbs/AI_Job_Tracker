@@ -315,8 +315,8 @@ class AIWW_Panel {
 		if ( $count['inconclusive'] === $tested ) {
 			$p .= ' ' . __( 'None is clear enough to call yet: the data cannot yet tell a small AI effect apart from none, which the power check expected for effects this small. "Inconclusive" is not the same as "no effect".', 'ai-workwatch' );
 		}
-		if ( isset( $by['H6'] ) && 'supported' !== $by['H6'] ) {
-			$p .= ' ' . __( 'The placebo check (H6), the same test at a fake date before ChatGPT, did not come out clean, so the method may be picking up more than AI; read every result with that in mind.', 'ai-workwatch' );
+		if ( isset( $by['H6'] ) && 'rejected' !== $by['H6'] ) {
+			$p .= ' ' . __( 'The placebo check (H6), the same test at a fake date before ChatGPT, did not come out clean: it could not rule out an "effect" before AI existed. Under the rules fixed in advance, that means none of H1 to H5 can yet be treated as credible evidence about AI, whatever its estimate.', 'ai-workwatch' );
 		}
 		return '<p>' . esc_html( $p ) . '</p>';
 	}
@@ -387,11 +387,11 @@ class AIWW_Panel {
 		if ( ! is_array( $f ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $f['date'] ?? '' ) ) ) {
 			return null;
 		}
-		$url = esc_url_raw( (string) ( $f['url'] ?? '' ) );
+		$url = (string) ( $f['url'] ?? '' );
 		return array(
 			'date'   => $f['date'],
 			'commit' => preg_replace( '/[^A-Za-z0-9._-]/', '', (string) ( $f['tag'] ?? ( $f['commit'] ?? '' ) ) ),
-			'url'    => 0 === strpos( $url, 'https://github.com/' ) ? $url : '',
+			'url'    => preg_match( '#^https://github\.com/[A-Za-z0-9._/-]+$#', $url ) ? $url : '',
 			'note'   => self::txt( $f['note'] ?? '' ),
 		);
 	}
