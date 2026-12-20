@@ -27,6 +27,18 @@
       "url": "https://www.dewr.gov.au/node/17696"
     },
     {
+      "title": "Employment Forecasts: Stalling momentum (December 2026)",
+      "authors": "Deloitte Access Economics",
+      "published": "December 2026",
+      "country": "Australia",
+      "type": "scenario",
+      "data": "Deloitte Access Economics occupation employment forecasts; task assessments from Deloitte's Work Analyser tool",
+      "method": "Occupations classed as AI-disrupted or AI-enhanced by the share of their tasks existing AI or agentic tools could automate or augment and how much those tasks need human skills; five-year employment forecasts compared with and without AI",
+      "finding": "86 AI-disrupted occupations (more than a quarter of the workforce) are forecast to grow 0.6% a year instead of 1.3%, about 147,000 fewer workers over five years; 43 AI-enhanced occupations (13% of workers) are forecast to grow 2.3% a year instead of 1.4%, about 88,300 more. Clerical and administrative workers face the most disruption. Deloitte finds little evidence so far of a material effect on total employment, but early-career employment in disrupted occupations fell 0.3% a year over three years.",
+      "limitations": "Forecast modelling, not observed job losses: the 147,000 is a gap between two forecasts, not layoffs. Only the press release is public (the full report is by subscription), the 86 occupations are not listed publicly, and gains in enhanced occupations depend on work being redesigned.",
+      "url": "https://www.deloitte.com/au/en/about/press-room/deloitte-access-economics-employment-forecasts.html"
+    },
+    {
       "title": "Our Gen AI Transition: Implications for Work and Skills (final report)",
       "authors": "Jobs and Skills Australia",
       "published": "August 2025",

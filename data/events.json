@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-20T12:00:00+10:00",
+  "generated": "2026-12-21T04:40:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -470,7 +470,7 @@
       "global_jobs": null,
       "au_jobs_min": 1500,
       "au_jobs_max": 1500,
-      "effective_date": null,
+      "effective_date": "2026-12-30",
       "number_precision": "approximate",
       "other_reasons": [
         "administration",
@@ -485,7 +485,7 @@
       "event_key": "davidjones-2026-11-1500",
       "organisation": "David Jones",
       "title": "David Jones to cut about 1,500 jobs across 19 closing stores",
-      "summary": "David Jones, in administration, will cut about 1,500 jobs across 19 stores slated for closure, citing trading conditions, online competition and weak household spending. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated. The announcement date is the Reuters round-up date; check the exact day before verifying.",
+      "summary": "David Jones, in administration, will cut about 1,500 jobs across 19 stores slated for closure, citing trading conditions, online competition and weak household spending. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated. The announcement date is the Reuters round-up date; check the exact day before verifying. Update: AAP reported on 17 December 2026 that almost 1,700 staff had been given notice, with 30 December as the last day of employment (https://www.thenewdaily.com.au/finance/2026/12/17/david-jones). Four further closures announced the same week are logged as a separate round (davidjones-2026-12-four-more-stores).",
       "category": "reductions_not_ai",
       "announcement_date": "2026-11-18",
       "ai_role": "unconfirmed",
@@ -660,6 +660,63 @@
       "source_url": "https://allwork.space/2026/11/job-cuts-mount-across-corporate-australia-in-2026/",
       "source_name": "Reuters (via Allwork.Space)",
       "evidence": "Reliance Worldwide Corporation's closure of brass manufacturing operations in Australia is expected to impact 85 employees"
+    },
+    {
+      "global_jobs": null,
+      "au_jobs_min": null,
+      "au_jobs_max": null,
+      "effective_date": null,
+      "number_precision": "unknown",
+      "occupations": [],
+      "review_status": "pending",
+      "category": "reductions_not_ai",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "source_reliability": "secondary",
+      "event_key": "davidjones-2026-12-four-more-stores",
+      "organisation": "David Jones",
+      "title": "David Jones receivers close four more stores",
+      "summary": "David Jones' receivers, FTI Consulting, confirmed on Thursday 17 December 2026 that four more stores (Adelaide Central Plaza, Indooroopilly, Carindale and Southland) will close, bringing closures to 23 of 38 stores. No number was given for the further job losses; SmartCompany reports they come on top of the roles already affected (see davidjones-2026-11-1500). Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "announcement_date": "2026-12-17",
+      "change_status": "planned",
+      "scope": "national",
+      "industry": "Retail",
+      "other_reasons": [
+        "receivership",
+        "store closures",
+        "buyers' preferred store network"
+      ],
+      "source_url": "https://www.thenewdaily.com.au/finance/2026/12/17/david-jones",
+      "source_name": "AAP (via The New Daily)",
+      "evidence": "It was revealed on Thursday that another four locations would shut, bringing the total to 23 of its 38 venues."
+    },
+    {
+      "global_jobs": null,
+      "au_jobs_min": null,
+      "au_jobs_max": null,
+      "effective_date": null,
+      "number_precision": "unknown",
+      "occupations": [],
+      "review_status": "pending",
+      "category": "reductions_not_ai",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "source_reliability": "secondary",
+      "event_key": "rpm-automotive-2026-12-headcount",
+      "organisation": "RPM Automotive Group",
+      "title": "RPM Automotive Group reduces headcount in cost restructure",
+      "summary": "Automotive aftermarket business RPM Automotive Group said on Friday 11 December 2026 it had reduced headcount across its business units as part of a cost restructure, after a difficult sales environment carried over from last year. It did not say how many jobs were cut; it expects about A$2 million in annualised savings. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "announcement_date": "2026-12-11",
+      "change_status": "occurred",
+      "scope": "national",
+      "industry": "Automotive",
+      "other_reasons": [
+        "cost reduction",
+        "difficult sales environment"
+      ],
+      "source_url": "https://finwire.io/news/economy-news/factbox-job-cuts-mount-at-australian-companies-in-2026-1",
+      "source_name": "Reuters (via finwire.io)",
+      "evidence": "Automotive aftermarket business said on Friday it has reduced headcount across its business units"
     }
   ]
 }

@@ -1,6 +1,17 @@
 {
   "briefings": [
     {
+      "date": "2026-12-21",
+      "title": "David Jones closes four more stores; RPM Automotive cuts staff",
+      "body": "<p>David Jones' receivers confirmed on 17 December that four more stores will close (Adelaide Central Plaza, Indooroopilly, Carindale and Southland), bringing closures to 23 of 38 stores. No number was given for the further job losses. AAP also reported that almost 1,700 staff in the first round of closures have been given notice, with 30 December as their last day. RPM Automotive Group said on 11 December it had reduced headcount across its business units in a cost restructure, without giving a number. Neither employer linked the cuts to AI; both are logged as comparison rounds.</p><p>The research panel adds Deloitte Access Economics' December employment forecasts, which project slower growth in 86 occupations it classes as AI-disrupted and faster growth in 43 it classes as AI-enhanced. These are forecasts, not counted job losses.</p>",
+      "sources": [
+        "https://www.thenewdaily.com.au/finance/2026/12/17/david-jones",
+        "https://smartcompany.com.au/retail/david-jones-shutter-four-more-stores-latest-blow-to-retail-giant",
+        "https://finwire.io/news/economy-news/factbox-job-cuts-mount-at-australian-companies-in-2026-1",
+        "https://www.deloitte.com/au/en/about/press-room/deloitte-access-economics-employment-forecasts.html"
+      ]
+    },
+    {
       "date": "2026-12-20",
       "title": "Corrections, 13 more events, and a new comparison measure",
       "body": "<p>A recheck of the first events against the codebook changed three codings. Commonwealth Bank's 45 voice-bot roles (July 2025) move from employer-attributed to reported by the union and the press: the bank's own quoted words did not name AI, and the bank reversed the cuts in August 2025. WiseTech Global's 2,000 global roles move the same way, because none of the company's quoted words name AI. Qantas's 850 roles stay employer-attributed, now on a Reuters quote in which the chief executive ties the Accenture deal to data and AI skills.</p><p>Thirteen events were added for review. Atlassian, Envato and Finder linked their cuts to AI themselves; only Finder gave an Australian figure (8 roles). Bunnings' 350 technology roles were linked to AI by the reporter, not the company. Nine further redundancy rounds with no AI link, at ANZ, NAB, David Jones, KPMG, Canva, Woodside, Southern Cross Media, GrainCorp and Reliance Worldwide, are logged for comparison. Once 20 rounds are verified, the tracker will show what share of all reported redundancy rounds cite AI, with a confidence interval.</p><p>A recall audit against four other Australian trackers found 11 of the 18 events they list already in this tracker. The other seven are listed on the methodology page until each is checked.</p>",
