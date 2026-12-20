@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-20",
-  "note": "Historical occupation series for trend identification (METHODOLOGY.md section 5, step 1). Each CSV is long format: code (ANZSCO 4-digit unit group), period (YYYY-MM, ABS mid-quarter month), value. Converted from the official files without other changes; national totals summed across sex and state.",
+  "note": "Historical occupation series for trend identification (METHODOLOGY.md section 5, step 1). Each CSV is long format: code (ANZSCO 4-digit unit group), period (YYYY-MM; ABS mid-quarter month for quarterly data), value. Converted from the official files without other changes; national totals summed across sex and state.",
   "datasets": [
     {
       "id": "abs_eq08_employment",
@@ -29,6 +29,20 @@
       "frequency": "quarterly",
       "status": "final",
       "status_note": "As above."
+    },
+    {
+      "id": "jsa_ivi_ads",
+      "dataset": "ads",
+      "file": "data/history/jsa_ivi_ads.csv",
+      "title": "JSA Internet Vacancy Index: online job ads by occupation (ANZSCO 4-digit), Australia",
+      "unit": "job ads (3-month moving average, not seasonally adjusted)",
+      "source_url": "https://www.jobsandskills.gov.au/data/internet-vacancy-index",
+      "source_file": "internet_vacancies_anzsco4_occupations_states_and_territories_-_november_2026.xlsx",
+      "first_period": "2006-03",
+      "last_period": "2026-11",
+      "frequency": "monthly",
+      "status": "current",
+      "status_note": "National (AUST) rows only. JSA revises recent months; each new monthly file replaces the series."
     }
   ],
   "expected": [

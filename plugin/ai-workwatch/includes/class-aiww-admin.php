@@ -485,12 +485,12 @@ class AIWW_Admin {
 			}
 			echo '</tbody></table><p class="description">Files committed to the repo under <code>data/history/</code> load automatically with the feed. Upload the others here.</p>';
 		}
-		echo '<p>Upload historical series by occupation so the plugin can identify trends (step one of the method). Save each table as CSV in long format with a header row: <code>code,period,value</code>, plus an optional <code>age</code> column. <code>code</code> is the ANZSCO or OSCA unit group code; <code>period</code> is <code>2022-11</code> or <code>2022-Q4</code>. Repeat uploads update in place. For OSCA codes, also upload the ABS correspondence as CSV with columns <code>osca,anzsco</code>.</p>';
+		echo '<p>Upload historical series by occupation so the plugin can identify trends (step one of the method). Save each table as CSV in long format with a header row: <code>code,period,value</code>, plus an optional <code>age</code> column. <code>code</code> is the ANZSCO or OSCA unit group code; <code>period</code> is <code>2022-11</code> or <code>2022-Q4</code>. Repeat uploads update in place. The JSA job ads file can be uploaded as the original Excel workbook (ANZSCO 4-digit occupations, states and territories); only the national rows are kept. For OSCA codes, also upload the ABS correspondence as CSV with columns <code>osca,anzsco</code>.</p>';
 		echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'aiww_trends_upload', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="aiww_trends_upload"><select name="dataset">';
 		foreach ( AIWW_Trends::DATASETS as $k => $l ) {
 			echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>';
 		}
-		echo '<option value="corr">ANZSCO-to-OSCA correspondence</option></select> <input type="file" name="file" accept=".csv,text/csv" required> <button class="button button-primary">Upload</button></form>';
+		echo '<option value="corr">ANZSCO-to-OSCA correspondence</option></select> <input type="file" name="file" accept=".csv,text/csv,.xlsx" required> <button class="button button-primary">Upload</button></form>';
 		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT dataflow, COUNT(DISTINCT series_key) s, COUNT(*) n, MIN(period) a, MAX(period) b FROM ' . AIWW_DB::t( 'observations' ) . ' WHERE source = %s GROUP BY dataflow', AIWW_Trends::SOURCE ), ARRAY_A );
 		echo '<table class="widefat striped" style="max-width:900px;margin-top:10px"><thead><tr><th>Dataset</th><th>Series</th><th>Observations</th><th>From</th><th>To</th></tr></thead><tbody>';
 		foreach ( (array) $rows as $r ) {
@@ -514,8 +514,12 @@ class AIWW_Admin {
 		if ( $file['size'] > 20 * MB_IN_BYTES ) {
 			self::back( 'data', 'The file is over 20 MB. Split it or keep only the columns needed.' );
 		}
-		$csv  = (string) file_get_contents( $file['tmp_name'] );
 		$name = sanitize_file_name( $file['name'] );
+		$xlsx = (bool) preg_match( '/\.xlsx$/i', $name );
+		if ( $xlsx && 'ads' !== $ds ) {
+			self::back( 'data', 'Excel files are read only for the JSA job ads file. Save other tables as CSV.' );
+		}
+		$csv = $xlsx ? '' : (string) file_get_contents( $file['tmp_name'] );
 		if ( 'corr' === $ds ) {
 			$map = AIWW_Trends::parse_corr( $csv );
 			if ( is_wp_error( $map ) ) {
@@ -527,7 +531,7 @@ class AIWW_Admin {
 		if ( ! isset( AIWW_Trends::DATASETS[ $ds ] ) ) {
 			self::back( 'data', 'Unknown dataset.' );
 		}
-		$p = AIWW_Trends::parse( $csv );
+		$p = $xlsx ? AIWW_Trends::parse_ivi_xlsx( $file['tmp_name'] ) : AIWW_Trends::parse( $csv );
 		if ( is_wp_error( $p ) ) {
 			self::back( 'data', $p->get_error_message() );
 		}

@@ -259,6 +259,104 @@ class AIWW_Trends {
 		exit;
 	}
 
+	/**
+	 * Read JSA's own Internet Vacancy Index workbook (the ANZSCO 4-digit
+	 * "states and territories" file) unchanged: a sheet whose header row is
+	 * ANZSCO_CODE, ANZSCO_TITLE, state, then one column per month. Only the
+	 * national (AUST) rows are kept. Streams the sheet, so large files fit
+	 * in memory. Returns rows like parse() or WP_Error.
+	 */
+	public static function parse_ivi_xlsx( $file ) {
+		if ( ! class_exists( 'ZipArchive' ) || ! class_exists( 'XMLReader' ) ) {
+			return new WP_Error( 'aiww_upload', 'This server cannot read Excel files (ZipArchive or XMLReader missing). Save the sheet as CSV instead.' );
+		}
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $file ) ) {
+			return new WP_Error( 'aiww_upload', 'The file is not a readable Excel workbook.' );
+		}
+		$strings = array();
+		$ss      = $zip->getFromName( 'xl/sharedStrings.xml' );
+		if ( $ss ) {
+			$x = new XMLReader();
+			$x->XML( $ss );
+			while ( $x->read() ) {
+				if ( XMLReader::ELEMENT === $x->nodeType && 'si' === $x->localName ) {
+					$strings[] = trim( (string) $x->readString() );
+				}
+			}
+		}
+		$sheets = array();
+		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+			$n = $zip->getNameIndex( $i );
+			if ( preg_match( '#^xl/worksheets/sheet\d+\.xml$#', $n ) ) {
+				$sheets[] = $n;
+			}
+		}
+		$zip->close();
+		natsort( $sheets );
+		$col = static function ( $ref ) {
+			$letters = preg_replace( '/\d/', '', $ref );
+			$n       = 0;
+			foreach ( str_split( $letters ) as $ch ) {
+				$n = $n * 26 + ( ord( $ch ) - 64 );
+			}
+			return $n - 1;
+		};
+		foreach ( $sheets as $sheet ) {
+			$x = new XMLReader();
+			if ( ! $x->open( 'zip://' . $file . '#' . $sheet ) ) {
+				continue;
+			}
+			$head = null;
+			$rows = array();
+			$skip = 0;
+			while ( $x->read() ) {
+				if ( XMLReader::ELEMENT !== $x->nodeType || 'row' !== $x->localName ) {
+					continue;
+				}
+				$row = simplexml_load_string( $x->readOuterXml() );
+				$c   = array();
+				foreach ( $row->c as $cell ) {
+					$v = isset( $cell->v ) ? (string) $cell->v : '';
+					if ( 's' === (string) $cell['t'] ) {
+						$v = $strings[ (int) $v ] ?? '';
+					} elseif ( 'inlineStr' === (string) $cell['t'] ) {
+						$v = (string) $cell->is->t;
+					}
+					$c[ $col( (string) $cell['r'] ) ] = $v;
+				}
+				if ( null === $head ) {
+					if ( 'ANZSCO_CODE' !== strtoupper( trim( $c[0] ?? '' ) ) ) {
+						break; // Not the data sheet.
+					}
+					$head = array();
+					foreach ( $c as $i => $v ) {
+						if ( $i >= 3 && is_numeric( $v ) ) {
+							$head[ $i ] = gmdate( 'Y-m', (int) round( ( (float) $v - 25569 ) * 86400 ) ); // Excel serial date.
+						}
+					}
+					continue;
+				}
+				$code = trim( $c[0] ?? '' );
+				if ( 'AUST' !== strtoupper( trim( $c[2] ?? '' ) ) || ! preg_match( '/^\d{4}$/', $code ) ) {
+					continue;
+				}
+				foreach ( $head as $i => $per ) {
+					if ( isset( $c[ $i ] ) && is_numeric( $c[ $i ] ) ) {
+						$rows[] = array( 'code' => $code, 'age' => '', 'period' => $per, 'value' => round( (float) $c[ $i ], 2 ) );
+					} else {
+						$skip++;
+					}
+				}
+			}
+			$x->close();
+			if ( $head ) {
+				return $rows ? array( 'rows' => $rows, 'skipped' => $skip ) : new WP_Error( 'aiww_upload', 'No national (AUST) occupation rows found.' );
+			}
+		}
+		return new WP_Error( 'aiww_upload', 'No sheet with an ANZSCO_CODE header was found. Use the JSA "ANZSCO 4-digit occupations, states and territories" file.' );
+	}
+
 	/** ANZSCO-to-OSCA correspondence CSV: columns osca and anzsco. Returns osca => [anzsco, ...]. Pure. */
 	public static function parse_corr( $csv ) {
 		$lines = array_values( array_filter( preg_split( '/\r\n|\r|\n/', trim( (string) $csv ) ), 'strlen' ) );

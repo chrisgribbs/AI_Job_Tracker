@@ -53,7 +53,7 @@ function near( $a, $b, $tol = 1e-6 ) { return null !== $a && abs( $a - $b ) < $t
 $r = AIWW_Panel::sync( array( 'errors' => array() ) );
 $q = AIWW_Panel::questions();
 ok( 6 === count( $q['hypotheses'] ) && 2 === count( $q['forecasts'] ) && ! $r['errors'], 'hypotheses.json loads 6 hypotheses and 2 forecasts' );
-ok( isset( $r['history']['employment'], $r['history']['hours'] ) && $r['history']['employment'] > 20000 && $wpdb->q < 100, 'the committed ABS history loads with the feed, in batches' );
+ok( isset( $r['history']['employment'], $r['history']['hours'], $r['history']['ads'] ) && $r['history']['employment'] > 20000 && $r['history']['ads'] > 80000 && $wpdb->q < 400, 'the committed ABS history loads with the feed, in batches' );
 $n = $wpdb->q; $r2 = AIWW_Panel::sync( array( 'errors' => array() ) );
 ok( $n === $wpdb->q && empty( $r2['history'] ), 'unchanged history files are not imported again' );
 ok( 'H1' === $q['hypotheses'][0]['id'] && null === $q['hypotheses'][0]['result'], 'no result until one is published' );
@@ -229,6 +229,19 @@ $st = AIWW_Trends::status( $man, array( 'employment' => '2026-02', 'ads' => '202
 ok( 'due' === $st['ads']['state'], 'monthly data more than three months old is due an update' );
 $st = AIWW_Trends::status( $man, array( 'employment' => '2026-02', 'ads' => '2026-10' ), '2026-12-20' );
 ok( 'current' === $st['ads']['state'], 'recent monthly data is current' );
+
+// JSA job ads workbook (a tiny one built here in the same layout as the official file).
+$tmp = tempnam( sys_get_temp_dir(), 'ivi' ) . '.xlsx';
+$z   = new ZipArchive();
+$z->open( $tmp, ZipArchive::CREATE | ZipArchive::OVERWRITE );
+$z->addFromString( 'xl/sharedStrings.xml', '<sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><si><t>Notes</t></si><si><t>ANZSCO_CODE</t></si><si><t>Title</t></si><si><t>State</t></si><si><t>Software and Applications Programmers</t></si><si><t>AUST</t></si><si><t>NSW</t></si></sst>' );
+$z->addFromString( 'xl/worksheets/sheet1.xml', '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c></row></sheetData></worksheet>' );
+$z->addFromString( 'xl/worksheets/sheet2.xml', '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="s"><v>1</v></c><c r="B1" t="s"><v>2</v></c><c r="C1" t="s"><v>3</v></c><c r="D1"><v>46327</v></c><c r="E1"><v>46357</v></c></row><row r="2"><c r="A2"><v>2613</v></c><c r="B2" t="s"><v>4</v></c><c r="C2" t="s"><v>5</v></c><c r="D2"><v>5123.456</v></c><c r="E2"><v>4987</v></c></row><row r="3"><c r="A3"><v>2613</v></c><c r="B3" t="s"><v>4</v></c><c r="C3" t="s"><v>6</v></c><c r="D3"><v>2000</v></c><c r="E3"><v>1900</v></c></row><row r="4"><c r="A4"><v>261</v></c><c r="B4" t="s"><v>4</v></c><c r="C4" t="s"><v>5</v></c><c r="D4"><v>9</v></c></row></sheetData></worksheet>' );
+$z->close();
+$iv = AIWW_Trends::parse_ivi_xlsx( $tmp );
+ok( ! is_wp_error( $iv ) && 2 === count( $iv['rows'] ) && '2613' === $iv['rows'][0]['code'] && '2026-11' === $iv['rows'][0]['period'] && '2026-12' === $iv['rows'][1]['period'] && 5123.46 === $iv['rows'][0]['value'], 'the JSA job ads workbook is read: national 4-digit rows, Excel dates converted' );
+unlink( $tmp );
+ok( is_wp_error( AIWW_Trends::parse_ivi_xlsx( __FILE__ ) ), 'a file that is not a workbook is refused' );
 
 if ( ! empty( $argv[1] ) ) {
 	$css = file_get_contents( __DIR__ . '/../plugin/ai-workwatch/assets/aiww.css' );
