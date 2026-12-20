@@ -14,6 +14,8 @@ No Laravel, no separate server. Everything runs inside WordPress:
 | **Research panel** | "What the research says": curated studies with method and limits, from `data/research.json`. |
 | **Quality checks** | Blind second coding, Krippendorff's alpha, AI-draft accuracy, and planned cuts due for follow-up (WorkWatch → Quality checks). |
 | **ABS statistics** | Pulls series you choose from the ABS Data API (no key). Dataflow search is built in. |
+| **Research plan and trends** | Pre-registered hypotheses and forecast questions from `data/hypotheses.json`, shown on the Research page. Upload historical occupation data as CSV (Data sources tab) and the plugin identifies trends in code: each occupation against its own 2014–2019 path, the exposure gradient with a 95% interval, and exposure quintiles. |
+| **Multi-model comparison** | Puts the same hypotheses, forecast questions and data to DeepSeek, Claude, ChatGPT, Qwen and Mistral through OpenRouter (AI engine tab, or monthly). Each model's expected verdicts, 80% ranges, trend descriptions and review of the method and outcomes are published as model judgements, separate from the statistics, with the spread between models, and scored in code when results arrive. `/wp-json/aiww/v1/model-panel` publishes every run. |
 | **AI engine (optional)** | "Sign in with OpenRouter" (OAuth PKCE, no key to paste). Discovers articles via RSS/GDELT, keyword-filters, de-duplicates, and asks a cheap model for a structured extraction that goes to the review queue. Hard daily and monthly budgets. |
 | **Updates** | Bump the version and push to `main`; the GitHub Action publishes release `vX.Y.Z` with `ai-workwatch.zip`. The plugin turns on WordPress auto-updates for itself (Settings → Auto-update plugin), so new releases install on their own. |
 | **Health check** | `/wp-json/aiww/v1/status` shows plugin version, last feed sync, errors and event counts. No secrets. `/wp-json/aiww/v1/counter-history` returns every daily counter snapshot. |
@@ -36,6 +38,7 @@ No Laravel, no separate server. Everything runs inside WordPress:
 | `[ai_workwatch_new_jobs]` | What jobs AI is creating: jobs created that employers link to AI (counted like cuts), job-ad signals, kinds of new roles and verified hiring announcements. From `data/creation.json` and the events table. |
 | `[ai_workwatch_counter]` | Documented AI-attributed job cuts, with official figures for scale |
 | `[ai_workwatch_research limit="20" type=""]` | What the research says |
+| `[ai_workwatch_model_panel]` | What AI models predict: each model's answers, the statistical baseline and the spread, labelled as model judgements |
 | `[ai_workwatch_events limit="10" category="" scope="QLD"]` | Latest verified events |
 | `[ai_workwatch_occupations]` | Searchable occupation and AI exposure table |
 | `[ai_workwatch_briefing count="1"]` | Latest daily briefing |

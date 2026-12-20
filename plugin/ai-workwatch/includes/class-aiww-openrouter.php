@@ -277,6 +277,62 @@ class AIWW_OpenRouter {
 		return $last ? $last : new WP_Error( 'aiww_or', 'AI call failed' );
 	}
 
+	/**
+	 * Ask one named model, with no fallback to another model or provider
+	 * (the multi-model comparison needs each answer to come from the model
+	 * it is published under). Same budget checks and cost log as above.
+	 * Returns array( data, model, cost ) or WP_Error (error data: cost).
+	 */
+	public static function ask_model( $model, $system, $user, array $schema, $purpose, $prompt_version, $max_tokens = 1500 ) {
+		if ( ! self::connected() ) {
+			return new WP_Error( 'aiww_or', 'OpenRouter is not connected.' );
+		}
+		if ( ! self::budget_ok() ) {
+			return new WP_Error( 'aiww_budget', 'AI budget reached.' );
+		}
+		$res = wp_remote_post( self::API . 'chat/completions', array(
+			'timeout' => 120,
+			'headers' => self::headers(),
+			'body'    => wp_json_encode( array(
+				'model'           => $model,
+				'messages'        => array(
+					array( 'role' => 'system', 'content' => $system ),
+					array( 'role' => 'user', 'content' => $user ),
+				),
+				'max_tokens'      => (int) $max_tokens,
+				'temperature'     => 0,
+				'response_format' => array(
+					'type'        => 'json_schema',
+					'json_schema' => array( 'name' => $purpose, 'strict' => true, 'schema' => $schema ),
+				),
+				'provider'        => array( 'require_parameters' => true ),
+				'usage'           => array( 'include' => true ),
+			) ),
+		) );
+		$log = array( 'model' => $model, 'purpose' => $purpose, 'prompt_version' => $prompt_version, 'created_at' => current_time( 'mysql', true ) );
+		if ( is_wp_error( $res ) ) {
+			self::log( $log + array( 'ok' => 0, 'error' => mb_substr( $res->get_error_message(), 0, 255 ) ) );
+			return $res;
+		}
+		$b     = json_decode( wp_remote_retrieve_body( $res ), true );
+		$usage = (array) ( $b['usage'] ?? array() );
+		$cost  = (float) ( $usage['cost'] ?? 0 );
+		$log  += array(
+			'input_tokens'  => (int) ( $usage['prompt_tokens'] ?? 0 ),
+			'output_tokens' => (int) ( $usage['completion_tokens'] ?? 0 ),
+			'cost_usd'      => $cost,
+		);
+		$text = $b['choices'][0]['message']['content'] ?? '';
+		$data = is_string( $text ) ? json_decode( $text, true ) : null;
+		if ( ! is_array( $data ) ) {
+			$err = $b['error']['message'] ?? 'Response was not valid JSON';
+			self::log( $log + array( 'ok' => 0, 'error' => mb_substr( $err, 0, 255 ) ) );
+			return new WP_Error( 'aiww_or', $err, array( 'cost' => $cost ) );
+		}
+		self::log( $log + array( 'ok' => 1 ) );
+		return array( 'data' => $data, 'model' => (string) ( $b['model'] ?? $model ), 'cost' => $cost );
+	}
+
 	private static function log( array $row ) {
 		global $wpdb;
 		$wpdb->insert( AIWW_DB::t( 'ai_log' ), $row );

@@ -1,0 +1,399 @@
+<?php
+/**
+ * Historical trend identification (methodology section 5, step 1).
+ *
+ * The site owner uploads historical occupation-level series as CSV
+ * (ABS Labour Force occupation employment or hours, JSA Internet Vacancy
+ * Index job ads) and, if the codes are OSCA, the ABS ANZSCO-to-OSCA
+ * correspondence. The plugin then identifies trends in code:
+ *
+ *  1. Like months only: each occupation's series is reduced to one value a
+ *     year, in the same calendar month as the latest observation, because
+ *     monthly occupation data are not seasonally adjusted.
+ *  2. Pre-2020 path: a straight line through the logs for 2014 to 2019.
+ *  3. Deviation: the latest log value minus that line's projection, and the
+ *     change since the same month of 2022 (ChatGPT, late November 2022).
+ *  4. Exposure gradient: least squares of the deviation on standardised JSA
+ *     automation exposure, weighted by 2022 size, with robust (HC1)
+ *     standard errors and a 95% interval; plus employment-weighted
+ *     exposure quintiles.
+ *
+ * This is descriptive, not the pre-registered causal test, and is labelled
+ * so wherever it appears. No AI model touches these numbers; the model
+ * comparison receives them to review.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+class AIWW_Trends {
+
+	const OPT       = 'aiww_trends';
+	const CORR_OPT  = 'aiww_osca_corr';
+	const SOURCE    = 'UPLOAD';
+	const DATASETS  = array(
+		'employment' => 'Employment by occupation (ABS Labour Force)',
+		'hours'      => 'Hours worked by occupation (ABS Labour Force)',
+		'ads'        => 'Online job ads by occupation (JSA Internet Vacancy Index)',
+	);
+	/** Short names used in sentences. */
+	const NOUNS     = array(
+		'employment' => 'employment',
+		'hours'      => 'hours worked',
+		'ads'        => 'online job ads',
+	);
+	const PRE_FROM  = 2014;
+	const PRE_TO    = 2019;
+	const BASE_YEAR = 2022;
+
+	/* ------------------------------ Upload ------------------------------ */
+
+	/** "2022-11", "2022-11-01", "Nov-2022", "2022-Q4" or "2022Q4" to YYYY-MM. Quarters map to their ABS mid-quarter month. */
+	public static function period( $s ) {
+		$s = trim( (string) $s );
+		if ( preg_match( '/^(\d{4})-(\d{2})(-\d{2})?$/', $s, $m ) ) {
+			return $m[1] . '-' . $m[2];
+		}
+		if ( preg_match( '/^(\d{4})-?Q([1-4])$/i', $s, $m ) ) {
+			return $m[1] . '-' . array( 1 => '02', 2 => '05', 3 => '08', 4 => '11' )[ (int) $m[2] ];
+		}
+		$t = strtotime( '1 ' . str_replace( '-', ' ', $s ) );
+		return $t ? gmdate( 'Y-m', $t ) : '';
+	}
+
+	/**
+	 * Parse a long-format CSV: a header row naming at least code, period and
+	 * value (age optional). Returns rows or WP_Error. Pure.
+	 */
+	public static function parse( $csv ) {
+		$lines = array_values( array_filter( preg_split( '/\r\n|\r|\n/', trim( (string) $csv ) ), 'strlen' ) );
+		if ( count( $lines ) < 2 ) {
+			return new WP_Error( 'aiww_upload', 'The file has no data rows.' );
+		}
+		$head = array_map( static function ( $h ) {
+			return strtolower( trim( preg_replace( '/^\xEF\xBB\xBF/', '', $h ) ) );
+		}, str_getcsv( array_shift( $lines ) ) );
+		$col = array();
+		foreach ( array( 'code', 'period', 'value', 'age' ) as $k ) {
+			$i = array_search( $k, $head, true );
+			if ( false !== $i ) {
+				$col[ $k ] = $i;
+			}
+		}
+		if ( ! isset( $col['code'], $col['period'], $col['value'] ) ) {
+			return new WP_Error( 'aiww_upload', 'The header must include the columns code, period and value.' );
+		}
+		$out  = array();
+		$skip = 0;
+		foreach ( $lines as $line ) {
+			$c    = str_getcsv( $line );
+			$code = preg_replace( '/[^0-9A-Za-z]/', '', (string) ( $c[ $col['code'] ] ?? '' ) );
+			$per  = self::period( $c[ $col['period'] ] ?? '' );
+			$val  = str_replace( ',', '', (string) ( $c[ $col['value'] ] ?? '' ) );
+			if ( '' === $code || '' === $per || ! is_numeric( $val ) ) {
+				$skip++;
+				continue;
+			}
+			$age   = isset( $col['age'] ) ? preg_replace( '/[^0-9A-Za-z+-]/', '', (string) ( $c[ $col['age'] ] ?? '' ) ) : '';
+			$out[] = array( 'code' => $code, 'age' => $age, 'period' => $per, 'value' => (float) $val );
+		}
+		return array( 'rows' => $out, 'skipped' => $skip );
+	}
+
+	/** Store parsed rows. Repeat uploads update in place. */
+	public static function store( $dataset, array $rows, $filename ) {
+		global $wpdb;
+		$t   = AIWW_DB::t( 'observations' );
+		$now = current_time( 'mysql', true );
+		foreach ( $rows as $r ) {
+			$wpdb->query( $wpdb->prepare(
+				"INSERT INTO $t (source, dataflow, series_key, label, period, value, unit, source_url, imported_at)
+				 VALUES (%s, %s, %s, %s, %s, %f, '', %s, %s)
+				 ON DUPLICATE KEY UPDATE value = VALUES(value), source_url = VALUES(source_url), imported_at = VALUES(imported_at)",
+				self::SOURCE, $dataset, $r['code'] . ( $r['age'] ? '|' . $r['age'] : '' ), self::DATASETS[ $dataset ], $r['period'], $r['value'], 'upload:' . $filename, $now
+			) );
+		}
+		return count( $rows );
+	}
+
+	/** ANZSCO-to-OSCA correspondence CSV: columns osca and anzsco. Returns osca => [anzsco, ...]. Pure. */
+	public static function parse_corr( $csv ) {
+		$lines = array_values( array_filter( preg_split( '/\r\n|\r|\n/', trim( (string) $csv ) ), 'strlen' ) );
+		$head  = array_map( 'strtolower', array_map( 'trim', str_getcsv( (string) array_shift( $lines ) ) ) );
+		$o     = array_search( 'osca', $head, true );
+		$a     = array_search( 'anzsco', $head, true );
+		if ( false === $o || false === $a ) {
+			return new WP_Error( 'aiww_upload', 'The correspondence needs the columns osca and anzsco.' );
+		}
+		$map = array();
+		foreach ( $lines as $line ) {
+			$c  = str_getcsv( $line );
+			$os = preg_replace( '/\D/', '', (string) ( $c[ $o ] ?? '' ) );
+			$an = substr( preg_replace( '/\D/', '', (string) ( $c[ $a ] ?? '' ) ), 0, 4 );
+			if ( '' !== $os && 4 === strlen( $an ) ) {
+				$map[ $os ][] = $an;
+			}
+		}
+		foreach ( $map as $k => $v ) {
+			$map[ $k ] = array_values( array_unique( $v ) );
+		}
+		return $map;
+	}
+
+	/* ----------------------------- Statistics --------------------------- */
+
+	/** Slope and intercept of y on x by least squares. Pure. */
+	public static function line( array $x, array $y ) {
+		$n = count( $x );
+		if ( $n < 2 ) {
+			return null;
+		}
+		$mx = array_sum( $x ) / $n;
+		$my = array_sum( $y ) / $n;
+		$sxx = 0.0;
+		$sxy = 0.0;
+		foreach ( $x as $i => $xi ) {
+			$sxx += ( $xi - $mx ) ** 2;
+			$sxy += ( $xi - $mx ) * ( $y[ $i ] - $my );
+		}
+		if ( $sxx <= 0 ) {
+			return null;
+		}
+		$b = $sxy / $sxx;
+		return array( $my - $b * $mx, $b );
+	}
+
+	/**
+	 * Weighted least squares of y on one regressor with HC1 robust standard
+	 * errors. Returns slope, its standard error and the 95% interval. Pure.
+	 */
+	public static function wls( array $x, array $y, array $w ) {
+		$n  = count( $x );
+		$sw = array_sum( $w );
+		if ( $n < 3 || $sw <= 0 ) {
+			return null;
+		}
+		$mx = 0.0;
+		$my = 0.0;
+		foreach ( $x as $i => $xi ) {
+			$mx += $w[ $i ] * $xi;
+			$my += $w[ $i ] * $y[ $i ];
+		}
+		$mx /= $sw;
+		$my /= $sw;
+		$sxx = 0.0;
+		$sxy = 0.0;
+		foreach ( $x as $i => $xi ) {
+			$sxx += $w[ $i ] * ( $xi - $mx ) ** 2;
+			$sxy += $w[ $i ] * ( $xi - $mx ) * ( $y[ $i ] - $my );
+		}
+		if ( $sxx <= 0 ) {
+			return null;
+		}
+		$b    = $sxy / $sxx;
+		$a    = $my - $b * $mx;
+		$meat = 0.0;
+		foreach ( $x as $i => $xi ) {
+			$e     = $y[ $i ] - $a - $b * $xi;
+			$meat += ( $w[ $i ] * ( $xi - $mx ) * $e ) ** 2;
+		}
+		$se = sqrt( $meat / ( $sxx ** 2 ) * $n / ( $n - 2 ) );
+		return array( 'slope' => $b, 'se' => $se, 'lo95' => $b - 1.96 * $se, 'hi95' => $b + 1.96 * $se, 'n' => $n );
+	}
+
+	/** Exposure score (0 to 1) by 4-digit ANZSCO code, from the JSA data. */
+	public static function exposure( $occ = null ) {
+		$occ = null === $occ ? get_option( 'aiww_occupations' ) : $occ;
+		$out = array();
+		foreach ( (array) ( $occ['occupations'] ?? array() ) as $o ) {
+			if ( preg_match( '/^([0-9.]+)/', (string) ( $o['automation_exposure'] ?? '' ), $m ) ) {
+				$out[ (string) $o['code'] ] = (float) $m[1];
+			}
+		}
+		return $out;
+	}
+
+	/**
+	 * Identify trends in one dataset. $series is code => [ 'YYYY-MM' => value ].
+	 * Pure, so it can be unit tested; compute() feeds it from the database.
+	 */
+	public static function analyse( array $series, array $exposure, array $corr = array() ) {
+		$latest = '';
+		foreach ( $series as $s ) {
+			$latest = max( $latest, (string) max( array_keys( $s ) ) );
+		}
+		if ( '' === $latest ) {
+			return null;
+		}
+		list( $ly, $lm ) = array_map( 'intval', explode( '-', $latest ) );
+		$month = sprintf( '%02d', $lm );
+		$occ   = array();
+		$skip  = array( 'no_exposure' => 0, 'short_history' => 0, 'split_or_merged' => 0 );
+		foreach ( $series as $code => $s ) {
+			$code = (string) $code;
+			if ( isset( $exposure[ $code ] ) ) {
+				$e = $exposure[ $code ];
+			} elseif ( isset( $corr[ $code ] ) ) {
+				$vals = array_values( array_intersect_key( $exposure, array_flip( $corr[ $code ] ) ) );
+				if ( ! $vals ) {
+					$skip['no_exposure']++;
+					continue;
+				}
+				if ( count( $corr[ $code ] ) > 1 ) {
+					$skip['split_or_merged']++; // Kept, scored by the mean of its ANZSCO parts, and flagged.
+				}
+				$e = array_sum( $vals ) / count( $vals );
+			} else {
+				$skip['no_exposure']++;
+				continue;
+			}
+			$px = array();
+			$py = array();
+			for ( $yr = self::PRE_FROM; $yr <= self::PRE_TO; $yr++ ) {
+				$v = $s[ "$yr-$month" ] ?? null;
+				if ( $v > 0 ) {
+					$px[] = $yr;
+					$py[] = log( $v );
+				}
+			}
+			$base = $s[ self::BASE_YEAR . "-$month" ] ?? null;
+			$now  = $s[ $latest ] ?? null;
+			$fit  = count( $px ) >= 4 ? self::line( $px, $py ) : null;
+			if ( ! $fit || ! ( $base > 0 ) || ! ( $now > 0 ) || $ly <= self::BASE_YEAR ) {
+				$skip['short_history']++;
+				continue;
+			}
+			$occ[] = array(
+				'code'      => $code,
+				'exposure'  => $e,
+				'size'      => $base,
+				'deviation' => log( $now ) - ( $fit[0] + $fit[1] * $ly ),
+				'change'    => log( $now ) - log( $base ),
+			);
+		}
+		if ( count( $occ ) < 10 ) {
+			return array( 'latest' => $latest, 'occupations' => count( $occ ), 'skipped' => $skip, 'gradient' => null, 'quintiles' => array() );
+		}
+		$ex  = wp_list_pluck( $occ, 'exposure' );
+		$mu  = array_sum( $ex ) / count( $ex );
+		$sd  = sqrt( array_sum( array_map( static function ( $v ) use ( $mu ) {
+			return ( $v - $mu ) ** 2;
+		}, $ex ) ) / max( 1, count( $ex ) - 1 ) );
+		$z   = array_map( static function ( $v ) use ( $mu, $sd ) {
+			return $sd > 0 ? ( $v - $mu ) / $sd : 0;
+		}, $ex );
+		$w   = wp_list_pluck( $occ, 'size' );
+		$out = array(
+			'latest'      => $latest,
+			'base'        => self::BASE_YEAR . "-$month",
+			'month_name'  => gmdate( 'F', gmmktime( 0, 0, 0, (int) $month, 1, 2000 ) ),
+			'occupations' => count( $occ ),
+			'skipped'     => $skip,
+			'gradient'    => array(
+				'deviation_weighted'   => self::wls( $z, wp_list_pluck( $occ, 'deviation' ), $w ),
+				'deviation_unweighted' => self::wls( $z, wp_list_pluck( $occ, 'deviation' ), array_fill( 0, count( $z ), 1 ) ),
+				'change_weighted'      => self::wls( $z, wp_list_pluck( $occ, 'change' ), $w ),
+			),
+			'quintiles'   => self::quintiles( $occ ),
+		);
+		return $out;
+	}
+
+	/** Size-weighted exposure quintiles with weighted mean deviation and change. Pure. */
+	public static function quintiles( array $occ ) {
+		usort( $occ, static function ( $a, $b ) {
+			return $a['exposure'] <=> $b['exposure'];
+		} );
+		$total = array_sum( wp_list_pluck( $occ, 'size' ) );
+		$cum   = 0.0;
+		$q     = array();
+		foreach ( $occ as $o ) {
+			$mid = ( $cum + $o['size'] / 2 ) / $total;
+			$cum += $o['size'];
+			$k    = min( 5, 1 + (int) floor( $mid * 5 ) );
+			$q[ $k ][] = $o;
+		}
+		$out = array();
+		foreach ( $q as $k => $list ) {
+			$s = array_sum( wp_list_pluck( $list, 'size' ) );
+			$d = 0.0;
+			$c = 0.0;
+			foreach ( $list as $o ) {
+				$d += $o['size'] * $o['deviation'];
+				$c += $o['size'] * $o['change'];
+			}
+			$ex       = wp_list_pluck( $list, 'exposure' );
+			$out[ $k ] = array(
+				'quintile'     => $k,
+				'occupations'  => count( $list ),
+				'exposure_min' => min( $ex ),
+				'exposure_max' => max( $ex ),
+				'deviation'    => $d / $s,
+				'change'       => $c / $s,
+			);
+		}
+		ksort( $out );
+		return array_values( $out );
+	}
+
+	/** Run the analysis on every uploaded dataset (all ages) and store it. */
+	public static function compute() {
+		global $wpdb;
+		$exp  = self::exposure();
+		$corr = (array) get_option( self::CORR_OPT, array() );
+		$res  = array( 'time' => current_time( 'mysql', true ), 'datasets' => array() );
+		foreach ( array_keys( self::DATASETS ) as $ds ) {
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT series_key, period, value FROM ' . AIWW_DB::t( 'observations' ) . ' WHERE source = %s AND dataflow = %s', self::SOURCE, $ds ), ARRAY_A );
+			$s    = array();
+			foreach ( (array) $rows as $r ) {
+				if ( false === strpos( $r['series_key'], '|' ) ) { // All ages only here; age splits are kept for the full model.
+					$s[ $r['series_key'] ][ $r['period'] ] = (float) $r['value'];
+				}
+			}
+			if ( $s ) {
+				$res['datasets'][ $ds ] = self::analyse( $s, $exp, $corr );
+			}
+		}
+		update_option( self::OPT, $res, false );
+		return $res;
+	}
+
+	public static function results() {
+		$r = get_option( self::OPT );
+		return is_array( $r ) ? $r : array( 'datasets' => array() );
+	}
+
+	/* ------------------------------ Public ------------------------------ */
+
+	private static function pc( $logdiff ) {
+		return sprintf( '%+.1f%%', 100 * ( exp( $logdiff ) - 1 ) );
+	}
+
+	public static function render() {
+		$r = self::results();
+		$h = '<section class="aiww-trends"><h3>' . esc_html__( 'Trends in the historical data', 'ai-workwatch' ) . '</h3>'
+			. '<p>' . esc_html__( 'Step one of the method: before any test, the plugin checks how each occupation has moved against its own 2014 to 2019 path, comparing the same month each year, and whether occupations more exposed to AI have moved differently. These figures are computed in code from official data. They are descriptive, not proof of cause.', 'ai-workwatch' ) . '</p>';
+		if ( empty( $r['datasets'] ) ) {
+			return $h . '<p class="aiww-empty">' . esc_html__( 'Historical occupation data has not been loaded yet.', 'ai-workwatch' ) . '</p></section>';
+		}
+		foreach ( $r['datasets'] as $ds => $a ) {
+			$h .= '<h4>' . esc_html( self::DATASETS[ $ds ] ?? $ds ) . '</h4>';
+			if ( empty( $a['gradient'] ) ) {
+				$h .= '<p class="aiww-empty">' . esc_html( sprintf( __( 'Too few occupations with full history (%d) to estimate a trend.', 'ai-workwatch' ), (int) ( $a['occupations'] ?? 0 ) ) ) . '</p>';
+				continue;
+			}
+			$g  = $a['gradient']['deviation_weighted'];
+			$h .= '<p>' . esc_html( sprintf(
+				__( 'For each standard deviation of AI automation exposure, %1$s in %2$s stood %3$s against its pre-2020 path (95%% interval %4$s to %5$s), across %6$d occupations.', 'ai-workwatch' ),
+				self::NOUNS[ $ds ] ?? $ds, $a['latest'], self::pc( $g['slope'] ), self::pc( $g['lo95'] ), self::pc( $g['hi95'] ), $a['occupations']
+			) ) . '</p>';
+			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Exposure quintile', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Occupations', 'ai-workwatch' ) . '</th><th>' . esc_html( sprintf( __( 'Change since %s', 'ai-workwatch' ), $a['base'] ) ) . '</th><th>' . esc_html__( 'Against pre-2020 path', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+			foreach ( $a['quintiles'] as $q ) {
+				$h .= '<tr><td>' . (int) $q['quintile'] . ( 1 === (int) $q['quintile'] ? ' ' . esc_html__( '(least)', 'ai-workwatch' ) : ( 5 === (int) $q['quintile'] ? ' ' . esc_html__( '(most)', 'ai-workwatch' ) : '' ) ) . '</td><td>' . esc_html( number_format( $q['exposure_min'], 2 ) . '–' . number_format( $q['exposure_max'], 2 ) ) . '</td><td>' . (int) $q['occupations'] . '</td><td>' . esc_html( self::pc( $q['change'] ) ) . '</td><td>' . esc_html( self::pc( $q['deviation'] ) ) . '</td></tr>';
+			}
+			$h .= '</tbody></table><p class="aiww-note">' . esc_html( sprintf( __( 'Quintiles hold equal shares of the %1$s total. Each year is compared in the same month (%2$s), against a straight-line path through 2014 to 2019. Occupations left out: %3$d without an exposure score, %4$d without enough history; %5$d split or merged occupations scored by the average of their parts.', 'ai-workwatch' ), $a['base'], $a['month_name'], $a['skipped']['no_exposure'], $a['skipped']['short_history'], $a['skipped']['split_or_merged'] ) ) . '</p>';
+		}
+		return $h . '</section>';
+	}
+}

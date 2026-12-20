@@ -113,6 +113,9 @@ class AIWW_Feed {
 		if ( class_exists( 'AIWW_Guidance' ) ) {
 			$report = AIWW_Guidance::sync( $report ); // data/guidance.json and data/creation.json
 		}
+		if ( class_exists( 'AIWW_Panel' ) ) {
+			$report = AIWW_Panel::sync( $report ); // data/hypotheses.json
+		}
 
 		update_option( 'aiww_feed_last', array(
 			'time'   => current_time( 'mysql' ),

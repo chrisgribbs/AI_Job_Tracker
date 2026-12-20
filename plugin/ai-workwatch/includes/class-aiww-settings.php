@@ -58,6 +58,12 @@ class AIWW_Settings {
 			'gdelt_query'         => '("artificial intelligence" OR AI OR automation) (jobs OR redundancies OR layoffs OR "job cuts" OR hiring) sourcecountry:australia',
 			'kw_ai'               => 'artificial intelligence, AI, automation, generative, chatbot, machine learning, ChatGPT, Copilot, LLM',
 			'kw_jobs'             => 'jobs, job, redundanc, layoff, laid off, staff, workforce, roles, positions, employees, hiring, recruit, cuts, restructur',
+			// Multi-model comparison (methodology section 6).
+			'panel_providers'     => 'deepseek, anthropic, openai, qwen, mistralai',
+			'panel_models'        => '', // Optional pins, one per line: model/id.
+			'panel_max_price'     => 30, // USD per million tokens (input + output).
+			'panel_run_cap'       => 0.5, // USD per run.
+			'panel_schedule'      => 'off', // off | monthly.
 			// ABS series: one per line "label|dataflow|key|unit".
 			'abs_series'          => '',
 		);

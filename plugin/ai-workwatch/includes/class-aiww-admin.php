@@ -14,7 +14,7 @@ class AIWW_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'oauth_callback' ) );
-		foreach ( array( 'save_settings', 'update_check', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export', 'second_code', 'sources_check', 'sources_save' ) as $a ) {
+		foreach ( array( 'save_settings', 'update_check', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export', 'second_code', 'sources_check', 'sources_save', 'panel_run', 'trends_upload', 'trends_compute' ) as $a ) {
 			add_action( 'admin_post_aiww_' . $a, array( __CLASS__, 'do_' . $a ) );
 		}
 	}
@@ -467,6 +467,82 @@ class AIWW_Admin {
 		if ( $abs ) {
 			echo '<pre>' . esc_html( $abs['time'] . "\n" . implode( "\n", $abs['report'] ) ) . '</pre>';
 		}
+		self::trends_box();
+	}
+
+	/** Historical occupation data upload and trend identification (methodology section 5). */
+	private static function trends_box() {
+		global $wpdb;
+		echo '<h2>Historical occupation data</h2><p>Upload historical series by occupation so the plugin can identify trends (step one of the method). Save each table as CSV in long format with a header row: <code>code,period,value</code>, plus an optional <code>age</code> column. <code>code</code> is the ANZSCO or OSCA unit group code; <code>period</code> is <code>2022-11</code> or <code>2022-Q4</code>. Repeat uploads update in place. For OSCA codes, also upload the ABS correspondence as CSV with columns <code>osca,anzsco</code>.</p>';
+		echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'aiww_trends_upload', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="aiww_trends_upload"><select name="dataset">';
+		foreach ( AIWW_Trends::DATASETS as $k => $l ) {
+			echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>';
+		}
+		echo '<option value="corr">ANZSCO-to-OSCA correspondence</option></select> <input type="file" name="file" accept=".csv,text/csv" required> <button class="button button-primary">Upload</button></form>';
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT dataflow, COUNT(DISTINCT series_key) s, COUNT(*) n, MIN(period) a, MAX(period) b FROM ' . AIWW_DB::t( 'observations' ) . ' WHERE source = %s GROUP BY dataflow', AIWW_Trends::SOURCE ), ARRAY_A );
+		echo '<table class="widefat striped" style="max-width:900px;margin-top:10px"><thead><tr><th>Dataset</th><th>Series</th><th>Observations</th><th>From</th><th>To</th></tr></thead><tbody>';
+		foreach ( (array) $rows as $r ) {
+			echo '<tr><td>' . esc_html( AIWW_Trends::DATASETS[ $r['dataflow'] ] ?? $r['dataflow'] ) . '</td><td>' . (int) $r['s'] . '</td><td>' . (int) $r['n'] . '</td><td>' . esc_html( $r['a'] ) . '</td><td>' . esc_html( $r['b'] ) . '</td></tr>';
+		}
+		echo $rows ? '' : '<tr><td colspan="5">Nothing uploaded yet.</td></tr>';
+		echo '</tbody></table><p>Correspondence: ' . count( (array) get_option( AIWW_Trends::CORR_OPT, array() ) ) . ' OSCA codes. ' . self::action_form( 'trends_compute', 'Identify trends now' ) . '</p>';
+		$t = AIWW_Trends::results();
+		if ( ! empty( $t['time'] ) ) {
+			echo '<p>Trends last computed ' . esc_html( get_date_from_gmt( $t['time'] ) ) . '. They are shown on the public Research page.</p>';
+		}
+	}
+
+	public static function do_trends_upload() {
+		self::guard( 'aiww_trends_upload' );
+		$ds   = sanitize_key( $_POST['dataset'] ?? '' );
+		$file = $_FILES['file'] ?? null;
+		if ( ! $file || ! empty( $file['error'] ) || ! is_uploaded_file( $file['tmp_name'] ) ) {
+			self::back( 'data', 'Upload failed.' );
+		}
+		if ( $file['size'] > 20 * MB_IN_BYTES ) {
+			self::back( 'data', 'The file is over 20 MB. Split it or keep only the columns needed.' );
+		}
+		$csv  = (string) file_get_contents( $file['tmp_name'] );
+		$name = sanitize_file_name( $file['name'] );
+		if ( 'corr' === $ds ) {
+			$map = AIWW_Trends::parse_corr( $csv );
+			if ( is_wp_error( $map ) ) {
+				self::back( 'data', $map->get_error_message() );
+			}
+			update_option( AIWW_Trends::CORR_OPT, $map, false );
+			self::back( 'data', sprintf( 'Correspondence loaded: %d OSCA codes.', count( $map ) ) );
+		}
+		if ( ! isset( AIWW_Trends::DATASETS[ $ds ] ) ) {
+			self::back( 'data', 'Unknown dataset.' );
+		}
+		$p = AIWW_Trends::parse( $csv );
+		if ( is_wp_error( $p ) ) {
+			self::back( 'data', $p->get_error_message() );
+		}
+		$n = AIWW_Trends::store( $ds, $p['rows'], $name );
+		AIWW_Trends::compute();
+		AIWW_Events::flush_cache();
+		self::back( 'data', sprintf( '%s: %d observations loaded, %d rows skipped. Trends recomputed.', AIWW_Trends::DATASETS[ $ds ], $n, $p['skipped'] ) );
+	}
+
+	public static function do_trends_compute() {
+		self::guard( 'aiww_trends_compute' );
+		AIWW_Trends::compute();
+		AIWW_Events::flush_cache();
+		self::back( 'data', 'Trends recomputed.' );
+	}
+
+	public static function do_panel_run() {
+		self::guard( 'aiww_panel_run' );
+		$r = AIWW_Panel::run( 'manual' );
+		if ( is_wp_error( $r ) ) {
+			self::back( 'ai', $r->get_error_message() );
+		}
+		$ok = count( array_filter( $r['answers'], static function ( $a ) {
+			return ! empty( $a['ok'] );
+		} ) );
+		AIWW_Events::flush_cache();
+		self::back( 'ai', sprintf( 'Model comparison run: %d of %d models answered, cost $%.4f.', $ok, count( $r['answers'] ), $r['cost_usd'] ) );
 	}
 
 	private static function sources_table() {
@@ -571,6 +647,7 @@ class AIWW_Admin {
 		echo '<h2>Budget</h2><p>This month: <strong>$' . esc_html( number_format( $month, 4 ) ) . '</strong> of $' . esc_html( $s['ai_monthly_budget'] ) . ' · Today: $' . esc_html( number_format( $day, 4 ) ) . ' of $' . esc_html( $s['ai_daily_budget'] ) . ( AIWW_OpenRouter::budget_ok() ? '' : ' · <strong style="color:#b32d2e">Suspended: budget reached</strong>' ) . '</p>';
 		echo '<p>AI engine is <strong>' . ( $s['ai_enabled'] ? 'ON' : 'OFF' ) . '</strong>.</p>';
 		self::routing_table();
+		self::panel_box();
 
 		$by = $wpdb->get_results( $wpdb->prepare( 'SELECT model, COUNT(*) n, SUM(input_tokens) i, SUM(output_tokens) o, SUM(cost_usd) c, SUM(ok=0) e FROM ' . AIWW_DB::t( 'ai_log' ) . ' WHERE created_at >= %s GROUP BY model', gmdate( 'Y-m-01 00:00:00' ) ), ARRAY_A );
 		echo '<h3>Usage this month by model</h3><table class="widefat striped" style="max-width:900px"><thead><tr><th>Model</th><th>Requests</th><th>Errors</th><th>Input tokens</th><th>Output tokens</th><th>Cost (USD)</th></tr></thead><tbody>';
@@ -587,6 +664,30 @@ class AIWW_Admin {
 		}
 		echo $items ? '' : 'None yet.';
 		echo '</p><p>Corrected AI examples saved for prompt testing: ' . count( (array) get_option( 'aiww_examples', array() ) ) . '. Prompt version: <code>' . esc_html( AIWW_Engine::PROMPT_VERSION ) . '</code>.</p>';
+	}
+
+
+	/** Multi-model comparison (methodology section 6). */
+	private static function panel_box() {
+		$q = AIWW_Panel::questions();
+		echo '<h2>Multi-model comparison</h2><p>Puts the ' . count( $q['hypotheses'] ) . ' hypotheses and ' . count( $q['forecasts'] ) . ' forecast questions from <code>data/hypotheses.json</code> to one model from each provider below, with the same prompt and data. Answers are published on the Research page as model judgements, separately from statistical results. Cost cap per run: $' . esc_html( AIWW_Settings::get( 'panel_run_cap' ) ) . '; the daily and monthly budgets also apply. Schedule: ' . esc_html( 'monthly' === AIWW_Settings::get( 'panel_schedule' ) ? 'monthly' : 'manual only' ) . '.</p>';
+		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>Provider</th><th>Model this run would use</th></tr></thead><tbody>';
+		foreach ( AIWW_Panel::pick_models() as $p => $m ) {
+			echo '<tr><td>' . esc_html( AIWW_Panel::PROVIDER_NAMES[ $p ] ?? $p ) . '</td><td>' . ( $m ? '<code>' . esc_html( $m ) . '</code>' : '<em>none available under the price ceiling</em>' ) . '</td></tr>';
+		}
+		echo '</tbody></table><p>' . self::action_form( 'panel_run', 'Run model comparison now', array(), 'button button-primary' ) . ' <span class="description">Takes up to a few minutes.</span></p>';
+		$runs = AIWW_Panel::runs();
+		if ( $runs ) {
+			echo '<h3>Recent runs</h3><table class="widefat striped" style="max-width:900px"><thead><tr><th>Run</th><th>Trigger</th><th>Answered</th><th>Cost (USD)</th><th>Data fingerprint</th></tr></thead><tbody>';
+			foreach ( array_slice( $runs, 0, 6 ) as $r ) {
+				$ok = array();
+				foreach ( $r['answers'] as $p => $a ) {
+					$ok[] = ( empty( $a['ok'] ) ? '✗ ' : '✓ ' ) . $p . ( empty( $a['ok'] ) && $a['error'] ? ' (' . $a['error'] . ')' : '' );
+				}
+				echo '<tr><td>' . esc_html( get_date_from_gmt( $r['time'] ) ) . '</td><td>' . esc_html( $r['trigger'] ) . '</td><td>' . esc_html( implode( ', ', $ok ) ) . '</td><td>' . esc_html( number_format( (float) $r['cost_usd'], 4 ) ) . '</td><td><code>' . esc_html( substr( $r['packet_sha1'], 0, 12 ) ) . '</code></td></tr>';
+			}
+			echo '</tbody></table>';
+		}
 	}
 
 	/* -------------------------- Quality tab --------------------------- */
@@ -836,6 +937,16 @@ class AIWW_Admin {
 		$text( 'gdelt_query', 'GDELT query', '', 'large-text' );
 		$text( 'kw_ai', 'AI keywords', 'An article must match one of these…', 'large-text' );
 		$text( 'kw_jobs', 'Jobs keywords', '…and one of these before any AI call is made.', 'large-text' );
+		echo '</table><h2>Multi-model comparison</h2><table class="form-table">';
+		$text( 'panel_providers', 'Providers', 'Comma-separated OpenRouter provider names, one model each: <code>deepseek, anthropic, openai, qwen, mistralai</code>.', 'large-text' );
+		$area( 'panel_models', 'Pinned models', 'Optional. One OpenRouter model id per line, e.g. <code>anthropic/claude-sonnet-4.5</code>, to use instead of the automatic choice for that provider.' );
+		$text( 'panel_max_price', 'Price ceiling (USD per M tokens)', 'Input plus output price. The automatic choice is the newest flagship model under this ceiling.', 'small-text', 'number' );
+		$text( 'panel_run_cap', 'Cost cap per run (USD)', 'Later models in a run are skipped once this is reached.', 'small-text', 'number' );
+		echo '<tr><th>Schedule</th><td><select name="s[panel_schedule]">';
+		foreach ( array( 'off' => 'Manual only', 'monthly' => 'Monthly' ) as $k => $l ) {
+			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['panel_schedule'], $k, false ) . '>' . esc_html( $l ) . '</option>';
+		}
+		echo '</select></td></tr>';
 		echo '</table><h2>ABS series</h2><table class="form-table">';
 		$area( 'abs_series', 'Series', 'Leave blank to use the built-in headline series: employed persons, unemployment rate, participation rate and job vacancies. To add others, one per line: <code>Label|DATAFLOW_ID|KEY|unit</code> (find IDs on the Data sources tab).' );
 		echo '</table>';
@@ -855,7 +966,7 @@ class AIWW_Admin {
 				continue;
 			} elseif ( is_int( $d ) || is_float( $d ) ) {
 				$out[ $k ] = max( 0, 0 + ( is_numeric( $in[ $k ] ) ? $in[ $k ] : $d ) );
-			} elseif ( in_array( $k, array( 'rss_sources', 'news_domains', 'abs_series', 'source_panel', 'org_aliases' ), true ) ) {
+			} elseif ( in_array( $k, array( 'rss_sources', 'news_domains', 'abs_series', 'source_panel', 'org_aliases', 'panel_models' ), true ) ) {
 				$out[ $k ] = sanitize_textarea_field( $in[ $k ] );
 			} else {
 				$out[ $k ] = sanitize_text_field( $in[ $k ] );
@@ -863,6 +974,9 @@ class AIWW_Admin {
 		}
 		if ( isset( $out['full_update'] ) && ! in_array( $out['full_update'], array( 'weekly', 'daily', 'custom' ), true ) ) {
 			$out['full_update'] = 'weekly';
+		}
+		if ( isset( $out['panel_schedule'] ) && ! in_array( $out['panel_schedule'], array( 'off', 'monthly' ), true ) ) {
+			$out['panel_schedule'] = 'off';
 		}
 		if ( isset( $out['full_update_day'] ) && ! in_array( $out['full_update_day'], array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday' ), true ) ) {
 			$out['full_update_day'] = 'Monday';

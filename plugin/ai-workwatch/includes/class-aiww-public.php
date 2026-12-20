@@ -380,6 +380,18 @@ class AIWW_Public {
 			. '<a href="' . esc_url( rest_url( 'aiww/v1/counter-history' ) ) . '">' . esc_html__( 'Counter history (JSON)', 'ai-workwatch' ) . '</a></li>'
 			. '<li>' . esc_html__( 'AI helps find and draft events, but never publishes on its own and never supplies a number that is not in the source text. Calculations are done in the database, not by AI.', 'ai-workwatch' ) . '</li>'
 			. '</ul>';
+		$h .= $sec( __( '8. Testing whether AI is affecting jobs (research plan)', 'ai-workwatch' ), array(
+			__( 'Step one identifies trends in historical official data: each occupation\'s employment, hours and job ads are compared, month for month, with their own 2014 to 2019 path, and the plugin checks whether occupations more exposed to AI have moved differently since late 2022. This is computed in code and is descriptive only.', 'ai-workwatch' ),
+			__( 'Step two is the main test, pre-registered before the data are examined: a difference-in-differences and event-study comparison of more and less exposed occupations, with occupation and period fixed effects, each occupation\'s own pre-2020 trend, business-cycle controls and 95% confidence intervals. Robustness checks use synthetic difference-in-differences, bounds for broken pre-trends, a second exposure index, and controls for work from home, education and gender.', 'ai-workwatch' ),
+			__( 'Each hypothesis has a smallest effect worth detecting and fixed rules for what counts as supported, rejected or inconclusive. A placebo test at a fake 2018 date must show nothing, or the other results are not treated as credible. All results are published, including null and inconclusive ones.', 'ai-workwatch' ),
+			__( 'Forecasts of official series are always ranges (80% and 95%), never single numbers, and their past accuracy is checked and shown. The tracker does not forecast a number of jobs lost to AI: no such effect has been identified, and exposure is not the same as use.', 'ai-workwatch' ),
+		) );
+		$h .= $sec( __( '9. AI model comparison and review', 'ai-workwatch' ), array(
+			__( 'The same hypotheses and forecast questions are put to five AI models through OpenRouter: DeepSeek, Claude, ChatGPT, Qwen and Mistral. Each receives the same instructions and the same data, answers once without seeing the others, and is published under its exact model name and date with a fingerprint of the data it saw.', 'ai-workwatch' ),
+			__( 'Each model gives the result it expects for each hypothesis with a probability, an 80% range for each forecast, a description of the trends it sees, and a review of the method and of the outcomes so far. The spread between models is shown.', 'ai-workwatch' ),
+			__( 'These are model judgements, not statistical results. They are never used to calculate any figure or chart on this site. When real results arrive, each model is scored in code (Brier score for hypotheses, hit rate and interval score for forecasts) against the statistical baseline.', 'ai-workwatch' ),
+			__( 'The models share much of their training data, so agreement between them is weak evidence. Providers update models under the same name, so answers are tied to the date they were given.', 'ai-workwatch' ),
+		) );
 		$h .= '</details>';
 		return $h . ( $a['wrap'] ? '</div>' : '' );
 	}

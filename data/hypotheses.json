@@ -1,0 +1,86 @@
+{
+  "version": "1",
+  "updated": "2026-12-20",
+  "status": "draft",
+  "intro": "Pre-registered hypotheses for the exposure gradient monitor, and forecast questions on official series. Statistical verdicts and baselines are computed in code; the multi-model comparison asks AI models what they expect, and scores them when results arrive.",
+  "method": "Continuous-dose difference-in-differences and event study on ABS Labour Force occupation data (OSCA, back-cast to 2014) and JSA Internet Vacancy Index job ads, quarterly from 2014 Q1, with 2022 Q4 as the break and COVID quarters (2020 Q2 to 2021 Q4) dropped. Occupation and major-group-by-quarter fixed effects, occupation trends fitted on 2014 to 2019, occupation-specific business-cycle sensitivity, 2021 employment weights, wild cluster bootstrap 95% intervals. Robustness: synthetic DiD, Rambachan-Roth honest bounds, the ILO 2025 exposure index, controls for work from home, degree share, female share and interest-rate sensitivity. Forecast baselines: small ARIMA family chosen by AIC, intervals checked by rolling-origin back-tests. Specification frozen before post-2022 occupation data are loaded.",
+  "verdict_rules": "Supported: the 95% interval excludes zero in the stated direction and the estimate reaches the smallest effect worth detecting. Rejected: an equivalence test (90% interval) falls entirely inside plus or minus that smallest effect. Inconclusive: anything else.",
+  "hypotheses": [
+    {
+      "id": "H1",
+      "statement": "Employment in more automation-exposed occupations has grown more slowly since 2022 Q4 than their pre-2022 path predicts.",
+      "test": "Continuous-dose event study, occupation by quarter, 2014 Q1 onwards, pooled post-2022 coefficient on log employment.",
+      "smallest_effect": "1% lower employment per standard deviation of JSA automation exposure.",
+      "result": null
+    },
+    {
+      "id": "H2",
+      "statement": "The H1 gap is larger for workers aged 15 to 24 than for workers aged 35 and over.",
+      "test": "Triple difference: exposure x post-2022 x aged 15 to 24.",
+      "smallest_effect": "Young-worker coefficient at least 2 percentage points below the 35-and-over coefficient.",
+      "result": null
+    },
+    {
+      "id": "H3",
+      "statement": "The effect runs through automation, not augmentation: holding automation exposure fixed, augmentation exposure has no negative effect.",
+      "test": "Both JSA exposure scores in one model.",
+      "smallest_effect": "Automation coefficient at most -1%; augmentation coefficient within plus or minus 1%.",
+      "result": null
+    },
+    {
+      "id": "H4",
+      "statement": "Job ads fall first: the exposure gap in JSA Internet Vacancy Index ads is larger than, and leads, the gap in employment.",
+      "test": "Event study on log job ads; local projections of employment on lagged ads.",
+      "smallest_effect": "Ads coefficient at least twice the employment coefficient, with a lead of 1 to 4 quarters.",
+      "result": null
+    },
+    {
+      "id": "H5",
+      "statement": "Hours per worker fall in more exposed occupations after 2022 Q4.",
+      "test": "Event study on log hours per employed person.",
+      "smallest_effect": "0.5% fewer hours per standard deviation of exposure.",
+      "result": null
+    },
+    {
+      "id": "H6",
+      "statement": "Placebo: no effect appears at a fake break of 2018 Q4, or among occupations with automation exposure below 0.15.",
+      "test": "Same model on 2014 to 2019 only, and on the placebo group. Must be Rejected for H1 to H5 to be credible.",
+      "smallest_effect": "1% per standard deviation, as H1.",
+      "result": null
+    }
+  ],
+  "forecasts": [
+    {
+      "id": "F1",
+      "question": "ABS seasonally adjusted unemployment rate for people aged 15 to 24, November 2027.",
+      "dataflow": "LF_AGES",
+      "key": "M13.3.1524.20.AUS.M",
+      "target_period": "2027-11",
+      "unit": "%",
+      "baseline": {
+        "lo80": 9.5,
+        "hi80": 12.9,
+        "lo95": 8.7,
+        "hi95": 13.8,
+        "method": "ARIMA(2,1,0) with a COVID dummy (April 2020 to December 2021), chosen by AIC, fitted to January 2000 to November 2026. Rolling-origin back-test over 35 twelve-month forecasts: 89% inside the 80% range.",
+        "computed": "2026-12-20"
+      }
+    },
+    {
+      "id": "F2",
+      "question": "ABS seasonally adjusted unemployment rate, all ages, November 2027.",
+      "dataflow": "LF",
+      "key": "M13.3.1599.20.AUS.M",
+      "target_period": "2027-11",
+      "unit": "%",
+      "baseline": {
+        "lo80": 4.1,
+        "hi80": 5.6,
+        "lo95": 3.7,
+        "hi95": 6.0,
+        "method": "ARIMA(0,1,1) with a COVID dummy (April 2020 to December 2021), chosen by AIC, fitted to January 2000 to November 2026.",
+        "computed": "2026-12-20"
+      }
+    }
+  ]
+}

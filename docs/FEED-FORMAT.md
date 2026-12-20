@@ -147,3 +147,16 @@ Rules: general information only, never advice about a person's own situation; ev
 Evidence for the New jobs section: `intro`, `why_hard` (list of strings), `signals` (each `label`, `value`, `period`, `text`, `source`, `url`) and `roles` (each `title`, `kind` of `measured`, `announced` or `projected`, `what`, `source`, `url`). Entries without a source link are dropped.
 
 Employer announcements of AI-related hiring do not go here. Add them to `data/events.json` as `jobs_created`, `recruitment_expansion` or `transformation`, coded to the codebook like cuts. The New jobs section lists the verified ones, and counts created jobs only when the employer links them to AI and states an Australian number.
+
+## data/hypotheses.json
+
+Pre-registered hypotheses and forecast questions for the exposure gradient monitor and the multi-model comparison (METHODOLOGY.md sections 5 and 6).
+
+| Field | Meaning |
+|---|---|
+| `version`, `updated`, `status` | Version of the question set; `status` is `draft` until the specification is registered, then `registered`. |
+| `intro`, `method`, `verdict_rules` | Plain-language description shown on the Research page and sent to every model. |
+| `hypotheses[]` | `id` (H1…), `statement`, `test`, `smallest_effect`, and `result`: `null` until the statistical test is run, then `{ "verdict": "supported" \| "rejected" \| "inconclusive", "estimate": "…", "date": "YYYY-MM-DD" }`. Results come from code, never from a model. |
+| `forecasts[]` | `id` (F1…), `question`, ABS `dataflow` and `key`, `target_period` (`YYYY-MM`), `unit`, and `baseline` with `lo80`, `hi80`, `lo95`, `hi95`, `method` and `computed`. A forecast without a complete 80% baseline range is dropped. |
+
+When a hypothesis result or a forecast's ABS figure arrives, each model's earlier answer is scored in code (Brier score; hit and interval score).
