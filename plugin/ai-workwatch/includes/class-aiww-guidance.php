@@ -48,7 +48,7 @@ class AIWW_Guidance {
 				$report['errors'][] = $json->get_error_message();
 			} elseif ( is_array( $json ) ) {
 				$clean = self::{ $f[2] }( $json );
-				update_option( $f[1], $clean, false );
+				AIWW_Feed::save( $f[1], $clean );
 				$report[ $key ] = 'guidance' === $key ? count( $clean['audiences'] ) : count( $clean['signals'] ) + count( $clean['roles'] );
 			}
 		}

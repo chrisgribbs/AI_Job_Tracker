@@ -368,7 +368,7 @@ class AIWW_Panel {
 			$report['errors'][] = $json->get_error_message();
 		} elseif ( is_array( $json ) ) {
 			$clean = self::clean( $json );
-			update_option( self::OPT, $clean, false );
+			AIWW_Feed::save( self::OPT, $clean );
 			$report['hypotheses'] = count( $clean['hypotheses'] ) + count( $clean['forecasts'] );
 		}
 		return class_exists( 'AIWW_Trends' ) ? AIWW_Trends::sync_history( $report ) : $report;

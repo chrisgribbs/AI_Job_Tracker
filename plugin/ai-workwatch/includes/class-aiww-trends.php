@@ -703,7 +703,7 @@ class AIWW_Trends {
 				$res['lines'][ $ds ]    = self::lines( $s, $exp, $corr );
 			}
 		}
-		update_option( self::OPT, $res, false );
+		AIWW_Feed::save( self::OPT, $res );
 		return $res;
 	}
 
