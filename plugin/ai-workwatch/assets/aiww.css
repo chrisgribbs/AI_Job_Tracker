@@ -535,3 +535,10 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-app .aiww-event:is(.cat-jobs_eliminated,.cat-reductions_announced):not(.is-counted){--ev:color-mix(in srgb,var(--aiww-bad) 50%,var(--aiww-muted))}
 .aiww-app .aiww-steps{padding-left:0}
 .aiww-app .aiww-brief+.aiww-brief{border-top:1px solid var(--aiww-line);margin-top:22px;padding-top:22px}
+.aiww-trends .aiww-bands{margin:0 0 22px;border:1px solid var(--aiww-line);background:var(--aiww-card);border-radius:12px;padding:12px 16px}
+.aiww-trends .aiww-bands summary{cursor:pointer;font-weight:600}
+.aiww-trends .aiww-bands dl{margin:10px 0 0}
+.aiww-trends .aiww-bands dt{font-weight:600;margin:12px 0 2px}
+.aiww-trends .aiww-bands dd{margin:0 0 0 34px;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+.aiww-trends .aiww-band-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:6px;font-size:.8rem;background:var(--aiww-accent);color:var(--aiww-bg)}
+.aiww-trends .aiww-band-range{font-weight:400;color:var(--aiww-muted);font-size:.82rem;margin-left:4px}
