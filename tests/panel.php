@@ -192,6 +192,19 @@ $html = AIWW_Trends::render();
 ok( false !== strpos( $html, 'descriptive, not proof of cause' ) && false !== strpos( $html, 'Most exposed' ), 'trends view renders with its caveat' );
 ok( 6 === count( $a['quintiles'][0]['examples'] ), 'each band lists its largest occupations' );
 ok( false !== strpos( $html, 'Who is in each band' ) && abs( array_sum( $a['quintiles'][2]['groups'] ) - 1 ) < 1e-9, 'band membership renders, group shares sum to one' );
+$qs = AIWW_Trends::quintiles( array(
+	array( 'code' => '2544', 'exposure' => 0.2, 'size' => 60, 'deviation' => 0, 'change' => 0 ),
+	array( 'code' => '2411', 'exposure' => 0.3, 'size' => 30, 'deviation' => 0, 'change' => 0 ),
+	array( 'code' => '211101', 'exposure' => 0.4, 'size' => 10, 'deviation' => 0, 'change' => 0 ),
+) );
+ok( array( '25' => 1 ) == $qs[0]['subgroups'] && array( '24' => 1 ) == $qs[1]['subgroups'] && empty( $qs[ count( $qs ) - 1 ]['subgroups'] ), 'bands carry ANZSCO sub-major shares, not for OSCA codes' );
+$sub = $a;
+$sub['quintiles'][1]['groups']    = array( '2' => 0.27, '4' => 0.26 );
+$sub['quintiles'][1]['subgroups'] = array( '25' => 0.19, '43' => 0.1, '22' => 0.02, '20' => 0.06 );
+$OPT['aiww_trends']['datasets']['employment'] = $sub;
+$sh = AIWW_Trends::render();
+ok( false !== strpos( $sh, 'Professionals 27% <span class="aiww-band-sub">(mainly health 19%)</span>' ) && false !== strpos( $sh, '(mainly hospitality workers 10%)' ) && false === strpos( $sh, 'business' ), 'a major group in the bands says which part of it is there' );
+$OPT['aiww_trends']['datasets']['employment'] = $a;
 ok( false !== strpos( $html, 'Change, Nov 2022 to Nov 2026' ) && false === strpos( $html, '2022-11' ), 'trends table names months in words' );
 $OPT[ AIWW_Panel::RUNS_OPT ] = array( array(
 	'id' => 'r1', 'time' => '2026-12-20 00:00:00', 'trigger' => 'manual', 'prompt_version' => 'panel-v1', 'packet_sha1' => sha1( 'x' ), 'cost_usd' => 0.01,

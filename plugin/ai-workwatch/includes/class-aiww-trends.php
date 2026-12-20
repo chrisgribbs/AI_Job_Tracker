@@ -47,7 +47,7 @@ class AIWW_Trends {
 	const PRE_TO    = 2019;
 	const BASE_YEAR = 2022;
 	/** Bump when the stored result gains fields, so it is recomputed once. */
-	const SCHEMA    = 3;
+	const SCHEMA    = 4;
 	/** ANZSCO (and OSCA) major groups, by the first digit of the code. */
 	const MAJOR     = array(
 		'1' => 'Managers',
@@ -58,6 +58,56 @@ class AIWW_Trends {
 		'6' => 'Sales workers',
 		'7' => 'Machinery operators and drivers',
 		'8' => 'Labourers',
+	);
+	/**
+	 * ANZSCO v1.3 sub-major groups, by the first two digits of a 4-digit
+	 * code, in short words for the "Mostly" line, so a major
+	 * group that appears in several bands says which part of it is there.
+	 */
+	const SUB_MAJOR = array(
+		'11' => 'chief executives and general managers',
+		'12' => 'farm managers',
+		'13' => 'specialist managers',
+		'14' => 'hospitality and retail managers',
+		'21' => 'arts and media',
+		'22' => 'business, HR and marketing',
+		'23' => 'engineering, design and science',
+		'24' => 'education',
+		'25' => 'health',
+		'26' => 'ICT',
+		'27' => 'legal and social welfare',
+		'31' => 'engineering, ICT and science technicians',
+		'32' => 'automotive and engineering trades',
+		'33' => 'construction trades',
+		'34' => 'electrical and telecommunications trades',
+		'35' => 'food trades',
+		'36' => 'animal and horticultural workers',
+		'39' => 'other trades',
+		'41' => 'health and welfare support',
+		'42' => 'carers and aides',
+		'43' => 'hospitality workers',
+		'44' => 'protective services',
+		'45' => 'sports and personal services',
+		'51' => 'office managers and program administrators',
+		'52' => 'personal assistants and secretaries',
+		'53' => 'general clerks',
+		'54' => 'inquiry clerks and receptionists',
+		'55' => 'numerical clerks',
+		'56' => 'clerical and office support',
+		'59' => 'other clerical workers',
+		'61' => 'sales representatives and agents',
+		'62' => 'sales assistants',
+		'63' => 'sales support',
+		'71' => 'machine and plant operators',
+		'72' => 'mobile plant operators',
+		'73' => 'road and rail drivers',
+		'74' => 'storepersons',
+		'81' => 'cleaners and laundry workers',
+		'82' => 'construction and mining labourers',
+		'83' => 'factory process workers',
+		'84' => 'farm, forestry and garden workers',
+		'85' => 'food preparation assistants',
+		'89' => 'other labourers',
 	);
 	/** How many of the largest occupations to name in each band. */
 	const EXAMPLES  = 6;
@@ -588,11 +638,17 @@ class AIWW_Trends {
 				return $b['size'] <=> $a['size'];
 			} );
 			$groups = array();
+			$subs   = array();
 			foreach ( $list as $o ) {
 				$g            = substr( (string) $o['code'], 0, 1 );
 				$groups[ $g ] = ( $groups[ $g ] ?? 0 ) + $o['size'] / $s;
+				if ( 4 === strlen( (string) $o['code'] ) ) { // ANZSCO unit groups; OSCA sub-majors differ.
+					$sg          = substr( (string) $o['code'], 0, 2 );
+					$subs[ $sg ] = ( $subs[ $sg ] ?? 0 ) + $o['size'] / $s;
+				}
 			}
 			arsort( $groups );
+			arsort( $subs );
 			$out[ $k ] = array(
 				'quintile'     => $k,
 				'occupations'  => count( $list ),
@@ -602,6 +658,7 @@ class AIWW_Trends {
 				'change'       => $c / $s,
 				'examples'     => array_map( 'strval', wp_list_pluck( array_slice( $big, 0, self::EXAMPLES ), 'code' ) ),
 				'groups'       => $groups,
+				'subgroups'    => $subs,
 			);
 		}
 		ksort( $out );
@@ -744,6 +801,23 @@ class AIWW_Trends {
 		return $l[ (int) $k ] ?? '';
 	}
 
+	/**
+	 * " (mainly health 19%)": up to two of the largest sub-major groups of
+	 * one major group in a band, each at least 4% of the band, so a group
+	 * such as Professionals that appears in several bands says which
+	 * professionals. Escaped HTML; empty when there is nothing to add.
+	 */
+	private static function sub_mix( array $subs, $major ) {
+		$parts = array();
+		foreach ( $subs as $sg => $share ) {
+			$sg = (string) $sg;
+			if ( 0 === strpos( $sg, $major ) && isset( self::SUB_MAJOR[ $sg ] ) && $share >= 0.04 && count( $parts ) < 2 ) {
+				$parts[] = self::SUB_MAJOR[ $sg ] . ' ' . round( 100 * $share ) . '%';
+			}
+		}
+		return $parts ? ' <span class="aiww-band-sub">(' . esc_html( sprintf( __( 'mainly %s', 'ai-workwatch' ), implode( '; ', $parts ) ) ) . ')</span>' : '';
+	}
+
 	/** "Who is in each band": main occupation groups and the largest occupations, from the data. */
 	private static function bands( array $quintiles, $noun, $base, $open ) {
 		if ( empty( $quintiles[0]['examples'] ) ) {
@@ -751,13 +825,13 @@ class AIWW_Trends {
 		}
 		$names = self::names();
 		$h     = '<details class="aiww-bands"' . ( $open ? ' open' : '' ) . '><summary>' . esc_html__( 'Who is in each band', 'ai-workwatch' ) . '</summary>'
-			. '<p class="aiww-note">' . esc_html( sprintf( __( 'Every occupation is ranked by its JSA automation exposure score, lowest to highest, then cut into five bands that each hold a fifth of all %1$s in %2$s, so a band can hold many small occupations or a few large ones. Bands are relative: band 5 is the most exposed fifth of the workforce, which is not the same as JSA’s “high” label (0.7 and above). To place your own job, find its score in Occupations and match it to the score ranges below.', 'ai-workwatch' ), $noun, $base ) ) . '</p><dl>';
+			. '<p class="aiww-note">' . esc_html( sprintf( __( 'Every occupation is ranked by its JSA automation exposure score, lowest to highest, then cut into five bands that each hold a fifth of all %1$s in %2$s, so a band can hold many small occupations or a few large ones. Bands are relative: band 5 is the most exposed fifth of the workforce, which is not the same as JSA’s “high” label (0.7 and above). “Mostly” names the ANZSCO major groups that make up most of a band; the brackets say which parts of each group they are, because a broad group such as Professionals spans every band (health professionals sit low, ICT and accounting professionals high). To place your own job, find its score in Occupations and match it to the score ranges below.', 'ai-workwatch' ), $noun, $base ) ) . '</p><dl>';
 		foreach ( $quintiles as $q ) {
 			$k     = (int) $q['quintile'];
 			$mix   = array();
 			foreach ( array_slice( (array) ( $q['groups'] ?? array() ), 0, 3, true ) as $g => $share ) {
 				if ( isset( self::MAJOR[ (string) $g ] ) && $share >= 0.1 ) {
-					$mix[] = self::MAJOR[ (string) $g ] . ' ' . round( 100 * $share ) . '%';
+					$mix[] = esc_html( self::MAJOR[ (string) $g ] . ' ' . round( 100 * $share ) . '%' ) . self::sub_mix( (array) ( $q['subgroups'] ?? array() ), (string) $g );
 				}
 			}
 			$jobs = array();
@@ -769,7 +843,7 @@ class AIWW_Trends {
 			$h .= '<dt><span class="aiww-band-n">' . $k . '</span> ' . esc_html( self::band_label( $k ) )
 				. ' <span class="aiww-band-range">' . esc_html( sprintf( __( 'score %s', 'ai-workwatch' ), number_format( $q['exposure_min'], 2 ) . '–' . number_format( $q['exposure_max'], 2 ) ) ) . '</span></dt><dd>';
 			if ( $mix ) {
-				$h .= '<span class="aiww-band-mix"><strong>' . esc_html__( 'Mostly:', 'ai-workwatch' ) . '</strong> ' . esc_html( implode( '; ', $mix ) ) . '</span>';
+				$h .= '<span class="aiww-band-mix"><strong>' . esc_html__( 'Mostly:', 'ai-workwatch' ) . '</strong> ' . implode( '; ', $mix ) . '</span>';
 			}
 			if ( $jobs ) {
 				$h .= '<span class="aiww-band-jobs"><strong>' . esc_html__( 'Largest occupations:', 'ai-workwatch' ) . '</strong> ' . esc_html( implode( '; ', $jobs ) ) . '</span>';
