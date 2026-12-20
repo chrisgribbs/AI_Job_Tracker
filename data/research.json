@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release in late 2022. So far it finds small effects overall, concentrated in hiring of young workers in the most exposed jobs, and no broad disruption in Australia.",
   "studies": [
     {
@@ -27,9 +27,21 @@
       "url": "https://www.dewr.gov.au/node/17696"
     },
     {
-      "title": "Our Gen AI Transition: Generative AI Capacity Study",
+      "title": "Our Gen AI Transition: Implications for Work and Skills (final report)",
       "authors": "Jobs and Skills Australia",
-      "published": "2025",
+      "published": "August 2025",
+      "country": "Australia",
+      "type": "scenario",
+      "data": "JSA exposure scores; Victoria University CGE model against JSA 2024 employment projections; Lightcast job ads; group retrenchment notices; ASX200 reports; surveys and 150+ consultations",
+      "method": "Illustrative economy-wide (CGE) scenarios in which Gen AI reaches 50% of its exposure potential after 5 to 12 years, plus early evidence on adoption, displacement, productivity and entry-level hiring",
+      "finding": "No broad displacement yet: in 2024 only 12 firms reporting group retrenchments cited Gen AI or technological change, and the entry-level share of job ads stayed stable to 2024, including in the most exposed jobs. Adoption is well below exposure potential and led by tech and finance. The scenarios show slower employment growth for about a decade, then faster growth, with no fall in total employment; clerks, receptionists, bookkeepers, sales and marketing professionals, and business analysts and programmers lose most against the baseline, while cleaners, nurses, construction labourers and hospitality workers gain most.",
+      "limitations": "The scenarios are illustrations, not forecasts: they assume every hour saved by AI (including augmentation) displaces labour, and cannot capture new jobs, changes in hours or redesigned work. Early evidence runs only to 2024 and leans on surveys of early adopters.",
+      "url": "https://www.jobsandskills.gov.au/publications/generative-ai-capacity-study-report"
+    },
+    {
+      "title": "Our Gen AI Transition: occupation exposure scores (Generative AI Capacity Study)",
+      "authors": "Jobs and Skills Australia",
+      "published": "August 2025",
       "country": "Australia",
       "type": "exposure",
       "data": "Tasks in Australian occupations (ANZSCO)",
