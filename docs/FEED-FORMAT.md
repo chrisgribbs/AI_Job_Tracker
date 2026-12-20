@@ -161,6 +161,10 @@ Pre-registered hypotheses and forecast questions for the exposure gradient monit
 
 When a hypothesis result or a forecast's ABS figure arrives, each model's earlier answer is scored in code (Brier score; hit and interval score).
 
+## data/history/
+
+Historical occupation series for trend identification. `manifest.json` lists `datasets` (each with `id`, `dataset` (`employment`, `hours` or `ads`), `file`, `title`, `unit`, `source_url`, `source_file`, `first_period`, `last_period`, `frequency`, `status` (`final` when no further releases are expected) and `status_note`) and `expected` datasets the site owner uploads (with `source_url` and a `file_hint`). Each CSV is long format with the header `code,period,value`: ANZSCO 4-digit code, `YYYY-MM`, value. A CSV is imported again only when its contents change. Committed now: ABS EQ08 employment and hours (quarterly, final) and the JSA Internet Vacancy Index job ads (`jsa_ivi_ads.csv`, monthly 3-month moving average, national rows, converted from the official ANZSCO 4-digit workbook with `AIWW_Trends::parse_ivi_xlsx`).
+
 ## data/recall_audit.json
 
 Quarterly check of this tracker against other Australian trackers ([CODEBOOK.md](CODEBOOK.md) section 12). The methodology page shows recall and lists the misses.

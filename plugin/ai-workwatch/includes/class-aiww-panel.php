@@ -28,12 +28,41 @@ class AIWW_Panel {
 
 	const OPT            = 'aiww_hypotheses';
 	const RUNS_OPT       = 'aiww_panel_runs';
-	const PROMPT_VERSION = 'panel-v1';
+	const PROMPT_VERSION = 'panel-v2';
 	const KEEP_RUNS      = 24;
 	const MAX_TOKENS     = 2500;
 	const ALPHA          = 0.2; // 80% ranges.
 	const VERDICTS       = array( 'supported', 'rejected', 'inconclusive' );
 	const DIRECTIONS     = array( 'rising', 'falling', 'flat', 'mixed' );
+
+	/** Fixed reason categories, so differences between models can be counted in code. */
+	const REASON_TAGS = array(
+		'overseas_evidence'     => 'evidence from overseas studies',
+		'australian_evidence'   => 'Australian evidence so far',
+		'short_post_period'     => 'too little time since 2022',
+		'exposure_not_adoption' => 'exposure is not actual AI use',
+		'business_cycle'        => 'the business cycle',
+		'data_limitations'      => 'limits of the data',
+		'statistical_power'     => 'too few occupations or noisy estimates',
+		'trend_continuation'    => 'recent trends continuing',
+		'structural_change'     => 'structural or policy change',
+		'other'                 => 'other reasons',
+	);
+	const WEAKNESS_TAGS = array(
+		'exposure_measure'     => 'the exposure measure',
+		'confounding'          => 'confounding shocks',
+		'data_quality'         => 'data quality',
+		'classification_break' => 'the occupation classification break',
+		'short_post_period'    => 'the short post-2022 period',
+		'statistical_power'    => 'statistical power',
+		'pre_trends'           => 'differing pre-trends',
+		'aggregation'          => 'aggregation hiding effects',
+		'forecast_model'       => 'the forecast model',
+		'model_judgement'      => 'reliance on AI model judgement',
+		'other'                => 'other',
+	);
+	const OUTLIER_P   = 0.25; // A model this far from the median probability is explained individually.
+	const MIN_ROBUST  = 4;    // Answers needed before a consensus can be called robust.
 
 	/** OpenRouter provider prefix => public name. */
 	const PROVIDER_NAMES = array(
@@ -61,7 +90,7 @@ class AIWW_Panel {
 			update_option( self::OPT, $clean, false );
 			$report['hypotheses'] = count( $clean['hypotheses'] ) + count( $clean['forecasts'] );
 		}
-		return $report;
+		return class_exists( 'AIWW_Trends' ) ? AIWW_Trends::sync_history( $report ) : $report;
 	}
 
 	private static function txt( $v ) {
@@ -179,7 +208,7 @@ class AIWW_Panel {
 				$dropped++;
 				continue;
 			}
-			$out['hypotheses'][ $id ] = array( 'verdict' => $h['verdict'], 'p_supported' => round( (float) $p, 3 ), 'reason' => self::words( $h['reason'] ?? '', 60 ) );
+			$out['hypotheses'][ $id ] = array( 'verdict' => $h['verdict'], 'p_supported' => round( (float) $p, 3 ), 'reason' => self::words( $h['reason'] ?? '', 60 ), 'tags' => self::tags( $h['reason_tags'] ?? array(), self::REASON_TAGS ) );
 		}
 		foreach ( (array) ( $a['forecasts'] ?? array() ) as $f ) {
 			$id = strtoupper( (string) ( $f['id'] ?? '' ) );
@@ -189,7 +218,7 @@ class AIWW_Panel {
 				$dropped++;
 				continue;
 			}
-			$out['forecasts'][ $id ] = array( 'lo80' => (float) $lo, 'hi80' => (float) $hi, 'reason' => self::words( $f['reason'] ?? '', 60 ) );
+			$out['forecasts'][ $id ] = array( 'lo80' => (float) $lo, 'hi80' => (float) $hi, 'reason' => self::words( $f['reason'] ?? '', 60 ), 'tags' => self::tags( $f['reason_tags'] ?? array(), self::REASON_TAGS ) );
 		}
 		foreach ( (array) ( $a['trends'] ?? array() ) as $t ) {
 			$id = strtoupper( (string) ( $t['id'] ?? '' ) );
@@ -203,8 +232,171 @@ class AIWW_Panel {
 		foreach ( array( 'strengths', 'weaknesses', 'suggestion' ) as $k ) {
 			$out['method_review'][ $k ] = self::words( $mr[ $k ] ?? '', 80 );
 		}
-		$out['outcome_review'] = self::words( $a['outcome_review'] ?? '', 80 );
+		$out['method_review']['tags'] = self::tags( $mr['weakness_tags'] ?? array(), self::WEAKNESS_TAGS );
+		$out['outcome_review']        = self::words( $a['outcome_review'] ?? '', 80 );
 		return array( $out, $dropped );
+	}
+
+	/** Up to three known tags, in order, no repeats. */
+	private static function tags( $list, array $allowed ) {
+		$out = array();
+		foreach ( (array) $list as $t ) {
+			if ( is_string( $t ) && isset( $allowed[ $t ] ) && ! in_array( $t, $out, true ) ) {
+				$out[] = $t;
+			}
+		}
+		return array_slice( $out, 0, 3 );
+	}
+
+	private static function median( array $v ) {
+		sort( $v );
+		$n = count( $v );
+		return $n ? ( $n % 2 ? $v[ intdiv( $n, 2 ) ] : ( $v[ $n / 2 - 1 ] + $v[ $n / 2 ] ) / 2 ) : null;
+	}
+
+	/**
+	 * Synthesis of the models' answers, computed in code (no model writes it).
+	 *
+	 * Hypotheses: consensus = median probability (robust to one extreme
+	 * model); agreement = all agree / majority lean / split; robustness =
+	 * the median stays on the same side of 50% whichever single model is
+	 * left out, with at least MIN_ROBUST answers. Differences are explained
+	 * by the reason categories each side gave, and any model more than
+	 * OUTLIER_P from the median is listed with its own reason.
+	 *
+	 * Forecasts: consensus range = median of the low ends to median of the
+	 * high ends (quantile averaging); whether all ranges overlap; models
+	 * whose range misses the consensus range; distance from the statistical
+	 * baseline. Method reviews: how many models raise each weakness.
+	 */
+	public static function synthesis( array $answers, array $q ) {
+		$ok  = array_filter( $answers, static function ( $a ) {
+			return ! empty( $a['ok'] );
+		} );
+		$out = array( 'models' => count( $ok ), 'hypotheses' => array(), 'forecasts' => array(), 'trends' => array(), 'weaknesses' => array() );
+		foreach ( $q['hypotheses'] as $hy ) {
+			$id = $hy['id'];
+			$ps = array();
+			$by = array();
+			foreach ( $ok as $prov => $a ) {
+				if ( isset( $a['hypotheses'][ $id ] ) ) {
+					$ps[ $prov ]                                   = $a['hypotheses'][ $id ]['p_supported'];
+					$by[ $a['hypotheses'][ $id ]['verdict'] ][] = $prov;
+				}
+			}
+			if ( count( $ps ) < 2 ) {
+				continue;
+			}
+			$med = self::median( array_values( $ps ) );
+			$loo = array();
+			foreach ( array_keys( $ps ) as $leave ) {
+				$rest  = $ps;
+				unset( $rest[ $leave ] );
+				$loo[] = self::median( array_values( $rest ) );
+			}
+			$same_side = $med > 0.5 ? min( $loo ) > 0.5 : ( $med < 0.5 ? max( $loo ) < 0.5 : false );
+			uasort( $by, static function ( $x, $y ) {
+				return count( $y ) <=> count( $x );
+			} );
+			$top   = (string) array_key_first( $by );
+			$share = count( $by[ $top ] ) / count( $ps );
+			$agree = 1 === count( $by ) && max( $ps ) - min( $ps ) <= 0.2 ? 'agree' : ( $share >= 0.6 ? 'lean' : 'split' );
+			// Reason categories by verdict: what each side cites that the other does not.
+			$tags = array();
+			foreach ( $by as $v => $provs ) {
+				$tags[ $v ] = array();
+				foreach ( $provs as $prov ) {
+					foreach ( $ok[ $prov ]['hypotheses'][ $id ]['tags'] ?? array() as $t ) {
+						$tags[ $v ][ $t ] = ( $tags[ $v ][ $t ] ?? 0 ) + 1;
+					}
+				}
+				arsort( $tags[ $v ] );
+			}
+			$distinct = array();
+			foreach ( $tags as $v => $counts ) {
+				$others = array();
+				foreach ( $tags as $v2 => $c2 ) {
+					if ( $v2 !== $v ) {
+						$others += $c2;
+					}
+				}
+				$distinct[ $v ] = array_values( array_diff( array_keys( $counts ), array_keys( $others ) ) );
+			}
+			$outliers = array();
+			foreach ( $ps as $prov => $p ) {
+				if ( abs( $p - $med ) > self::OUTLIER_P ) {
+					$x          = $ok[ $prov ]['hypotheses'][ $id ];
+					$outliers[] = array( 'provider' => $prov, 'model' => $ok[ $prov ]['model'], 'p_supported' => $p, 'verdict' => $x['verdict'], 'reason' => $x['reason'], 'tags' => $x['tags'] ?? array() );
+				}
+			}
+			$out['hypotheses'][ $id ] = array(
+				'n'             => count( $ps ),
+				'median_p'      => round( $med, 3 ),
+				'p_min'         => min( $ps ),
+				'p_max'         => max( $ps ),
+				'leave_one_out' => array( round( min( $loo ), 3 ), round( max( $loo ), 3 ) ),
+				'verdicts'      => array_map( 'count', $by ),
+				'majority'      => $top,
+				'agreement'     => $agree,
+				'robust'        => count( $ps ) >= self::MIN_ROBUST && 'split' !== $agree && $same_side,
+				'tags_by_verdict' => $tags,
+				'distinct_tags' => $distinct,
+				'outliers'      => $outliers,
+			);
+		}
+		foreach ( $q['forecasts'] as $f ) {
+			$id = $f['id'];
+			$r  = array();
+			foreach ( $ok as $prov => $a ) {
+				if ( isset( $a['forecasts'][ $id ] ) ) {
+					$r[ $prov ] = $a['forecasts'][ $id ];
+				}
+			}
+			if ( count( $r ) < 2 ) {
+				continue;
+			}
+			$lo   = self::median( wp_list_pluck( $r, 'lo80' ) );
+			$hi   = self::median( wp_list_pluck( $r, 'hi80' ) );
+			$miss = array();
+			foreach ( $r as $prov => $x ) {
+				if ( $x['hi80'] < $lo || $x['lo80'] > $hi ) {
+					$miss[] = array( 'provider' => $prov, 'model' => $ok[ $prov ]['model'], 'lo80' => $x['lo80'], 'hi80' => $x['hi80'], 'reason' => $x['reason'], 'tags' => $x['tags'] ?? array() );
+				}
+			}
+			$b                       = $f['baseline'];
+			$out['forecasts'][ $id ] = array(
+				'n'             => count( $r ),
+				'lo80'          => round( $lo, 2 ),
+				'hi80'          => round( $hi, 2 ),
+				'all_overlap'   => max( wp_list_pluck( $r, 'lo80' ) ) <= min( wp_list_pluck( $r, 'hi80' ) ),
+				'outside'       => $miss,
+				'vs_baseline'   => round( ( $lo + $hi ) / 2 - ( $b['lo80'] + $b['hi80'] ) / 2, 2 ),
+				'width_ratio'   => $b['hi80'] > $b['lo80'] ? round( ( $hi - $lo ) / ( $b['hi80'] - $b['lo80'] ), 2 ) : null,
+				'robust'        => count( $r ) >= self::MIN_ROBUST && ! $miss,
+			);
+			$dirs = array();
+			foreach ( $ok as $a ) {
+				if ( isset( $a['trends'][ $id ] ) ) {
+					$dirs[ $a['trends'][ $id ]['direction'] ] = ( $dirs[ $a['trends'][ $id ]['direction'] ] ?? 0 ) + 1;
+				}
+			}
+			arsort( $dirs );
+			$out['trends'][ $id ] = $dirs;
+		}
+		foreach ( $ok as $a ) {
+			foreach ( $a['method_review']['tags'] ?? array() as $t ) {
+				$out['weaknesses'][ $t ] = ( $out['weaknesses'][ $t ] ?? 0 ) + 1;
+			}
+		}
+		arsort( $out['weaknesses'] );
+		return $out;
+	}
+
+	/** Plain-language list of tag labels. */
+	private static function tag_words( array $tags, array $labels ) {
+		return implode( ', ', array_map( static function ( $t ) use ( $labels ) {
+			return $labels[ $t ] ?? $t;
+		}, $tags ) );
 	}
 
 	private static function words( $s, $max ) {
@@ -391,31 +583,33 @@ class AIWW_Panel {
 			. 'For each forecast series, describe the trend you see in the recent observations and the historical trends (direction and at most 60 words). '
 			. 'Then review the method: its main strengths, its main weaknesses and one concrete improvement (at most 80 words each). '
 			. 'Then review the outcomes so far: the historical trends, statistical results and baselines in the packet, all computed in code (at most 80 words). '
+			. 'With each reason, give one to three reason_tags from the fixed list, and with the method review one to three weakness_tags, so answers can be compared across models. '
 			. 'Be calibrated: say inconclusive where the evidence will be thin. Do not invent data.';
 	}
 
 	public static function schema() {
-		$str = array( 'type' => 'string' );
+		$str   = array( 'type' => 'string' );
+		$rtags = array( 'type' => 'array', 'items' => array( 'type' => 'string', 'enum' => array_keys( self::REASON_TAGS ) ) );
 		return array(
 			'type'                 => 'object',
 			'additionalProperties' => false,
 			'required'             => array( 'hypotheses', 'forecasts', 'trends', 'method_review', 'outcome_review' ),
 			'properties'           => array(
 				'hypotheses'     => array( 'type' => 'array', 'items' => array(
-					'type' => 'object', 'additionalProperties' => false, 'required' => array( 'id', 'verdict', 'p_supported', 'reason' ),
-					'properties' => array( 'id' => $str, 'verdict' => array( 'type' => 'string', 'enum' => self::VERDICTS ), 'p_supported' => array( 'type' => 'number' ), 'reason' => $str ),
+					'type' => 'object', 'additionalProperties' => false, 'required' => array( 'id', 'verdict', 'p_supported', 'reason', 'reason_tags' ),
+					'properties' => array( 'id' => $str, 'verdict' => array( 'type' => 'string', 'enum' => self::VERDICTS ), 'p_supported' => array( 'type' => 'number' ), 'reason' => $str, 'reason_tags' => $rtags ),
 				) ),
 				'forecasts'      => array( 'type' => 'array', 'items' => array(
-					'type' => 'object', 'additionalProperties' => false, 'required' => array( 'id', 'lo80', 'hi80', 'reason' ),
-					'properties' => array( 'id' => $str, 'lo80' => array( 'type' => 'number' ), 'hi80' => array( 'type' => 'number' ), 'reason' => $str ),
+					'type' => 'object', 'additionalProperties' => false, 'required' => array( 'id', 'lo80', 'hi80', 'reason', 'reason_tags' ),
+					'properties' => array( 'id' => $str, 'lo80' => array( 'type' => 'number' ), 'hi80' => array( 'type' => 'number' ), 'reason' => $str, 'reason_tags' => $rtags ),
 				) ),
 				'trends'         => array( 'type' => 'array', 'items' => array(
 					'type' => 'object', 'additionalProperties' => false, 'required' => array( 'id', 'direction', 'description' ),
 					'properties' => array( 'id' => $str, 'direction' => array( 'type' => 'string', 'enum' => self::DIRECTIONS ), 'description' => $str ),
 				) ),
 				'method_review'  => array(
-					'type' => 'object', 'additionalProperties' => false, 'required' => array( 'strengths', 'weaknesses', 'suggestion' ),
-					'properties' => array( 'strengths' => $str, 'weaknesses' => $str, 'suggestion' => $str ),
+					'type' => 'object', 'additionalProperties' => false, 'required' => array( 'strengths', 'weaknesses', 'suggestion', 'weakness_tags' ),
+					'properties' => array( 'strengths' => $str, 'weaknesses' => $str, 'suggestion' => $str, 'weakness_tags' => array( 'type' => 'array', 'items' => array( 'type' => 'string', 'enum' => array_keys( self::WEAKNESS_TAGS ) ) ) ),
 				),
 				'outcome_review' => $str,
 			),
@@ -481,7 +675,8 @@ class AIWW_Panel {
 			$run['cost_usd']          += $row['cost_usd'];
 			$run['answers'][ $prov ] = $row;
 		}
-		$runs = (array) get_option( self::RUNS_OPT, array() );
+		$run['synthesis'] = self::synthesis( $run['answers'], $q );
+		$runs             = (array) get_option( self::RUNS_OPT, array() );
 		array_unshift( $runs, $run );
 		update_option( self::RUNS_OPT, array_slice( $runs, 0, self::KEEP_RUNS ), false );
 		update_option( 'aiww_panel_last', time(), false );
@@ -515,7 +710,10 @@ class AIWW_Panel {
 					'note'      => 'Model judgements, not statistical results. Every model received the same prompt and the data packet whose SHA-1 is shown.',
 					'questions' => self::questions(),
 					'system_prompt' => self::system_prompt(),
-					'runs'      => self::runs(),
+					'runs'      => array_map( static function ( $r ) {
+						$r['synthesis'] = $r['synthesis'] ?? self::synthesis( $r['answers'], self::questions() );
+						return $r;
+					}, self::runs() ),
 				);
 			},
 		) );
@@ -583,6 +781,69 @@ class AIWW_Panel {
 		return $h . '</section>';
 	}
 
+	/** The computed synthesis: consensus, agreement, robustness and the differences explained. */
+	public static function render_synthesis( array $syn, array $q ) {
+		$agree = array(
+			'agree' => __( 'All agree', 'ai-workwatch' ),
+			'lean'  => __( 'Most agree', 'ai-workwatch' ),
+			'split' => __( 'Split', 'ai-workwatch' ),
+		);
+		$pn = static function ( $p ) {
+			return self::PROVIDER_NAMES[ $p ] ?? $p;
+		};
+		$h  = '<div class="aiww-synthesis"><h4>' . esc_html__( 'Synthesis across models (computed in code)', 'ai-workwatch' ) . '</h4>'
+			. '<p class="aiww-note">' . esc_html( sprintf( __( 'Consensus is the median of the models\' answers, so one extreme model cannot move it. A finding is marked robust only when at least %d models answered, they do not split, and leaving out any one model does not change which side of 50%% the consensus falls on. Differences are explained from the reasons each model gave.', 'ai-workwatch' ), self::MIN_ROBUST ) ) . '</p>';
+		if ( $syn['hypotheses'] ) {
+			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Hypothesis', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Consensus chance supported', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Agreement', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Robust?', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Where they differ, and why', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+			foreach ( $syn['hypotheses'] as $id => $x ) {
+				$why = array();
+				if ( count( $x['verdicts'] ) > 1 ) {
+					foreach ( $x['verdicts'] as $v => $n ) {
+						$d     = $x['distinct_tags'][ $v ] ?? array();
+						$why[] = sprintf( __( '%1$d of %2$d expect %3$s%4$s', 'ai-workwatch' ), $n, $x['n'], $v, $d ? sprintf( __( ', citing %s', 'ai-workwatch' ), self::tag_words( $d, self::REASON_TAGS ) ) : '' );
+					}
+				}
+				foreach ( $x['outliers'] as $o ) {
+					$why[] = sprintf( __( '%1$s is an outlier at %2$s: %3$s', 'ai-workwatch' ), $pn( $o['provider'] ), self::pct( $o['p_supported'] ), $o['reason'] );
+				}
+				if ( ! $why ) {
+					$why[] = __( 'No material difference.', 'ai-workwatch' );
+				}
+				$h .= '<tr><td><strong>' . esc_html( $id ) . '</strong></td><td>' . esc_html( self::pct( $x['median_p'] ) ) . '<br><span class="aiww-note">' . esc_html( sprintf( __( 'range %1$s–%2$s; %3$d models', 'ai-workwatch' ), self::pct( $x['p_min'] ), self::pct( $x['p_max'] ), $x['n'] ) ) . '</span></td><td>' . esc_html( $agree[ $x['agreement'] ] . ' (' . $x['majority'] . ')' ) . '</td><td>' . esc_html( $x['robust'] ? __( 'Yes', 'ai-workwatch' ) : __( 'No', 'ai-workwatch' ) ) . '</td><td>' . esc_html( implode( '. ', $why ) ) . '</td></tr>';
+			}
+			$h .= '</tbody></table>';
+		}
+		if ( $syn['forecasts'] ) {
+			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Forecast', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Consensus 80% range', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Against the statistical baseline', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Trend most models see', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Where they differ', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+			foreach ( $q['forecasts'] as $f ) {
+				$x = $syn['forecasts'][ $f['id'] ] ?? null;
+				if ( ! $x ) {
+					continue;
+				}
+				$why = array();
+				foreach ( $x['outside'] as $o ) {
+					$why[] = sprintf( __( '%1$s (%2$s) does not overlap the consensus: %3$s', 'ai-workwatch' ), $pn( $o['provider'] ), number_format( $o['lo80'], 1 ) . '–' . number_format( $o['hi80'], 1 ), $o['reason'] );
+				}
+				if ( ! $why ) {
+					$why[] = $x['all_overlap'] ? __( 'All ranges overlap.', 'ai-workwatch' ) : __( 'Ranges differ but each overlaps the consensus.', 'ai-workwatch' );
+				}
+				$dirs = $syn['trends'][ $f['id'] ] ?? array();
+				$h   .= '<tr><td><strong>' . esc_html( $f['id'] ) . '</strong></td><td>' . self::rng( $x['lo80'], $x['hi80'], $f['unit'] ) . ( $x['robust'] ? '' : '<br><span class="aiww-note">' . esc_html__( 'not robust', 'ai-workwatch' ) . '</span>' ) . '</td><td>'
+					. esc_html( sprintf( __( 'midpoint %1$+.1f; width %2$s× the baseline', 'ai-workwatch' ), $x['vs_baseline'], null === $x['width_ratio'] ? '–' : number_format( $x['width_ratio'], 1 ) ) ) . '</td><td>'
+					. esc_html( $dirs ? sprintf( __( '%1$s (%2$d of %3$d)', 'ai-workwatch' ), ucfirst( (string) array_key_first( $dirs ) ), reset( $dirs ), array_sum( $dirs ) ) : '–' ) . '</td><td>' . esc_html( implode( '. ', $why ) ) . '</td></tr>';
+			}
+			$h .= '</tbody></table>';
+		}
+		if ( $syn['weaknesses'] ) {
+			$list = array();
+			foreach ( $syn['weaknesses'] as $t => $n ) {
+				$list[] = sprintf( __( '%1$s (%2$d of %3$d)', 'ai-workwatch' ), self::WEAKNESS_TAGS[ $t ] ?? $t, $n, $syn['models'] );
+			}
+			$h .= '<p><strong>' . esc_html__( 'Method concerns the models raise:', 'ai-workwatch' ) . '</strong> ' . esc_html( implode( '; ', $list ) ) . '.</p>';
+		}
+		return $h . '</div>';
+	}
+
 	public static function render() {
 		$q    = self::questions();
 		$runs = self::runs();
@@ -603,6 +864,9 @@ class AIWW_Panel {
 			$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Latest run %1$s (prompt %2$s, data fingerprint %3$s). %4$d of %5$d models answered.', 'ai-workwatch' ), get_date_from_gmt( $run['time'], 'j M Y' ), $run['prompt_version'], substr( $run['packet_sha1'], 0, 12 ), count( $ans ), count( $run['answers'] ) ) ) . '</p>';
 		} else {
 			$h .= '<p class="aiww-empty">' . esc_html__( 'No model run yet. The questions are listed below.', 'ai-workwatch' ) . '</p>';
+		}
+		if ( $run && count( $ans ) >= 2 ) {
+			$h .= self::render_synthesis( self::synthesis( $run['answers'], $q ), $q );
 		}
 		$name = static function ( $p, $a ) {
 			return '<strong>' . esc_html( self::PROVIDER_NAMES[ $p ] ?? $p ) . '</strong><br><code>' . esc_html( $a['model'] ) . '</code>';
