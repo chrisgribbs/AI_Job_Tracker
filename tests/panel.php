@@ -187,7 +187,10 @@ ok( false !== strpos( $html, 'Statistical baseline (computed in code)' ) && fals
 ok( false !== strpos( $html, 'deepseek/deepseek-v4' ) && false !== strpos( $html, 'Exposure is not use.' ), 'each model is named, with its method review' );
 ok( false !== strpos( $html, 'Qwen did not answer' ), 'a model that did not answer is reported' );
 ok( false !== strpos( $html, 'Spread across 2 models: chance supported 30% to 62%' ), 'spread is shown once two models answer' );
-$h2 = substr( $html, strpos( $html, '<h5>H2. ' ), strpos( $html, '<h5>H3. ' ) - strpos( $html, '<h5>H2. ' ) );
+$p2 = strpos( $html, '>H2</span>. ' );
+$p3 = strpos( $html, '>H3</span>. ' );
+ok( false !== $p2 && false !== $p3, 'hypothesis headings carry the hover label' );
+$h2 = substr( $html, $p2, $p3 - $p2 );
 ok( false === strpos( $h2, '<table' ), 'no empty tables for hypotheses nobody answered' );
 ok( false !== strpos( $html, 'Synthesis across models (computed in code)' ), 'the synthesis is shown once two models answer' );
 $legacy = $OPT[ AIWW_Panel::RUNS_OPT ];
@@ -199,6 +202,21 @@ $OPT[ AIWW_Panel::RUNS_OPT ] = array( false, 'x', $legacy[0] );
 ok( 1 === count( AIWW_Panel::runs() ), 'only complete runs are listed' );
 $OPT[ AIWW_Panel::RUNS_OPT ] = $legacy;
 $plan = AIWW_Panel::plan();
+ok( false !== strpos( $plan, 'class="aiww-hlabel"' ) && false !== strpos( $plan, 'data-tip="Are jobs that AI could do more of growing more slowly' ) && false !== strpos( $plan, 'In plain words:' ), 'each hypothesis label explains itself in plain words on hover' );
+// Main report, built from the computed trends.
+$g = static function ( $s, $se ) { return array( 'slope' => $s, 'se' => $se, 'lo95' => $s - 1.96 * $se, 'hi95' => $s + 1.96 * $se, 'n' => 300 ); };
+$tr = array( 'time' => '2026-12-20 10:00:00', 'datasets' => array(
+	'employment' => array( 'latest' => '2026-02', 'base' => '2022-02', 'occupations' => 355, 'gradient' => array( 'deviation_weighted' => $g( -0.0044, 0.021 ), 'deviation_unweighted' => $g( 0.001, 0.02 ) ), 'quintiles' => array() ),
+	'ads'        => array( 'latest' => '2026-11', 'base' => '2022-11', 'occupations' => 349, 'gradient' => array( 'deviation_weighted' => $g( -0.1035, 0.0525 ), 'deviation_unweighted' => $g( -0.1557, 0.045 ) ), 'quintiles' => array( array( 'quintile' => 1, 'change' => log( 0.725 ) ), array( 'quintile' => 5, 'change' => log( 0.573 ) ) ) ),
+) );
+$rep = AIWW_Panel::report( $tr );
+ok( false !== strpos( $rep, 'Early warning sign: job ads are falling fastest in AI-exposed jobs, but employment shows no AI effect yet.' ), 'the headline says what the data shows: ads falling, employment not yet' );
+ok( false !== strpos( $rep, 'since November 2022, online job ads fell 42.7% in the fifth of jobs most exposed to AI, against 27.5% in the least exposed fifth' ) && false !== strpos( $rep, 'no measurable AI effect on employment yet' ), 'the summary gives the outcomes in plain words with the figures' );
+ok( false !== strpos( $rep, 'have not been run yet' ) && false !== strpos( $rep, 'Limits of the study' ) && false !== strpos( $rep, 'not proof of cause' ), 'the summary says what is not yet tested and the limits' );
+$tr['datasets']['ads']['gradient']['deviation_unweighted'] = $g( -0.01, 0.05 );
+$tr['datasets']['ads']['gradient']['deviation_weighted']   = $g( -0.01, 0.05 );
+ok( false !== strpos( AIWW_Panel::report( $tr ), 'No clear AI effect on Australian jobs yet.' ), 'with no signal the headline says so' );
+ok( false !== strpos( AIWW_Panel::report( array( 'datasets' => array() ) ), 'no findings yet' ), 'with no data the report says so' );
 ok( false !== strpos( $plan, 'Not yet tested' ) && false !== strpos( $plan, 'Identify trends.' ), 'research plan lists the hypotheses and the steps' );
 
 // Synthesis (computed in code).
@@ -298,6 +316,6 @@ ok( is_wp_error( AIWW_Trends::parse_ivi_xlsx( __FILE__ ) ), 'a file that is not 
 
 if ( ! empty( $argv[1] ) ) {
 	$css = file_get_contents( __DIR__ . '/../plugin/ai-workwatch/assets/aiww.css' );
-	file_put_contents( $argv[1] . '/research.html', '<!doctype html><meta charset="utf-8"><style>' . $css . '</style><div class="aiww aiww-app"><div class="aiww-panel">' . $plan . '</div><div class="aiww-panel">' . AIWW_Trends::render() . '</div><div class="aiww-panel">' . AIWW_Panel::render_synthesis( $sy, $q ) . '</div></div>' );
+	file_put_contents( $argv[1] . '/research.html', '<!doctype html><meta charset="utf-8"><style>' . $css . '</style><div class="aiww aiww-app"><div class="aiww-panel">' . $rep . '</div><div class="aiww-panel">' . $plan . '</div><div class="aiww-panel">' . AIWW_Trends::render() . '</div><div class="aiww-panel">' . AIWW_Panel::render_synthesis( $sy, $q ) . '</div></div>' );
 }
 exit( $f ? 1 : 0 );

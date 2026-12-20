@@ -11,42 +11,48 @@
       "statement": "Employment in more automation-exposed occupations has grown more slowly since 2022 Q4 than their pre-2022 path predicts.",
       "test": "Continuous-dose event study, occupation by quarter, 2014 Q1 onwards, pooled post-2022 coefficient on log employment.",
       "smallest_effect": "1% lower employment per standard deviation of JSA automation exposure.",
-      "result": null
+      "result": null,
+      "plain": "Are jobs that AI could do more of growing more slowly than they used to, since ChatGPT arrived in late 2022?"
     },
     {
       "id": "H2",
       "statement": "The H1 gap is larger for workers aged 15 to 24 than for workers aged 35 and over.",
       "test": "Triple difference: exposure x post-2022 x aged 15 to 24.",
       "smallest_effect": "Young-worker coefficient at least 2 percentage points below the 35-and-over coefficient.",
-      "result": null
+      "result": null,
+      "plain": "Is any slowdown worse for young workers (15 to 24) than for workers 35 and over, as US studies found?"
     },
     {
       "id": "H3",
       "statement": "The effect runs through automation, not augmentation: holding automation exposure fixed, augmentation exposure has no negative effect.",
       "test": "Both JSA exposure scores in one model.",
       "smallest_effect": "Automation coefficient at most -1%; augmentation coefficient within plus or minus 1%.",
-      "result": null
+      "result": null,
+      "plain": "Is it AI doing the work (automation) that matters, rather than AI helping people work (augmentation)?"
     },
     {
       "id": "H4",
       "statement": "Job ads fall first: the exposure gap in JSA Internet Vacancy Index ads is larger than, and leads, the gap in employment.",
       "test": "Event study on log job ads; local projections of employment on lagged ads.",
       "smallest_effect": "Ads coefficient at least twice the employment coefficient, with a lead of 1 to 4 quarters.",
-      "result": null
+      "result": null,
+      "plain": "Do job ads for AI-exposed jobs fall first, before employment does?"
     },
     {
       "id": "H5",
       "statement": "Hours per worker fall in more exposed occupations after 2022 Q4.",
       "test": "Event study on log hours per employed person.",
       "smallest_effect": "0.5% fewer hours per standard deviation of exposure.",
-      "result": null
+      "result": null,
+      "plain": "Are people in AI-exposed jobs working fewer hours?"
     },
     {
       "id": "H6",
       "statement": "Placebo: no effect appears at a fake break of 2018 Q4, or among occupations with automation exposure below 0.15.",
       "test": "Same model on 2014 to 2019 only, and on the placebo group. Must be Rejected for H1 to H5 to be credible.",
       "smallest_effect": "1% per standard deviation, as H1.",
-      "result": null
+      "result": null,
+      "plain": "A check on the method: the same test at a fake date (late 2018, before ChatGPT) or on jobs AI barely touches should find nothing. If it does, the method is picking up something other than AI."
     }
   ],
   "forecasts": [
