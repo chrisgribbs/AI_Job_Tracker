@@ -547,12 +547,18 @@ class AIWW_App {
 
 		$h  = '<div class="aiww-welcome"><p>' . esc_html__( 'An independent, evidence-based record of Australian jobs that employers say AI has changed.', 'ai-workwatch' ) . '</p>'
 			. '<button type="button" class="aiww-btn" data-aiww-help>' . AIWW_Icons::svg( 'help' ) . esc_html__( 'New here? How to read this', 'ai-workwatch' ) . '</button></div>';
+		// Lead with what the data shows: who is most and least exposed, and how their job ads and employment are moving.
+		$lines = class_exists( 'AIWW_Trends' ) ? AIWW_Trends::overview_lines() : array();
+		$h    .= self::risk_panel( $lines['ads'] ?? null );
+		$trend = self::trend_panel( 'ads', $lines['ads'] ?? null ) . self::trend_panel( 'employment', $lines['employment'] ?? null );
+		if ( $trend ) {
+			$h .= '<div class="aiww-grid aiww-grid-2 aiww-trend-grid">' . $trend . '</div>';
+		}
 		$h .= '<div class="aiww-panel aiww-panel-hero">' . AIWW_Public::counter( array( 'wrap' => 0 ) ) . '</div>';
-		$h .= '<div class="aiww-grid aiww-grid-2">' . self::mini_ranking() . self::mini_exposure() . '</div>';
-		$h .= '<div class="aiww-grid aiww-grid-2">';
+		$h .= '<div class="aiww-grid aiww-grid-2">' . self::mini_ranking();
 		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'events' ) . esc_html__( 'Latest AI-linked events', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'events' ) ) . '">' . esc_html__( 'All events', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 4, 'ai_only' => 1 ) ) . '</section>';
-		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'briefings' ) . esc_html__( 'Latest briefing', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'briefings' ) ) . '">' . esc_html__( 'All briefings', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>' . AIWW_Public::briefing( array( 'wrap' => 0 ) ) . '</section>';
 		$h .= '</div>';
+		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'briefings' ) . esc_html__( 'Latest briefing', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'briefings' ) ) . '">' . esc_html__( 'All briefings', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>' . AIWW_Public::briefing( array( 'wrap' => 0 ) ) . '</section>';
 
 		$cards = array(
 			'explorer'    => array( __( 'Interactive', 'ai-workwatch' ), __( 'Rank and search cuts by industry, employer and occupation, and see AI exposure.', 'ai-workwatch' ) ),
@@ -711,28 +717,152 @@ class AIWW_App {
 		return $h . '<p class="aiww-note">' . esc_html__( 'Only cuts the employer itself linked to AI. Open the explorer to see every event, including those not counted.', 'ai-workwatch' ) . '</p></section>';
 	}
 
-	/** Top occupations by official automation exposure, for the overview. */
-	private static function mini_exposure() {
+	/** Occupations with an automation exposure score, as [ name, code, score, label ]. */
+	private static function exposure_rows() {
 		$occ  = get_option( 'aiww_occupations' );
 		$rows = array();
 		foreach ( (array) ( $occ['occupations'] ?? array() ) as $o ) {
-			$v = (float) $o['automation_exposure'];
-			if ( '' !== (string) $o['automation_exposure'] ) {
-				$rows[] = array( $o['name'], $v, $o['automation_exposure'] );
+			if ( preg_match( '/^([0-9.]+)\s*(?:\((.+)\))?/', (string) ( $o['automation_exposure'] ?? '' ), $m ) ) {
+				$rows[] = array( (string) $o['name'], (string) $o['code'], (float) $m[1], $m[2] ?? '' );
 			}
 		}
-		if ( ! $rows ) {
+		return $rows;
+	}
+
+	/**
+	 * The five occupations most and least exposed to AI automation, side by
+	 * side, each with its change in online job ads since the base month when
+	 * the historical data is loaded.
+	 */
+	private static function risk_panel( $ads = null ) {
+		$rows = self::exposure_rows();
+		if ( count( $rows ) < 10 ) {
 			return '';
 		}
 		usort( $rows, static function ( $a, $b ) {
-			return $b[1] <=> $a[1] ?: strcmp( $a[0], $b[0] );
+			return $b[2] <=> $a[2] ?: strcmp( $a[0], $b[0] );
 		} );
-		$h = '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'exposure' ) . esc_html__( 'Most exposed to AI automation', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'explorer' ) ) . '">' . esc_html__( 'All occupations', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div><ol class="aiww-mini is-expo">';
-		foreach ( array_slice( $rows, 0, 5 ) as $r ) {
-			$h .= '<li><span class="aiww-mini-k">' . esc_html( $r[0] ) . '</span><span class="aiww-mini-bar"><i style="width:' . esc_attr( round( 100 * $r[1] ) ) . '%"></i></span><span class="aiww-mini-v">' . esc_html( $r[2] ) . '</span></li>';
+		$most  = array_slice( $rows, 0, 5 );
+		$least = array_slice( $rows, -5 );
+		usort( $least, static function ( $a, $b ) {
+			return $a[2] <=> $b[2] ?: strcmp( $a[0], $b[0] );
+		} );
+		$since = $ads ? AIWW_Public::period( $ads['base'] ) : '';
+		$list  = static function ( array $list, $cls ) use ( $ads, $since ) {
+			$h = '<ol class="aiww-risk-list ' . $cls . '">';
+			foreach ( $list as $i => $r ) {
+				$chg = $ads['change'][ $r[1] ] ?? null;
+				$h  .= '<li><span class="aiww-risk-n">' . ( $i + 1 ) . '</span><span class="aiww-risk-name">' . esc_html( $r[0] ) . '</span>'
+					. '<span class="aiww-risk-bar"><i style="width:' . esc_attr( max( 2, round( 100 * $r[2] ) ) ) . '%"></i></span>'
+					. '<span class="aiww-risk-v">' . esc_html( number_format( $r[2], 2 ) ) . '</span>';
+				if ( null !== $chg ) {
+					$dir = $chg > 0.005 ? 'up' : ( $chg < -0.005 ? 'down' : '' );
+					$h  .= '<span class="aiww-risk-ads' . ( $dir ? ' is-' . $dir : '' ) . '" title="' . esc_attr( sprintf( __( 'Online job ads, %1$s against %2$s', 'ai-workwatch' ), AIWW_Public::period( $ads['latest'] ), $since ) ) . '">'
+						. ( $dir ? AIWW_Icons::svg( $dir ) : '' ) . esc_html( sprintf( __( '%s job ads', 'ai-workwatch' ), sprintf( '%+d%%', round( 100 * $chg ) ) ) ) . '</span>';
+				}
+				$h .= '</li>';
+			}
+			return $h . '</ol>';
+		};
+		$occ = get_option( 'aiww_occupations' );
+		$src = ! empty( $occ['source_url'] ) ? '<a href="' . esc_url( $occ['source_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Jobs and Skills Australia', 'ai-workwatch' ) . '</a>' : esc_html__( 'Jobs and Skills Australia', 'ai-workwatch' );
+		$h   = '<section class="aiww-panel aiww-risk"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'exposure' ) . esc_html__( 'Jobs most and least at risk from AI automation', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'occupations' ) ) . '">' . esc_html( sprintf( __( 'All %s occupations', 'ai-workwatch' ), number_format_i18n( count( $rows ) ) ) ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>';
+		$h  .= '<div class="aiww-risk-cols">'
+			. '<div><h4 class="aiww-risk-h is-most">' . AIWW_Icons::svg( 'up' ) . esc_html__( '5 most exposed', 'ai-workwatch' ) . '</h4>' . $list( $most, 'is-most' ) . '</div>'
+			. '<div><h4 class="aiww-risk-h is-least">' . AIWW_Icons::svg( 'down' ) . esc_html__( '5 least exposed', 'ai-workwatch' ) . '</h4>' . $list( $least, 'is-least' ) . '</div>'
+			. '</div>';
+		$h  .= '<p class="aiww-note">' . sprintf(
+			/* translators: 1: source link. */
+			esc_html__( 'Score: the share of an occupation\'s tasks that generative AI could automate, 0 to 1, from %s. It measures exposure, not the chance of losing the job.', 'ai-workwatch' ),
+			$src
+		) . ( $ads ? ' ' . esc_html( sprintf( __( 'Job ads: change in online job ads from %1$s to %2$s (JSA Internet Vacancy Index), across all of the economy\'s ups and downs, not only AI.', 'ai-workwatch' ), $since, AIWW_Public::period( $ads['latest'] ) ) ) : '' ) . '</p>';
+		return $h . '</section>';
+	}
+
+	/** Most against least exposed fifth of occupations over time, indexed to the base month. */
+	private static function trend_panel( $ds, $l ) {
+		if ( empty( $l['most']['index'] ) || empty( $l['least']['index'] ) ) {
+			return '';
 		}
-		$src = $occ['source_url'] ? '<a href="' . esc_url( $occ['source_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Jobs and Skills Australia', 'ai-workwatch' ) . '</a>' : esc_html__( 'Jobs and Skills Australia', 'ai-workwatch' );
-		return $h . '</ol><p class="aiww-note">' . sprintf( esc_html__( 'Share of tasks Gen AI could potentially automate, 0 to 1. Source: %s. Not the chance of losing a job.', 'ai-workwatch' ), $src ) . '</p></section>';
+		$titles = array(
+			'ads'        => __( 'Job ads: most vs least exposed jobs', 'ai-workwatch' ),
+			'employment' => __( 'Employment: most vs least exposed jobs', 'ai-workwatch' ),
+			'hours'      => __( 'Hours worked: most vs least exposed jobs', 'ai-workwatch' ),
+		);
+		$src    = array(
+			'ads'        => __( 'JSA Internet Vacancy Index, 3-month average', 'ai-workwatch' ),
+			'employment' => __( 'ABS Labour Force, Detailed (EQ08), quarterly', 'ai-workwatch' ),
+			'hours'      => __( 'ABS Labour Force, Detailed (EQ08), quarterly', 'ai-workwatch' ),
+		);
+		$per  = $l['periods'];
+		$base = AIWW_Public::period( $l['base'] );
+		$end  = AIWW_Public::period( $l['latest'] );
+		$m    = $l['most']['index'];
+		$s    = $l['least']['index'];
+		$vals = array_merge( $m, $s, array( 100 ) );
+		$step = ( max( $vals ) - min( $vals ) ) > 60 ? 20 : 10;
+		$lo   = floor( min( $vals ) / $step ) * $step;
+		$hi   = ceil( max( $vals ) / $step ) * $step;
+		$w    = 600;
+		$ht   = 240;
+		$pl   = 46;
+		$pr   = 14;
+		$pt   = 12;
+		$pb   = 34;
+		$n    = count( $per );
+		$x    = static function ( $i ) use ( $n, $w, $pl, $pr ) {
+			return round( $pl + $i * ( $w - $pl - $pr ) / max( 1, $n - 1 ), 1 );
+		};
+		$y    = static function ( $v ) use ( $lo, $hi, $ht, $pt, $pb ) {
+			return round( $pt + ( $hi - $v ) / max( 1, $hi - $lo ) * ( $ht - $pt - $pb ), 1 );
+		};
+		$pts  = static function ( array $v ) use ( $x, $y ) {
+			$o = array();
+			foreach ( $v as $i => $val ) {
+				$o[] = $x( $i ) . ',' . $y( $val );
+			}
+			return implode( ' ', $o );
+		};
+		$pm   = end( $m ) - 100;
+		$psl  = end( $s ) - 100;
+		$fmt  = static function ( $v ) {
+			return sprintf( '%+.1f%%', $v );
+		};
+		$svg  = '<svg class="aiww-chart aiww-trend-chart" viewBox="0 0 ' . $w . ' ' . $ht . '" role="img" aria-label="' . esc_attr( sprintf( __( '%1$s, indexed to 100 in %2$s. By %3$s the most exposed fifth of occupations stood at %4$s and the least exposed fifth at %5$s.', 'ai-workwatch' ), $titles[ $ds ] ?? $ds, $base, $end, number_format( end( $m ), 1 ), number_format( end( $s ), 1 ) ) ) . '">';
+		for ( $t = $lo; $t <= $hi + $step / 2; $t += $step ) {
+			$svg .= '<line class="aiww-grid-l' . ( 100 == $t ? ' is-base' : '' ) . '" x1="' . $pl . '" x2="' . ( $w - $pr ) . '" y1="' . $y( $t ) . '" y2="' . $y( $t ) . '"/><text class="aiww-axis" x="' . ( $pl - 8 ) . '" y="' . ( $y( $t ) + 4 ) . '" text-anchor="end">' . esc_html( (int) $t ) . '</text>';
+		}
+		$bi = array_search( $l['base'], $per, true );
+		if ( false !== $bi ) {
+			$svg .= '<line class="aiww-base-v" x1="' . $x( $bi ) . '" x2="' . $x( $bi ) . '" y1="' . $pt . '" y2="' . ( $ht - $pb ) . '"/>';
+		}
+		$svg .= '<polyline class="aiww-tl is-least" points="' . esc_attr( $pts( $s ) ) . '"/><polyline class="aiww-tl is-most" points="' . esc_attr( $pts( $m ) ) . '"/>';
+		$svg .= '<circle class="aiww-td is-least" cx="' . $x( $n - 1 ) . '" cy="' . $y( end( $s ) ) . '" r="4.5"/><circle class="aiww-td is-most" cx="' . $x( $n - 1 ) . '" cy="' . $y( end( $m ) ) . '" r="4.5"/>';
+		$ticks = array( 0 => 'start', $n - 1 => 'end' );
+		if ( false !== $bi && $bi > $n * 0.2 && $bi < $n * 0.8 ) {
+			$ticks[ $bi ] = 'middle';
+		}
+		foreach ( $ticks as $i => $anchor ) {
+			$svg .= '<text class="aiww-axis" x="' . $x( $i ) . '" y="' . ( $ht - 8 ) . '" text-anchor="' . $anchor . '">' . esc_html( AIWW_Public::period( $per[ $i ] ) ) . '</text>';
+		}
+		$svg .= '</svg>';
+
+		$gap = $pm - $psl;
+		$h   = '<section class="aiww-panel aiww-trend"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'statistics' ) . esc_html( $titles[ $ds ] ?? $ds ) . '</h3><a href="' . esc_url( self::url( 'research' ) ) . '">' . esc_html__( 'Full trend analysis', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>';
+		$h  .= '<div class="aiww-trend-figs">'
+			. '<div class="aiww-trend-fig is-most"><span class="aiww-num">' . esc_html( $fmt( $pm ) ) . '</span><span class="aiww-lbl">' . esc_html( sprintf( __( 'Most exposed fifth (%d jobs)', 'ai-workwatch' ), $l['most']['occupations'] ) ) . '</span></div>'
+			. '<div class="aiww-trend-fig is-least"><span class="aiww-num">' . esc_html( $fmt( $psl ) ) . '</span><span class="aiww-lbl">' . esc_html( sprintf( __( 'Least exposed fifth (%d jobs)', 'ai-workwatch' ), $l['least']['occupations'] ) ) . '</span></div>'
+			. '</div>';
+		$h  .= '<p class="aiww-trend-say">' . esc_html( sprintf(
+			abs( $gap ) < 1 ? __( 'From %1$s to %2$s, the most and least exposed jobs moved about the same.', 'ai-workwatch' )
+				: ( $gap < 0 ? __( 'From %1$s to %2$s, the most exposed jobs did %3$s points worse than the least exposed.', 'ai-workwatch' )
+					: __( 'From %1$s to %2$s, the most exposed jobs did %3$s points better than the least exposed.', 'ai-workwatch' ) ),
+			$base, $end, number_format( abs( $gap ), 1 )
+		) ) . '</p>';
+		$h  .= $svg;
+		$h  .= '<p class="aiww-mini-key"><span><i class="is-most"></i>' . esc_html__( 'Most exposed fifth', 'ai-workwatch' ) . '</span><span><i class="is-least"></i>' . esc_html__( 'Least exposed fifth', 'ai-workwatch' ) . '</span><span>' . esc_html( sprintf( __( '%s = 100', 'ai-workwatch' ), $base ) ) . '</span></p>';
+		$h  .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Source: %1$s. Occupations are split by JSA automation exposure; each line adds up its occupations. A difference is a pattern to watch, not proof that AI caused it.', 'ai-workwatch' ), $src[ $ds ] ?? '' ) ) . '</p>';
+		return $h . '</section>';
 	}
 
 	private static function view_events() {

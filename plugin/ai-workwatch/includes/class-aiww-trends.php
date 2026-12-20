@@ -47,7 +47,7 @@ class AIWW_Trends {
 	const PRE_TO    = 2019;
 	const BASE_YEAR = 2022;
 	/** Bump when the stored result gains fields, so it is recomputed once. */
-	const SCHEMA    = 2;
+	const SCHEMA    = 3;
 	/** ANZSCO (and OSCA) major groups, by the first digit of the code. */
 	const MAJOR     = array(
 		'1' => 'Managers',
@@ -608,6 +608,82 @@ class AIWW_Trends {
 		return array_values( $out );
 	}
 
+	/**
+	 * Lines for the overview: the summed series of the most exposed fifth of
+	 * occupations against the least exposed fifth, each indexed to 100 in the
+	 * same month of BASE_YEAR, from 2019 on. Only occupations with a value in
+	 * every period shown are summed, so the lines never jump when one drops
+	 * out. Also each occupation's change since the base month. Pure.
+	 */
+	public static function lines( array $series, array $exposure, array $corr = array() ) {
+		$latest = '';
+		foreach ( $series as $s ) {
+			$latest = max( $latest, (string) max( array_keys( $s ) ) );
+		}
+		if ( '' === $latest ) {
+			return null;
+		}
+		$base = self::BASE_YEAR . substr( $latest, 4 );
+		$from = '2019-01';
+		$per  = array();
+		foreach ( $series as $s ) {
+			foreach ( $s as $p => $v ) {
+				if ( $p >= $from ) {
+					$per[ $p ] = true;
+				}
+			}
+		}
+		ksort( $per );
+		$per    = array_keys( $per );
+		$rows   = array();
+		$change = array();
+		foreach ( $series as $code => $s ) {
+			$code = (string) $code;
+			if ( isset( $exposure[ $code ] ) ) {
+				$e = $exposure[ $code ];
+			} elseif ( isset( $corr[ $code ] ) && ( $vals = array_values( array_intersect_key( $exposure, array_flip( $corr[ $code ] ) ) ) ) ) {
+				$e = array_sum( $vals ) / count( $vals );
+			} else {
+				continue;
+			}
+			if ( ( $s[ $base ] ?? 0 ) > 0 && isset( $s[ $latest ] ) ) {
+				$change[ $code ] = $s[ $latest ] / $s[ $base ] - 1;
+			}
+			foreach ( $per as $p ) {
+				if ( ! isset( $s[ $p ] ) ) {
+					continue 2;
+				}
+			}
+			$rows[] = array( 'code' => $code, 'e' => $e, 's' => $s );
+		}
+		if ( count( $rows ) < 10 || ! in_array( $base, $per, true ) ) {
+			return null;
+		}
+		usort( $rows, static function ( $a, $b ) {
+			return $a['e'] <=> $b['e'] ?: strcmp( $a['code'], $b['code'] );
+		} );
+		$k   = (int) floor( count( $rows ) / 5 );
+		$out = array( 'base' => $base, 'latest' => $latest, 'periods' => $per, 'change' => $change );
+		foreach ( array( 'least' => array_slice( $rows, 0, $k ), 'most' => array_slice( $rows, -$k ) ) as $g => $list ) {
+			$sum = array();
+			foreach ( $per as $p ) {
+				$sum[ $p ] = array_sum( array_map( static function ( $r ) use ( $p ) {
+					return $r['s'][ $p ];
+				}, $list ) );
+			}
+			$b           = $sum[ $base ];
+			$out[ $g ]   = array(
+				'occupations'  => count( $list ),
+				'exposure_min' => $list[0]['e'],
+				'exposure_max' => end( $list )['e'],
+				'index'        => array_map( static function ( $v ) use ( $b ) {
+					return $b > 0 ? round( 100 * $v / $b, 2 ) : null;
+				}, array_values( $sum ) ),
+			);
+		}
+		return $out;
+	}
+
 	/** Run the analysis on every uploaded dataset (all ages) and store it. */
 	public static function compute() {
 		global $wpdb;
@@ -624,6 +700,7 @@ class AIWW_Trends {
 			}
 			if ( $s ) {
 				$res['datasets'][ $ds ] = self::analyse( $s, $exp, $corr );
+				$res['lines'][ $ds ]    = self::lines( $s, $exp, $corr );
 			}
 		}
 		update_option( self::OPT, $res, false );
@@ -633,9 +710,14 @@ class AIWW_Trends {
 	public static function results() {
 		$r = get_option( self::OPT );
 		if ( is_array( $r ) && ! empty( $r['datasets'] ) && (int) ( $r['schema'] ?? 1 ) < self::SCHEMA ) {
-			$r = self::compute(); // Stored before bands listed their occupations.
+			$r = self::compute(); // Stored before bands listed their occupations (2) or the overview lines (3).
 		}
 		return is_array( $r ) ? $r : array( 'datasets' => array() );
+	}
+
+	/** Overview lines by dataset; results() recomputes once if they were stored before lines existed. */
+	public static function overview_lines() {
+		return array_filter( (array) ( self::results()['lines'] ?? array() ) );
 	}
 
 	/** Occupation names by code, from the JSA exposure data. */
@@ -699,6 +781,11 @@ class AIWW_Trends {
 
 	/* ------------------------------ Public ------------------------------ */
 
+	/** "2026-11" as "Nov 2026". */
+	private static function month( $p ) {
+		return preg_match( '/^(\d{4})-(\d{2})$/', (string) $p, $m ) ? gmdate( 'M', gmmktime( 0, 0, 0, (int) $m[2], 1, 2000 ) ) . ' ' . $m[1] : (string) $p;
+	}
+
 	private static function pc( $logdiff ) {
 		return sprintf( '%+.1f%%', 100 * ( exp( $logdiff ) - 1 ) );
 	}
@@ -720,13 +807,15 @@ class AIWW_Trends {
 			$g  = $a['gradient']['deviation_weighted'];
 			$h .= '<p>' . esc_html( sprintf(
 				__( 'For each standard deviation of AI automation exposure, %1$s in %2$s stood %3$s against its pre-2020 path (95%% interval %4$s to %5$s), across %6$d occupations.', 'ai-workwatch' ),
-				self::NOUNS[ $ds ] ?? $ds, $a['latest'], self::pc( $g['slope'] ), self::pc( $g['lo95'] ), self::pc( $g['hi95'] ), $a['occupations']
+				self::NOUNS[ $ds ] ?? $ds, self::month( $a['latest'] ), self::pc( $g['slope'] ), self::pc( $g['lo95'] ), self::pc( $g['hi95'] ), $a['occupations']
 			) ) . '</p>';
-			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Exposure quintile', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Occupations', 'ai-workwatch' ) . '</th><th>' . esc_html( sprintf( __( 'Change since %s', 'ai-workwatch' ), substr( $a['month_name'], 0, 3 ) . ' ' . self::BASE_YEAR ) ) . '</th><th>' . esc_html__( 'Against pre-2020 path', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+			$from = self::month( $a['base'] );
+			$to   = self::month( $a['latest'] );
+			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Exposure band', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'AI exposure score', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Occupations', 'ai-workwatch' ) . '</th><th>' . esc_html( sprintf( __( 'Change, %1$s to %2$s', 'ai-workwatch' ), $from, $to ) ) . '</th><th>' . esc_html__( 'Compared with the 2014 to 2019 trend', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
 			foreach ( $a['quintiles'] as $q ) {
 				$h .= '<tr><td>' . (int) $q['quintile'] . ' ' . esc_html( self::band_label( $q['quintile'] ) ) . '</td><td>' . esc_html( number_format( $q['exposure_min'], 2 ) . '–' . number_format( $q['exposure_max'], 2 ) ) . '</td><td>' . (int) $q['occupations'] . '</td><td>' . esc_html( self::pc( $q['change'] ) ) . '</td><td>' . esc_html( self::pc( $q['deviation'] ) ) . '</td></tr>';
 			}
-			$h .= '</tbody></table><p class="aiww-note">' . esc_html( sprintf( __( 'How to read the last two columns: “Change since” is how much the measure moved in each band from %2$s 2022, when ChatGPT launched, to the latest %2$s. “Against pre-2020 path” compares the latest figure with where the band’s 2014 to 2019 trend would have put it, so it strips out growth that was already happening. Quintiles hold equal shares of the %1$s total. Each year is compared in the same month (%2$s), against a straight-line path through 2014 to 2019. Occupations left out: %3$d without an exposure score, %4$d without enough history; %5$d split or merged occupations scored by the average of their parts.', 'ai-workwatch' ), $a['base'], $a['month_name'], $a['skipped']['no_exposure'], $a['skipped']['short_history'], $a['skipped']['split_or_merged'] ) ) . '</p>';
+			$h .= '</tbody></table><p class="aiww-note">' . esc_html( sprintf( __( 'How to read the last two columns: “Change since” is how much the measure moved in each band from %2$s 2022, when ChatGPT launched, to the latest %2$s. “Against pre-2020 path” compares the latest figure with where the band’s 2014 to 2019 trend would have put it, so it strips out growth that was already happening. Quintiles hold equal shares of the %1$s total. Each year is compared in the same month (%2$s), against a straight-line path through 2014 to 2019. Occupations left out: %3$d without an exposure score, %4$d without enough history; %5$d split or merged occupations scored by the average of their parts.', 'ai-workwatch' ), $from, $a['month_name'], $a['skipped']['no_exposure'], $a['skipped']['short_history'], $a['skipped']['split_or_merged'] ) ) . '</p>';
 			$h    .= self::bands( $a['quintiles'], self::NOUNS[ $ds ] ?? $ds, $a['month_name'] . ' ' . self::BASE_YEAR, $first );
 			$first = false;
 		}

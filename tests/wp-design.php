@@ -23,6 +23,12 @@ ok( false !== strpos( $html, '<dialog id="aiww-help"' ) && substr_count( $html, 
 ok( false !== strpos( $html, 'class="aiww-gloss"' ) && false !== strpos( $html, 'class="aiww-faq"' ), 'help has a glossary and common questions' );
 ok( false !== strpos( $html, 'class="aiww-findings"' ) && false !== strpos( $html, 'What this means' ), 'counter states the outcome in plain words' );
 ok( false !== strpos( $html, 'class="aiww-howcount"' ), 'counting notes sit in a collapsible section' );
+if ( get_option( 'aiww_occupations' ) ) {
+	ok( substr_count( $html, 'class="aiww-risk-list' ) === 2 && strpos( $html, 'aiww-risk' ) < strpos( $html, 'aiww-panel-hero' ), 'overview opens with the 5 most and 5 least exposed jobs' );
+}
+if ( AIWW_Trends::overview_lines() ) {
+	ok( false !== strpos( $html, 'class="aiww-chart aiww-trend-chart"' ) && strpos( $html, 'aiww-trend-chart' ) < strpos( $html, 'aiww-panel-hero' ), 'overview shows trend lines for most and least exposed jobs before the counter' );
+}
 ok( false === strpos( $html, 'Job cuts with no AI link stated' ) || false === strpos( substr( $html, strpos( $html, 'Latest AI-linked events' ), 6000 ), 'cat-reductions_not_ai' ), 'overview latest events leave out comparison rounds' );
 ok( preg_match( '/<p>' . preg_quote( esc_html__( 'Help and glossary', 'ai-workwatch' ), '/' ) . '|data-aiww-help>Help and glossary/', $html ) === 1, 'footer links to the help guide' );
 
