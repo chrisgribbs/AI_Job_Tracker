@@ -332,6 +332,7 @@ class AIWW_App {
 	public static function render( $atts = array() ) {
 		$a = shortcode_atts( array( 'full' => 1, 'theme' => 'dark', 'home' => '' ), $atts );
 		wp_enqueue_style( 'aiww' );
+		wp_enqueue_script( 'aiww-app', AIWW_URL . 'assets/aiww-app.js', array(), AIWW_VERSION, true );
 		if ( ! get_option( self::PAGE_OPT ) && get_the_ID() && is_page() ) {
 			update_option( self::PAGE_OPT, (int) get_the_ID() );
 		}
@@ -354,6 +355,7 @@ class AIWW_App {
 		$h .= '<nav class="aiww-crumbs" aria-label="' . esc_attr__( 'Breadcrumb', 'ai-workwatch' ) . '"><a href="' . esc_url( $home ) . '">' . esc_html( $site ) . '</a><span aria-hidden="true">/</span><a href="' . esc_url( self::url() ) . '">' . esc_html__( 'ai-workwatch', 'ai-workwatch' ) . '</a>'
 			. ( 'overview' !== $view ? '<span aria-hidden="true">/</span><span>' . esc_html( $view ) . '</span>' : '' ) . '</nav></div>';
 		$h .= '<div class="aiww-bar-right">' . self::status_pill()
+			. '<button type="button" class="aiww-helpbtn" data-aiww-help aria-haspopup="dialog" aria-controls="aiww-help" title="' . esc_attr__( 'Help (press ?)', 'ai-workwatch' ) . '">' . AIWW_Icons::svg( 'help' ) . '<span>' . esc_html__( 'Help', 'ai-workwatch' ) . '</span></button>'
 			. '<button type="button" class="aiww-mode" aria-label="' . esc_attr__( 'Switch light or dark mode', 'ai-workwatch' ) . '" onclick="var a=document.getElementById(\'aiww-app\'),t=a.getAttribute(\'data-theme\')===\'light\'?\'dark\':\'light\';a.setAttribute(\'data-theme\',t);try{localStorage.setItem(\'aiww-theme\',t)}catch(e){}">'
 			. AIWW_Icons::svg( 'sun', 'aiww-i-sun' ) . AIWW_Icons::svg( 'moon', 'aiww-i-moon' ) . '</button></div>';
 		$h .= '</div></div>';
@@ -364,7 +366,7 @@ class AIWW_App {
 		$h .= '</div></header>';
 
 		// Section navigation.
-		$h .= '<nav class="aiww-nav" aria-label="' . esc_attr( sprintf( __( '%s sections', 'ai-workwatch' ), $brand ) ) . '"><div class="aiww-wrap"><ul>';
+		$h .= '<nav class="aiww-nav" aria-label="' . esc_attr( sprintf( __( '%s sections', 'ai-workwatch' ), $brand ) ) . '"><div class="aiww-wrap aiww-nav-in"><ul>';
 		$i  = 0;
 		foreach ( $views as $slug => $label ) {
 			$h .= '<li><a href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $view ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::svg( $slug ) . '</span>' . esc_html( $label ) . '</a></li>';
@@ -375,10 +377,142 @@ class AIWW_App {
 
 		$h .= '<footer class="aiww-foot"><div class="aiww-wrap">'
 			. '<p>' . esc_html( sprintf( __( '%1$s is an independent research tracker. It records documented cases, not an estimate of all jobs affected by AI. Method version %2$s.', 'ai-workwatch' ), $brand, AIWW_METHOD_VERSION ) ) . '</p>'
-			. '<p><a href="' . esc_url( self::url( 'methodology' ) ) . '">' . esc_html__( 'Methodology', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( rest_url( 'aiww/v1/counter-history' ) ) . '">' . esc_html__( 'Counter data (JSON)', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( $home ) . '">' . esc_html( sprintf( __( 'Back to %s', 'ai-workwatch' ), $site ) ) . '</a></p>'
+			. '<p><a href="#aiww-help" data-aiww-help>' . esc_html__( 'Help and glossary', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( self::url( 'methodology' ) ) . '">' . esc_html__( 'Methodology', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( rest_url( 'aiww/v1/events' ) ) . '">' . esc_html__( 'Open data (JSON)', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( add_query_arg( 'format', 'csv', rest_url( 'aiww/v1/events' ) ) ) . '">' . esc_html__( 'CSV', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( rest_url( 'aiww/v1/counter-history' ) ) . '">' . esc_html__( 'Counter data (JSON)', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( $home ) . '">' . esc_html( sprintf( __( 'Back to %s', 'ai-workwatch' ), $site ) ) . '</a></p>'
 			. '</div></footer>';
 
+		$h .= self::help_dialog( $view, $home, $site );
+
 		return $h . '</div>';
+	}
+
+	/** What each section is for, in one line. Used by the help panel and section tips. */
+	public static function view_blurbs() {
+		return array(
+			'overview'    => __( 'The headline counts, what they mean, and the latest events and briefing.', 'ai-workwatch' ),
+			'explorer'    => __( 'Rank documented cuts by industry, employer or occupation, search, and select a bar to see the events behind it.', 'ai-workwatch' ),
+			'events'      => __( 'Every verified event with its source, filterable by type.', 'ai-workwatch' ),
+			'new-jobs'    => __( 'Jobs and roles that employers link to AI, and signals from job ads.', 'ai-workwatch' ),
+			'occupations' => __( 'Search all occupations and sort by how exposed their tasks are to AI.', 'ai-workwatch' ),
+			'careers'     => __( 'Practical, evidence-based steps for workers and students, with free official tools.', 'ai-workwatch' ),
+			'statistics'  => __( 'Official ABS labour market figures for scale: employment, unemployment, participation and vacancies.', 'ai-workwatch' ),
+			'research'    => __( 'What published studies find, the pre-registered research plan, trends and model forecasts.', 'ai-workwatch' ),
+			'briefings'   => __( 'Short notes on what changed and why it matters.', 'ai-workwatch' ),
+			'methodology' => __( 'How events are found, checked and counted, and the limits of the figures.', 'ai-workwatch' ),
+		);
+	}
+
+	/** "How to read this page" tips for each section. */
+	private static function view_tips( $view ) {
+		$t = array(
+			'overview'    => array(
+				__( 'Red numbers are job cuts the employer itself linked to AI and that have taken effect. Amber is cuts announced but not yet carried out. Green is jobs created.', 'ai-workwatch' ),
+				__( 'The counts are a record of documented cases, not an estimate of every job AI has affected.', 'ai-workwatch' ),
+				__( 'Open "How these numbers are counted" under the counter for the exact rules and what was left out.', 'ai-workwatch' ),
+			),
+			'explorer'    => array(
+				__( 'Choose Industry, Employer, Occupation or AI exposure to change what the bars rank.', 'ai-workwatch' ),
+				__( 'Solid red bars are counted cuts, amber is announced cuts, and striped grey is cuts linked to AI only by others, which are not counted.', 'ai-workwatch' ),
+				__( 'Select any bar to list the events and sources behind it. "Most first" flips the order.', 'ai-workwatch' ),
+			),
+			'events'      => array(
+				__( 'Use the filters to show one type of event. The coloured edge shows the type: red for cuts, green for jobs created, grey for events logged only for comparison.', 'ai-workwatch' ),
+				__( '"Counted" means the event adds to the headline figure. Events linked to AI only by journalists or analysts are listed but not counted.', 'ai-workwatch' ),
+				__( 'Each event links to its source so you can check it.', 'ai-workwatch' ),
+			),
+			'new-jobs'    => array(
+				__( 'Announced jobs are employer statements; measured figures come from job ads or official data. They are labelled separately.', 'ai-workwatch' ),
+				__( 'New jobs are harder to count than cuts, so read the note at the end of the page before comparing the two.', 'ai-workwatch' ),
+			),
+			'occupations' => array(
+				__( 'Automation exposure is the share of an occupation\'s tasks AI could potentially do. Augmentation exposure is the share where AI could help a worker. Both run from 0 to 1.', 'ai-workwatch' ),
+				__( 'Select a column heading to sort. Search by job title, alias or group.', 'ai-workwatch' ),
+				__( 'Exposure is not the chance of losing a job: many highly exposed jobs are also highly augmented.', 'ai-workwatch' ),
+			),
+			'careers'     => array(
+				__( 'Pick the tab that fits you: worker, school student or uni and TAFE student.', 'ai-workwatch' ),
+				__( 'The steps are general guidance from the evidence, not personal advice. The linked government tools are free.', 'ai-workwatch' ),
+			),
+			'statistics'  => array(
+				__( 'Each chart shows the last three years of an official ABS series, with the latest value and the change over a year.', 'ai-workwatch' ),
+				__( 'These figures describe the whole labour market. A change here is not evidence about AI on its own.', 'ai-workwatch' ),
+				__( 'Open "Show the figures" under a chart for the numbers as a table.', 'ai-workwatch' ),
+			),
+			'research'    => array(
+				__( 'Studies are labelled by type. Comparison-group studies are the strongest evidence of cause and effect.', 'ai-workwatch' ),
+				__( 'The research plan was written before the outcome data was opened, so results cannot be cherry-picked.', 'ai-workwatch' ),
+				__( 'Model forecasts are AI judgements, shown for comparison. They are not findings.', 'ai-workwatch' ),
+			),
+			'briefings'   => array(
+				__( 'Newest first. Numbers in square brackets link to the sources.', 'ai-workwatch' ),
+			),
+			'methodology' => array(
+				__( 'The method version on every page tells you which rules produced the figures.', 'ai-workwatch' ),
+				__( 'Reliability figures update as more events are double-coded.', 'ai-workwatch' ),
+			),
+		);
+		return $t[ $view ] ?? array();
+	}
+
+	/** The "How to read this page" panel shown under a section's title. */
+	private static function howto( $view ) {
+		$tips = self::view_tips( $view );
+		if ( ! $tips ) {
+			return '';
+		}
+		$h = '<details class="aiww-howto"><summary>' . AIWW_Icons::svg( 'tip' ) . esc_html__( 'How to read this page', 'ai-workwatch' ) . AIWW_Icons::svg( 'down', 'aiww-howto-caret' ) . '</summary><ul>';
+		foreach ( $tips as $tip ) {
+			$h .= '<li>' . esc_html( $tip ) . '</li>';
+		}
+		return $h . '</ul><p><a href="#aiww-help" data-aiww-help>' . esc_html__( 'Open the full help guide and glossary', 'ai-workwatch' ) . '</a></p></details>';
+	}
+
+	/** Help guide: start here, sections, glossary and common questions. A native dialog, so Esc and focus work without extra code. */
+	private static function help_dialog( $view, $home, $site ) {
+		$terms = array(
+			__( 'Counted cut', 'ai-workwatch' )             => __( 'A verified job cut in Australia where the employer itself said AI was the reason or one of the reasons, and gave a number. Only these add to the red totals.', 'ai-workwatch' ),
+			__( 'Announced, not yet carried out', 'ai-workwatch' ) => __( 'A counted cut the employer has announced for the future. It moves to the cut totals when it takes effect, and is followed up after six months.', 'ai-workwatch' ),
+			__( 'Linked by others', 'ai-workwatch' )        => __( 'Cuts that journalists, unions or analysts connected to AI but the employer did not. They are listed for transparency and never counted.', 'ai-workwatch' ),
+			__( 'Verified', 'ai-workwatch' )                => __( 'An editor has checked the event against its source. Nothing appears on the site until it is verified.', 'ai-workwatch' ),
+			__( 'Comparison round', 'ai-workwatch' )        => __( 'A redundancy round with no AI link, logged so the tracker can show what share of all rounds cite AI.', 'ai-workwatch' ),
+			__( 'Automation exposure', 'ai-workwatch' )     => __( 'From Jobs and Skills Australia: the share of an occupation\'s tasks that generative AI could potentially do, from 0 to 1. Not the chance of losing a job.', 'ai-workwatch' ),
+			__( 'Augmentation exposure', 'ai-workwatch' )   => __( 'The share of tasks where AI could assist a worker rather than replace the task, from 0 to 1.', 'ai-workwatch' ),
+			__( 'Method version', 'ai-workwatch' )          => __( 'The version of the counting rules behind the figures. When the rules change, the version changes.', 'ai-workwatch' ),
+		);
+		$faq = array(
+			__( 'Why does "Took effect today" often show 0?', 'ai-workwatch' ) => __( 'Most cuts are announced well before they take effect, and few employers name AI. A zero means none was documented for today, not that no jobs changed.', 'ai-workwatch' ),
+			__( 'Why is a layoff I read about not counted?', 'ai-workwatch' ) => __( 'It is counted only if the employer itself links it to AI and a number of Australian jobs is reported. Otherwise it may be listed as "linked by others" or logged for comparison. Check the Events page.', 'ai-workwatch' ),
+			__( 'How often is the data updated?', 'ai-workwatch' ) => __( 'New events are checked and added several times a day. Official statistics follow the ABS release calendar. The date in the top bar shows the last update.', 'ai-workwatch' ),
+			__( 'Can I use the data?', 'ai-workwatch' ) => __( 'Yes. Every verified event is open data under CC BY 4.0, as JSON or CSV from the links in the footer. Please cite the method version.', 'ai-workwatch' ),
+		);
+		$h  = '<dialog id="aiww-help" class="aiww-dialog" aria-labelledby="aiww-help-title"><div class="aiww-dialog-in">';
+		$h .= '<header class="aiww-dialog-head"><h2 id="aiww-help-title">' . AIWW_Icons::svg( 'help' ) . esc_html__( 'Help and glossary', 'ai-workwatch' ) . '</h2><button type="button" class="aiww-dialog-x" data-aiww-close aria-label="' . esc_attr__( 'Close help', 'ai-workwatch' ) . '">' . AIWW_Icons::svg( 'close' ) . '</button></header>';
+		$h .= '<div class="aiww-dialog-body">';
+		$h .= '<section><h3>' . esc_html__( 'Start here', 'ai-workwatch' ) . '</h3><ol class="aiww-start">'
+			. '<li><strong>' . esc_html__( 'See the headline.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'The Overview shows documented AI-linked job cuts, announced cuts and jobs created, with official figures for scale.', 'ai-workwatch' ) . '</li>'
+			. '<li><strong>' . esc_html__( 'Dig into the detail.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'The Explorer and Events pages show where cuts fall and the source for every case.', 'ai-workwatch' ) . '</li>'
+			. '<li><strong>' . esc_html__( 'Check the rules.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Methodology explains exactly what is counted and what is not.', 'ai-workwatch' ) . '</li>'
+			. '</ol></section>';
+		$h .= '<section><h3>' . esc_html__( 'Sections', 'ai-workwatch' ) . '</h3><ul class="aiww-help-nav">';
+		foreach ( self::view_blurbs() as $slug => $blurb ) {
+			$h .= '<li><a class="aiww-hnav" href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $view ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::svg( $slug ) . '</span><span><strong>' . esc_html( self::views()[ $slug ] ) . '</strong><small>' . esc_html( $blurb ) . '</small></span></a></li>';
+		}
+		$h .= '</ul></section>';
+		$h .= '<section><h3>' . esc_html__( 'Key terms', 'ai-workwatch' ) . '</h3><dl class="aiww-gloss">';
+		foreach ( $terms as $k => $v ) {
+			$h .= '<div><dt>' . esc_html( $k ) . '</dt><dd>' . esc_html( $v ) . '</dd></div>';
+		}
+		$h .= '</dl></section>';
+		$h .= '<section><h3>' . esc_html__( 'Common questions', 'ai-workwatch' ) . '</h3>';
+		foreach ( $faq as $q => $a ) {
+			$h .= '<details class="aiww-faq"><summary>' . esc_html( $q ) . '</summary><p>' . esc_html( $a ) . '</p></details>';
+		}
+		$h .= '</section>';
+		$h .= '<p class="aiww-note">' . sprintf(
+			/* translators: %s: link to the main site */
+			esc_html__( 'Spotted an error or missing event? Let us know through %s. Tip: press ? on any page to open this guide.', 'ai-workwatch' ),
+			'<a href="' . esc_url( $home ) . '">' . esc_html( $site ) . '</a>'
+		) . '</p>';
+		return $h . '</div></div></dialog>';
 	}
 
 	/** Small signal mark: a pulse line in a rounded square. */
@@ -398,7 +532,7 @@ class AIWW_App {
 	}
 
 	private static function intro( $title, $text ) {
-		return '<div class="aiww-intro"><h2>' . esc_html( $title ) . '</h2><p>' . esc_html( $text ) . '</p></div>';
+		return '<div class="aiww-intro"><h2>' . esc_html( $title ) . '</h2><p>' . esc_html( $text ) . '</p>' . self::howto( self::view() ) . '</div>';
 	}
 
 	private static function view_overview() {
@@ -410,10 +544,12 @@ class AIWW_App {
 			return number_format_i18n( (int) $v );
 		};
 
-		$h  = '<div class="aiww-panel aiww-panel-hero">' . AIWW_Public::counter( array( 'wrap' => 0 ) ) . '</div>';
+		$h  = '<div class="aiww-welcome"><p>' . esc_html__( 'An independent, evidence-based record of Australian jobs that employers say AI has changed.', 'ai-workwatch' ) . '</p>'
+			. '<button type="button" class="aiww-btn" data-aiww-help>' . AIWW_Icons::svg( 'help' ) . esc_html__( 'New here? How to read this', 'ai-workwatch' ) . '</button></div>';
+		$h .= '<div class="aiww-panel aiww-panel-hero">' . AIWW_Public::counter( array( 'wrap' => 0 ) ) . '</div>';
 		$h .= '<div class="aiww-grid aiww-grid-2">' . self::mini_ranking() . self::mini_exposure() . '</div>';
 		$h .= '<div class="aiww-grid aiww-grid-2">';
-		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'events' ) . esc_html__( 'Latest verified events', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'events' ) ) . '">' . esc_html__( 'All events', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 4 ) ) . '</section>';
+		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'events' ) . esc_html__( 'Latest AI-linked events', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'events' ) ) . '">' . esc_html__( 'All events', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 4, 'ai_only' => 1 ) ) . '</section>';
 		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'briefings' ) . esc_html__( 'Latest briefing', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'briefings' ) ) . '">' . esc_html__( 'All briefings', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>' . AIWW_Public::briefing( array( 'wrap' => 0 ) ) . '</section>';
 		$h .= '</div>';
 
@@ -551,12 +687,27 @@ class AIWW_App {
 		if ( ! $rank ) {
 			return $h . '<p class="aiww-empty">' . esc_html__( 'No counted cuts are recorded yet.', 'ai-workwatch' ) . '</p></section>';
 		}
+		// Split each industry into cuts that have happened and cuts still to come.
+		$plan = array();
+		foreach ( $d['events'] as $e ) {
+			if ( $e['counted'] && 'planned' === $e['status'] ) {
+				$k          = $e['industry'] ? $e['industry'] : __( 'Industry not stated', 'ai-workwatch' );
+				$plan[ $k ] = ( $plan[ $k ] ?? 0 ) + $e['jobs'];
+			}
+		}
 		$max = max( $rank );
 		$h  .= '<ol class="aiww-mini">';
 		foreach ( $rank as $k => $v ) {
-			$h .= '<li><span class="aiww-mini-k">' . esc_html( $k ) . '</span><span class="aiww-mini-bar"><i style="width:' . esc_attr( max( 2, round( 100 * $v / $max ) ) ) . '%"></i></span><span class="aiww-mini-v">' . esc_html( number_format_i18n( $v ) ) . '</span></li>';
+			$p    = min( $v, $plan[ $k ] ?? 0 );
+			$done = $v - $p;
+			$tip  = sprintf( __( '%1$s: %2$s happened, %3$s announced', 'ai-workwatch' ), $k, number_format_i18n( $done ), number_format_i18n( $p ) );
+			$h   .= '<li title="' . esc_attr( $tip ) . '"><span class="aiww-mini-k">' . esc_html( $k ) . '</span><span class="aiww-mini-bar">'
+				. ( $done ? '<i style="width:' . esc_attr( max( 2, round( 100 * $done / $max ) ) ) . '%"></i>' : '' )
+				. ( $p ? '<i class="is-plan" style="width:' . esc_attr( max( 2, round( 100 * $p / $max ) ) ) . '%"></i>' : '' )
+				. '</span><span class="aiww-mini-v">' . esc_html( number_format_i18n( $v ) ) . '</span></li>';
 		}
-		return $h . '</ol></section>';
+		$h .= '</ol><p class="aiww-mini-key"><span><i></i>' . esc_html__( 'Cuts that have happened', 'ai-workwatch' ) . '</span><span><i class="is-plan"></i>' . esc_html__( 'Announced, not yet carried out', 'ai-workwatch' ) . '</span></p>';
+		return $h . '<p class="aiww-note">' . esc_html__( 'Only cuts the employer itself linked to AI. Open the explorer to see every event, including those not counted.', 'ai-workwatch' ) . '</p></section>';
 	}
 
 	/** Top occupations by official automation exposure, for the overview. */
@@ -575,7 +726,7 @@ class AIWW_App {
 		usort( $rows, static function ( $a, $b ) {
 			return $b[1] <=> $a[1] ?: strcmp( $a[0], $b[0] );
 		} );
-		$h = '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'exposure' ) . esc_html__( 'Most exposed to AI automation', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'explorer' ) ) . '">' . esc_html__( 'All occupations', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div><ol class="aiww-mini">';
+		$h = '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'exposure' ) . esc_html__( 'Most exposed to AI automation', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'explorer' ) ) . '">' . esc_html__( 'All occupations', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div><ol class="aiww-mini is-expo">';
 		foreach ( array_slice( $rows, 0, 5 ) as $r ) {
 			$h .= '<li><span class="aiww-mini-k">' . esc_html( $r[0] ) . '</span><span class="aiww-mini-bar"><i style="width:' . esc_attr( round( 100 * $r[1] ) ) . '%"></i></span><span class="aiww-mini-v">' . esc_html( $r[2] ) . '</span></li>';
 		}
@@ -630,10 +781,22 @@ class AIWW_App {
 	}
 
 	private static function view_research() {
-		return '<div class="aiww-panel">' . AIWW_Public::research( array( 'wrap' => 0, 'limit' => 100 ) ) . '</div>'
-			. '<div class="aiww-panel">' . AIWW_Panel::plan() . '</div>'
-			. '<div class="aiww-panel">' . AIWW_Trends::render() . '</div>'
-			. '<div class="aiww-panel">' . AIWW_Panel::render() . '</div>';
+		$parts = array(
+			'aiww-r-studies' => array( __( 'What the research says', 'ai-workwatch' ), AIWW_Public::research( array( 'wrap' => 0, 'limit' => 100 ) ) ),
+			'aiww-r-plan'    => array( __( 'How we are testing it', 'ai-workwatch' ), AIWW_Panel::plan() ),
+			'aiww-r-trends'  => array( __( 'Trends in the data', 'ai-workwatch' ), AIWW_Trends::render() ),
+			'aiww-r-models'  => array( __( 'What AI models predict', 'ai-workwatch' ), AIWW_Panel::render() ),
+		);
+		$h = self::intro( __( 'Research', 'ai-workwatch' ), __( 'What published studies find about AI and Australian jobs, how this tracker tests it, and what the historical data shows so far.', 'ai-workwatch' ) );
+		$h .= '<nav class="aiww-toc" aria-label="' . esc_attr__( 'On this page', 'ai-workwatch' ) . '"><span>' . AIWW_Icons::svg( 'contents' ) . esc_html__( 'On this page', 'ai-workwatch' ) . '</span>';
+		foreach ( $parts as $id => $p ) {
+			$h .= '<a href="#' . esc_attr( $id ) . '">' . esc_html( $p[0] ) . '</a>';
+		}
+		$h .= '</nav>';
+		foreach ( $parts as $id => $p ) {
+			$h .= '<div class="aiww-panel" id="' . esc_attr( $id ) . '">' . $p[1] . '</div>';
+		}
+		return $h;
 	}
 
 	private static function view_briefings() {

@@ -219,6 +219,7 @@ class AIWW_Public {
 			$h .= '<div class="aiww-cell ' . esc_attr( $c[2] ) . '"><span class="aiww-num">' . esc_html( self::n( $c[0] ) ) . '</span><span class="aiww-lbl">' . esc_html( $c[1] ) . '</span></div>';
 		}
 		$h .= '</div>';
+		$h .= self::findings( $s );
 		$h .= self::scale( $s );
 		$h .= self::share_line( $s );
 
@@ -242,8 +243,46 @@ class AIWW_Public {
 		if ( null !== $s['panel_total'] ) {
 			$notes[] = sprintf( __( 'From the fixed source panel%1$s alone: %2$s jobs. Coverage of the news changes over time, so compare periods only on the panel figure.', 'ai-workwatch' ), $s['panel_version'] ? ' (' . $s['panel_version'] . ')' : '', self::n( $s['panel_total'] ) );
 		}
-		$h .= '<p class="aiww-note">' . esc_html( implode( ' ', $notes ) ) . ' <span class="aiww-ver">' . esc_html( sprintf( __( 'Method version %s.', 'ai-workwatch' ), AIWW_METHOD_VERSION ) ) . '</span></p>';
+		$h .= '<details class="aiww-howcount"><summary>' . esc_html__( 'How these numbers are counted', 'ai-workwatch' ) . '</summary>'
+			. '<p class="aiww-note">' . esc_html( implode( ' ', $notes ) ) . ' <span class="aiww-ver">' . esc_html( sprintf( __( 'Method version %s.', 'ai-workwatch' ), AIWW_METHOD_VERSION ) ) . '</span></p></details>';
 		return $h . ( $a['wrap'] ? '</div>' : '' );
+	}
+
+	/**
+	 * The outcome in plain words, next to the counts: what has happened,
+	 * what is still to come and what was left out, so readers do not have
+	 * to work it out from the numbers and the notes.
+	 */
+	private static function findings( array $s ) {
+		$items = array();
+		$ev    = (int) $s['reductions_events'];
+		if ( (int) $s['reductions_total'] > 0 ) {
+			$items[] = array( 'neg', sprintf(
+				/* translators: 1 jobs, 2 events */
+				_n( '%1$s Australian jobs have been cut where the employer itself named AI, in %2$s event.', '%1$s Australian jobs have been cut where the employer itself named AI, across %2$s events.', max( 1, $ev ), 'ai-workwatch' ),
+				self::n( $s['reductions_total'] ), self::n( $ev )
+			) );
+		} else {
+			$items[] = array( 'neg', __( 'No job cuts that the employer itself linked to AI have taken effect yet in the verified record.', 'ai-workwatch' ) );
+		}
+		if ( (int) $s['planned_total'] > 0 ) {
+			$items[] = array( 'warn', sprintf( __( 'A further %s jobs have been announced but not yet carried out. They are followed up after six months.', 'ai-workwatch' ), self::n( $s['planned_total'] ) ) );
+		}
+		$left = (int) $s['inferred_events'] + (int) $s['events_unknown_num'];
+		if ( $left > 0 ) {
+			$items[] = array( 'muted', sprintf(
+				_n( '%s more event was reported but is not counted, because only others linked it to AI or no number was given.', '%s more events were reported but are not counted, because only others linked them to AI or no number was given.', $left, 'ai-workwatch' ),
+				self::n( $left )
+			) );
+		}
+		$items[] = array( 'pos', (int) $s['created_total'] > 0
+			? sprintf( __( '%s jobs have been created that employers link to AI.', 'ai-workwatch' ), self::n( $s['created_total'] ) )
+			: __( 'No new jobs that employers link to AI have been documented with a number yet.', 'ai-workwatch' ) );
+		$h = '<div class="aiww-findings"><h4>' . esc_html__( 'What this means', 'ai-workwatch' ) . '</h4><ul>';
+		foreach ( $items as $i ) {
+			$h .= '<li class="is-' . esc_attr( $i[0] ) . '">' . esc_html( $i[1] ) . '</li>';
+		}
+		return $h . '</ul></div>';
 	}
 
 	/**
@@ -304,28 +343,44 @@ class AIWW_Public {
 	}
 
 	public static function events( $atts = array() ) {
-		$a    = shortcode_atts( array( 'wrap' => 1, 'limit' => 10, 'category' => '', 'scope' => '' ), $atts );
+		$a    = shortcode_atts( array( 'wrap' => 1, 'limit' => 10, 'category' => '', 'scope' => '', 'ai_only' => 0 ), $atts );
+		$lim  = min( 100, max( 1, (int) $a['limit'] ) );
 		$rows = AIWW_Events::query( array(
 			'status'   => 'verified',
-			'limit'    => min( 100, max( 1, (int) $a['limit'] ) ),
+			'limit'    => $a['ai_only'] ? 100 : $lim,
 			'category' => array_key_exists( $a['category'], AIWW_Events::CATEGORIES ) ? $a['category'] : '',
 			'scope'    => in_array( $a['scope'], AIWW_Events::SCOPES, true ) ? $a['scope'] : '',
 		) );
+		if ( $a['ai_only'] ) {
+			$rows = array_slice( array_values( array_filter( $rows, static function ( $e ) {
+				return ! in_array( $e['category'], array( 'reductions_not_ai', 'unrelated' ), true );
+			} ) ), 0, $lim );
+		}
 		$h = $a['wrap'] ? self::open() : '';
 		if ( ! $rows ) {
 			return $h . '<p class="aiww-empty">' . esc_html__( 'No verified events have been recorded yet.', 'ai-workwatch' ) . '</p>' . ( $a['wrap'] ? '</div>' : '' );
 		}
 		$h .= '<ul class="aiww-events">';
 		foreach ( $rows as $e ) {
-			$num = 'unknown' === $e['number_precision'] ? __( 'Number not reported', 'ai-workwatch' )
+			$known   = 'unknown' !== $e['number_precision'] && null !== $e['au_jobs_min'] && '' !== (string) $e['au_jobs_min'];
+			$num     = ! $known ? __( 'Number not reported', 'ai-workwatch' )
 				: ( 'approximate' === $e['number_precision'] ? '~' : '' ) . self::n( $e['au_jobs_min'] ) . ( $e['au_jobs_max'] && $e['au_jobs_max'] !== $e['au_jobs_min'] ? '–' . self::n( $e['au_jobs_max'] ) : '' ) . ' ' . __( 'Australian jobs', 'ai-workwatch' );
-			$h  .= '<li class="aiww-event cat-' . esc_attr( $e['category'] ) . '">'
+			$row     = self::export_row( $e );
+			$is_cut  = in_array( $e['category'], array( 'jobs_eliminated', 'reductions_announced' ), true );
+			$counted = $row['counted'] && ! ( 'planned' === $e['change_status'] && 'reversed' === ( $e['followup_outcome'] ?? '' ) );
+			$title   = (string) $e['title'];
+			$org     = (string) $e['organisation'];
+			$flag    = $counted ? '<span class="aiww-flag is-counted">' . esc_html__( 'Counted', 'ai-workwatch' ) . '</span>'
+				: ( $is_cut ? '<span class="aiww-flag">' . esc_html__( 'Not counted', 'ai-workwatch' ) . '</span>' : '' );
+			$h      .= '<li class="aiww-event cat-' . esc_attr( $e['category'] ) . ( $counted ? ' is-counted' : '' ) . '">'
 				. '<div class="aiww-meta"><span class="aiww-tag">' . esc_html( AIWW_Events::CATEGORIES[ $e['category'] ] ?? $e['category'] ) . '</span> '
 				. '<time>' . esc_html( self::d( $e['effective_date'] ? $e['effective_date'] : $e['announcement_date'] ) ) . '</time>'
 				. ( $e['scope'] ? ' · ' . esc_html( $e['scope'] ) : '' ) . '</div>'
-				. '<strong>' . esc_html( $e['organisation'] ) . '</strong> ' . esc_html( $e['title'] )
-				. '<div class="aiww-facts">' . esc_html( $num ) . ' · ' . esc_html( 'occurred' === $e['change_status'] ? __( 'Occurred', 'ai-workwatch' ) : __( 'Planned', 'ai-workwatch' ) )
-				. ' · ' . esc_html( AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'] ) . '</div>'
+				. '<div class="aiww-ev-org">' . esc_html( $org ) . '</div>'
+				. '<div class="aiww-ev-title">' . esc_html( $title ) . '</div>'
+				. '<div class="aiww-ev-chips"><span class="aiww-ev-num' . ( $known ? '' : ' is-unknown' ) . '">' . esc_html( $num ) . '</span>'
+				. '<span>' . esc_html( 'occurred' === $e['change_status'] ? __( 'Occurred', 'ai-workwatch' ) : __( 'Planned', 'ai-workwatch' ) ) . '</span>'
+				. '<span>' . esc_html( AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'] ) . '</span>' . $flag . '</div>'
 				. ( $e['other_reasons'] ? '<div class="aiww-facts">' . esc_html( sprintf( __( 'Other reasons given: %s', 'ai-workwatch' ), $e['other_reasons'] ) ) . '</div>' : '' )
 				. ( 'planned' === $e['change_status'] && $e['followup_outcome'] ? '<div class="aiww-facts">' . esc_html( sprintf( __( 'Follow-up: %s', 'ai-workwatch' ), AIWW_Events::FOLLOWUP[ $e['followup_outcome'] ] ?? '' ) ) . '</div>' : '' )
 				. ( $e['source_url'] ? '<a class="aiww-src" href="' . esc_url( $e['source_url'] ) . '" rel="nofollow noopener" target="_blank">' . esc_html( $e['source_name'] ? $e['source_name'] : __( 'Source', 'ai-workwatch' ) ) . '</a>' : '' )
@@ -341,18 +396,50 @@ class AIWW_Public {
 		if ( empty( $data['occupations'] ) ) {
 			return $h . '<p class="aiww-empty">' . esc_html__( 'Occupation data has not been imported yet.', 'ai-workwatch' ) . '</p>' . ( $a['wrap'] ? '</div>' : '' );
 		}
-		$h .= '<input type="search" class="aiww-search" placeholder="' . esc_attr__( 'Search occupations…', 'ai-workwatch' ) . '" oninput="var q=this.value.toLowerCase();this.nextElementSibling.querySelectorAll(\'tbody tr\').forEach(function(r){r.hidden=r.dataset.s.indexOf(q)<0})">';
-		$h .= '<div class="aiww-scroll"><table class="aiww-table"><thead><tr><th>' . esc_html__( 'Occupation', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Code', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Employed', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Augmentation exposure', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+		$has_emp = false;
 		foreach ( $data['occupations'] as $o ) {
-			$h .= '<tr data-s="' . esc_attr( strtolower( $o['name'] . ' ' . $o['aliases'] . ' ' . $o['group'] ) ) . '"><td>' . esc_html( $o['name'] ) . '</td><td>' . esc_html( trim( $o['classification'] . ' ' . $o['code'] ) ) . '</td><td>'
-				. ( null === $o['employment'] ? '<span class="aiww-na">' . esc_html__( 'Not available', 'ai-workwatch' ) . '</span>' : esc_html( self::n( $o['employment'] ) ) . ' <small>' . esc_html( $o['employment_period'] ) . '</small>' )
-				. '</td><td>' . esc_html( $o['automation_exposure'] ? $o['automation_exposure'] : '—' ) . '</td><td>' . esc_html( $o['augmentation_exposure'] ? $o['augmentation_exposure'] : '—' ) . '</td></tr>';
+			if ( null !== $o['employment'] && '' !== (string) $o['employment'] ) {
+				$has_emp = true;
+				break;
+			}
+		}
+		$h .= '<div class="aiww-tablectl"><input type="search" class="aiww-search" data-aiww-filter placeholder="' . esc_attr__( 'Search occupations, aliases or groups…', 'ai-workwatch' ) . '" aria-label="' . esc_attr__( 'Search occupations', 'ai-workwatch' ) . '">'
+			. '<span class="aiww-legend-x"><i class="aiww-lvl is-high"></i>' . esc_html__( 'High', 'ai-workwatch' ) . ' <i class="aiww-lvl is-medium"></i>' . esc_html__( 'Medium', 'ai-workwatch' ) . ' <i class="aiww-lvl is-low"></i>' . esc_html__( 'Low', 'ai-workwatch' ) . '</span></div>';
+		$h .= '<p class="aiww-note aiww-count" aria-live="polite" data-aiww-count></p>';
+		$h .= '<div class="aiww-scroll"><table class="aiww-table aiww-occ" data-aiww-table data-page="25"><thead><tr>'
+			. '<th scope="col" aria-sort="none"><button type="button" data-sort="text">' . esc_html__( 'Occupation', 'ai-workwatch' ) . '</button></th>'
+			. ( $has_emp ? '<th scope="col" class="num" aria-sort="none"><button type="button" data-sort="num">' . esc_html__( 'Employed', 'ai-workwatch' ) . '</button></th>' : '' )
+			. '<th scope="col" aria-sort="descending"><button type="button" data-sort="num">' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</button></th>'
+			. '<th scope="col" aria-sort="none"><button type="button" data-sort="num">' . esc_html__( 'Augmentation exposure', 'ai-workwatch' ) . '</button></th>'
+			. '</tr></thead><tbody>';
+		$rows = $data['occupations'];
+		usort( $rows, static function ( $x, $y ) {
+			return (float) $y['automation_exposure'] <=> (float) $x['automation_exposure'] ?: strcmp( $x['name'], $y['name'] );
+		} );
+		foreach ( $rows as $o ) {
+			$h .= '<tr data-s="' . esc_attr( strtolower( $o['name'] . ' ' . $o['aliases'] . ' ' . $o['group'] . ' ' . $o['code'] ) ) . '">'
+				. '<td data-v="' . esc_attr( $o['name'] ) . '"><span class="aiww-occ-name">' . esc_html( $o['name'] ) . '</span><small class="aiww-occ-sub">' . esc_html( trim( ( $o['group'] ? $o['group'] . ' · ' : '' ) . trim( $o['classification'] . ' ' . $o['code'] ) ) ) . '</small></td>'
+				. ( $has_emp ? '<td class="num" data-v="' . esc_attr( null === $o['employment'] ? -1 : (int) $o['employment'] ) . '">' . ( null === $o['employment'] || '' === (string) $o['employment'] ? '<span class="aiww-na">' . esc_html__( 'n/a', 'ai-workwatch' ) . '</span>' : esc_html( self::n( $o['employment'] ) ) . ' <small>' . esc_html( $o['employment_period'] ) . '</small>' ) . '</td>' : '' )
+				. self::exposure_cell( $o['automation_exposure'] ) . self::exposure_cell( $o['augmentation_exposure'] ) . '</tr>';
 		}
 		$h .= '</tbody></table></div>';
+		$h .= '<p class="aiww-more"><button type="button" class="aiww-btn" data-aiww-more hidden>' . esc_html__( 'Show more', 'ai-workwatch' ) . '</button></p>';
 		$h .= '<p class="aiww-note">' . esc_html__( 'Exposure measures indicate potential change to the tasks in an occupation. They are not the probability that workers will lose their jobs.', 'ai-workwatch' ) . ' '
 			. ( $data['source_url'] ? '<a href="' . esc_url( $data['source_url'] ) . '" target="_blank" rel="noopener">' . esc_html( $data['source'] ? $data['source'] : __( 'Source', 'ai-workwatch' ) ) . '</a>' : esc_html( $data['source'] ) )
 			. ( $data['updated'] ? ' · ' . esc_html( $data['updated'] ) : '' ) . '</p>';
 		return $h . ( $a['wrap'] ? '</div>' : '' );
+	}
+
+	/** One exposure score as a small meter with its level, e.g. "0.81 (High)". */
+	private static function exposure_cell( $raw ) {
+		$raw = (string) $raw;
+		if ( '' === $raw || ! preg_match( '/^\s*([0-9.]+)\s*(?:\((\w+)\))?/', $raw, $m ) ) {
+			return '<td data-v="-1"><span class="aiww-na">—</span></td>';
+		}
+		$v   = (float) $m[1];
+		$lvl = strtolower( $m[2] ?? '' );
+		$lvl = in_array( $lvl, array( 'high', 'medium', 'low' ), true ) ? $lvl : ( $v >= 0.7 ? 'high' : ( $v >= 0.4 ? 'medium' : 'low' ) );
+		return '<td data-v="' . esc_attr( $v ) . '"><span class="aiww-expo is-' . esc_attr( $lvl ) . '"><span class="aiww-expo-bar"><i style="width:' . esc_attr( round( min( 1, $v ) * 100 ) ) . '%"></i></span><span class="aiww-expo-v">' . esc_html( number_format_i18n( $v, 2 ) ) . '</span><span class="aiww-expo-l">' . esc_html( ucfirst( $lvl ) ) . '</span></span></td>';
 	}
 
 	public static function briefing( $atts = array() ) {
@@ -376,7 +463,7 @@ class AIWW_Public {
 		return $h . ( $a['wrap'] ? '</div>' : '' );
 	}
 
-	/** Official series as a small server-rendered SVG line chart. */
+	/** Official series as a server-rendered SVG line chart with axes, the latest value and the change over a year. */
 	public static function stats( $atts = array() ) {
 		$a    = shortcode_atts( array( 'wrap' => 1, 'label' => '' ), $atts );
 		$rows = array_reverse( AIWW_ABS::latest( $a['label'], 36 ) );
@@ -386,20 +473,96 @@ class AIWW_Public {
 			return $h . '<p class="aiww-empty">' . esc_html__( 'No official data has been imported for this series yet.', 'ai-workwatch' ) . '</p></section>' . ( $a['wrap'] ? '</div>' : '' );
 		}
 		$vals = array_map( 'floatval', wp_list_pluck( $rows, 'value' ) );
+		$last = end( $rows );
+		$unit = (string) $last['unit'];
+		$pct  = '%' === trim( $unit );
+		$dp   = abs( max( $vals ) ) >= 1000 ? 0 : 1;
+		$fmt  = static function ( $v ) use ( $dp ) {
+			return number_format_i18n( $v, $dp );
+		};
+
+		// A tidy axis: round the range out to a step of 1, 2 or 5 times a power of ten.
 		$min  = min( $vals );
 		$max  = max( $vals );
-		$rng  = ( $max - $min ) ? ( $max - $min ) : 1;
-		$w    = 600;
-		$ht   = 140;
-		$pts  = array();
-		foreach ( $vals as $i => $v ) {
-			$pts[] = round( $i * $w / ( count( $vals ) - 1 ), 1 ) . ',' . round( $ht - 10 - ( $v - $min ) / $rng * ( $ht - 20 ), 1 );
+		$span = $max - $min ? $max - $min : max( 1, abs( $max ) * 0.1 );
+		$raw  = $span / 3;
+		$pow  = pow( 10, floor( log10( $raw ) ) );
+		$step = $pow * ( $raw / $pow > 5 ? 10 : ( $raw / $pow > 2 ? 5 : ( $raw / $pow > 1 ? 2 : 1 ) ) );
+		$lo   = floor( $min / $step ) * $step;
+		$hi   = ceil( $max / $step ) * $step;
+		if ( $hi <= $lo ) {
+			$hi = $lo + $step;
 		}
-		$last = end( $rows );
-		$h   .= '<p class="aiww-latest"><span class="aiww-num">' . esc_html( number_format_i18n( (float) $last['value'], 1 ) ) . '</span> ' . esc_html( $last['unit'] ) . ' <small>' . esc_html( $last['period'] ) . '</small></p>';
-		$h   .= '<svg class="aiww-chart" viewBox="0 0 ' . $w . ' ' . $ht . '" preserveAspectRatio="none" role="img" aria-label="' . esc_attr( $a['label'] . ', ' . $rows[0]['period'] . ' to ' . $last['period'] ) . '"><polyline fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" points="' . esc_attr( implode( ' ', $pts ) ) . '"/></svg>';
-		$h   .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Source: Australian Bureau of Statistics. Period %1$s to %2$s. Imported %3$s.', 'ai-workwatch' ), $rows[0]['period'], $last['period'], get_date_from_gmt( $last['imported_at'], 'j M Y' ) ) ) . ' <a href="' . esc_url( $last['source_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Data query', 'ai-workwatch' ) . '</a></p>';
+		$w = 600;
+		$ht = 220;
+		$pl = 74;
+		$pr = 14;
+		$pt = 12;
+		$pb = 34;
+		$n  = count( $vals );
+		$x  = static function ( $i ) use ( $n, $w, $pl, $pr ) {
+			return round( $pl + $i * ( $w - $pl - $pr ) / ( $n - 1 ), 1 );
+		};
+		$y  = static function ( $v ) use ( $lo, $hi, $ht, $pt, $pb ) {
+			return round( $pt + ( $hi - $v ) / ( $hi - $lo ) * ( $ht - $pt - $pb ), 1 );
+		};
+		$pts = array();
+		foreach ( $vals as $i => $v ) {
+			$pts[] = $x( $i ) . ',' . $y( $v );
+		}
+		$svg = '<svg class="aiww-chart" viewBox="0 0 ' . $w . ' ' . $ht . '" role="img" aria-label="' . esc_attr( sprintf( __( '%1$s from %2$s to %3$s. Latest %4$s %5$s.', 'ai-workwatch' ), $a['label'], $rows[0]['period'], $last['period'], $fmt( (float) $last['value'] ), $unit ) ) . '">';
+		for ( $t = $lo; $t <= $hi + $step / 2; $t += $step ) {
+			$svg .= '<line class="aiww-grid-l" x1="' . $pl . '" x2="' . ( $w - $pr ) . '" y1="' . $y( $t ) . '" y2="' . $y( $t ) . '"/><text class="aiww-axis" x="' . ( $pl - 8 ) . '" y="' . ( $y( $t ) + 4 ) . '" text-anchor="end">' . esc_html( number_format_i18n( $t, $step < 1 ? 1 : 0 ) ) . '</text>';
+		}
+		$svg .= '<polygon class="aiww-area" points="' . esc_attr( $x( 0 ) . ',' . ( $ht - $pb ) . ' ' . implode( ' ', $pts ) . ' ' . $x( $n - 1 ) . ',' . ( $ht - $pb ) ) . '"/>';
+		$svg .= '<polyline class="aiww-line" points="' . esc_attr( implode( ' ', $pts ) ) . '"/>';
+		$svg .= '<circle class="aiww-dot" cx="' . $x( $n - 1 ) . '" cy="' . $y( end( $vals ) ) . '" r="4.5"/>';
+		$mid  = (int) floor( ( $n - 1 ) / 2 );
+		foreach ( array( 0 => 'start', $mid => 'middle', $n - 1 => 'end' ) as $i => $anchor ) {
+			$svg .= '<text class="aiww-axis" x="' . $x( $i ) . '" y="' . ( $ht - 8 ) . '" text-anchor="' . $anchor . '">' . esc_html( self::period( $rows[ $i ]['period'] ) ) . '</text>';
+		}
+		$svg .= '</svg>';
+
+		// Change over a year: the same month or quarter a year earlier.
+		$change = '';
+		$prev   = self::year_before( (string) $last['period'] );
+		foreach ( $rows as $r ) {
+			if ( $prev && $r['period'] === $prev ) {
+				$d      = (float) $last['value'] - (float) $r['value'];
+				$dir    = $d > 0 ? 'up' : ( $d < 0 ? 'down' : '' );
+				$amount = $pct ? sprintf( __( '%s pts', 'ai-workwatch' ), number_format_i18n( abs( $d ), 1 ) ) : $fmt( abs( $d ) ) . ' ' . $unit;
+				$change = '<span class="aiww-delta' . ( $dir ? ' is-' . $dir : '' ) . '">' . ( $dir ? AIWW_Icons::svg( $dir ) : '' ) . esc_html( ( $dir ? $amount : __( 'No change', 'ai-workwatch' ) ) . ' ' . sprintf( __( 'on %s', 'ai-workwatch' ), self::period( $prev ) ) ) . '</span>';
+				break;
+			}
+		}
+		$h .= '<p class="aiww-latest"><span class="aiww-num">' . esc_html( $fmt( (float) $last['value'] ) ) . '</span> <span class="aiww-unit">' . esc_html( $unit ) . '</span> <small>' . esc_html( self::period( $last['period'] ) ) . '</small>' . $change . '</p>';
+		$h .= $svg;
+		$h .= '<details class="aiww-figs"><summary>' . AIWW_Icons::svg( 'table' ) . esc_html__( 'Show the figures', 'ai-workwatch' ) . '</summary><div class="aiww-scroll"><table class="aiww-table"><thead><tr><th scope="col">' . esc_html__( 'Period', 'ai-workwatch' ) . '</th><th scope="col" class="num">' . esc_html( $unit ) . '</th></tr></thead><tbody>';
+		foreach ( array_slice( array_reverse( $rows ), 0, 12 ) as $r ) {
+			$h .= '<tr><td>' . esc_html( self::period( $r['period'] ) ) . '</td><td class="num">' . esc_html( $fmt( (float) $r['value'] ) ) . '</td></tr>';
+		}
+		$h .= '</tbody></table></div></details>';
+		$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Source: Australian Bureau of Statistics. Imported %s.', 'ai-workwatch' ), get_date_from_gmt( $last['imported_at'], 'j M Y' ) ) ) . ' <a href="' . esc_url( $last['source_url'] ) . '" target="_blank" rel="noopener">' . esc_html__( 'Data query', 'ai-workwatch' ) . '</a></p>';
 		return $h . '</section>' . ( $a['wrap'] ? '</div>' : '' );
+	}
+
+	/** "2026-11" as "Nov 2026", "2026-Q3" as "Sep qtr 2026"; anything else as given. */
+	public static function period( $p ) {
+		if ( preg_match( '/^(\d{4})-(\d{2})$/', $p, $m ) ) {
+			return date_i18n( 'M Y', gmmktime( 0, 0, 0, (int) $m[2], 1, (int) $m[1] ) );
+		}
+		if ( preg_match( '/^(\d{4})-Q([1-4])$/', $p, $m ) ) {
+			return sprintf( __( '%1$s qtr %2$s', 'ai-workwatch' ), date_i18n( 'M', gmmktime( 0, 0, 0, 3 * (int) $m[2], 1, 2000 ) ), $m[1] );
+		}
+		return $p;
+	}
+
+	/** The same month or quarter one year earlier, or '' if the period is not monthly or quarterly. */
+	public static function year_before( $p ) {
+		if ( preg_match( '/^(\d{4})-(\d{2}|Q[1-4])$/', $p, $m ) ) {
+			return ( (int) $m[1] - 1 ) . '-' . $m[2];
+		}
+		return '';
 	}
 
 	/** "What the research says": published studies from data/research.json. */

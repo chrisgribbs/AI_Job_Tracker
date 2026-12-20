@@ -24,7 +24,81 @@ class AIWW_Admin {
 	public static function menu() {
 		$pending = AIWW_Events::count_by_status()['pending'];
 		$badge   = $pending ? ' <span class="awaiting-mod">' . (int) $pending . '</span>' : '';
-		add_menu_page( 'AI WorkWatch', 'WorkWatch' . $badge, self::CAP, 'aiww', array( __CLASS__, 'page' ), 'dashicons-chart-line', 58 );
+		$hook = add_menu_page( 'AI WorkWatch', 'WorkWatch' . $badge, self::CAP, 'aiww', array( __CLASS__, 'page' ), 'dashicons-chart-line', 58 );
+		add_action( 'load-' . $hook, array( __CLASS__, 'help_tabs' ) );
+	}
+
+	/** What each admin tab is for: one line under the tab bar, and the first help tab. */
+	const TAB_HELP = array(
+		'overview' => array( 'Your control room: what needs attention, what the AI engine is spending, and whether data is flowing.', array(
+			'The tiles at the top show what needs you: events waiting for review, spend against budget and broken sources. Click any link in a tile to go straight there.',
+			'Live activity updates every 30 seconds with feed syncs, AI calls, new articles and your approvals.',
+			'Use Sync feed now after Claude has published new data to GitHub. Run full update also fetches articles and runs the AI engine (if it is on).',
+		) ),
+		'review'   => array( 'Approve or reject events before they appear on the public tracker. Only approved events count.', array(
+			'Read the evidence quote and open the source article. Check that the number and the AI link are in the employer\'s own words.',
+			'Approve publishes the event and adds it to the counter if it meets the counting rule. Reject keeps it out. You can change your mind later from the Approved or Rejected tabs.',
+			'Edit / history lets you correct any field. Every change is kept with a reason, and nothing is overwritten.',
+			'If an event looks like a duplicate, the edit screen lists likely matches and lets you merge them.',
+		) ),
+		'costs'    => array( 'What the AI engine has cost, by day, task and model, against your budgets.', array(
+			'The chart shows daily spend for the last 30 days, with the daily budget as a dashed line. Hover a bar for the exact figure, or open Show as table.',
+			'When a budget is reached, AI processing pauses on its own until the next day or month. Budgets and alert levels are in Settings.',
+		) ),
+		'data'     => array( 'Where the tracker\'s data comes from: the Claude feed on GitHub, official ABS statistics, article sources and historical uploads.', array(
+			'Sync feed now pulls the latest events, research and occupation data that Claude curates in the GitHub repository.',
+			'ABS series refresh on their own schedule; use Import now to fetch them straight away. Search finds other ABS datasets to add in Settings.',
+			'Article sources are checked automatically. Ones that block web servers are switched off and shown as not usable.',
+		) ),
+		'ai'       => array( 'Optional: let a low-cost AI model find and draft events from news articles for you to review.', array(
+			'Sign in with OpenRouter connects your account without pasting a key. Set a spending limit on the key in OpenRouter too.',
+			'Models are chosen automatically for each task: a cheap model screens articles, a stronger one extracts events, and a different provider double-checks important ones.',
+			'The multi-model comparison asks several models the same research questions and publishes their answers as model judgements.',
+		) ),
+		'quality'  => array( 'Checks that the coding is reliable: blind second coding, agreement scores and follow-ups on announced cuts.', array(
+			'Code it opens an event without the first coder\'s answers. Do this for events you did not verify yourself.',
+			'Krippendorff\'s alpha of 0.800 or more means the coding is reliable. Under about 30 compared events, treat any figure as provisional.',
+			'Planned cuts are due for a follow-up six months after the announcement: record whether they went ahead, changed or were reversed.',
+		) ),
+		'settings' => array( 'Branding, schedule, budgets, the GitHub repository and the ABS series the tracker shows.', array(
+			'Changes take effect when you press Save at the bottom of the page.',
+			'Brand name and accent colour change the public tracker\'s title and highlight colour.',
+		) ),
+		'updates'  => array( 'Plugin version and automatic updates from GitHub releases.', array(
+			'New releases install on their own within about an hour when auto-update is on. Check now looks straight away.',
+		) ),
+		'help'     => array( 'Shortcodes for placing parts of the tracker on any page, and the tracker page itself.', array(
+			'[ai_workwatch_app] is the full tracker with its own navigation. The other shortcodes show one part each.',
+			'Create or repair pages restores the tracker page if it was deleted, drafted or edited by mistake.',
+		) ),
+	);
+
+	/** WordPress Help tab (top right) for the current WorkWatch tab, plus a glossary. */
+	public static function help_tabs() {
+		$screen = get_current_screen();
+		if ( ! $screen ) {
+			return;
+		}
+		$tab  = sanitize_key( $_GET['tab'] ?? 'overview' ); // phpcs:ignore WordPress.Security.NonceVerification
+		$tab  = isset( self::TAB_HELP[ $tab ] ) ? $tab : 'overview';
+		$info = self::TAB_HELP[ $tab ];
+		$screen->add_help_tab( array(
+			'id'      => 'aiww-this-page',
+			'title'   => 'This page',
+			'content' => '<p><strong>' . esc_html( $info[0] ) . '</strong></p><ul><li>' . implode( '</li><li>', array_map( 'esc_html', $info[1] ) ) . '</li></ul>',
+		) );
+		$screen->add_help_tab( array(
+			'id'      => 'aiww-workflow',
+			'title'   => 'Daily workflow',
+			'content' => '<ol><li>Open <strong>Overview</strong> and check the tiles for anything waiting.</li><li>Go to <strong>Review queue</strong> and approve or reject each new event against its source.</li><li>Once a week, open <strong>Quality</strong> and second-code a few events you did not verify.</li><li>Glance at <strong>AI costs</strong> if the AI engine is on.</li></ol>',
+		) );
+		$screen->add_help_tab( array(
+			'id'      => 'aiww-terms',
+			'title'   => 'Counting rules',
+			'content' => '<ul><li><strong>Counted</strong>: a verified Australian job cut where the employer itself says AI is the reason or one of the reasons, with a number.</li><li><strong>Planned</strong>: announced but not yet carried out. Followed up after six months.</li><li><strong>Linked by others</strong>: only journalists, unions or analysts made the AI link. Shown, never counted.</li><li><strong>Comparison round</strong>: a redundancy round with no AI link, logged so the share that cite AI can be reported.</li></ul>',
+		) );
+		$app = AIWW_App::url();
+		$screen->set_help_sidebar( '<p><strong>More help</strong></p><p><a href="' . esc_url( $app ) . '" target="_blank">Open the public tracker</a></p><p><a href="' . esc_url( 'https://github.com/' . AIWW_Settings::get( 'github_repo' ) . '/blob/main/docs/METHODOLOGY.md' ) . '" target="_blank">Methodology</a></p><p><a href="' . esc_url( 'https://github.com/' . AIWW_Settings::get( 'github_repo' ) . '/blob/main/docs/CODEBOOK.md' ) . '" target="_blank">Codebook</a></p>' );
 	}
 
 	private static function guard( $action ) {
@@ -75,7 +149,8 @@ class AIWW_Admin {
 		echo '<header class="aiww-head"><div class="aiww-brand"><span class="dashicons dashicons-chart-line"></span><div><h1>AI WorkWatch</h1><p>Tracking AI-related job changes in Australia</p></div></div>'
 			. '<div class="aiww-head-meta"><span class="aiww-chip">v' . esc_html( AIWW_VERSION ) . '</span>'
 			. '<span class="aiww-chip ' . ( $ai ? 'is-good' : 'is-muted' ) . '">AI engine ' . ( $ai ? 'on' : 'off' ) . '</span>'
-			. '<span class="aiww-live"><i></i>Live</span></div></header>';
+			. '<span class="aiww-live"><i></i>Live</span>'
+			. '<button type="button" class="aiww-helpbtn" aria-controls="contextual-help-wrap" onclick="var l=document.getElementById(\'contextual-help-link\');if(l){l.click();window.scrollTo({top:0,behavior:\'smooth\'});}"><span class="dashicons dashicons-editor-help" aria-hidden="true"></span>Help</button></div></header>';
 		echo '<hr class="wp-header-end">'; // WordPress places its notices after this.
 		if ( ! empty( $_GET['aiww_msg'] ) && empty( $_GET['aiww_last'] ) ) { // An approve/reject shows its own, larger box instead.
 			echo '<div class="notice notice-info is-dismissible"><p>' . esc_html( wp_unslash( rawurldecode( $_GET['aiww_msg'] ) ) ) . '</p></div>';
@@ -84,7 +159,11 @@ class AIWW_Admin {
 		foreach ( $tabs as $k => $t ) {
 			echo '<a class="' . ( $k === $tab ? 'is-active' : '' ) . '" href="' . esc_url( admin_url( 'admin.php?page=aiww&tab=' . $k ) ) . '"' . ( $k === $tab ? ' aria-current="page"' : '' ) . '><span class="dashicons ' . esc_attr( $t[1] ) . '"></span>' . esc_html( $t[0] ) . ( ! empty( $t[2] ) ? '<b class="aiww-count">' . (int) $t[2] . '</b>' : '' ) . '</a>';
 		}
-		echo '</nav><main class="aiww-body aiww-tab-' . esc_attr( $tab ) . '">';
+		echo '</nav>';
+		if ( isset( self::TAB_HELP[ $tab ] ) ) {
+			echo '<p class="aiww-tabintro"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span><span>' . esc_html( self::TAB_HELP[ $tab ][0] ) . ' <a href="#contextual-help-wrap" onclick="var l=document.getElementById(\'contextual-help-link\');if(l){l.click();window.scrollTo({top:0,behavior:\'smooth\'});return false;}">How this page works</a></span></p>';
+		}
+		echo '<main class="aiww-body aiww-tab-' . esc_attr( $tab ) . '">';
 		if ( 'overview' === $tab || 'costs' === $tab ) {
 			call_user_func( array( 'AIWW_Dashboard', 'tab_' . $tab ) );
 		} else {

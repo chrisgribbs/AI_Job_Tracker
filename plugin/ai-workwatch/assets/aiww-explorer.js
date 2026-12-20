@@ -80,13 +80,16 @@
 			var meta = el('div', 'aiww-meta');
 			meta.textContent = [fmtDate(e.date), e.industry, e.scope].filter(Boolean).join(' · ');
 			li.appendChild(meta);
-			var t = el('div', 'aiww-x-ev-t');
-			t.appendChild(el('strong', '', e.org + ' '));
-			t.appendChild(document.createTextNode(e.title));
-			li.appendChild(t);
+			li.appendChild(el('div', 'aiww-ev-org', e.org));
+			li.appendChild(el('div', 'aiww-ev-title aiww-x-ev-t', e.title));
 			var num = e.jobs === null ? 'Number not reported' : (e.approx ? '~' : '') + fmt(e.jobs) + (e.jobs_max && e.jobs_max !== e.jobs ? '–' + fmt(e.jobs_max) : '') + ' Australian jobs';
-			li.appendChild(el('div', 'aiww-facts', [num, e.status === 'occurred' ? 'Occurred' : 'Planned', e.attr].join(' · ')));
-			li.appendChild(el('div', 'aiww-facts aiww-x-flag', e.counted ? 'Counted in the totals' : (e.cut ? 'Not counted: ' + e.why : e.cat)));
+			var chips = el('div', 'aiww-ev-chips');
+			chips.appendChild(el('span', 'aiww-ev-num' + (e.jobs === null ? ' is-unknown' : ''), num));
+			chips.appendChild(el('span', '', e.status === 'occurred' ? 'Occurred' : 'Planned'));
+			chips.appendChild(el('span', '', e.attr));
+			if (e.counted) { chips.appendChild(el('span', 'aiww-flag is-counted', 'Counted')); } else if (e.cut) { chips.appendChild(el('span', 'aiww-flag', 'Not counted')); }
+			li.appendChild(chips);
+			li.appendChild(el('div', 'aiww-facts aiww-x-flag', e.counted ? 'Counted in the totals' : (e.cut ? 'Why not counted: ' + e.why : e.cat)));
 			if (e.occs && e.occs.length) { li.appendChild(el('div', 'aiww-facts', 'Roles named: ' + e.occs.join(', '))); }
 			if (e.url) {
 				var a = el('a', 'aiww-src', e.src || 'Source');
@@ -181,7 +184,7 @@
 			}
 			var src = data.exposure_source || {};
 			desc.textContent = 'Occupations ranked by automation exposure, ' + (state.asc ? 'lowest' : 'highest') + ' first' + ' (Jobs and Skills Australia' + (src.updated ? ', ' + src.updated : '') + ')' + '. Exposure shows how much of an occupation\'s tasks AI could change; it is not the chance of losing a job.';
-			setLegend([['is-occ', 'Automation exposure'], ['is-aug', 'Augmentation exposure']]);
+			setLegend([['is-expo', 'Automation exposure'], ['is-aug', 'Augmentation exposure']]);
 			var rows = exposure.filter(function (o) {
 				return !q || [o.name, o.code, o.group, o.alias].join(' ').toLowerCase().indexOf(q) >= 0;
 			}).map(function (o) { return { o: o, a: score(o.auto), g: score(o.aug) }; });
@@ -193,7 +196,7 @@
 			chart.innerHTML = '';
 			if (!rows.length) { chart.appendChild(el('p', 'aiww-empty', 'Nothing matches your search.')); }
 			rows.forEach(function (r) {
-				var b = bar(r.o.name, 'Automation ' + (r.a === null ? 'n/a' : r.o.auto) + (r.g === null ? '' : ' · Aug ' + r.g.toFixed(2)), [['is-occ', r.a || 0]], max, state.sel === r.o.name, function () {
+				var b = bar(r.o.name, 'Automation ' + (r.a === null ? 'n/a' : r.o.auto) + (r.g === null ? '' : ' · Aug ' + r.g.toFixed(2)), [['is-expo', r.a || 0]], max, state.sel === r.o.name, function () {
 					state.sel = state.sel === r.o.name ? null : r.o.name; render();
 				});
 				if (r.g !== null) {
