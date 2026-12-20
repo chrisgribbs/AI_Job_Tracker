@@ -117,7 +117,7 @@ Studies for the "What the research says" panel. Summarise each finding as the st
 }
 ```
 
-`type`: `causal` (comparison-group study), `descriptive` (monitoring report), `exposure` (exposure measure), `adoption` (AI use data), `attribution` (layoff announcements). Entries without a `url` are skipped.
+`type`: `causal` (comparison-group study), `descriptive` (monitoring report), `scenario` (scenario modelling, not a forecast), `exposure` (exposure measure), `adoption` (AI use data), `attribution` (layoff announcements). Entries without a `url` are skipped.
 
 ## data/context.json
 

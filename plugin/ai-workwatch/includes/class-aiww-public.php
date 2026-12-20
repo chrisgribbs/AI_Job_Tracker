@@ -573,6 +573,7 @@ class AIWW_Public {
 		$types = array(
 			'causal'      => __( 'Comparison-group study', 'ai-workwatch' ),
 			'descriptive' => __( 'Monitoring report', 'ai-workwatch' ),
+			'scenario'    => __( 'Scenario modelling', 'ai-workwatch' ),
 			'exposure'    => __( 'Exposure measure', 'ai-workwatch' ),
 			'adoption'    => __( 'AI use data', 'ai-workwatch' ),
 			'attribution' => __( 'Layoff announcements', 'ai-workwatch' ),
