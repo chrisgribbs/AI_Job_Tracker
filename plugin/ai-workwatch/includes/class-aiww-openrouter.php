@@ -284,7 +284,18 @@ class AIWW_OpenRouter {
 	 * it is published under). Same budget checks and cost log as above.
 	 * Returns array( data, model, cost ) or WP_Error (error data: cost).
 	 */
-	public static function ask_model( $model, $system, $user, array $schema, $purpose, $prompt_version, $max_tokens = 1500 ) {
+	const MODEL_TIMEOUT = 150; // Seconds to wait for one model before giving up on that attempt.
+
+	/** True when a failed call is worth one retry without extended reasoning: it timed out or was cut off. Pure. */
+	public static function retry_without_reasoning( $message ) {
+		return (bool) preg_match( '/timed out|cURL error 28|Operation timed out|cut off at the token limit/i', (string) $message );
+	}
+
+	/**
+	 * $on_retry, if given, is called with a short message before a retry, so the
+	 * caller can show what is happening (the admin progress bar).
+	 */
+	public static function ask_model( $model, $system, $user, array $schema, $purpose, $prompt_version, $max_tokens = 1500, $on_retry = null ) {
 		if ( ! self::connected() ) {
 			return new WP_Error( 'aiww_or', 'OpenRouter is not connected.' );
 		}
@@ -304,6 +315,21 @@ class AIWW_OpenRouter {
 			// The model rejects a setting (often temperature on reasoning models): try once with only what every model takes.
 			unset( $body['temperature'], $body['seed'], $body['provider'] );
 			$res = self::post_model( $body, $prompt_version );
+		}
+		if ( is_wp_error( $res ) && isset( $body['reasoning'] ) && self::retry_without_reasoning( $res->get_error_message() ) ) {
+			// A reasoning model that thinks for too long: ask once more with reasoning switched off.
+			if ( is_callable( $on_retry ) ) {
+				call_user_func( $on_retry, sprintf( 'no answer after extended reasoning (%s); asking again without it', $res->get_error_message() ) );
+			}
+			$cost                = (float) ( $res->get_error_data()['cost'] ?? 0 );
+			$body['reasoning']   = array( 'enabled' => false );
+			$body['max_tokens']  = (int) $max_tokens;
+			unset( $body['provider'] );
+			$res = self::post_model( $body, $prompt_version );
+			if ( ! is_wp_error( $res ) ) {
+				$res['cost'] += $cost;
+				$res['note']  = 'answered without extended reasoning';
+			}
 		}
 		return $res;
 	}
@@ -340,7 +366,7 @@ class AIWW_OpenRouter {
 		}
 		if ( null !== $params && in_array( 'reasoning', $params, true ) ) {
 			$body['reasoning']  = array( 'effort' => 'low', 'exclude' => true );
-			$body['max_tokens'] = (int) $max_tokens + 24000; // Billed only for tokens used; DeepSeek reasons at length even at low effort.
+			$body['max_tokens'] = (int) $max_tokens + 16000; // Billed only for tokens used; a model that needs more is retried without reasoning.
 		}
 		return $body;
 	}
@@ -365,7 +391,7 @@ class AIWW_OpenRouter {
 
 	private static function post_model( array $body, $prompt_version ) {
 		$res = wp_remote_post( self::API . 'chat/completions', array(
-			'timeout' => 180,
+			'timeout' => self::MODEL_TIMEOUT,
 			'headers' => self::headers(),
 			'body'    => wp_json_encode( $body ),
 		) );

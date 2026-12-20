@@ -84,6 +84,7 @@ class AIWW_Panel {
 	const RESULT_OPT  = 'aiww_panel_result';
 	const STALE_AFTER = 1800; // A run marked as running for longer than this is treated as dead.
 	const PROGRESS_OPT = 'aiww_panel_progress';
+	const STALL_AFTER  = 420; // Seconds with no step moving before a run is reported as stopped.
 
 	/**
 	 * Live progress of the current or last run, for the admin progress bar.
@@ -295,7 +296,7 @@ class AIWW_Panel {
 
 	/** A hypothesis label with a hover (and keyboard-focus) explanation in plain English. */
 	public static function hlabel( array $hy ) {
-		$tip = $hy['plain'] ? $hy['plain'] : $hy['statement'];
+		$tip = ! empty( $hy['plain'] ) ? $hy['plain'] : $hy['statement'];
 		return '<span class="aiww-hlabel" tabindex="0" aria-label="' . esc_attr( $hy['id'] . ': ' . $tip ) . '" data-tip="' . esc_attr( $tip ) . '">' . esc_html( $hy['id'] ) . '</span>';
 	}
 
@@ -315,6 +316,15 @@ class AIWW_Panel {
 		$cur = get_option( self::RUNNING_OPT, array() );
 		$run = is_array( $cur ) && ! empty( $cur['since'] ) && time() - (int) $cur['since'] < self::STALE_AFTER;
 		$prog = self::progress();
+		$idle = time() - (int) ( $prog['now_since'] ?? time() );
+		if ( $run && 'running' === ( $prog['state'] ?? '' ) && $idle > self::STALL_AFTER ) {
+			// No step has moved for longer than two full attempts at one model: the host stopped the run.
+			delete_option( self::RUNNING_OPT );
+			$run             = false;
+			$prog['state']   = 'failed';
+			$prog['summary'] = sprintf( 'No progress for %d minutes while "%s". The web host most likely stopped the background job (a PHP time limit). Try again; if it keeps happening, ask your host to raise max_execution_time for WP-Cron.', (int) round( $idle / 60 ), rtrim( (string) ( $prog['now'] ?? '' ), '.' ) );
+			update_option( self::PROGRESS_OPT, wp_json_encode( $prog ), false );
+		}
 		if ( ! $run && 'running' === ( $prog['state'] ?? '' ) ) {
 			$prog['state']   = 'failed';
 			$prog['summary'] = 'The run stopped without finishing (the server may have ended it). See the error log below.';
@@ -916,18 +926,22 @@ class AIWW_Panel {
 			} elseif ( $cap > 0 && $run['cost_usd'] >= $cap ) {
 				$row['error'] = 'Skipped: this run reached its cost cap.';
 			} else {
-				$res = AIWW_OpenRouter::ask_model( $model, self::system_prompt(), "Data packet (JSON):\n" . $json, self::schema(), 'model_panel', self::PROMPT_VERSION, self::MAX_TOKENS );
+				$asking = sprintf( 'Asking %1$s (%2$s); waiting for its reply, up to %3$d seconds per attempt', $name, $model, AIWW_OpenRouter::MODEL_TIMEOUT );
+				self::progress( array( 'now' => $asking ) );
+				$res = AIWW_OpenRouter::ask_model( $model, self::system_prompt(), "Data packet (JSON):\n" . $json, self::schema(), 'model_panel', self::PROMPT_VERSION, self::MAX_TOKENS, static function ( $msg ) use ( $name ) {
+					self::progress( array( 'now' => $name . ': ' . $msg ) );
+				} );
 				if ( is_wp_error( $res ) ) {
 					$row['error']     = $res->get_error_message();
 					$row['cost_usd']  = (float) ( $res->get_error_data()['cost'] ?? 0 );
 				} else {
 					list( $clean, $dropped ) = self::validate( $res['data'], $q );
-					$row = array_merge( $row, $clean, array( 'ok' => true, 'dropped' => $dropped, 'cost_usd' => (float) $res['cost'], 'model' => $res['model'] ) );
+					$row = array_merge( $row, $clean, array( 'ok' => true, 'dropped' => $dropped, 'cost_usd' => (float) $res['cost'], 'model' => $res['model'], 'note' => (string) ( $res['note'] ?? '' ) ) );
 				}
 			}
 			$run['cost_usd']          += $row['cost_usd'];
 			$run['answers'][ $prov ] = $row;
-			self::progress( array(), array( 'label' => $name . ( $row['model'] ? ' (' . $row['model'] . ')' : '' ), 'ok' => ! empty( $row['ok'] ), 'detail' => $row['ok'] ? sprintf( 'answered, $%.4f', $row['cost_usd'] ) : $row['error'] ) );
+			self::progress( array(), array( 'label' => $name . ( $row['model'] ? ' (' . $row['model'] . ')' : '' ), 'ok' => ! empty( $row['ok'] ), 'detail' => $row['ok'] ? sprintf( 'answered%s, $%.4f', ! empty( $row['note'] ) ? ' (' . $row['note'] . ')' : '', $row['cost_usd'] ) : $row['error'] ) );
 		}
 		self::progress( array( 'now' => 'Computing the synthesis and saving the run' ) );
 		$run['synthesis'] = self::synthesis( $run['answers'], $q );
@@ -1061,7 +1075,7 @@ class AIWW_Panel {
 			. ( $q['verdict_rules'] ? '<p class="aiww-facts"><strong>' . esc_html__( 'Verdict rules, fixed in advance:', 'ai-workwatch' ) . '</strong> ' . esc_html( $q['verdict_rules'] ) . '</p>' : '' )
 			. '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Hypothesis', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Test', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Smallest effect worth detecting', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Result', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
 		foreach ( $q['hypotheses'] as $hy ) {
-			$h .= '<tr><td>' . self::hlabel( $hy ) . ' ' . esc_html( $hy['statement'] ) . ( $hy['plain'] ? '<br><span class="aiww-plain">' . esc_html( sprintf( __( 'In plain words: %s', 'ai-workwatch' ), $hy['plain'] ) ) . '</span>' : '' ) . '</td><td>' . esc_html( $hy['test'] ) . '</td><td>' . esc_html( $hy['smallest_effect'] ) . '</td><td>' . esc_html( $hy['result'] ? ucfirst( $hy['result']['verdict'] ) : __( 'Not yet tested', 'ai-workwatch' ) ) . '</td></tr>';
+			$h .= '<tr><td>' . self::hlabel( $hy ) . ' ' . esc_html( $hy['statement'] ) . ( ! empty( $hy['plain'] ) ? '<br><span class="aiww-plain">' . esc_html( sprintf( __( 'In plain words: %s', 'ai-workwatch' ), $hy['plain'] ) ) . '</span>' : '' ) . '</td><td>' . esc_html( $hy['test'] ) . '</td><td>' . esc_html( $hy['smallest_effect'] ) . '</td><td>' . esc_html( $hy['result'] ? ucfirst( $hy['result']['verdict'] ) : __( 'Not yet tested', 'ai-workwatch' ) ) . '</td></tr>';
 		}
 		$h .= '</tbody></table>';
 		if ( 'draft' === $q['status'] ) {
