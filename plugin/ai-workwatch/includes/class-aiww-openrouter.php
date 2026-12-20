@@ -108,7 +108,7 @@ class AIWW_OpenRouter {
 	 * Cached for a day; never hard-coded.
 	 */
 	public static function models( $refresh = false ) {
-		$cached = get_transient( 'aiww_or_models' );
+		$cached = get_transient( 'aiww_or_models_v2' );
 		if ( ! $refresh && is_array( $cached ) ) {
 			return $cached;
 		}
@@ -131,6 +131,7 @@ class AIWW_OpenRouter {
 				'in'         => $in,
 				'out'        => $outp,
 				'structured' => in_array( 'structured_outputs', $params, true ),
+				'params'     => array_values( array_intersect( $params, array( 'temperature', 'seed', 'reasoning', 'structured_outputs' ) ) ),
 				'context'    => (int) ( $m['context_length'] ?? 0 ),
 				'created'    => (int) ( $m['created'] ?? 0 ),
 			);
@@ -138,7 +139,7 @@ class AIWW_OpenRouter {
 		usort( $out, static function ( $a, $b ) {
 			return ( $a['in'] + $a['out'] ) <=> ( $b['in'] + $b['out'] );
 		} );
-		set_transient( 'aiww_or_models', $out, DAY_IN_SECONDS );
+		set_transient( 'aiww_or_models_v2', $out, DAY_IN_SECONDS );
 		return $out;
 	}
 
@@ -290,26 +291,85 @@ class AIWW_OpenRouter {
 		if ( ! self::budget_ok() ) {
 			return new WP_Error( 'aiww_budget', 'AI budget reached.' );
 		}
+		$params = null;
+		$list   = self::models();
+		foreach ( is_wp_error( $list ) ? array() : (array) $list as $m ) {
+			if ( $m['id'] === $model && isset( $m['params'] ) ) {
+				$params = (array) $m['params'];
+			}
+		}
+		$body = self::model_request( $model, $system, $user, $schema, $purpose, $max_tokens, $params );
+		$res  = self::post_model( $body, $prompt_version );
+		if ( is_wp_error( $res ) && false !== stripos( $res->get_error_message(), 'No endpoints found' ) ) {
+			// The model rejects a setting (often temperature on reasoning models): try once with only what every model takes.
+			unset( $body['temperature'], $body['seed'], $body['provider'] );
+			$res = self::post_model( $body, $prompt_version );
+		}
+		return $res;
+	}
+
+	/**
+	 * Request body for a model comparison call. Settings a model does not support
+	 * are left out (reasoning models refuse temperature), and reasoning models get
+	 * low effort and room for their reasoning so the answer is not cut off.
+	 * $params is the model's supported parameter list, or null when unknown.
+	 */
+	public static function model_request( $model, $system, $user, array $schema, $purpose, $max_tokens, $params = null ) {
+		$has  = static function ( $p ) use ( $params ) {
+			return null === $params || in_array( $p, $params, true );
+		};
+		$body = array(
+			'model'           => $model,
+			'messages'        => array(
+				array( 'role' => 'system', 'content' => $system ),
+				array( 'role' => 'user', 'content' => $user ),
+			),
+			'max_tokens'      => (int) $max_tokens,
+			'response_format' => array(
+				'type'        => 'json_schema',
+				'json_schema' => array( 'name' => $purpose, 'strict' => true, 'schema' => $schema ),
+			),
+			'provider'        => array( 'require_parameters' => true ),
+			'usage'           => array( 'include' => true ),
+		);
+		if ( $has( 'temperature' ) ) {
+			$body['temperature'] = 0;
+		}
+		if ( null !== $params && in_array( 'seed', $params, true ) ) {
+			$body['seed'] = 1;
+		}
+		if ( null !== $params && in_array( 'reasoning', $params, true ) ) {
+			$body['reasoning']  = array( 'effort' => 'low', 'exclude' => true );
+			$body['max_tokens'] = (int) $max_tokens + 8000;
+		}
+		return $body;
+	}
+
+	/** JSON object from a model's reply, allowing for code fences or text around it. */
+	public static function parse_json_text( $text ) {
+		if ( ! is_string( $text ) || '' === trim( $text ) ) {
+			return null;
+		}
+		$data = json_decode( $text, true );
+		if ( is_array( $data ) ) {
+			return $data;
+		}
+		$a = strpos( $text, '{' );
+		$b = strrpos( $text, '}' );
+		if ( false === $a || false === $b || $b <= $a ) {
+			return null;
+		}
+		$data = json_decode( substr( $text, $a, $b - $a + 1 ), true );
+		return is_array( $data ) ? $data : null;
+	}
+
+	private static function post_model( array $body, $prompt_version ) {
 		$res = wp_remote_post( self::API . 'chat/completions', array(
-			'timeout' => 120,
+			'timeout' => 180,
 			'headers' => self::headers(),
-			'body'    => wp_json_encode( array(
-				'model'           => $model,
-				'messages'        => array(
-					array( 'role' => 'system', 'content' => $system ),
-					array( 'role' => 'user', 'content' => $user ),
-				),
-				'max_tokens'      => (int) $max_tokens,
-				'temperature'     => 0,
-				'response_format' => array(
-					'type'        => 'json_schema',
-					'json_schema' => array( 'name' => $purpose, 'strict' => true, 'schema' => $schema ),
-				),
-				'provider'        => array( 'require_parameters' => true ),
-				'usage'           => array( 'include' => true ),
-			) ),
+			'body'    => wp_json_encode( $body ),
 		) );
-		$log = array( 'model' => $model, 'purpose' => $purpose, 'prompt_version' => $prompt_version, 'created_at' => current_time( 'mysql', true ) );
+		$log = array( 'model' => $body['model'], 'purpose' => $body['response_format']['json_schema']['name'], 'prompt_version' => $prompt_version, 'created_at' => current_time( 'mysql', true ) );
 		if ( is_wp_error( $res ) ) {
 			self::log( $log + array( 'ok' => 0, 'error' => mb_substr( $res->get_error_message(), 0, 255 ) ) );
 			return $res;
@@ -322,15 +382,14 @@ class AIWW_OpenRouter {
 			'output_tokens' => (int) ( $usage['completion_tokens'] ?? 0 ),
 			'cost_usd'      => $cost,
 		);
-		$text = $b['choices'][0]['message']['content'] ?? '';
-		$data = is_string( $text ) ? json_decode( $text, true ) : null;
+		$data = self::parse_json_text( $b['choices'][0]['message']['content'] ?? '' );
 		if ( ! is_array( $data ) ) {
-			$err = $b['error']['message'] ?? 'Response was not valid JSON';
+			$err = $b['error']['message'] ?? ( 'length' === ( $b['choices'][0]['finish_reason'] ?? '' ) ? 'The answer was cut off at the token limit' : 'Response was not valid JSON' );
 			self::log( $log + array( 'ok' => 0, 'error' => mb_substr( $err, 0, 255 ) ) );
 			return new WP_Error( 'aiww_or', $err, array( 'cost' => $cost ) );
 		}
 		self::log( $log + array( 'ok' => 1 ) );
-		return array( 'data' => $data, 'model' => (string) ( $b['model'] ?? $model ), 'cost' => $cost );
+		return array( 'data' => $data, 'model' => (string) ( $b['model'] ?? $body['model'] ), 'cost' => $cost );
 	}
 
 	private static function log( array $row ) {
