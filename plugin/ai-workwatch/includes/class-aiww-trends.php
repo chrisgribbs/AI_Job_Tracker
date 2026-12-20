@@ -101,20 +101,260 @@ class AIWW_Trends {
 		return array( 'rows' => $out, 'skipped' => $skip );
 	}
 
-	/** Store parsed rows. Repeat uploads update in place. */
+	/** Store parsed rows, 500 to a query. Repeat uploads update in place. */
 	public static function store( $dataset, array $rows, $filename ) {
 		global $wpdb;
 		$t   = AIWW_DB::t( 'observations' );
 		$now = current_time( 'mysql', true );
-		foreach ( $rows as $r ) {
-			$wpdb->query( $wpdb->prepare(
-				"INSERT INTO $t (source, dataflow, series_key, label, period, value, unit, source_url, imported_at)
-				 VALUES (%s, %s, %s, %s, %s, %f, '', %s, %s)
-				 ON DUPLICATE KEY UPDATE value = VALUES(value), source_url = VALUES(source_url), imported_at = VALUES(imported_at)",
-				self::SOURCE, $dataset, $r['code'] . ( $r['age'] ? '|' . $r['age'] : '' ), self::DATASETS[ $dataset ], $r['period'], $r['value'], 'upload:' . $filename, $now
-			) );
+		foreach ( array_chunk( $rows, 500 ) as $chunk ) {
+			$vals = array();
+			foreach ( $chunk as $r ) {
+				$vals[] = $wpdb->prepare( '(%s, %s, %s, %s, %s, %f, %s, %s, %s)', self::SOURCE, $dataset, $r['code'] . ( $r['age'] ? '|' . $r['age'] : '' ), self::DATASETS[ $dataset ], $r['period'], $r['value'], '', 'upload:' . $filename, $now );
+			}
+			$wpdb->query( "INSERT INTO $t (source, dataflow, series_key, label, period, value, unit, source_url, imported_at) VALUES " . implode( ',', $vals )
+				. ' ON DUPLICATE KEY UPDATE value = VALUES(value), source_url = VALUES(source_url), imported_at = VALUES(imported_at)' );
 		}
 		return count( $rows );
+	}
+
+	/* ------------------- Historical files in the repo ------------------- */
+
+	const MANIFEST_OPT = 'aiww_history_manifest';
+	const HASHES_OPT   = 'aiww_history_hashes';
+	const SNOOZE_OPT   = 'aiww_history_snooze';
+
+	/**
+	 * Called from the feed sync: loads data/history/manifest.json and imports
+	 * any listed CSV whose contents changed since the last import.
+	 */
+	public static function sync_history( array $report ) {
+		$m = AIWW_Feed::fetch_json( 'data/history/manifest.json' );
+		if ( is_wp_error( $m ) ) {
+			$report['errors'][] = $m->get_error_message();
+			return $report;
+		}
+		if ( ! is_array( $m ) ) {
+			return $report;
+		}
+		update_option( self::MANIFEST_OPT, $m, false );
+		$hashes  = (array) get_option( self::HASHES_OPT, array() );
+		$changed = false;
+		foreach ( (array) ( $m['datasets'] ?? array() ) as $d ) {
+			$ds   = (string) ( $d['dataset'] ?? '' );
+			$file = (string) ( $d['file'] ?? '' );
+			if ( ! isset( self::DATASETS[ $ds ] ) || '' === $file ) {
+				continue;
+			}
+			$csv = AIWW_Feed::fetch_raw( $file );
+			if ( is_wp_error( $csv ) ) {
+				$report['errors'][] = $csv->get_error_message();
+				continue;
+			}
+			if ( null === $csv || ( $hashes[ $file ] ?? '' ) === md5( $csv ) ) {
+				continue;
+			}
+			$p = self::parse( $csv );
+			if ( is_wp_error( $p ) ) {
+				$report['errors'][] = $file . ': ' . $p->get_error_message();
+				continue;
+			}
+			self::store( $ds, $p['rows'], basename( $file ) );
+			$hashes[ $file ] = md5( $csv );
+			$changed         = true;
+			$report['history'][ $ds ] = count( $p['rows'] );
+		}
+		update_option( self::HASHES_OPT, $hashes, false );
+		if ( $changed ) {
+			self::compute();
+		}
+		return $report;
+	}
+
+	/**
+	 * What each dataset needs: missing, due for an update, current, or final
+	 * (no further releases). Pure given the latest periods and today.
+	 */
+	public static function status( array $manifest, array $latest, $today ) {
+		$out  = array();
+		$list = array();
+		foreach ( (array) ( $manifest['datasets'] ?? array() ) as $d ) {
+			$list[ $d['dataset'] ] = $d;
+		}
+		foreach ( (array) ( $manifest['expected'] ?? array() ) as $d ) {
+			$list[ $d['dataset'] ] = ( $list[ $d['dataset'] ] ?? array() ) + $d;
+		}
+		foreach ( $list as $ds => $d ) {
+			$last = $latest[ $ds ] ?? '';
+			$freq = $d['frequency'] ?? 'monthly';
+			$lag  = 'quarterly' === $freq ? 7 : 3; // Months after which a newer release should exist.
+			if ( '' === $last ) {
+				$state = 'missing';
+			} elseif ( 'final' === ( $d['status'] ?? '' ) ) {
+				$state = 'final';
+			} else {
+				list( $y, $mo ) = array_map( 'intval', explode( '-', $last ) );
+				list( $ty, $tm ) = array_map( 'intval', explode( '-', substr( $today, 0, 7 ) ) );
+				$state = ( $ty * 12 + $tm ) - ( $y * 12 + $mo ) > $lag ? 'due' : 'current';
+			}
+			$out[ $ds ] = array(
+				'dataset'    => $ds,
+				'title'      => $d['title'] ?? ( self::DATASETS[ $ds ] ?? $ds ),
+				'state'      => $state,
+				'last'       => $last,
+				'source_url' => $d['source_url'] ?? '',
+				'file_hint'  => $d['file_hint'] ?? ( $d['source_file'] ?? '' ),
+				'note'       => $d['status_note'] ?? '',
+			);
+		}
+		return $out;
+	}
+
+	/** Latest period held for each dataset. */
+	public static function latest_periods() {
+		global $wpdb;
+		$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT dataflow, MAX(period) p FROM ' . AIWW_DB::t( 'observations' ) . ' WHERE source = %s GROUP BY dataflow', self::SOURCE ), ARRAY_A );
+		$out  = array();
+		foreach ( (array) $rows as $r ) {
+			$out[ $r['dataflow'] ] = $r['p'];
+		}
+		return $out;
+	}
+
+	public static function current_status() {
+		return self::status( (array) get_option( self::MANIFEST_OPT, array() ), self::latest_periods(), wp_date( 'Y-m-d' ) );
+	}
+
+	/** Admin prompt when a dataset is missing or due, with where to get it and an upload button. */
+	public static function admin_notice() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		$snooze = (array) get_option( self::SNOOZE_OPT, array() );
+		$need   = array_filter( self::current_status(), static function ( $d ) use ( $snooze ) {
+			return in_array( $d['state'], array( 'missing', 'due' ), true ) && ( $snooze[ $d['dataset'] . '|' . $d['last'] ] ?? 0 ) < time();
+		} );
+		if ( ! $need ) {
+			return;
+		}
+		$upload = admin_url( 'admin.php?page=aiww&tab=data#aiww-history' );
+		echo '<div class="notice notice-warning"><p><strong>AI WorkWatch: historical data needs updating.</strong></p><ul style="list-style:disc;margin-left:20px">';
+		foreach ( $need as $d ) {
+			echo '<li>' . esc_html( $d['title'] ) . ': ' . esc_html( 'missing' === $d['state'] ? 'not loaded yet.' : 'latest period held is ' . $d['last'] . '; a newer release should be out.' ) . ' '
+				. ( $d['source_url'] ? '<a href="' . esc_url( $d['source_url'] ) . '" target="_blank" rel="noopener">Get the latest file</a>' . ( $d['file_hint'] ? ' (<code>' . esc_html( $d['file_hint'] ) . '</code>)' : '' ) . ', then ' : '' )
+				. '<a class="button button-small" href="' . esc_url( $upload ) . '">Upload it</a> '
+				. '<a href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=aiww_history_snooze&key=' . rawurlencode( $d['dataset'] . '|' . $d['last'] ) ), 'aiww_history_snooze' ) ) . '">Remind me in 2 weeks</a></li>';
+		}
+		echo '</ul></div>';
+	}
+
+	public static function do_snooze() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Not allowed.' );
+		}
+		check_admin_referer( 'aiww_history_snooze' );
+		$s = (array) get_option( self::SNOOZE_OPT, array() );
+		$s[ sanitize_text_field( wp_unslash( $_GET['key'] ?? '' ) ) ] = time() + 14 * DAY_IN_SECONDS;
+		update_option( self::SNOOZE_OPT, $s, false );
+		wp_safe_redirect( wp_get_referer() ? wp_get_referer() : admin_url( 'admin.php?page=aiww' ) );
+		exit;
+	}
+
+	/**
+	 * Read JSA's own Internet Vacancy Index workbook (the ANZSCO 4-digit
+	 * "states and territories" file) unchanged: a sheet whose header row is
+	 * ANZSCO_CODE, ANZSCO_TITLE, state, then one column per month. Only the
+	 * national (AUST) rows are kept. Streams the sheet, so large files fit
+	 * in memory. Returns rows like parse() or WP_Error.
+	 */
+	public static function parse_ivi_xlsx( $file ) {
+		if ( ! class_exists( 'ZipArchive' ) || ! class_exists( 'XMLReader' ) ) {
+			return new WP_Error( 'aiww_upload', 'This server cannot read Excel files (ZipArchive or XMLReader missing). Save the sheet as CSV instead.' );
+		}
+		$zip = new ZipArchive();
+		if ( true !== $zip->open( $file ) ) {
+			return new WP_Error( 'aiww_upload', 'The file is not a readable Excel workbook.' );
+		}
+		$strings = array();
+		$ss      = $zip->getFromName( 'xl/sharedStrings.xml' );
+		if ( $ss ) {
+			$x = new XMLReader();
+			$x->XML( $ss );
+			while ( $x->read() ) {
+				if ( XMLReader::ELEMENT === $x->nodeType && 'si' === $x->localName ) {
+					$strings[] = trim( (string) $x->readString() );
+				}
+			}
+		}
+		$sheets = array();
+		for ( $i = 0; $i < $zip->numFiles; $i++ ) {
+			$n = $zip->getNameIndex( $i );
+			if ( preg_match( '#^xl/worksheets/sheet\d+\.xml$#', $n ) ) {
+				$sheets[] = $n;
+			}
+		}
+		$zip->close();
+		natsort( $sheets );
+		$col = static function ( $ref ) {
+			$letters = preg_replace( '/\d/', '', $ref );
+			$n       = 0;
+			foreach ( str_split( $letters ) as $ch ) {
+				$n = $n * 26 + ( ord( $ch ) - 64 );
+			}
+			return $n - 1;
+		};
+		foreach ( $sheets as $sheet ) {
+			$x = new XMLReader();
+			if ( ! $x->open( 'zip://' . $file . '#' . $sheet ) ) {
+				continue;
+			}
+			$head = null;
+			$rows = array();
+			$skip = 0;
+			while ( $x->read() ) {
+				if ( XMLReader::ELEMENT !== $x->nodeType || 'row' !== $x->localName ) {
+					continue;
+				}
+				$row = simplexml_load_string( $x->readOuterXml() );
+				$c   = array();
+				foreach ( $row->c as $cell ) {
+					$v = isset( $cell->v ) ? (string) $cell->v : '';
+					if ( 's' === (string) $cell['t'] ) {
+						$v = $strings[ (int) $v ] ?? '';
+					} elseif ( 'inlineStr' === (string) $cell['t'] ) {
+						$v = (string) $cell->is->t;
+					}
+					$c[ $col( (string) $cell['r'] ) ] = $v;
+				}
+				if ( null === $head ) {
+					if ( 'ANZSCO_CODE' !== strtoupper( trim( $c[0] ?? '' ) ) ) {
+						break; // Not the data sheet.
+					}
+					$head = array();
+					foreach ( $c as $i => $v ) {
+						if ( $i >= 3 && is_numeric( $v ) ) {
+							$head[ $i ] = gmdate( 'Y-m', (int) round( ( (float) $v - 25569 ) * 86400 ) ); // Excel serial date.
+						}
+					}
+					continue;
+				}
+				$code = trim( $c[0] ?? '' );
+				if ( 'AUST' !== strtoupper( trim( $c[2] ?? '' ) ) || ! preg_match( '/^\d{4}$/', $code ) ) {
+					continue;
+				}
+				foreach ( $head as $i => $per ) {
+					if ( isset( $c[ $i ] ) && is_numeric( $c[ $i ] ) ) {
+						$rows[] = array( 'code' => $code, 'age' => '', 'period' => $per, 'value' => round( (float) $c[ $i ], 2 ) );
+					} else {
+						$skip++;
+					}
+				}
+			}
+			$x->close();
+			if ( $head ) {
+				return $rows ? array( 'rows' => $rows, 'skipped' => $skip ) : new WP_Error( 'aiww_upload', 'No national (AUST) occupation rows found.' );
+			}
+		}
+		return new WP_Error( 'aiww_upload', 'No sheet with an ANZSCO_CODE header was found. Use the JSA "ANZSCO 4-digit occupations, states and territories" file.' );
 	}
 
 	/** ANZSCO-to-OSCA correspondence CSV: columns osca and anzsco. Returns osca => [anzsco, ...]. Pure. */

@@ -1,0 +1,57 @@
+{
+  "updated": "2026-12-20",
+  "note": "Historical occupation series for trend identification (METHODOLOGY.md section 5, step 1). Each CSV is long format: code (ANZSCO 4-digit unit group), period (YYYY-MM; ABS mid-quarter month for quarterly data), value. Converted from the official files without other changes; national totals summed across sex and state.",
+  "datasets": [
+    {
+      "id": "abs_eq08_employment",
+      "dataset": "employment",
+      "file": "data/history/abs_eq08_employment.csv",
+      "title": "ABS Labour Force, Australia, Detailed: EQ08 employed persons by occupation unit group (ANZSCO)",
+      "unit": "persons",
+      "source_url": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia-detailed/mar-2026",
+      "source_file": "EQ08.xlsx (released 26 March 2026)",
+      "first_period": "2014-02",
+      "last_period": "2026-02",
+      "frequency": "quarterly",
+      "status": "final",
+      "status_note": "Last public release at occupation unit group level. After the 2026 Labour Force modernisation the ABS publishes occupation by major group (OSCA) only; unit-group data need ABS TableBuilder."
+    },
+    {
+      "id": "abs_eq08_hours",
+      "dataset": "hours",
+      "file": "data/history/abs_eq08_hours.csv",
+      "title": "ABS Labour Force, Australia, Detailed: EQ08 hours actually worked in all jobs by occupation unit group (ANZSCO)",
+      "unit": "hours actually worked in all jobs in the survey reference week",
+      "source_url": "https://www.abs.gov.au/statistics/labour/employment-and-unemployment/labour-force-australia-detailed/mar-2026",
+      "source_file": "EQ08.xlsx (released 26 March 2026)",
+      "first_period": "2014-02",
+      "last_period": "2026-02",
+      "frequency": "quarterly",
+      "status": "final",
+      "status_note": "As above."
+    },
+    {
+      "id": "jsa_ivi_ads",
+      "dataset": "ads",
+      "file": "data/history/jsa_ivi_ads.csv",
+      "title": "JSA Internet Vacancy Index: online job ads by occupation (ANZSCO 4-digit), Australia",
+      "unit": "job ads (3-month moving average, not seasonally adjusted)",
+      "source_url": "https://www.jobsandskills.gov.au/data/internet-vacancy-index",
+      "source_file": "internet_vacancies_anzsco4_occupations_states_and_territories_-_november_2026.xlsx",
+      "first_period": "2006-03",
+      "last_period": "2026-11",
+      "frequency": "monthly",
+      "status": "current",
+      "status_note": "National (AUST) rows only. JSA revises recent months; each new monthly file replaces the series."
+    }
+  ],
+  "expected": [
+    {
+      "dataset": "ads",
+      "title": "JSA Internet Vacancy Index by occupation (ANZSCO 4-digit), states and territories",
+      "frequency": "monthly",
+      "source_url": "https://www.jobsandskills.gov.au/data/internet-vacancy-index",
+      "file_hint": "internet_vacancies_anzsco4_occupations_states_and_territories_-_<month>_<year>.xlsx"
+    }
+  ]
+}

@@ -13,6 +13,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class AIWW_Feed {
 
+	/** Raw text of a file in the repo (CSV), or null if not published, or WP_Error. */
+	public static function fetch_raw( $path, $timeout = 60 ) {
+		$repo   = trim( (string) AIWW_Settings::get( 'github_repo' ) );
+		$branch = trim( (string) AIWW_Settings::get( 'github_branch' ) );
+		if ( ! preg_match( '#^[\w.-]+/[\w.-]+$#', $repo ) || ! preg_match( '#^data/[\w./-]+$#', $path ) || false !== strpos( $path, '..' ) ) {
+			return new WP_Error( 'aiww_repo', 'Bad repository or path.' );
+		}
+		$token = AIWW_Settings::get_secret( 'github_token' );
+		$args  = array( 'timeout' => $timeout );
+		if ( $token ) {
+			$url             = "https://api.github.com/repos/$repo/contents/" . $path . '?ref=' . rawurlencode( $branch );
+			$args['headers'] = array( 'Accept' => 'application/vnd.github.raw', 'Authorization' => 'Bearer ' . $token );
+		} else {
+			$url = "https://raw.githubusercontent.com/$repo/" . rawurlencode( $branch ) . '/' . $path;
+		}
+		$res = wp_remote_get( $url, $args );
+		if ( is_wp_error( $res ) ) {
+			return $res;
+		}
+		$code = wp_remote_retrieve_response_code( $res );
+		if ( 404 === $code ) {
+			return null;
+		}
+		return 200 === $code ? (string) wp_remote_retrieve_body( $res ) : new WP_Error( 'aiww_http', "GitHub returned HTTP $code for $path" );
+	}
+
 	public static function fetch_json( $path ) {
 		$repo   = trim( (string) AIWW_Settings::get( 'github_repo' ) );
 		$branch = trim( (string) AIWW_Settings::get( 'github_branch' ) );
