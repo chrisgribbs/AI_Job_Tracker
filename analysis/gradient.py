@@ -32,6 +32,11 @@ excludes zero in the stated direction and the estimate reaches the smallest
 effect worth detecting (SESOI); Rejected if the 90% interval lies inside
 +/- SESOI; Inconclusive otherwise.
 
+Additions from the comparison with JSA's "Our Gen AI Transition" (2025):
+sub-major-group aggregation (main specification for H1, H3 and H5), a
+two-sided verdict (H5), the H3 power check, the
+entry-level moderator (H2b) and the JSA scenario check (S1).
+
 Needs only numpy and pandas. Run `python -I analysis/gradient.py --help`.
 """
 
@@ -75,11 +80,65 @@ def load_exposure(path: str) -> pd.DataFrame:
             "major_group": str(o["code"])[0],
             "automation": num(o.get("automation_exposure")),
             "augmentation": num(o.get("augmentation_exposure")),
+            "entry": entry_share(o.get("notes")),
+            "jsa": jsa_group(str(o["code"])),
         })
     return pd.DataFrame(rows).dropna(subset=["automation"])
 
 
-def load_history(path: str, name: str = "y", log: bool = True) -> pd.DataFrame:
+# JSA's CGE scenario 1 (Our Gen AI Transition, 2025, section 1.2): the five
+# ANZSCO minor groups that lose most employment by 2050 against the baseline,
+# and the five that gain most. S1 tests whether the losers have already
+# fallen behind the gainers since 2022 Q4.
+JSA_LOSERS = ("531", "542", "551", "225", "261")
+JSA_GAINERS = ("811", "254", "132", "821", "431")
+
+
+def jsa_group(code: str) -> float:
+    """1 for a unit group in a JSA 'loser' minor group, 0 for a 'gainer', NaN otherwise."""
+    if code[:3] in JSA_LOSERS:
+        return 1.0
+    if code[:3] in JSA_GAINERS:
+        return 0.0
+    return np.nan
+
+
+def entry_share(notes) -> float:
+    """JSA's entry-level share of an occupation's job ads, from the notes text
+    ("Entry-level share of job ads: 13%"), as a fraction; NaN if absent."""
+    m = re.search(r"Entry-level share of job ads:\s*([0-9.]+)%", str(notes or ""))
+    return float(m.group(1)) / 100 if m else np.nan
+
+
+def to_submajor(exposure: pd.DataFrame, weights: pd.Series) -> pd.DataFrame:
+    """Exposure for ANZSCO sub-major groups (first two digits): each score is
+    the mean of the unit groups' scores weighted by their pre-2020 employment.
+    Unit groups without a weight count with the smallest observed weight."""
+    ex = exposure.copy()
+    ex["w"] = ex["code"].map(weights)
+    ex["w"] = ex["w"].fillna(ex["w"].min() if ex["w"].notna().any() else 1.0)
+    ex["sub"] = ex["code"].str[:2]
+    rows = []
+    for sub, g in ex.groupby("sub"):
+        r = {"code": sub, "major_group": sub[0]}
+        for c in ("automation", "augmentation", "entry"):
+            ok = g[c].notna()
+            r[c] = float(np.average(g.loc[ok, c], weights=g.loc[ok, "w"])) if ok.any() else np.nan
+        r["jsa"] = np.nan  # S1 is defined on minor groups; it runs at unit-group level only.
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
+def pre_weights(path: str, window=TREND_WINDOW) -> pd.Series:
+    """Mean level per unit group over the pre-period only (2014Q1-2019Q4 by
+    default), from a data/history file: the weights used to aggregate."""
+    d = load_history(path, "v", log=False)
+    t = quarter_index(d["quarter"])
+    d = d[(t >= qnum(window[0])) & (t <= qnum(window[1]))]
+    return d.groupby("code")["v"].mean()
+
+
+def load_history(path: str, name: str = "y", log: bool = True, level: str = "unit") -> pd.DataFrame:
     """A data/history/*.csv file (code, period YYYY-MM, value) as a quarterly panel.
 
     ABS EQ08 periods are mid-quarter months; monthly series (JSA IVI) are
@@ -89,6 +148,14 @@ def load_history(path: str, name: str = "y", log: bool = True) -> pd.DataFrame:
     d = pd.read_csv(path, dtype={"code": str})
     d["quarter"] = pd.PeriodIndex(d["period"], freq="M").asfreq("Q").astype(str)
     d = d.groupby(["code", "quarter"], as_index=False)["value"].mean()
+    if level == "submajor":
+        # Sum the unit groups' levels within each sub-major group, quarter by
+        # quarter, before taking logs. Only unit groups present in every
+        # quarter are summed, so a group's level never jumps when one appears.
+        n_q = d["quarter"].nunique()
+        full = d.groupby("code")["quarter"].transform("nunique") == n_q
+        d = d[full].assign(code=lambda x: x["code"].str[:2])
+        d = d.groupby(["code", "quarter"], as_index=False)["value"].sum()
     d = d[d["value"] > 0]
     d[name] = np.log(d["value"]) if log else d["value"]
     return d[["code", "quarter", name]]
@@ -231,14 +298,25 @@ def wild_cluster(X: np.ndarray, y: np.ndarray, w: np.ndarray, cl: np.ndarray, j:
 
 
 def prepare(panel: pd.DataFrame, exposure: pd.DataFrame, dose="automation", outcome="y",
-            minus: str | None = None, window=TREND_WINDOW, end: str | None = None) -> pd.DataFrame:
-    """Join exposure, detrend, drop COVID quarters, build FE indices."""
+            minus: str | None = None, window=TREND_WINDOW, end: str | None = None,
+            group_fe: bool = True, moderator: str | None = None) -> pd.DataFrame:
+    """Join exposure, detrend, drop COVID quarters, build FE indices.
+
+    dose "jsa" (S1) is a 0/1 indicator and is not standardised; occupations
+    outside the ten JSA groups drop out. group_fe=False uses quarter fixed
+    effects instead of major-group x quarter, which S1 needs because JSA's
+    losers and gainers sit mostly in different major groups. moderator adds
+    a standardised occupation characteristic M, and the columns M and EM
+    (E times M) for the H2b interaction."""
     df = panel.copy()
     df["code"] = df["code"].astype(str)
     df["t"] = quarter_index(df["quarter"])
     if end:
         df = df[df["t"] <= qnum(end)]
-    ex = exposure[["code", "major_group", dose] + (["augmentation"] if dose != "augmentation" else [])].copy()
+    keep = ["code", "major_group", dose] + (["augmentation"] if dose != "augmentation" else [])
+    if moderator and moderator not in keep:
+        keep.append(moderator)
+    ex = exposure[keep].dropna(subset=[dose] + ([moderator] if moderator else [])).copy()
     df = df.merge(ex, on="code", how="inner", suffixes=("", "_x"))
     if "major_group" not in df.columns and "major_group_x" in df.columns:
         df["major_group"] = df["major_group_x"]
@@ -250,13 +328,19 @@ def prepare(panel: pd.DataFrame, exposure: pd.DataFrame, dose="automation", outc
     c0, c1 = qnum(COVID[0]), qnum(COVID[1])
     df = df[~df["t"].between(c0, c1)].dropna(subset=["ytil"])
     occ_w = df.groupby("code")["weight"].first()
-    E = standardise(df.groupby("code")[dose].first(), occ_w)
+    raw = df.groupby("code")[dose].first()
+    E = raw if dose == "jsa" else standardise(raw, occ_w)
     df["E"] = df["code"].map(E)
+    if moderator:
+        M = standardise(df.groupby("code")[moderator].first(), occ_w)
+        df["M"] = df["code"].map(M)
+        df["EM"] = df["E"] * df["M"]
     if "augmentation" in df.columns and dose != "augmentation":
         A = standardise(df.groupby("code")["augmentation"].first(), occ_w)
         df["A"] = df["code"].map(A)
     df["occ_id"] = pd.factorize(df["code"])[0]
-    df["gq_id"] = pd.factorize(df["major_group"].astype(str) + "_" + df["t"].astype(str))[0]
+    grp = df["major_group"].astype(str) + "_" if group_fe else ""
+    df["gq_id"] = pd.factorize(grp + df["t"].astype(str))[0]
     return df.reset_index(drop=True)
 
 
@@ -298,10 +382,19 @@ def event_study(df: pd.DataFrame, reference=REFERENCE) -> pd.DataFrame:
 
 
 def verdict(est: Estimate, sesoi: float, direction: int = -1) -> str:
-    """Supported, Rejected or Inconclusive, as fixed in the pre-registration."""
+    """Supported, Rejected or Inconclusive, as fixed in the pre-registration.
+
+    direction -1 or +1 tests one stated direction. direction 0 is two-sided
+    (H5): Supported if the 95% interval excludes zero either way and the
+    estimate reaches the SESOI in that direction; the sign is then read from
+    the estimate."""
     lo, hi = est.ci95
-    excludes = hi < 0 if direction < 0 else lo > 0
-    reaches = est.beta <= -sesoi if direction < 0 else est.beta >= sesoi
+    if direction == 0:
+        excludes = hi < 0 or lo > 0
+        reaches = abs(est.beta) >= sesoi
+    else:
+        excludes = hi < 0 if direction < 0 else lo > 0
+        reaches = est.beta <= -sesoi if direction < 0 else est.beta >= sesoi
     if excludes and reaches:
         return "Supported"
     if -sesoi < est.ci90[0] and est.ci90[1] < sesoi:
@@ -346,14 +439,30 @@ def simulate_panel(exposure: pd.DataFrame, effect: float, sigma: float, rho=0.5,
     return pd.concat(rows, ignore_index=True)
 
 
-def power(exposure: pd.DataFrame, effect: float, sigma: float, sesoi: float, reps=200, rho=0.5, draws=199) -> dict:
-    """Share of simulated runs giving each verdict, for one true effect."""
-    counts = {"Supported": 0, "Rejected": 0, "Inconclusive": 0}
+def power(exposure: pd.DataFrame, effect: float, sigma: float, sesoi: float, reps=200, rho=0.5, draws=199,
+          both_doses: bool = False) -> dict:
+    """Share of simulated runs giving each verdict, for one true effect.
+
+    With both_doses (H3), the effect acts through automation only and both
+    scores enter the model; the result gives the verdict shares for the
+    automation term and for the augmentation term. H3 needs automation
+    Supported and augmentation Rejected (inside +/- SESOI)."""
+    def blank():
+        return {"Supported": 0, "Rejected": 0, "Inconclusive": 0}
+    counts, counts_a, both_ok = blank(), blank(), 0
     for r in range(reps):
         panel = simulate_panel(exposure, effect, sigma, rho=rho, seed=r)
-        est = pooled(prepare(panel, exposure), draws=draws)[0]
-        counts[verdict(est, sesoi)] += 1
-    return {k: v / reps for k, v in counts.items()}
+        ests = pooled(prepare(panel, exposure), terms=("E", "A") if both_doses else ("E",), draws=draws)
+        v = verdict(ests[0], sesoi)
+        counts[v] += 1
+        if both_doses:
+            va = verdict(ests[1], sesoi, direction=0)
+            counts_a[va] += 1
+            both_ok += v == "Supported" and va == "Rejected"
+    out = {k: v / reps for k, v in counts.items()}
+    if both_doses:
+        out = {"automation": out, "augmentation": {k: v / reps for k, v in counts_a.items()}, "H3_supported": both_ok / reps}
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -374,21 +483,34 @@ def main(argv=None):
     f.add_argument("--sesoi", type=float, default=0.01)
     f.add_argument("--placebo", action="store_true", help="H6: fake break 2018Q4, data to 2019Q4, trend window 2014Q1-2016Q4")
     f.add_argument("--below", type=float, help="H6 placebo group: only occupations with automation exposure below this (0.15)")
+    f.add_argument("--level", default="unit", choices=["unit", "submajor"], help="unit groups, or sub-major groups (main specification for H1, H3, H5)")
+    f.add_argument("--weights-from", default="data/history/abs_eq08_employment.csv", help="Pre-2020 employment used to weight exposure within sub-major groups")
+    f.add_argument("--two-sided", action="store_true", help="H5: Supported in either direction")
+    f.add_argument("--moderator", choices=["entry"], help="H2b: interact exposure x post with JSA's entry-level share of job ads")
+    f.add_argument("--jsa-groups", action="store_true", help="S1: JSA's five scenario losers against its five gainers (unit groups), quarter fixed effects")
     f.add_argument("--draws", type=int, default=999)
     n = sub.add_parser("sigma", help="Pre-period noise of a data/history series (reads 2014Q1-2019Q4 only)")
     n.add_argument("--history", required=True)
     n.add_argument("--exposure", default="data/occupations.json")
+    n.add_argument("--level", default="unit", choices=["unit", "submajor"])
     p = sub.add_parser("power", help="Simulated power on the real exposure scores")
     p.add_argument("--exposure", default="data/occupations.json")
     p.add_argument("--sigma", type=float, nargs="+", default=[0.02, 0.05, 0.10])
     p.add_argument("--effect", type=float, default=-0.01)
     p.add_argument("--sesoi", type=float, default=0.01)
     p.add_argument("--reps", type=int, default=100)
+    p.add_argument("--both-doses", action="store_true", help="H3: effect through automation only; report both terms")
+    p.add_argument("--level", default="unit", choices=["unit", "submajor"], help="Simulate on sub-major-group exposure")
+    p.add_argument("--weights-from", default="data/history/abs_eq08_employment.csv")
     a = ap.parse_args(argv)
     ex = load_exposure(a.exposure)
 
+    if getattr(a, "level", "unit") == "submajor":
+        src = a.history if a.cmd == "sigma" else a.weights_from
+        ex = to_submajor(ex, pre_weights(src))
+
     if a.cmd == "sigma":
-        panel = load_history(a.history)
+        panel = load_history(a.history, level=a.level)
         panel = panel[quarter_index(panel["quarter"]) <= qnum(TREND_WINDOW[1])]
         panel = panel[panel["code"].isin(ex["code"])]  # Occupations with an exposure score only.
         print(json.dumps(noise_sd(panel), indent=1))
@@ -397,21 +519,30 @@ def main(argv=None):
     if a.cmd == "power":
         out = {}
         for s in a.sigma:
-            out[str(s)] = {"true_effect": power(ex, a.effect, s, a.sesoi, reps=a.reps),
-                           "no_effect": power(ex, 0.0, s, a.sesoi, reps=a.reps)}
+            out[str(s)] = {"true_effect": power(ex, a.effect, s, a.sesoi, reps=a.reps, both_doses=a.both_doses),
+                           "no_effect": power(ex, 0.0, s, a.sesoi, reps=a.reps, both_doses=a.both_doses)}
         print(json.dumps(out, indent=1))
         return 0
 
-    panel = load_history(a.panel, a.outcome) if a.history else pd.read_csv(a.panel, dtype={"code": str})
+    if a.level == "submajor" and a.jsa_groups:
+        ap.error("--jsa-groups runs on unit groups only")
+    panel = load_history(a.panel, a.outcome, level=a.level) if a.history else pd.read_csv(a.panel, dtype={"code": str})
     if a.below is not None:
         ex = ex[ex["automation"] < a.below]
+    both = a.both_doses
+    dose = "jsa" if a.jsa_groups else a.dose
     if a.placebo:
-        df = prepare(panel, ex, a.dose, a.outcome, a.minus, window=("2014Q1", "2016Q4"), end="2019Q4")
-        ests = pooled(df, break_q="2018Q4", draws=a.draws)
+        df = prepare(panel, ex, dose, a.outcome, a.minus, window=("2014Q1", "2016Q4"), end="2019Q4",
+                     group_fe=not a.jsa_groups, moderator=a.moderator)
+        terms = ("E", "M", "EM") if a.moderator else ("E",)
+        ests = pooled(df, break_q="2018Q4", terms=terms, draws=a.draws)
     else:
-        df = prepare(panel, ex, a.dose, a.outcome, a.minus)
-        ests = pooled(df, terms=("E", "A") if a.both_doses else ("E",), draws=a.draws)
-    res = {"estimates": [asdict(e) | {"verdict": verdict(e, a.sesoi)} for e in ests]}
+        df = prepare(panel, ex, dose, a.outcome, a.minus, group_fe=not a.jsa_groups, moderator=a.moderator)
+        terms = ("E", "M", "EM") if a.moderator else (("E", "A") if both else ("E",))
+        ests = pooled(df, terms=terms, draws=a.draws)
+    # Augmentation in H3 is judged two-sided (no effect either way); H5 is two-sided when asked.
+    res = {"estimates": [asdict(e) | {"verdict": verdict(e, a.sesoi, 0 if (a.two_sided or e.term == "A x post") else -1)}
+                         for e in ests]}
     if not a.placebo:
         res["event_study"] = event_study(df).to_dict(orient="records")
     print(json.dumps(res, indent=1, default=float))

@@ -19,7 +19,7 @@ No Laravel, no separate server. Everything runs inside WordPress:
 | **AI engine (optional)** | "Sign in with OpenRouter" (OAuth PKCE, no key to paste). Discovers articles via RSS/GDELT, keyword-filters, de-duplicates, and asks a cheap model for a structured extraction that goes to the review queue. Hard daily and monthly budgets. |
 | **Updates** | Bump the version and push to `main`; the GitHub Action publishes release `vX.Y.Z` with `ai-workwatch.zip`. The plugin turns on WordPress auto-updates for itself (Settings → Auto-update plugin), so new releases install on their own. |
 | **Open data** | `/wp-json/aiww/v1/events` serves every verified event as JSON, and as CSV with `?format=csv`, under CC BY 4.0 ([data/LICENSE.md](data/LICENSE.md)). Cite with [CITATION.cff](CITATION.cff). |
-| **Pre-registered analysis** | `analysis/gradient.py` is the exposure-gradient difference-in-differences (Model 1, H1 to H6) with a wild cluster bootstrap and a simulated power check; [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) is the text to file on OSF before the outcome data is opened. Tests: `python3 -I analysis/test_gradient.py`. |
+| **Pre-registered analysis** | `analysis/gradient.py` is the exposure-gradient difference-in-differences (Model 1, H1 to H6, with secondary checks H2b and S1) with a wild cluster bootstrap and a simulated power check; [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) is the text to file on OSF before the outcome data is opened. Tests: `python3 -I analysis/test_gradient.py`. |
 | **Health check** | `/wp-json/aiww/v1/status` shows plugin version, last feed sync, errors and event counts. No secrets. `/wp-json/aiww/v1/counter-history` returns every daily counter snapshot. |
 
 ## Install
