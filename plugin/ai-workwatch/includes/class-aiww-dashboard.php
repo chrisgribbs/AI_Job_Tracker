@@ -52,9 +52,17 @@ class AIWW_Dashboard {
 		$day   = AIWW_OpenRouter::spend( gmdate( 'Y-m-d 00:00:00' ) );
 		$mb    = max( 0.0, (float) $s['ai_monthly_budget'] );
 		$db    = max( 0.0, (float) $s['ai_daily_budget'] );
-		// Pace: this month's spend spread over the days so far, times days in month.
-		$dom   = (int) gmdate( 'j' );
-		$days  = (int) gmdate( 't' );
+		// Forecast: other AI use at its daily rate over the days the plugin has actually been in use,
+		// plus the model comparison at PANEL_RUNS runs a month at its average cost per run.
+		global $wpdb;
+		$days   = (int) gmdate( 't' );
+		$start  = gmdate( 'Y-m-01 00:00:00' );
+		$first  = (string) $wpdb->get_var( 'SELECT MIN(created_at) FROM ' . AIWW_DB::t( 'ai_log' ) );
+		$from   = $first && $first > $start ? $first : $start;
+		$active = $first ? max( 1, (int) floor( ( time() - strtotime( substr( $from, 0, 10 ) . ' 00:00:00 UTC' ) ) / DAY_IN_SECONDS ) + 1 ) : 0;
+		$panel  = (float) $wpdb->get_var( $wpdb->prepare( 'SELECT SUM(cost_usd) FROM ' . AIWW_DB::t( 'ai_log' ) . ' WHERE purpose = %s AND created_at >= %s', 'model_panel', $start ) );
+		$avg    = self::avg_run_cost( class_exists( 'AIWW_Panel' ) ? AIWW_Panel::runs() : array() );
+		$fc     = self::forecast( max( 0.0, $month - $panel ), $active, $days, $avg, self::PANEL_RUNS );
 		return array(
 			'today'        => $day,
 			'month'        => $month,
@@ -62,10 +70,34 @@ class AIWW_Dashboard {
 			'month_budget' => $mb,
 			'month_pct'    => $mb > 0 ? 100 * $month / $mb : 0,
 			'day_pct'      => $db > 0 ? 100 * $day / $db : 0,
-			'pace'         => $dom > 0 ? $month / $dom * $days : 0,
+			'pace'         => $fc,
+			'active_days'  => $active,
+			'avg_run'      => $avg,
 			'suspended'    => ! AIWW_OpenRouter::budget_ok(),
 			'alert_pct'    => (float) $s['cost_alert_pct'],
 		);
+	}
+
+	const PANEL_RUNS = 2; // Model comparison runs expected each month.
+
+	/**
+	 * Expected spend for the month: other AI use at its daily rate over the days in use,
+	 * plus the expected model comparison runs at their average cost. Pure.
+	 */
+	public static function forecast( $other, $active_days, $days_in_month, $avg_run, $runs ) {
+		$rate = $active_days > 0 ? (float) $other / $active_days : 0.0;
+		return $rate * $days_in_month + $runs * (float) $avg_run;
+	}
+
+	/** Average cost of the recent model comparison runs (up to six), or 0 if none. Pure. */
+	public static function avg_run_cost( array $runs ) {
+		$c = array();
+		foreach ( array_slice( $runs, 0, 6 ) as $r ) {
+			if ( isset( $r['cost_usd'] ) && (float) $r['cost_usd'] > 0 ) {
+				$c[] = (float) $r['cost_usd'];
+			}
+		}
+		return $c ? array_sum( $c ) / count( $c ) : 0.0;
 	}
 
 	/** Daily spend for the last $n days (UTC), oldest first; days with no calls are 0. */
@@ -320,7 +352,7 @@ class AIWW_Dashboard {
 		echo '<div class="aiww-grid">';
 		echo self::tile( 'Today', '$<span data-live="costs.today">' . esc_html( self::usd( $c['today'] ) ) . '</span>', self::meter( $c['day_pct'], 'Share of daily budget' ) . 'of $' . esc_html( self::usd( $c['daily_budget'], 2 ) ) . ' daily budget' );
 		echo self::tile( 'This month', '$<span data-live="costs.month">' . esc_html( self::usd( $c['month'] ) ) . '</span>', self::meter( $c['month_pct'], 'Share of monthly budget' ) . round( $c['month_pct'] ) . '% of $' . esc_html( self::usd( $c['month_budget'], 2 ) ) . ' monthly budget' );
-		echo self::tile( 'Month at this pace', '$' . esc_html( self::usd( $c['pace'] ) ), 'This month\'s spend so far, spread over the whole month' );
+		echo self::tile( 'Expected this month', '$' . esc_html( self::usd( $c['pace'] ) ), esc_html( sprintf( 'Other AI use at its daily rate over the %1$d %2$s the plugin has been in use, plus %3$d model comparison runs at $%4$s each (their average so far)', (int) $c['active_days'], 1 === (int) $c['active_days'] ? 'day' : 'days', self::PANEL_RUNS, self::usd( $c['avg_run'], 2 ) ) ) );
 		if ( $acct ) {
 			echo self::tile( 'OpenRouter balance', null !== $acct['balance'] ? '$' . esc_html( self::usd( $acct['balance'], 2 ) ) : '<span class="aiww-muted">Unavailable</span>', null !== $acct['credits'] ? '$' . esc_html( self::usd( $acct['credits_used'], 2 ) ) . ' used of $' . esc_html( self::usd( $acct['credits'], 2 ) ) . ' purchased' : esc_html( $acct['error'] ) );
 			echo self::tile( 'OpenRouter says (this key)', null !== $acct['usage_monthly'] ? '$' . esc_html( self::usd( $acct['usage_monthly'] ) ) . ' <small>this month</small>' : '<span class="aiww-muted">Unavailable</span>', null !== $acct['usage_daily'] ? '$' . esc_html( self::usd( $acct['usage_daily'] ) ) . ' today' . ( null !== $acct['limit_remaining'] ? ' · key limit left $' . esc_html( self::usd( $acct['limit_remaining'], 2 ) ) : '' ) : '' );
