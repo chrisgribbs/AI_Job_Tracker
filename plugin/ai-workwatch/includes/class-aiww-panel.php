@@ -688,11 +688,20 @@ class AIWW_Panel {
 		if ( 'monthly' !== AIWW_Settings::get( 'panel_schedule' ) || ! AIWW_OpenRouter::connected() ) {
 			return;
 		}
-		if ( time() - (int) get_option( 'aiww_panel_last', 0 ) < 30 * DAY_IN_SECONDS ) {
+		if ( ! self::due_this_month( (string) get_option( 'aiww_panel_month', '' ), wp_date( 'Y-m' ) ) ) {
 			return;
 		}
-		update_option( 'aiww_panel_last', time(), false ); // Never retry in a loop if the run fails.
+		update_option( 'aiww_panel_month', wp_date( 'Y-m' ), false ); // Once per month; never retry in a loop if the run fails.
+		update_option( 'aiww_panel_last', time(), false );
 		self::run( 'schedule' );
+	}
+
+	/**
+	 * The scheduled run fires on the first hourly check of each calendar month
+	 * (site time zone), so normally on the 1st. Pure, for testing.
+	 */
+	public static function due_this_month( $last_month, $this_month ) {
+		return $last_month !== $this_month;
 	}
 
 	public static function runs() {

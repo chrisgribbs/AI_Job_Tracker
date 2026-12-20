@@ -230,6 +230,8 @@ ok( 'due' === $st['ads']['state'], 'monthly data more than three months old is d
 $st = AIWW_Trends::status( $man, array( 'employment' => '2026-02', 'ads' => '2026-10' ), '2026-12-20' );
 ok( 'current' === $st['ads']['state'], 'recent monthly data is current' );
 
+ok( AIWW_Panel::due_this_month( '', '2027-01' ) && AIWW_Panel::due_this_month( '2026-12', '2027-01' ) && ! AIWW_Panel::due_this_month( '2027-01', '2027-01' ), 'the scheduled model run fires once in each new calendar month' );
+
 // JSA job ads workbook (a tiny one built here in the same layout as the official file).
 $tmp = tempnam( sys_get_temp_dir(), 'ivi' ) . '.xlsx';
 $z   = new ZipArchive();

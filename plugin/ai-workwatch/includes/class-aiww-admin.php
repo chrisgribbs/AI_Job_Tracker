@@ -686,7 +686,7 @@ class AIWW_Admin {
 	/** Multi-model comparison (methodology section 6). */
 	private static function panel_box() {
 		$q = AIWW_Panel::questions();
-		echo '<h2>Multi-model comparison</h2><p>Puts the ' . count( $q['hypotheses'] ) . ' hypotheses and ' . count( $q['forecasts'] ) . ' forecast questions from <code>data/hypotheses.json</code> to one model from each provider below, with the same prompt and data. Answers are published on the Research page as model judgements, separately from statistical results. Cost cap per run: $' . esc_html( AIWW_Settings::get( 'panel_run_cap' ) ) . '; the daily and monthly budgets also apply. Schedule: ' . esc_html( 'monthly' === AIWW_Settings::get( 'panel_schedule' ) ? 'monthly' : 'manual only' ) . '.</p>';
+		echo '<h2>Multi-model comparison</h2><p>Puts the ' . count( $q['hypotheses'] ) . ' hypotheses and ' . count( $q['forecasts'] ) . ' forecast questions from <code>data/hypotheses.json</code> to one model from each provider below, with the same prompt and data. Answers are published on the Research page as model judgements, separately from statistical results. Cost cap per run: $' . esc_html( AIWW_Settings::get( 'panel_run_cap' ) ) . '; the daily and monthly budgets also apply. Schedule: ' . esc_html( 'monthly' === AIWW_Settings::get( 'panel_schedule' ) ? 'monthly, on the 1st (site time zone)' : 'manual only (set Monthly under Settings)' ) . '.</p>';
 		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>Provider</th><th>Model this run would use</th></tr></thead><tbody>';
 		foreach ( AIWW_Panel::pick_models() as $p => $m ) {
 			echo '<tr><td>' . esc_html( AIWW_Panel::PROVIDER_NAMES[ $p ] ?? $p ) . '</td><td>' . ( $m ? '<code>' . esc_html( $m ) . '</code>' : '<em>none available under the price ceiling</em>' ) . '</td></tr>';
@@ -959,7 +959,7 @@ class AIWW_Admin {
 		$text( 'panel_max_price', 'Price ceiling (USD per M tokens)', 'Input plus output price. The automatic choice is the newest flagship model under this ceiling.', 'small-text', 'number' );
 		$text( 'panel_run_cap', 'Cost cap per run (USD)', 'Later models in a run are skipped once this is reached.', 'small-text', 'number' );
 		echo '<tr><th>Schedule</th><td><select name="s[panel_schedule]">';
-		foreach ( array( 'off' => 'Manual only', 'monthly' => 'Monthly' ) as $k => $l ) {
+		foreach ( array( 'off' => 'Manual only', 'monthly' => 'Monthly, on the 1st' ) as $k => $l ) {
 			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['panel_schedule'], $k, false ) . '>' . esc_html( $l ) . '</option>';
 		}
 		echo '</select></td></tr>';
