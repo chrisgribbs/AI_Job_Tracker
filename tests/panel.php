@@ -240,6 +240,25 @@ ok( 'current' === $st['ads']['state'], 'recent monthly data is current' );
 
 ok( AIWW_Panel::due_this_month( '', '2027-01' ) && AIWW_Panel::due_this_month( '2026-12', '2027-01' ) && ! AIWW_Panel::due_this_month( '2027-01', '2027-01' ), 'the scheduled model run fires once in each new calendar month' );
 
+// Background run: the button only schedules it.
+if ( ! function_exists( 'wp_schedule_single_event' ) ) {
+	function wp_schedule_single_event( $t, $h, $a = array() ) { global $SCHED; $SCHED[] = array( $h, $a ); return true; }
+}
+if ( ! function_exists( 'wp_clear_scheduled_hook' ) ) {
+	function wp_clear_scheduled_hook( $h, $a = array() ) { return 0; }
+}
+if ( ! function_exists( 'delete_option' ) ) {
+	function delete_option( $k ) { global $OPT; unset( $OPT[ $k ] ); return true; }
+}
+$SCHED = array();
+unset( $OPT[ AIWW_Panel::RUNNING_OPT ] );
+ok( true === AIWW_Panel::start_background( 'manual' ) && array( array( AIWW_Panel::BG_HOOK, array( 'manual' ) ) ) === $SCHED && AIWW_Panel::status()['running'], 'the run is scheduled in the background and marked as running' );
+ok( is_wp_error( AIWW_Panel::start_background( 'manual' ) ) && 1 === count( $SCHED ), 'a second click while running does not start another run' );
+$OPT[ AIWW_Panel::RUNNING_OPT ] = array( 'since' => time() - 3600, 'trigger' => 'manual' );
+ok( ! AIWW_Panel::status()['running'] && true === AIWW_Panel::start_background( 'manual' ), 'a run stuck for over 30 minutes no longer blocks a new one' );
+unset( $OPT[ AIWW_Panel::RUNNING_OPT ] );
+ok( 'Model comparison run: 1 of 2 models answered, cost $0.2000.' === AIWW_Panel::summary( array( 'answers' => array( 'a' => array( 'ok' => true ), 'b' => array( 'ok' => false ) ), 'cost_usd' => 0.2 ) ), 'the finished run is summarised for the admin page' );
+
 // JSA job ads workbook (a tiny one built here in the same layout as the official file).
 $tmp = tempnam( sys_get_temp_dir(), 'ivi' ) . '.xlsx';
 $z   = new ZipArchive();
