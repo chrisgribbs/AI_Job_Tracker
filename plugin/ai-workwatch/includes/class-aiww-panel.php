@@ -83,6 +83,35 @@ class AIWW_Panel {
 	const RUNNING_OPT = 'aiww_panel_running';
 	const RESULT_OPT  = 'aiww_panel_result';
 	const STALE_AFTER = 1800; // A run marked as running for longer than this is treated as dead.
+	const PROGRESS_OPT = 'aiww_panel_progress';
+
+	/**
+	 * Live progress of the current or last run, for the admin progress bar.
+	 * $set merges into the stored state; $step appends a finished step.
+	 */
+	public static function progress( array $set = array(), $step = null ) {
+		$p = get_option( self::PROGRESS_OPT, array() );
+		$p = is_string( $p ) ? json_decode( $p, true ) : $p;
+		$p = is_array( $p ) ? $p : array();
+		if ( ! $set && null === $step ) {
+			return $p;
+		}
+		if ( ! empty( $set['reset'] ) ) {
+			$p = array( 'state' => 'running', 'started' => time(), 'done' => 0, 'total' => 0, 'now' => '', 'now_since' => time(), 'steps' => array(), 'summary' => '' );
+			unset( $set['reset'] );
+		}
+		$p = array_merge( $p, $set );
+		if ( null !== $step ) {
+			$step['secs'] = max( 0, time() - (int) ( $p['now_since'] ?? time() ) );
+			$p['steps'][] = $step;
+			$p['done']    = count( $p['steps'] );
+		}
+		if ( isset( $set['now'] ) ) {
+			$p['now_since'] = time();
+		}
+		update_option( self::PROGRESS_OPT, wp_json_encode( $p ), false );
+		return $p;
+	}
 
 	/**
 	 * Start a run in the background (WP-Cron), so the admin request returns at once
@@ -94,6 +123,7 @@ class AIWW_Panel {
 			return new WP_Error( 'aiww_panel', 'A model comparison is already running. Refresh this page in a few minutes.' );
 		}
 		update_option( self::RUNNING_OPT, array( 'since' => time(), 'trigger' => $trigger ), false );
+		self::progress( array( 'reset' => true, 'now' => 'Waiting for the background job to start (WP-Cron)' ) );
 		wp_clear_scheduled_hook( self::BG_HOOK, array( $trigger ) );
 		wp_schedule_single_event( time(), self::BG_HOOK, array( $trigger ) );
 		if ( function_exists( 'spawn_cron' ) ) {
@@ -109,9 +139,37 @@ class AIWW_Panel {
 		$r = self::run( $trigger );
 		delete_option( self::RUNNING_OPT );
 		update_option( self::RESULT_OPT, array( 'time' => time(), 'message' => self::summary( $r ) ), false );
+		self::progress( array( 'state' => is_wp_error( $r ) ? 'failed' : 'done', 'now' => '', 'summary' => self::summary( $r ), 'finished' => time() ) );
 		if ( ! is_wp_error( $r ) && class_exists( 'AIWW_Events' ) ) {
 			AIWW_Events::flush_cache();
 		}
+	}
+
+	/** The inside of the progress box; also sent to the page while it polls. */
+	public static function progress_html( array $p ) {
+		$state = $p['state'] ?? 'running';
+		$total = max( 1, (int) ( $p['total'] ?? 0 ) );
+		$done  = min( $total, (int) ( $p['done'] ?? 0 ) );
+		$pct   = 'running' === $state ? (int) round( 100 * $done / $total ) : 100;
+		$title = array( 'running' => 'Model comparison running', 'done' => 'Model comparison finished', 'failed' => 'Model comparison failed' )[ $state ] ?? 'Model comparison';
+		$h     = '<div class="aiww-progress-in is-' . esc_attr( $state ) . '"><strong>' . esc_html( $title ) . '</strong>';
+		if ( ! empty( $p['started'] ) ) {
+			$h .= ' <span class="description">started ' . esc_html( wp_date( 'g:i:s a', (int) $p['started'] ) ) . ( 'running' === $state ? ', ' . esc_html( human_time_diff( (int) $p['started'] ) ) . ' ago' : '' ) . '</span>';
+		}
+		$h .= '<div class="aiww-bar" role="progressbar" aria-valuenow="' . $pct . '" aria-valuemin="0" aria-valuemax="100"><span style="width:' . $pct . '%"></span></div>';
+		$h .= '<div>' . esc_html( sprintf( 'Step %d of %d', min( $total, $done + ( 'running' === $state ? 1 : 0 ) ), $total ) ) . '</div>';
+		if ( 'running' === $state && ! empty( $p['now'] ) ) {
+			$h .= '<div class="aiww-now">' . esc_html( $p['now'] ) . '… <span class="description">(' . esc_html( human_time_diff( (int) ( $p['now_since'] ?? time() ) ) ) . ')</span></div>';
+		}
+		$h .= '<ul class="aiww-steps-log">';
+		foreach ( (array) ( $p['steps'] ?? array() ) as $s ) {
+			$h .= '<li><span class="' . ( ! empty( $s['ok'] ) ? 'aiww-ok">✓' : 'aiww-bad">✗' ) . '</span> ' . esc_html( $s['label'] ?? '' ) . ( ! empty( $s['detail'] ) ? ': ' . esc_html( $s['detail'] ) : '' ) . ' <span class="description">(' . (int) ( $s['secs'] ?? 0 ) . 's)</span></li>';
+		}
+		$h .= '</ul>';
+		if ( 'running' !== $state && ! empty( $p['summary'] ) ) {
+			$h .= '<p class="' . ( 'done' === $state ? 'aiww-ok' : 'aiww-bad' ) . '"><strong>' . esc_html( $p['summary'] ) . '</strong></p>';
+		}
+		return $h . '</div>';
 	}
 
 	/** One line on how a run went. */
@@ -129,7 +187,12 @@ class AIWW_Panel {
 	public static function status() {
 		$cur = get_option( self::RUNNING_OPT, array() );
 		$run = is_array( $cur ) && ! empty( $cur['since'] ) && time() - (int) $cur['since'] < self::STALE_AFTER;
-		return array( 'running' => $run, 'since' => $run ? (int) $cur['since'] : 0, 'last' => get_option( self::RESULT_OPT, array() ) );
+		$prog = self::progress();
+		if ( ! $run && 'running' === ( $prog['state'] ?? '' ) ) {
+			$prog['state']   = 'failed';
+			$prog['summary'] = 'The run stopped without finishing (the server may have ended it). See the error log below.';
+		}
+		return array( 'running' => $run, 'since' => $run ? (int) $cur['since'] : 0, 'last' => get_option( self::RESULT_OPT, array() ), 'progress' => $prog );
 	}
 
 	/* ------------------------------- Feed ------------------------------- */
@@ -685,6 +748,11 @@ class AIWW_Panel {
 		if ( ! AIWW_OpenRouter::connected() ) {
 			return new WP_Error( 'aiww_panel', 'OpenRouter is not connected.' );
 		}
+		if ( 'running' !== ( self::progress()['state'] ?? '' ) ) {
+			self::progress( array( 'reset' => true ) );
+		}
+		$models = self::pick_models();
+		self::progress( array( 'total' => count( $models ) + 2, 'now' => 'Loading the latest ABS figures for the forecast questions' ) );
 		$series = array();
 		foreach ( $q['forecasts'] as $f ) {
 			if ( $f['dataflow'] && $f['key'] ) {
@@ -699,6 +767,7 @@ class AIWW_Panel {
 		}
 		$packet = self::packet( $q, $series );
 		$json   = wp_json_encode( $packet );
+		self::progress( array(), array( 'label' => 'ABS figures loaded and data packet built', 'ok' => true, 'detail' => sprintf( '%d forecast series, %s KB', count( $series ), number_format( strlen( $json ) / 1024, 0 ) ) ) );
 		$run    = array(
 			'id'             => gmdate( 'Ymd-His' ),
 			'time'           => current_time( 'mysql', true ),
@@ -710,7 +779,9 @@ class AIWW_Panel {
 			'answers'        => array(),
 		);
 		$cap = (float) AIWW_Settings::get( 'panel_run_cap' );
-		foreach ( self::pick_models() as $prov => $model ) {
+		foreach ( $models as $prov => $model ) {
+			$name = self::PROVIDER_NAMES[ $prov ] ?? $prov;
+			self::progress( array( 'now' => sprintf( 'Asking %s%s', $name, $model ? ' (' . $model . ')' : '' ) ) );
 			$row = array( 'provider' => $prov, 'model' => $model, 'ok' => false, 'error' => '', 'dropped' => 0, 'cost_usd' => 0.0 );
 			if ( '' === $model ) {
 				$row['error'] = 'No suitable model from this provider on OpenRouter (check the price ceiling).';
@@ -728,7 +799,9 @@ class AIWW_Panel {
 			}
 			$run['cost_usd']          += $row['cost_usd'];
 			$run['answers'][ $prov ] = $row;
+			self::progress( array(), array( 'label' => $name . ( $row['model'] ? ' (' . $row['model'] . ')' : '' ), 'ok' => ! empty( $row['ok'] ), 'detail' => $row['ok'] ? sprintf( 'answered, $%.4f', $row['cost_usd'] ) : $row['error'] ) );
 		}
+		self::progress( array( 'now' => 'Computing the synthesis and saving the run' ) );
 		$run['synthesis'] = self::synthesis( $run['answers'], $q );
 		$runs = self::runs();
 		array_unshift( $runs, $run );
@@ -741,6 +814,7 @@ class AIWW_Panel {
 			global $wpdb;
 			return new WP_Error( 'aiww_panel', sprintf( 'The run finished (%d models asked, cost $%.4f) but could not be saved.%s', count( $run['answers'] ), $run['cost_usd'], ! empty( $wpdb->last_error ) ? ' Database error: ' . $wpdb->last_error : '' ) );
 		}
+		self::progress( array( 'now' => '' ), array( 'label' => 'Synthesis computed and run saved', 'ok' => true, 'detail' => $run['id'] ) );
 		return $run;
 	}
 
@@ -779,6 +853,16 @@ class AIWW_Panel {
 	/* ------------------------------ Public ------------------------------ */
 
 	public static function route() {
+		register_rest_route( 'aiww/v1', '/model-panel/status', array(
+			'methods'             => 'GET',
+			'permission_callback' => static function () {
+				return current_user_can( 'manage_options' );
+			},
+			'callback'            => static function () {
+				$st = self::status();
+				return array( 'running' => $st['running'], 'progress' => $st['progress'], 'html' => self::progress_html( (array) $st['progress'] ) );
+			},
+		) );
 		register_rest_route( 'aiww/v1', '/model-panel', array(
 			'methods'             => 'GET',
 			'permission_callback' => '__return_true',
