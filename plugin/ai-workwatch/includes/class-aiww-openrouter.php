@@ -340,7 +340,7 @@ class AIWW_OpenRouter {
 		}
 		if ( null !== $params && in_array( 'reasoning', $params, true ) ) {
 			$body['reasoning']  = array( 'effort' => 'low', 'exclude' => true );
-			$body['max_tokens'] = (int) $max_tokens + 8000;
+			$body['max_tokens'] = (int) $max_tokens + 24000; // Billed only for tokens used; DeepSeek reasons at length even at low effort.
 		}
 		return $body;
 	}

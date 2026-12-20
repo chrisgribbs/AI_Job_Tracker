@@ -30,7 +30,7 @@ class AIWW_Panel {
 	const RUNS_OPT       = 'aiww_panel_runs';
 	const PROMPT_VERSION = 'panel-v2';
 	const KEEP_RUNS      = 24;
-	const MAX_TOKENS     = 2500;
+	const MAX_TOKENS     = 4000;
 	const ALPHA          = 0.2; // 80% ranges.
 	const VERDICTS       = array( 'supported', 'rejected', 'inconclusive' );
 	const DIRECTIONS     = array( 'rising', 'falling', 'flat', 'mixed' );
@@ -172,6 +172,133 @@ class AIWW_Panel {
 		return $h . '</div>';
 	}
 
+	/** Percent change from a log difference, signed, one decimal. */
+	private static function lpct( $l ) {
+		return sprintf( '%+.1f%%', 100 * ( exp( (float) $l ) - 1 ) );
+	}
+
+	/** "2026-02" as "February 2026". */
+	private static function month( $ym ) {
+		return preg_match( '/^(\d{4})-(\d{2})$/', (string) $ym, $m ) ? gmdate( 'F Y', gmmktime( 0, 0, 0, (int) $m[2], 1, (int) $m[1] ) ) : (string) $ym;
+	}
+
+	/** "0.4% below" or "1.2% above" from a log difference. */
+	private static function updown( $l ) {
+		$v = 100 * ( exp( (float) $l ) - 1 );
+		return sprintf( $v < 0 ? __( '%s%% below', 'ai-workwatch' ) : __( '%s%% above', 'ai-workwatch' ), number_format( abs( $v ), 1 ) );
+	}
+
+	/**
+	 * Direction of a 95% interval: 'lower' or 'higher' if it excludes zero, else 'unclear'.
+	 * Pure, for the summary wording.
+	 */
+	public static function direction( array $g ) {
+		if ( $g['hi95'] < 0 ) {
+			return 'lower';
+		}
+		return $g['lo95'] > 0 ? 'higher' : 'unclear';
+	}
+
+	/**
+	 * The main report: a headline and a plain-English summary of what has been found,
+	 * what has not been tested yet, and the study's limits. Built in code from the
+	 * computed trends and the hypothesis status, so it updates with the data.
+	 */
+	public static function report( $trends = null ) {
+		$trends = null === $trends ? AIWW_Trends::results() : $trends;
+		$q      = self::questions();
+		$ds     = (array) ( $trends['datasets'] ?? array() );
+		$emp    = $ds['employment']['gradient']['deviation_weighted'] ?? null;
+		$ads    = $ds['ads']['gradient']['deviation_weighted'] ?? null;
+		$adsu   = $ds['ads']['gradient']['deviation_unweighted'] ?? null;
+		$de     = $emp ? self::direction( $emp ) : null;
+		$da     = $ads ? self::direction( $ads ) : null;
+		$dau    = $adsu ? self::direction( $adsu ) : null;
+		$tested = count( array_filter( $q['hypotheses'], static function ( $h ) {
+			return ! empty( $h['result'] );
+		} ) );
+
+		if ( null === $emp && null === $ads ) {
+			$head = __( 'The data is loading: no findings yet.', 'ai-workwatch' );
+		} elseif ( 'lower' === $de && 'lower' === $da ) {
+			$head = __( 'Jobs and job ads are both falling behind in the occupations most exposed to AI.', 'ai-workwatch' );
+		} elseif ( 'lower' === $de ) {
+			$head = __( 'Employment is falling behind in the occupations most exposed to AI.', 'ai-workwatch' );
+		} elseif ( 'lower' === $da || ( 'unclear' === $da && 'lower' === $dau && $ads['slope'] < 0 ) ) {
+			$head = __( 'Early warning sign: job ads are falling fastest in AI-exposed jobs, but employment shows no AI effect yet.', 'ai-workwatch' );
+		} else {
+			$head = __( 'No clear AI effect on Australian jobs yet.', 'ai-workwatch' );
+		}
+
+		$found = array();
+		if ( $emp ) {
+			$e     = $ds['employment'];
+			$found[] = sprintf(
+				/* translators: 1: latest period, 2: change per SD, 3: low, 4: high, 5: occupations */
+				__( 'Employment: in %1$s, for each step up in AI exposure (one standard deviation), employment in an occupation stood %2$s its pre-2020 path, with a 95%% range of %3$s to %4$s, across %5$d occupations. %6$s', 'ai-workwatch' ),
+				self::month( $e['latest'] ), self::updown( $emp['slope'] ), self::lpct( $emp['lo95'] ), self::lpct( $emp['hi95'] ), (int) $e['occupations'],
+				'unclear' === $de ? __( 'That range includes zero, so there is no measurable AI effect on employment yet.', 'ai-workwatch' ) : ( 'lower' === $de ? __( 'The whole range is below zero.', 'ai-workwatch' ) : __( 'The whole range is above zero.', 'ai-workwatch' ) )
+			);
+		}
+		if ( $ads ) {
+			$a  = $ds['ads'];
+			$q1 = null;
+			$q5 = null;
+			foreach ( (array) $a['quintiles'] as $qq ) {
+				if ( 1 === (int) $qq['quintile'] ) {
+					$q1 = $qq;
+				}
+				if ( 5 === (int) $qq['quintile'] ) {
+					$q5 = $qq;
+				}
+			}
+			$found[] = sprintf(
+				__( 'Job ads: %1$s Against the pre-2020 path, ads were %2$s lower for each step up in exposure, up to %6$s (95%% range %3$s to %4$s). %5$s', 'ai-workwatch' ),
+				$q1 && $q5 ? sprintf( __( 'since %1$s, online job ads fell %2$s in the fifth of jobs most exposed to AI, against %3$s in the least exposed fifth.', 'ai-workwatch' ), self::month( $a['base'] ), ltrim( self::lpct( $q5['change'] ), '+-' ), ltrim( self::lpct( $q1['change'] ), '+-' ) ) : '',
+				ltrim( self::lpct( $ads['slope'] ), '+-' ), self::lpct( $ads['lo95'] ), self::lpct( $ads['hi95'] ),
+				'lower' === $da ? __( 'The whole range is below zero: a clear early signal.', 'ai-workwatch' ) : ( 'lower' === $dau ? __( 'The range only just includes zero, and without weighting by job numbers the fall is clear. It fits the RBA\'s finding that hiring shifts before employment, but it is not yet proof.', 'ai-workwatch' ) : __( 'The range includes zero, so this is not yet a measurable effect.', 'ai-workwatch' ) ),
+				self::month( $a['latest'] )
+			);
+		}
+
+		$h  = '<section class="aiww-report"><p class="aiww-kicker">' . esc_html__( 'Our study: main findings so far', 'ai-workwatch' ) . '</p>';
+		$h .= '<h2 class="aiww-headline">' . esc_html( $head ) . '</h2>';
+		$h .= '<p class="aiww-lead">' . esc_html__( 'This study asks whether AI is changing work in Australia, by comparing occupations that AI could do more of with those it could do less of, using official ABS employment and Jobs and Skills Australia job-ads data.', 'ai-workwatch' ) . '</p>';
+		$h .= '<h3>' . esc_html__( 'What we have found', 'ai-workwatch' ) . '</h3>';
+		foreach ( array_filter( $found ) as $f ) {
+			$h .= '<p>' . esc_html( $f ) . '</p>';
+		}
+		if ( ! array_filter( $found ) ) {
+			$h .= '<p class="aiww-empty">' . esc_html__( 'The historical data has not been loaded yet.', 'ai-workwatch' ) . '</p>';
+		}
+		$h .= '<p>' . esc_html( sprintf(
+			__( 'These are descriptive patterns. The formal tests (%1$d hypotheses, H1 to H%1$d below) have %2$s. They run once the plan is registered publicly, so the tests are fixed before the results are known; every result will be published, including "no effect".', 'ai-workwatch' ),
+			count( $q['hypotheses'] ),
+			0 === $tested ? __( 'not been run yet', 'ai-workwatch' ) : sprintf( _n( '%d result so far', '%d results so far', $tested, 'ai-workwatch' ), $tested )
+		) ) . '</p>';
+		$h .= '<h3>' . esc_html__( 'Limits of the study', 'ai-workwatch' ) . '</h3><ul class="aiww-limits">';
+		foreach ( array(
+			__( 'It shows patterns, not proof of cause: other changes since 2022, such as interest rates or the end of the post-COVID hiring boom, may also hit some occupations harder.', 'ai-workwatch' ),
+			__( 'Exposure measures what AI could do in a job, not whether employers are actually using it.', 'ai-workwatch' ),
+			__( 'Occupation-level employment comes from a survey and is noisy for small jobs; the ABS stopped publishing it at this detail after February 2026.', 'ai-workwatch' ),
+			__( 'Job ads measure hiring plans, not jobs, and cover only online ads.', 'ai-workwatch' ),
+			__( 'It has less data than the large US studies (Stanford uses payroll records for millions of workers), so small effects may not show up yet.', 'ai-workwatch' ),
+		) as $l ) {
+			$h .= '<li>' . esc_html( $l ) . '</li>';
+		}
+		$h .= '</ul>';
+		if ( ! empty( $trends['time'] ) ) {
+			$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Figures computed in code from the data loaded on %s; they update when new data arrives.', 'ai-workwatch' ), $trends['time'] ) ) . '</p>';
+		}
+		return $h . '</section>';
+	}
+
+	/** A hypothesis label with a hover (and keyboard-focus) explanation in plain English. */
+	public static function hlabel( array $hy ) {
+		$tip = $hy['plain'] ? $hy['plain'] : $hy['statement'];
+		return '<span class="aiww-hlabel" tabindex="0" aria-label="' . esc_attr( $hy['id'] . ': ' . $tip ) . '" data-tip="' . esc_attr( $tip ) . '">' . esc_html( $hy['id'] ) . '</span>';
+	}
+
 	/** One line on how a run went. */
 	public static function summary( $r ) {
 		if ( is_wp_error( $r ) ) {
@@ -248,6 +375,7 @@ class AIWW_Panel {
 				'statement'      => self::txt( $h['statement'] ),
 				'test'           => self::txt( $h['test'] ?? '' ),
 				'smallest_effect'=> self::txt( $h['smallest_effect'] ?? '' ),
+				'plain'          => self::txt( $h['plain'] ?? '' ),
 				'result'         => $res,
 			);
 		}
@@ -933,7 +1061,7 @@ class AIWW_Panel {
 			. ( $q['verdict_rules'] ? '<p class="aiww-facts"><strong>' . esc_html__( 'Verdict rules, fixed in advance:', 'ai-workwatch' ) . '</strong> ' . esc_html( $q['verdict_rules'] ) . '</p>' : '' )
 			. '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Hypothesis', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Test', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Smallest effect worth detecting', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Result', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
 		foreach ( $q['hypotheses'] as $hy ) {
-			$h .= '<tr><td><strong>' . esc_html( $hy['id'] ) . '</strong> ' . esc_html( $hy['statement'] ) . '</td><td>' . esc_html( $hy['test'] ) . '</td><td>' . esc_html( $hy['smallest_effect'] ) . '</td><td>' . esc_html( $hy['result'] ? ucfirst( $hy['result']['verdict'] ) : __( 'Not yet tested', 'ai-workwatch' ) ) . '</td></tr>';
+			$h .= '<tr><td>' . self::hlabel( $hy ) . ' ' . esc_html( $hy['statement'] ) . ( $hy['plain'] ? '<br><span class="aiww-plain">' . esc_html( sprintf( __( 'In plain words: %s', 'ai-workwatch' ), $hy['plain'] ) ) . '</span>' : '' ) . '</td><td>' . esc_html( $hy['test'] ) . '</td><td>' . esc_html( $hy['smallest_effect'] ) . '</td><td>' . esc_html( $hy['result'] ? ucfirst( $hy['result']['verdict'] ) : __( 'Not yet tested', 'ai-workwatch' ) ) . '</td></tr>';
 		}
 		$h .= '</tbody></table>';
 		if ( 'draft' === $q['status'] ) {
@@ -1037,7 +1165,7 @@ class AIWW_Panel {
 		$h .= '<h4>' . esc_html__( 'Hypotheses', 'ai-workwatch' ) . '</h4>';
 		foreach ( $q['hypotheses'] as $hy ) {
 			$res = $hy['result'];
-			$h  .= '<article class="aiww-q"><h5>' . esc_html( $hy['id'] . '. ' . $hy['statement'] ) . '</h5>'
+			$h  .= '<article class="aiww-q"><h5>' . self::hlabel( $hy ) . '. ' . esc_html( $hy['statement'] ) . '</h5>'
 				. '<p class="aiww-facts"><strong>' . esc_html__( 'Statistical result (computed in code):', 'ai-workwatch' ) . '</strong> '
 				. ( $res ? esc_html( ucfirst( $res['verdict'] ) . ( $res['estimate'] ? ' — ' . $res['estimate'] : '' ) ) : esc_html__( 'not yet estimated', 'ai-workwatch' ) ) . '</p>';
 			$has = array_filter( $ans, static function ( $a ) use ( $hy ) {
