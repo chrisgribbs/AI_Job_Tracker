@@ -44,6 +44,8 @@ class AIWW_Router {
 $dir = __DIR__ . '/../plugin/ai-workwatch/includes/';
 require $dir . 'class-aiww-trends.php';
 require $dir . 'class-aiww-panel.php';
+require $dir . 'class-aiww-reliability.php';
+require $dir . 'class-aiww-modelcheck.php';
 
 $f = 0;
 function ok( $c, $m ) { global $f; echo ( $c ? 'PASS ' : 'FAIL ' ) . $m . "\n"; $f += $c ? 0 : 1; }
@@ -322,6 +324,47 @@ AIWW_Panel::progress( array( 'state' => 'done', 'summary' => 'Model comparison r
 $ph = AIWW_Panel::progress_html( AIWW_Panel::progress() );
 ok( false !== strpos( $ph, 'Model comparison finished' ) && false !== strpos( $ph, 'width:100%' ) && false !== strpos( $ph, '5 of 5 models answered' ), 'a finished run shows a full bar and its result' );
 ok( 'Model comparison run: 1 of 2 models answered, cost $0.2000.' === AIWW_Panel::summary( array( 'answers' => array( 'a' => array( 'ok' => true ), 'b' => array( 'ok' => false ) ), 'cost_usd' => 0.2 ) ), 'the finished run is summarised for the admin page' );
+
+// Model reliability.
+ok( null === AIWW_ModelCheck::alpha_multi( array( array( 'a', 'a' ), array( 'a', 'a' ) ) ), 'alpha is undefined when every verdict is the same' );
+ok( abs( AIWW_ModelCheck::alpha_multi( array( array( 'a', 'a' ), array( 'b', 'b' ), array( 'a', 'a' ), array( 'b', 'b' ) ) ) - 1 ) < 1e-9, 'perfect agreement with variation gives alpha 1' );
+// Matches the two-rater formula already used for second coding.
+$pp = array( array( 'a', 'a' ), array( 'a', 'b' ), array( 'b', 'b' ), array( 'c', 'c' ), array( 'b', 'c' ), array( 'a', 'a' ) );
+ok( abs( AIWW_ModelCheck::alpha_multi( $pp ) - AIWW_Reliability::alpha_nominal( $pp ) ) < 1e-9, 'multi-rater alpha equals the two-rater alpha for two raters' );
+// Krippendorff (2011) worked example, nominal, 4 coders with missing values: alpha = 0.743.
+$kx = array( array( 1, 1, 1 ), array( 2, 2, 3, 2 ), array( 3, 3, 3, 3 ), array( 3, 3, 3, 3 ), array( 2, 2, 2, 2 ), array( 1, 2, 3, 4 ), array( 4, 4, 4, 4 ), array( 1, 1, 2, 1 ), array( 2, 2, 2, 2 ), array( 5, 5, 5 ), array( 1, 1 ), array( 3 ) );
+ok( abs( AIWW_ModelCheck::alpha_multi( $kx ) - 0.743 ) < 0.001, 'alpha matches Krippendorff\'s published worked example (0.743)' );
+$mkr = static function ( $id, $v ) {
+	$ans = array();
+	foreach ( $v as $p => $hs ) {
+		$hy = array();
+		foreach ( $hs as $i => $x ) {
+			$hy[ 'H' . ( $i + 1 ) ] = array( 'verdict' => $x[0], 'p_supported' => $x[1], 'reason' => '' );
+		}
+		$ans[ $p ] = array( 'ok' => true, 'model' => $p . '/m1', 'hypotheses' => $hy, 'forecasts' => array( 'F1' => array( 'lo80' => 9 + ( 'qwen' === $p ? 4 : 0 ), 'hi80' => 12 + ( 'qwen' === $p ? 4 : 0 ) ) ), 'cost_usd' => 0.05, 'dropped' => 0 );
+	}
+	return array( 'id' => $id, 'time' => '2026-12-' . $id . ' 10:00:00', 'answers' => $ans );
+};
+$S = array( 'supported', 0.7 ); $R = array( 'rejected', 0.2 ); $I = array( 'inconclusive', 0.4 );
+$runA = $mkr( '20', array( 'deepseek' => array( $S, $I, $I, $R, $I, $R ), 'openai' => array( $S, $I, $I, $R, $I, $R ), 'anthropic' => array( $S, $I, $R, $R, $I, $R ), 'qwen' => array( $R, $S, $S, $S, $R, $S ) ) );
+$runB = $mkr( '21', array( 'deepseek' => array( $S, $I, $I, $R, $I, $R ), 'openai' => array( $S, $I, $I, $R, $R, $R ), 'anthropic' => array( $S, $I, $R, $R, $I, $R ), 'qwen' => array( $S, $R, $S, $I, $R, $S ) ) );
+$runs2 = array( $runB, $runA ); // Newest first, as stored.
+$ag = AIWW_ModelCheck::agreement( $runA );
+ok( 4 === $ag['models'] && 6 === $ag['units'] && 1 == $ag['pairs']['deepseek|openai'] && 0 == $ag['pairs']['deepseek|qwen'], 'pairwise verdict agreement is computed per model pair' );
+ok( abs( $ag['range_overlap'] - 0.5 ) < 1e-9, 'forecast range overlap counts pairs whose 80% ranges overlap' );
+$ev = AIWW_ModelCheck::evaluate( $runs2, $q );
+ok( 12 === $ev['units'] && $ev['enough'] && null !== $ev['alpha'] && $ev['ci'][0] <= $ev['alpha'] && $ev['ci'][1] >= $ev['alpha'], 'pooled alpha across runs comes with a bootstrap interval around it' );
+ok( 'qwen' === array_key_first( $ev['influence'] ) && $ev['influence']['qwen'] > 0.05, 'the model that departs most is found by leaving each out' );
+ok( 6 === $ev['retest']['deepseek']['n'] && 1 == $ev['retest']['deepseek']['same'] && $ev['retest']['qwen']['same'] <= 0.5 && $ev['retest']['qwen']['lo'] < $ev['retest']['qwen']['same'], 'test-retest agreement per model, with a Wilson interval' );
+ok( false !== strpos( $ev['rating'], 'Across all runs the models show' ), 'an overall rating is given in plain words' );
+$few = AIWW_ModelCheck::evaluate( array( $mkr( '20', array( 'a' => array( $S ), 'b' => array( $S ) ) ) ), $q );
+ok( false !== strpos( $few['rating'], 'Too early to rate' ), 'too few judgements are not rated' );
+$acc = AIWW_ModelCheck::accuracy( $runs2, array( 'H1' => 'supported' ), array( 'F1' => 10.5 ) );
+ok( abs( $acc['deepseek']['brier'] - 0.09 ) < 1e-9 && 1 == $acc['deepseek']['hit'] && 0 == $acc['qwen']['hit'], 'accuracy: Brier score on results and hits on forecast ranges' );
+$ev2 = AIWW_ModelCheck::evaluate( $runs2, $q, array( 'H1' => 'supported' ), array( 'F1' => 10.5 ) );
+ok( abs( $ev2['skill']['deepseek']['brier_skill'] - ( 1 - 0.09 / 0.25 ) ) < 1e-9 && null !== $ev2['skill']['deepseek']['range_skill'], 'skill is scored against a coin toss and the statistical baseline' );
+$mh = AIWW_ModelCheck::render( $runs2, $q, array(), array() );
+ok( false !== strpos( $mh, 'How reliable are the AI models?' ) && false !== strpos( $mh, 'Most different from the rest: Qwen' ) && false !== strpos( $mh, 'Not yet: accuracy can only be scored' ), 'the reliability tab renders the evaluation in plain words' );
 
 // JSA job ads workbook (a tiny one built here in the same layout as the official file).
 $tmp = tempnam( sys_get_temp_dir(), 'ivi' ) . '.xlsx';

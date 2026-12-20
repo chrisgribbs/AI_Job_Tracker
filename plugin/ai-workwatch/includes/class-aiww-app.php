@@ -912,19 +912,24 @@ class AIWW_App {
 	}
 
 	private static function view_research() {
-		$tab   = isset( $_GET['aiww_tab'] ) && 'other' === sanitize_key( wp_unslash( $_GET['aiww_tab'] ) ) ? 'other' : 'ours'; // phpcs:ignore WordPress.Security.NonceVerification
+		$tab   = isset( $_GET['aiww_tab'] ) ? sanitize_key( wp_unslash( $_GET['aiww_tab'] ) ) : 'ours'; // phpcs:ignore WordPress.Security.NonceVerification
+		$tab   = in_array( $tab, array( 'ours', 'models', 'other' ), true ) ? $tab : 'ours';
 		$tabs  = array(
-			'ours'  => array( __( 'Our study', 'ai-workwatch' ), self::url( 'research' ) ),
-			'other' => array( __( 'Other research', 'ai-workwatch' ), self::url( 'research', array( 'aiww_tab' => 'other' ) ) ),
+			'ours'   => array( __( 'Our study', 'ai-workwatch' ), self::url( 'research' ) ),
+			'models' => array( __( 'Model reliability', 'ai-workwatch' ), self::url( 'research', array( 'aiww_tab' => 'models' ) ) ),
+			'other'  => array( __( 'Other research', 'ai-workwatch' ), self::url( 'research', array( 'aiww_tab' => 'other' ) ) ),
 		);
 		$h  = self::intro( __( 'Research', 'ai-workwatch' ), 'other' === $tab
 			? __( 'What published studies in Australia and overseas find about AI and jobs, labelled by how strong their evidence is.', 'ai-workwatch' )
-			: __( 'Our own study of whether AI is changing work in Australia: the main findings so far, how we are testing it, and what AI models predict.', 'ai-workwatch' ) );
+			: ( 'models' === $tab ? __( 'How far the five AI models can be relied on: whether they agree with each other, give the same answer when asked again, and, once results arrive, were right.', 'ai-workwatch' ) : __( 'Our own study of whether AI is changing work in Australia: the main findings so far, how we are testing it, and what AI models predict.', 'ai-workwatch' ) ) );
 		$h .= '<div class="aiww-tabs" role="tablist" aria-label="' . esc_attr__( 'Research', 'ai-workwatch' ) . '">';
 		foreach ( $tabs as $k => $t ) {
 			$h .= '<a role="tab" href="' . esc_url( $t[1] ) . '"' . ( $k === $tab ? ' aria-current="true" aria-selected="true"' : ' aria-selected="false"' ) . '>' . esc_html( $t[0] ) . '</a>';
 		}
 		$h .= '</div>';
+		if ( 'models' === $tab ) {
+			return $h . '<div class="aiww-panel" id="aiww-r-reliability">' . AIWW_ModelCheck::render() . '</div>';
+		}
 		if ( 'other' === $tab ) {
 			return $h . '<div class="aiww-panel" id="aiww-r-studies">' . AIWW_Public::research( array( 'wrap' => 0, 'limit' => 100 ) ) . '</div>';
 		}

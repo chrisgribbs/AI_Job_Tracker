@@ -42,6 +42,7 @@ require_once AIWW_DIR . 'includes/class-aiww-app.php';
 require_once AIWW_DIR . 'includes/class-aiww-guidance.php';
 require_once AIWW_DIR . 'includes/class-aiww-trends.php';
 require_once AIWW_DIR . 'includes/class-aiww-panel.php';
+require_once AIWW_DIR . 'includes/class-aiww-modelcheck.php';
 
 if ( is_admin() ) {
 	require_once AIWW_DIR . 'includes/class-aiww-admin.php';
