@@ -28,4 +28,5 @@ ok( array( 'a' => 1 ) === AIWW_OpenRouter::parse_json_text( "```json\n{\"a\":1}\
 ok( array( 'a' => array( 'b' => 2 ) ) === AIWW_OpenRouter::parse_json_text( 'Here it is: {"a":{"b":2}} Thanks.' ), 'JSON with text around it is read' );
 ok( null === AIWW_OpenRouter::parse_json_text( '{"a":' ) && null === AIWW_OpenRouter::parse_json_text( '' ), 'cut-off or empty replies are refused' );
 
+ok( AIWW_OpenRouter::retry_without_reasoning( 'cURL error 28: Operation timed out after 150001 milliseconds' ) && AIWW_OpenRouter::retry_without_reasoning( 'The answer was cut off at the token limit' ) && ! AIWW_OpenRouter::retry_without_reasoning( 'AI budget reached.' ), 'a timed-out or cut-off reasoning model is asked again without reasoning; other errors are not retried' );
 exit( $f ? 1 : 0 );
