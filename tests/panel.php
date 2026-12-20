@@ -183,10 +183,12 @@ $gf = AIWW_Trends::analyse( $flat, $exp )['gradient']['deviation_weighted'];
 ok( $gf['lo95'] < 0.005 && $gf['hi95'] > -0.005 && abs( $gf['slope'] ) < 0.002, 'no gradient is found when there is none' );
 
 // Public views.
-$OPT['aiww_trends'] = array( 'time' => '2026-12-20', 'datasets' => array( 'employment' => $a ) );
+$OPT['aiww_trends'] = array( 'time' => '2026-12-20', 'schema' => AIWW_Trends::SCHEMA, 'datasets' => array( 'employment' => $a ) );
 $html = AIWW_Trends::render();
-ok( false !== strpos( $html, 'descriptive, not proof of cause' ) && false !== strpos( $html, '(most)' ), 'trends view renders with its caveat' );
-ok( false !== strpos( $html, 'How to read the table' ) && false !== strpos( $html, 'Change, Nov 2022 to Nov 2026' ) && false === strpos( $html, 'Change since 2022-11' ), 'trends table explains itself in plain words with readable months' );
+ok( false !== strpos( $html, 'descriptive, not proof of cause' ) && false !== strpos( $html, 'Most exposed' ), 'trends view renders with its caveat' );
+ok( 6 === count( $a['quintiles'][0]['examples'] ), 'each band lists its largest occupations' );
+ok( false !== strpos( $html, 'Who is in each band' ) && abs( array_sum( $a['quintiles'][2]['groups'] ) - 1 ) < 1e-9, 'band membership renders, group shares sum to one' );
+ok( false !== strpos( $html, 'Change, Nov 2022 to Nov 2026' ) && false === strpos( $html, '2022-11' ), 'trends table names months in words' );
 $OPT[ AIWW_Panel::RUNS_OPT ] = array( array(
 	'id' => 'r1', 'time' => '2026-12-20 00:00:00', 'trigger' => 'manual', 'prompt_version' => 'panel-v1', 'packet_sha1' => sha1( 'x' ), 'cost_usd' => 0.01,
 	'answers' => array(

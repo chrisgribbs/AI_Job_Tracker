@@ -535,7 +535,7 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-app .aiww-event:is(.cat-jobs_eliminated,.cat-reductions_announced):not(.is-counted){--ev:color-mix(in srgb,var(--aiww-bad) 50%,var(--aiww-muted))}
 .aiww-app .aiww-steps{padding-left:0}
 .aiww-app .aiww-brief+.aiww-brief{border-top:1px solid var(--aiww-line);margin-top:22px;padding-top:22px}
-/* Overview: most and least at risk, and trends by exposure (v0.10.8) */
+/* Overview: most and least at risk, and trends by exposure (v0.10.9) */
 .aiww-risk-cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;margin-top:6px}
 .aiww-app .aiww-risk-h{display:flex;align-items:center;gap:8px;font:600 .78rem/1.2 var(--aiww-mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 10px;--aiww-pb:0}
 .aiww-risk-h .aiww-i{width:15px;height:15px}
@@ -580,3 +580,10 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-hlabel:hover::after,.aiww-hlabel:focus::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 6px);z-index:20;width:min(320px,80vw);padding:10px 12px;border-radius:8px;background:var(--aiww-bg2,#0a1428);color:var(--aiww-fg);border:1px solid var(--aiww-accent);font-weight:400;font-size:.88rem;line-height:1.45;text-transform:none;letter-spacing:0;box-shadow:0 8px 24px rgba(0,0,0,.35);white-space:normal}
 .aiww-hlabel:focus{outline:2px solid var(--aiww-accent);outline-offset:2px}
 .aiww-plain{display:block;margin-top:4px;color:var(--aiww-muted);font-size:.9em}
+.aiww-trends .aiww-bands{margin:0 0 22px;border:1px solid var(--aiww-line);background:var(--aiww-card);border-radius:12px;padding:12px 16px}
+.aiww-trends .aiww-bands summary{cursor:pointer;font-weight:600}
+.aiww-trends .aiww-bands dl{margin:10px 0 0}
+.aiww-trends .aiww-bands dt{font-weight:600;margin:12px 0 2px}
+.aiww-trends .aiww-bands dd{margin:0 0 0 34px;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
+.aiww-trends .aiww-band-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:6px;font-size:.8rem;background:var(--aiww-accent);color:var(--aiww-bg)}
+.aiww-trends .aiww-band-range{font-weight:400;color:var(--aiww-muted);font-size:.82rem;margin-left:4px}

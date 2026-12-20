@@ -46,6 +46,21 @@ class AIWW_Trends {
 	const PRE_FROM  = 2014;
 	const PRE_TO    = 2019;
 	const BASE_YEAR = 2022;
+	/** Bump when the stored result gains fields, so it is recomputed once. */
+	const SCHEMA    = 3;
+	/** ANZSCO (and OSCA) major groups, by the first digit of the code. */
+	const MAJOR     = array(
+		'1' => 'Managers',
+		'2' => 'Professionals',
+		'3' => 'Technicians and trades workers',
+		'4' => 'Community and personal service workers',
+		'5' => 'Clerical and administrative workers',
+		'6' => 'Sales workers',
+		'7' => 'Machinery operators and drivers',
+		'8' => 'Labourers',
+	);
+	/** How many of the largest occupations to name in each band. */
+	const EXAMPLES  = 6;
 
 	/* ------------------------------ Upload ------------------------------ */
 
@@ -540,7 +555,11 @@ class AIWW_Trends {
 		return $out;
 	}
 
-	/** Size-weighted exposure quintiles with weighted mean deviation and change. Pure. */
+	/**
+	 * Size-weighted exposure quintiles with weighted mean deviation and change,
+	 * plus who is in each band: the largest occupations by code and each
+	 * major group's share of the band's size. Pure.
+	 */
 	public static function quintiles( array $occ ) {
 		usort( $occ, static function ( $a, $b ) {
 			return $a['exposure'] <=> $b['exposure'];
@@ -564,6 +583,16 @@ class AIWW_Trends {
 				$c += $o['size'] * $o['change'];
 			}
 			$ex       = wp_list_pluck( $list, 'exposure' );
+			$big      = $list;
+			usort( $big, static function ( $a, $b ) {
+				return $b['size'] <=> $a['size'];
+			} );
+			$groups = array();
+			foreach ( $list as $o ) {
+				$g            = substr( (string) $o['code'], 0, 1 );
+				$groups[ $g ] = ( $groups[ $g ] ?? 0 ) + $o['size'] / $s;
+			}
+			arsort( $groups );
 			$out[ $k ] = array(
 				'quintile'     => $k,
 				'occupations'  => count( $list ),
@@ -571,6 +600,8 @@ class AIWW_Trends {
 				'exposure_max' => max( $ex ),
 				'deviation'    => $d / $s,
 				'change'       => $c / $s,
+				'examples'     => array_map( 'strval', wp_list_pluck( array_slice( $big, 0, self::EXAMPLES ), 'code' ) ),
+				'groups'       => $groups,
 			);
 		}
 		ksort( $out );
@@ -658,7 +689,7 @@ class AIWW_Trends {
 		global $wpdb;
 		$exp  = self::exposure();
 		$corr = (array) get_option( self::CORR_OPT, array() );
-		$res  = array( 'time' => current_time( 'mysql', true ), 'datasets' => array() );
+		$res  = array( 'time' => current_time( 'mysql', true ), 'schema' => self::SCHEMA, 'datasets' => array() );
 		foreach ( array_keys( self::DATASETS ) as $ds ) {
 			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT series_key, period, value FROM ' . AIWW_DB::t( 'observations' ) . ' WHERE source = %s AND dataflow = %s', self::SOURCE, $ds ), ARRAY_A );
 			$s    = array();
@@ -678,21 +709,74 @@ class AIWW_Trends {
 
 	public static function results() {
 		$r = get_option( self::OPT );
+		if ( is_array( $r ) && ! empty( $r['datasets'] ) && (int) ( $r['schema'] ?? 1 ) < self::SCHEMA ) {
+			$r = self::compute(); // Stored before bands listed their occupations (2) or the overview lines (3).
+		}
 		return is_array( $r ) ? $r : array( 'datasets' => array() );
 	}
 
-	/**
-	 * Overview lines by dataset. Results stored before the overview showed
-	 * trends have none, so the analysis runs again once (database only, no
-	 * outside calls), at most every 12 hours if it fails.
-	 */
+	/** Overview lines by dataset; results() recomputes once if they were stored before lines existed. */
 	public static function overview_lines() {
-		$r = self::results();
-		if ( ! isset( $r['lines'] ) && ! empty( $r['datasets'] ) && ! get_transient( 'aiww_lines_try' ) ) {
-			set_transient( 'aiww_lines_try', 1, 12 * HOUR_IN_SECONDS );
-			$r = self::compute();
+		return array_filter( (array) ( self::results()['lines'] ?? array() ) );
+	}
+
+	/** Occupation names by code, from the JSA exposure data. */
+	private static function names() {
+		$occ = get_option( 'aiww_occupations' );
+		$out = array();
+		foreach ( (array) ( $occ['occupations'] ?? array() ) as $o ) {
+			if ( ! empty( $o['code'] ) && ! empty( $o['name'] ) ) {
+				$out[ (string) $o['code'] ] = (string) $o['name'];
+			}
 		}
-		return array_filter( (array) ( $r['lines'] ?? array() ) );
+		return $out;
+	}
+
+	/** Plain words for each band, so a reader in any field can place their own job. */
+	private static function band_label( $k ) {
+		$l = array(
+			1 => __( 'Least exposed', 'ai-workwatch' ),
+			2 => __( 'Less exposed', 'ai-workwatch' ),
+			3 => __( 'Middle', 'ai-workwatch' ),
+			4 => __( 'More exposed', 'ai-workwatch' ),
+			5 => __( 'Most exposed', 'ai-workwatch' ),
+		);
+		return $l[ (int) $k ] ?? '';
+	}
+
+	/** "Who is in each band": main occupation groups and the largest occupations, from the data. */
+	private static function bands( array $quintiles, $noun, $base, $open ) {
+		if ( empty( $quintiles[0]['examples'] ) ) {
+			return '';
+		}
+		$names = self::names();
+		$h     = '<details class="aiww-bands"' . ( $open ? ' open' : '' ) . '><summary>' . esc_html__( 'Who is in each band', 'ai-workwatch' ) . '</summary>'
+			. '<p class="aiww-note">' . esc_html( sprintf( __( 'Every occupation is ranked by its JSA automation exposure score, lowest to highest, then cut into five bands that each hold a fifth of all %1$s in %2$s, so a band can hold many small occupations or a few large ones. Bands are relative: band 5 is the most exposed fifth of the workforce, which is not the same as JSA’s “high” label (0.7 and above). To place your own job, find its score in Occupations and match it to the score ranges below.', 'ai-workwatch' ), $noun, $base ) ) . '</p><dl>';
+		foreach ( $quintiles as $q ) {
+			$k     = (int) $q['quintile'];
+			$mix   = array();
+			foreach ( array_slice( (array) ( $q['groups'] ?? array() ), 0, 3, true ) as $g => $share ) {
+				if ( isset( self::MAJOR[ (string) $g ] ) && $share >= 0.1 ) {
+					$mix[] = self::MAJOR[ (string) $g ] . ' ' . round( 100 * $share ) . '%';
+				}
+			}
+			$jobs = array();
+			foreach ( (array) $q['examples'] as $code ) {
+				if ( isset( $names[ $code ] ) ) {
+					$jobs[] = $names[ $code ];
+				}
+			}
+			$h .= '<dt><span class="aiww-band-n">' . $k . '</span> ' . esc_html( self::band_label( $k ) )
+				. ' <span class="aiww-band-range">' . esc_html( sprintf( __( 'score %s', 'ai-workwatch' ), number_format( $q['exposure_min'], 2 ) . '–' . number_format( $q['exposure_max'], 2 ) ) ) . '</span></dt><dd>';
+			if ( $mix ) {
+				$h .= '<span class="aiww-band-mix"><strong>' . esc_html__( 'Mostly:', 'ai-workwatch' ) . '</strong> ' . esc_html( implode( '; ', $mix ) ) . '</span>';
+			}
+			if ( $jobs ) {
+				$h .= '<span class="aiww-band-jobs"><strong>' . esc_html__( 'Largest occupations:', 'ai-workwatch' ) . '</strong> ' . esc_html( implode( '; ', $jobs ) ) . '</span>';
+			}
+			$h .= '</dd>';
+		}
+		return $h . '</dl></details>';
 	}
 
 	/* ------------------------------ Public ------------------------------ */
@@ -713,6 +797,7 @@ class AIWW_Trends {
 		if ( empty( $r['datasets'] ) ) {
 			return $h . '<p class="aiww-empty">' . esc_html__( 'Historical occupation data has not been loaded yet.', 'ai-workwatch' ) . '</p></section>';
 		}
+		$first = true;
 		foreach ( $r['datasets'] as $ds => $a ) {
 			$h .= '<h4>' . esc_html( self::DATASETS[ $ds ] ?? $ds ) . '</h4>';
 			if ( empty( $a['gradient'] ) ) {
@@ -724,18 +809,15 @@ class AIWW_Trends {
 				__( 'For each standard deviation of AI automation exposure, %1$s in %2$s stood %3$s against its pre-2020 path (95%% interval %4$s to %5$s), across %6$d occupations.', 'ai-workwatch' ),
 				self::NOUNS[ $ds ] ?? $ds, self::month( $a['latest'] ), self::pc( $g['slope'] ), self::pc( $g['lo95'] ), self::pc( $g['hi95'] ), $a['occupations']
 			) ) . '</p>';
-			$noun = self::NOUNS[ $ds ] ?? $ds;
 			$from = self::month( $a['base'] );
 			$to   = self::month( $a['latest'] );
-			$h   .= '<p class="aiww-read">' . esc_html( sprintf(
-				__( 'How to read the table: occupations are split into five groups by how exposed they are to AI automation, from 1 (least) to 5 (most). "Change" is the plain rise or fall in %1$s for each group from %2$s, the month ChatGPT launched, to %3$s. "Compared with the 2014 to 2019 trend" asks whether the group now sits above or below where its pre-COVID trend would have put it: a minus means fewer than that trend expected. If AI were cutting into exposed jobs, group 5 would show the largest minus.', 'ai-workwatch' ),
-				$noun, $from, $to
-			) ) . '</p>';
-			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Exposure group', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'AI exposure score', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Occupations', 'ai-workwatch' ) . '</th><th>' . esc_html( sprintf( __( 'Change, %1$s to %2$s', 'ai-workwatch' ), $from, $to ) ) . '</th><th>' . esc_html__( 'Compared with the 2014 to 2019 trend', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Exposure band', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'AI exposure score', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Occupations', 'ai-workwatch' ) . '</th><th>' . esc_html( sprintf( __( 'Change, %1$s to %2$s', 'ai-workwatch' ), $from, $to ) ) . '</th><th>' . esc_html__( 'Compared with the 2014 to 2019 trend', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
 			foreach ( $a['quintiles'] as $q ) {
-				$h .= '<tr><td>' . (int) $q['quintile'] . ( 1 === (int) $q['quintile'] ? ' ' . esc_html__( '(least)', 'ai-workwatch' ) : ( 5 === (int) $q['quintile'] ? ' ' . esc_html__( '(most)', 'ai-workwatch' ) : '' ) ) . '</td><td>' . esc_html( number_format( $q['exposure_min'], 2 ) . '–' . number_format( $q['exposure_max'], 2 ) ) . '</td><td>' . (int) $q['occupations'] . '</td><td>' . esc_html( self::pc( $q['change'] ) ) . '</td><td>' . esc_html( self::pc( $q['deviation'] ) ) . '</td></tr>';
+				$h .= '<tr><td>' . (int) $q['quintile'] . ' ' . esc_html( self::band_label( $q['quintile'] ) ) . '</td><td>' . esc_html( number_format( $q['exposure_min'], 2 ) . '–' . number_format( $q['exposure_max'], 2 ) ) . '</td><td>' . (int) $q['occupations'] . '</td><td>' . esc_html( self::pc( $q['change'] ) ) . '</td><td>' . esc_html( self::pc( $q['deviation'] ) ) . '</td></tr>';
 			}
-			$h .= '</tbody></table><p class="aiww-note">' . esc_html( sprintf( __( 'Quintiles hold equal shares of the %1$s total. Each year is compared in the same month (%2$s), against a straight-line path through 2014 to 2019. Occupations left out: %3$d without an exposure score, %4$d without enough history; %5$d split or merged occupations scored by the average of their parts.', 'ai-workwatch' ), $a['base'], $a['month_name'], $a['skipped']['no_exposure'], $a['skipped']['short_history'], $a['skipped']['split_or_merged'] ) ) . '</p>';
+			$h .= '</tbody></table><p class="aiww-note">' . esc_html( sprintf( __( 'How to read the last two columns: “Change since” is how much the measure moved in each band from %2$s 2022, when ChatGPT launched, to the latest %2$s. “Against pre-2020 path” compares the latest figure with where the band’s 2014 to 2019 trend would have put it, so it strips out growth that was already happening. Quintiles hold equal shares of the %1$s total. Each year is compared in the same month (%2$s), against a straight-line path through 2014 to 2019. Occupations left out: %3$d without an exposure score, %4$d without enough history; %5$d split or merged occupations scored by the average of their parts.', 'ai-workwatch' ), $from, $a['month_name'], $a['skipped']['no_exposure'], $a['skipped']['short_history'], $a['skipped']['split_or_merged'] ) ) . '</p>';
+			$h    .= self::bands( $a['quintiles'], self::NOUNS[ $ds ] ?? $ds, $a['month_name'] . ' ' . self::BASE_YEAR, $first );
+			$first = false;
 		}
 		return $h . '</section>';
 	}
