@@ -257,6 +257,30 @@ ok( is_wp_error( AIWW_Panel::start_background( 'manual' ) ) && 1 === count( $SCH
 $OPT[ AIWW_Panel::RUNNING_OPT ] = array( 'since' => time() - 3600, 'trigger' => 'manual' );
 ok( ! AIWW_Panel::status()['running'] && true === AIWW_Panel::start_background( 'manual' ), 'a run stuck for over 30 minutes no longer blocks a new one' );
 unset( $OPT[ AIWW_Panel::RUNNING_OPT ] );
+if ( ! function_exists( 'wp_date' ) ) {
+	function wp_date( $f, $t = null ) { return gmdate( $f, null === $t ? time() : $t ); }
+}
+if ( ! function_exists( 'human_time_diff' ) ) {
+	function human_time_diff( $a, $b = 0 ) { return max( 0, ( $b ?: time() ) - $a ) . ' secs'; }
+}
+// Progress of a run, as the admin progress bar shows it.
+AIWW_Panel::progress( array( 'reset' => true ) );
+AIWW_Panel::progress( array( 'total' => 7, 'now' => 'Loading the latest ABS figures' ) );
+AIWW_Panel::progress( array(), array( 'label' => 'ABS figures loaded and data packet built', 'ok' => true, 'detail' => '2 forecast series' ) );
+AIWW_Panel::progress( array( 'now' => 'Asking Claude (Anthropic) (anthropic/claude-opus-5.5)' ) );
+AIWW_Panel::progress( array(), array( 'label' => 'DeepSeek (deepseek/deepseek-v4-pro)', 'ok' => false, 'detail' => 'The answer was cut off at the token limit' ) );
+$pg = AIWW_Panel::progress();
+$ph = AIWW_Panel::progress_html( $pg );
+ok( 2 === $pg['done'] && 7 === $pg['total'] && 'running' === $pg['state'], 'progress counts finished steps out of the total' );
+ok( false !== strpos( $ph, 'Step 3 of 7' ) && false !== strpos( $ph, 'width:29%' ) && false !== strpos( $ph, 'Asking Claude (Anthropic) (anthropic/claude-opus-5.5)' ), 'the bar shows the step, its share and which model is being asked' );
+ok( false !== strpos( $ph, '✗</span> DeepSeek (deepseek/deepseek-v4-pro): The answer was cut off at the token limit' ), 'a failed model shows its error in the progress list' );
+$OPT[ AIWW_Panel::RUNNING_OPT ] = array( 'since' => time() - 3600 );
+$st = AIWW_Panel::status();
+ok( 'failed' === $st['progress']['state'] && false !== strpos( $st['progress']['summary'], 'stopped without finishing' ), 'a run that died part-way is reported as failed, not left spinning' );
+unset( $OPT[ AIWW_Panel::RUNNING_OPT ] );
+AIWW_Panel::progress( array( 'state' => 'done', 'summary' => 'Model comparison run: 5 of 5 models answered, cost $0.2214.' ) );
+$ph = AIWW_Panel::progress_html( AIWW_Panel::progress() );
+ok( false !== strpos( $ph, 'Model comparison finished' ) && false !== strpos( $ph, 'width:100%' ) && false !== strpos( $ph, '5 of 5 models answered' ), 'a finished run shows a full bar and its result' );
 ok( 'Model comparison run: 1 of 2 models answered, cost $0.2000.' === AIWW_Panel::summary( array( 'answers' => array( 'a' => array( 'ok' => true ), 'b' => array( 'ok' => false ) ), 'cost_usd' => 0.2 ) ), 'the finished run is summarised for the admin page' );
 
 // JSA job ads workbook (a tiny one built here in the same layout as the official file).

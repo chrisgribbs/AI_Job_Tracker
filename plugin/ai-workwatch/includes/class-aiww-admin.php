@@ -528,7 +528,7 @@ class AIWW_Admin {
 
 		self::sources_table();
 
-		echo '<h2>ABS Data API</h2><p>Find a dataflow, then add a series line in Settings as <code>Label|DATAFLOW_ID|KEY|unit</code>. Use the ABS Data Explorer to build an exact key (one series per line).</p>';
+		echo '<h2>ABS Data API</h2><p><strong>Nothing to enter: the ABS Data API is free and open, with no account or API key.</strong> The plugin already fetches the series listed in Settings → ABS series on its own schedule, and the forecast series for the model comparison before each run. "Import ABS series now" fetches them straight away; the box below shows what came in.</p><p>To add another series, search for a dataflow here, then add a line in Settings as <code>Label|DATAFLOW_ID|KEY|unit</code>. The <a href="https://explore.data.abs.gov.au/" target="_blank" rel="noopener">ABS Data Explorer</a> builds the exact key (one series per line).</p>';
 		echo '<form method="get"><input type="hidden" name="page" value="aiww"><input type="hidden" name="tab" value="data"><input type="search" name="abs_q" value="' . esc_attr( sanitize_text_field( wp_unslash( $_GET['abs_q'] ?? '' ) ) ) . '" placeholder="e.g. labour force, vacancies"> <button class="button">Search ABS dataflows</button></form>';
 		if ( ! empty( $_GET['abs_q'] ) ) {
 			$r = AIWW_ABS::discover( sanitize_text_field( wp_unslash( $_GET['abs_q'] ) ) );
@@ -764,14 +764,11 @@ class AIWW_Admin {
 			echo '<tr><td>' . esc_html( AIWW_Panel::PROVIDER_NAMES[ $p ] ?? $p ) . '</td><td>' . ( $m ? '<code>' . esc_html( $m ) . '</code>' : '<em>none available under the price ceiling</em>' ) . '</td></tr>';
 		}
 		$st = AIWW_Panel::status();
-		if ( $st['running'] ) {
-			echo '<div class="notice notice-info inline"><p>' . esc_html( sprintf( 'A model comparison has been running since %s. Refresh this page in a few minutes to see the result.', wp_date( 'g:i a', $st['since'] ) ) ) . '</p></div>';
-		} else {
-			echo '<p>' . self::action_form( 'panel_run', 'Run model comparison now', array(), 'button button-primary' ) . ' <span class="description">Runs in the background and takes a few minutes.</span></p>';
+		if ( ! $st['running'] ) {
+			echo '<p>' . self::action_form( 'panel_run', 'Run model comparison now', array(), 'button button-primary' ) . ' <span class="description">Runs in the background and takes a few minutes. Progress shows below.</span></p>';
 		}
-		if ( ! empty( $st['last']['message'] ) ) {
-			echo '<p class="description">' . esc_html( sprintf( 'Last run finished %s: %s', wp_date( 'j M Y, g:i a', (int) $st['last']['time'] ), $st['last']['message'] ) ) . '</p>';
-		}
+		echo self::panel_progress( $st );
+		echo self::ai_error_log();
 		$runs = AIWW_Panel::runs();
 		if ( $runs ) {
 			echo '<h3>Recent runs</h3><table class="widefat striped" style="max-width:900px"><thead><tr><th>Run</th><th>Trigger</th><th>Answered</th><th>Cost (USD)</th><th>Data fingerprint</th></tr></thead><tbody>';
@@ -784,6 +781,35 @@ class AIWW_Admin {
 			}
 			echo '</tbody></table>';
 		}
+	}
+
+	/** Live progress of a model comparison run: bar, current step, finished steps, result. */
+	private static function panel_progress( array $st ) {
+		$p = (array) ( $st['progress'] ?? array() );
+		if ( empty( $p['state'] ) ) {
+			return '';
+		}
+		$h  = '<div id="aiww-progress" class="aiww-progress" data-running="' . ( $st['running'] ? '1' : '0' ) . '" data-url="' . esc_url( rest_url( 'aiww/v1/model-panel/status' ) ) . '" data-nonce="' . esc_attr( wp_create_nonce( 'wp_rest' ) ) . '">';
+		$h .= AIWW_Panel::progress_html( $p );
+		$h .= '</div>';
+		$h .= '<style>.aiww-progress{max-width:900px;margin:12px 0;padding:12px 14px;background:#fff;border:1px solid #c3c4c7;border-radius:6px}.aiww-bar{height:12px;background:#e5e7eb;border-radius:6px;overflow:hidden;margin:8px 0}.aiww-bar span{display:block;height:100%;background:#2271b1;transition:width .4s}.aiww-progress-in.is-done .aiww-bar span{background:#00a32a}.aiww-progress-in.is-failed .aiww-bar span{background:#d63638}.aiww-steps-log{margin:8px 0 0;padding:0;list-style:none}.aiww-steps-log li{margin:3px 0}.aiww-ok{color:#00a32a}.aiww-bad{color:#d63638}.aiww-now{font-weight:600}</style>';
+		$h .= "<script>(function(){var b=document.getElementById('aiww-progress');if(!b||b.getAttribute('data-running')!=='1'){return;}function tick(){fetch(b.getAttribute('data-url'),{headers:{'X-WP-Nonce':b.getAttribute('data-nonce')},credentials:'same-origin',cache:'no-store'}).then(function(r){return r.json();}).then(function(d){if(d&&d.html){b.innerHTML=d.html;}if(d&&d.running){setTimeout(tick,3000);}else if(d&&d.progress&&d.progress.state==='done'){setTimeout(function(){location.reload();},2500);}}).catch(function(){setTimeout(tick,6000);});}setTimeout(tick,2000);})();</script>";
+		return $h;
+	}
+
+	/** Recent failed AI calls, with the error each returned. */
+	private static function ai_error_log() {
+		global $wpdb;
+		$rows = $wpdb->get_results( 'SELECT created_at, model, purpose, error FROM ' . AIWW_DB::t( 'ai_log' ) . ' WHERE ok = 0 ORDER BY id DESC LIMIT 20', ARRAY_A );
+		$h    = '<h3>Error log</h3><p class="description">The last 20 AI calls that failed, newest first, with the reason OpenRouter or the model gave.</p>';
+		if ( ! $rows ) {
+			return $h . '<p>No failed AI calls.</p>';
+		}
+		$h .= '<table class="widefat striped" style="max-width:900px"><thead><tr><th>When</th><th>Model</th><th>Task</th><th>Error</th></tr></thead><tbody>';
+		foreach ( $rows as $r ) {
+			$h .= '<tr><td>' . esc_html( get_date_from_gmt( $r['created_at'], 'j M, g:i a' ) ) . '</td><td><code>' . esc_html( $r['model'] ) . '</code></td><td>' . esc_html( $r['purpose'] ) . '</td><td>' . esc_html( $r['error'] ) . '</td></tr>';
+		}
+		return $h . '</tbody></table>';
 	}
 
 	/* -------------------------- Quality tab --------------------------- */
