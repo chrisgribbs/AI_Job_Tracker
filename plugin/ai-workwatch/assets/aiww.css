@@ -587,3 +587,4 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-trends .aiww-bands dd{margin:0 0 0 34px;display:flex;flex-direction:column;gap:2px;font-size:.92rem}
 .aiww-trends .aiww-band-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:6px;font-size:.8rem;background:var(--aiww-accent);color:var(--aiww-bg)}
 .aiww-trends .aiww-band-range{font-weight:400;color:var(--aiww-muted);font-size:.82rem;margin-left:4px}
+.aiww-trends .aiww-band-sub{color:var(--aiww-muted)}
