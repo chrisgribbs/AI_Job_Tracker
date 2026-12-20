@@ -752,6 +752,18 @@ class AIWW_Panel {
 		return array_reverse( (array) $rows );
 	}
 
+	/** Published ABS figures for forecast target months that have arrived: id => value. */
+	public static function actuals( array $q ) {
+		$out = array();
+		foreach ( $q['forecasts'] as $f ) {
+			$v = self::actual( $f );
+			if ( null !== $v ) {
+				$out[ $f['id'] ] = $v;
+			}
+		}
+		return $out;
+	}
+
 	private static function actual( array $f ) {
 		global $wpdb;
 		$v = $wpdb->get_var( $wpdb->prepare(
