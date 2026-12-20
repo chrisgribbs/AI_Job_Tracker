@@ -14,6 +14,8 @@ class AIWW_Admin {
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'oauth_callback' ) );
+		add_action( 'admin_notices', array( 'AIWW_Trends', 'admin_notice' ) );
+		add_action( 'admin_post_aiww_history_snooze', array( 'AIWW_Trends', 'do_snooze' ) );
 		foreach ( array( 'save_settings', 'update_check', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export', 'second_code', 'sources_check', 'sources_save', 'panel_run', 'trends_upload', 'trends_compute' ) as $a ) {
 			add_action( 'admin_post_aiww_' . $a, array( __CLASS__, 'do_' . $a ) );
 		}
@@ -473,7 +475,17 @@ class AIWW_Admin {
 	/** Historical occupation data upload and trend identification (methodology section 5). */
 	private static function trends_box() {
 		global $wpdb;
-		echo '<h2>Historical occupation data</h2><p>Upload historical series by occupation so the plugin can identify trends (step one of the method). Save each table as CSV in long format with a header row: <code>code,period,value</code>, plus an optional <code>age</code> column. <code>code</code> is the ANZSCO or OSCA unit group code; <code>period</code> is <code>2022-11</code> or <code>2022-Q4</code>. Repeat uploads update in place. For OSCA codes, also upload the ABS correspondence as CSV with columns <code>osca,anzsco</code>.</p>';
+		echo '<h2 id="aiww-history">Historical occupation data</h2>';
+		$st = AIWW_Trends::current_status();
+		if ( $st ) {
+			$labels = array( 'missing' => 'Missing', 'due' => 'Update due', 'current' => 'Up to date', 'final' => 'Final (no further releases)' );
+			echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>Dataset</th><th>Status</th><th>Latest period</th><th>Where to get it</th></tr></thead><tbody>';
+			foreach ( $st as $d ) {
+				echo '<tr><td>' . esc_html( $d['title'] ) . ( $d['note'] ? '<br><span class="description">' . esc_html( $d['note'] ) . '</span>' : '' ) . '</td><td>' . esc_html( $labels[ $d['state'] ] ) . '</td><td>' . esc_html( $d['last'] ? $d['last'] : '–' ) . '</td><td>' . ( $d['source_url'] ? '<a href="' . esc_url( $d['source_url'] ) . '" target="_blank" rel="noopener">Source</a>' . ( $d['file_hint'] ? '<br><code>' . esc_html( $d['file_hint'] ) . '</code>' : '' ) : '' ) . '</td></tr>';
+			}
+			echo '</tbody></table><p class="description">Files committed to the repo under <code>data/history/</code> load automatically with the feed. Upload the others here.</p>';
+		}
+		echo '<p>Upload historical series by occupation so the plugin can identify trends (step one of the method). Save each table as CSV in long format with a header row: <code>code,period,value</code>, plus an optional <code>age</code> column. <code>code</code> is the ANZSCO or OSCA unit group code; <code>period</code> is <code>2022-11</code> or <code>2022-Q4</code>. Repeat uploads update in place. For OSCA codes, also upload the ABS correspondence as CSV with columns <code>osca,anzsco</code>.</p>';
 		echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">' . wp_nonce_field( 'aiww_trends_upload', '_wpnonce', true, false ) . '<input type="hidden" name="action" value="aiww_trends_upload"><select name="dataset">';
 		foreach ( AIWW_Trends::DATASETS as $k => $l ) {
 			echo '<option value="' . esc_attr( $k ) . '">' . esc_html( $l ) . '</option>';

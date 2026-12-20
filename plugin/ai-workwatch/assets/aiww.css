@@ -273,3 +273,4 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-steps{padding-left:1.2em}
 .aiww-steps li{margin:0 0 6px}
 .aiww-nowrap{white-space:nowrap}
+.aiww-synthesis{border:1px solid var(--aiww-line);border-radius:10px;padding:12px 16px;margin:12px 0 18px}

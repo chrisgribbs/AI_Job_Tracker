@@ -31,11 +31,11 @@ function get_date_from_gmt( $t, $f = '' ) { return $t; }
 function current_time() { return '2026-12-20 00:00:00'; }
 function wp_json_encode( $x ) { return json_encode( $x ); }
 class WP_Error { public $m; function __construct( $c, $m = '' ) { $this->m = $m; } function get_error_message() { return $this->m; } }
-class WPDB { function prepare( $q, ...$a ) { return $q; } function get_results() { return array(); } function get_var() { return null; } }
+class WPDB { public $q = 0; function prepare( $q, ...$a ) { return $q; } function get_results() { return array(); } function get_var() { return null; } function query( $s ) { $this->q++; return true; } }
 $wpdb = new WPDB();
 class AIWW_DB { static function t( $n ) { return 'wp_aiww_' . $n; } }
 class AIWW_Settings { static $s = array( 'panel_providers' => 'deepseek, anthropic, openai, qwen, mistralai', 'panel_models' => "anthropic/claude-pinned", 'panel_max_price' => 30 ); static function get( $k ) { return self::$s[ $k ] ?? ''; } }
-class AIWW_Feed { public static function fetch_json( $p ) { return json_decode( file_get_contents( __DIR__ . '/../' . $p ), true ); } }
+class AIWW_Feed { public static function fetch_json( $p ) { return json_decode( file_get_contents( __DIR__ . '/../' . $p ), true ); } public static function fetch_raw( $p ) { return file_get_contents( __DIR__ . '/../' . $p ); } }
 class AIWW_Router {
 	static function provider( $id ) { return strtok( (string) $id, '/' ); }
 	static function suitable( $m ) { return false === strpos( $m['id'], ':' ); }
@@ -53,6 +53,9 @@ function near( $a, $b, $tol = 1e-6 ) { return null !== $a && abs( $a - $b ) < $t
 $r = AIWW_Panel::sync( array( 'errors' => array() ) );
 $q = AIWW_Panel::questions();
 ok( 6 === count( $q['hypotheses'] ) && 2 === count( $q['forecasts'] ) && ! $r['errors'], 'hypotheses.json loads 6 hypotheses and 2 forecasts' );
+ok( isset( $r['history']['employment'], $r['history']['hours'] ) && $r['history']['employment'] > 20000 && $wpdb->q < 100, 'the committed ABS history loads with the feed, in batches' );
+$n = $wpdb->q; $r2 = AIWW_Panel::sync( array( 'errors' => array() ) );
+ok( $n === $wpdb->q && empty( $r2['history'] ), 'unchanged history files are not imported again' );
 ok( 'H1' === $q['hypotheses'][0]['id'] && null === $q['hypotheses'][0]['result'], 'no result until one is published' );
 ok( '' !== $q['method'] && '' !== $q['verdict_rules'], 'method and verdict rules are carried' );
 $bad = AIWW_Panel::clean( array( 'forecasts' => array( array( 'id' => 'F9', 'target_period' => '2027-11', 'baseline' => array( 'lo80' => 5, 'hi80' => 4 ) ), array( 'id' => 'F8', 'target_period' => '2027', 'baseline' => array( 'lo80' => 1, 'hi80' => 2 ) ) ), 'hypotheses' => array( array( 'id' => 'H1', 'statement' => 'x', 'result' => array( 'verdict' => 'maybe' ) ) ) ) );
@@ -184,12 +187,51 @@ ok( false !== strpos( $html, 'Statistical baseline (computed in code)' ) && fals
 ok( false !== strpos( $html, 'deepseek/deepseek-v4' ) && false !== strpos( $html, 'Exposure is not use.' ), 'each model is named, with its method review' );
 ok( false !== strpos( $html, 'Qwen did not answer' ), 'a model that did not answer is reported' );
 ok( false !== strpos( $html, 'Spread across 2 models: chance supported 30% to 62%' ), 'spread is shown once two models answer' );
-ok( 1 === substr_count( $html, '<table' ) - 2, 'no empty tables for hypotheses nobody answered' );
+$h2 = substr( $html, strpos( $html, '<h5>H2. ' ), strpos( $html, '<h5>H3. ' ) - strpos( $html, '<h5>H2. ' ) );
+ok( false === strpos( $h2, '<table' ), 'no empty tables for hypotheses nobody answered' );
+ok( false !== strpos( $html, 'Synthesis across models (computed in code)' ), 'the synthesis is shown once two models answer' );
 $plan = AIWW_Panel::plan();
 ok( false !== strpos( $plan, 'Not yet tested' ) && false !== strpos( $plan, 'Identify trends.' ), 'research plan lists the hypotheses and the steps' );
 
+// Synthesis (computed in code).
+$mk = static function ( $v, $p, $tags, $lo, $hi, $reason = 'r' ) {
+	return array( 'ok' => true, 'model' => 'm/' . $v . $p, 'hypotheses' => array( 'H1' => array( 'verdict' => $v, 'p_supported' => $p, 'reason' => $reason, 'tags' => $tags ) ), 'forecasts' => array( 'F1' => array( 'lo80' => $lo, 'hi80' => $hi, 'reason' => $reason, 'tags' => array() ) ), 'trends' => array( 'F1' => array( 'direction' => 'rising', 'description' => '' ) ), 'method_review' => array( 'tags' => array( 'exposure_measure' ) ) );
+};
+$five = array(
+	'deepseek'  => $mk( 'inconclusive', 0.35, array( 'short_post_period' ), 9.6, 12.5 ),
+	'anthropic' => $mk( 'inconclusive', 0.30, array( 'short_post_period', 'exposure_not_adoption' ), 9.8, 12.6 ),
+	'openai'    => $mk( 'inconclusive', 0.40, array( 'short_post_period' ), 9.9, 12.9 ),
+	'qwen'      => $mk( 'supported', 0.75, array( 'overseas_evidence' ), 13.5, 15.0, 'Stanford finds 19% drops for young workers.' ),
+	'mistralai' => $mk( 'inconclusive', 0.32, array( 'data_limitations' ), 9.5, 12.0 ),
+);
+$sy = AIWW_Panel::synthesis( $five, $q );
+$x  = $sy['hypotheses']['H1'];
+ok( near( $x['median_p'], 0.35 ) && 'inconclusive' === $x['majority'] && 'lean' === $x['agreement'], 'consensus is the median; four of five lean inconclusive' );
+ok( true === $x['robust'] && $x['leave_one_out'][1] < 0.5, 'robust: leaving out any one model keeps the consensus below 50%' );
+ok( 1 === count( $x['outliers'] ) && 'qwen' === $x['outliers'][0]['provider'], 'the outlying model is named with its reason' );
+ok( array( 'overseas_evidence' ) === $x['distinct_tags']['supported'] && in_array( 'short_post_period', $x['distinct_tags']['inconclusive'], true ), 'differences are explained by the reasons each side gives' );
+$fx = $sy['forecasts']['F1'];
+ok( near( $fx['lo80'], 9.8 ) && near( $fx['hi80'], 12.6 ) && ! $fx['all_overlap'], 'consensus range is the median low to the median high' );
+ok( 1 === count( $fx['outside'] ) && 'qwen' === $fx['outside'][0]['provider'] && false === $fx['robust'], 'a range that misses the consensus is flagged and the forecast is not robust' );
+ok( 5 === $sy['weaknesses']['exposure_measure'] && 5 === $sy['trends']['F1']['rising'], 'shared method concerns and trend directions are counted' );
+$two = AIWW_Panel::synthesis( array( 'a' => $mk( 'supported', 0.9, array(), 1, 2 ), 'b' => $mk( 'rejected', 0.1, array(), 1, 2 ) ), $q );
+ok( 'split' === $two['hypotheses']['H1']['agreement'] && false === $two['hypotheses']['H1']['robust'], 'two models that disagree are a split, never robust' );
+$html = AIWW_Panel::render_synthesis( $sy, $q );
+ok( false !== strpos( $html, 'Synthesis across models (computed in code)' ) && false !== strpos( $html, 'Qwen is an outlier at 75%' ) && false !== strpos( $html, 'citing evidence from overseas studies' ), 'synthesis renders with the differences explained' );
+list( $v2 ) = AIWW_Panel::validate( array( 'hypotheses' => array( array( 'id' => 'H1', 'verdict' => 'supported', 'p_supported' => 0.5, 'reason' => 'x', 'reason_tags' => array( 'overseas_evidence', 'bogus', 'overseas_evidence', 'business_cycle', 'other', 'data_limitations' ) ) ), 'method_review' => array( 'weakness_tags' => array( 'confounding', 'nope' ) ) ), $q );
+ok( array( 'overseas_evidence', 'business_cycle', 'other' ) === $v2['hypotheses']['H1']['tags'] && array( 'confounding' ) === $v2['method_review']['tags'], 'tags are checked against the fixed lists, at most three' );
+
+// Historical data status and prompts.
+$man = array( 'datasets' => array( array( 'dataset' => 'employment', 'title' => 'EQ08', 'frequency' => 'quarterly', 'status' => 'final' ) ), 'expected' => array( array( 'dataset' => 'ads', 'title' => 'IVI', 'frequency' => 'monthly', 'source_url' => 'https://example.org' ) ) );
+$st  = AIWW_Trends::status( $man, array( 'employment' => '2026-02' ), '2026-12-20' );
+ok( 'final' === $st['employment']['state'] && 'missing' === $st['ads']['state'], 'final and missing datasets are recognised' );
+$st = AIWW_Trends::status( $man, array( 'employment' => '2026-02', 'ads' => '2026-08' ), '2026-12-20' );
+ok( 'due' === $st['ads']['state'], 'monthly data more than three months old is due an update' );
+$st = AIWW_Trends::status( $man, array( 'employment' => '2026-02', 'ads' => '2026-10' ), '2026-12-20' );
+ok( 'current' === $st['ads']['state'], 'recent monthly data is current' );
+
 if ( ! empty( $argv[1] ) ) {
 	$css = file_get_contents( __DIR__ . '/../plugin/ai-workwatch/assets/aiww.css' );
-	file_put_contents( $argv[1] . '/research.html', '<!doctype html><meta charset="utf-8"><style>' . $css . '</style><div class="aiww aiww-app"><div class="aiww-panel">' . $plan . '</div><div class="aiww-panel">' . AIWW_Trends::render() . '</div><div class="aiww-panel">' . $html . '</div></div>' );
+	file_put_contents( $argv[1] . '/research.html', '<!doctype html><meta charset="utf-8"><style>' . $css . '</style><div class="aiww aiww-app"><div class="aiww-panel">' . $plan . '</div><div class="aiww-panel">' . AIWW_Trends::render() . '</div><div class="aiww-panel">' . AIWW_Panel::render_synthesis( $sy, $q ) . '</div></div>' );
 }
 exit( $f ? 1 : 0 );

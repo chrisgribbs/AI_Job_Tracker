@@ -160,3 +160,7 @@ Pre-registered hypotheses and forecast questions for the exposure gradient monit
 | `forecasts[]` | `id` (F1…), `question`, ABS `dataflow` and `key`, `target_period` (`YYYY-MM`), `unit`, and `baseline` with `lo80`, `hi80`, `lo95`, `hi95`, `method` and `computed`. A forecast without a complete 80% baseline range is dropped. |
 
 When a hypothesis result or a forecast's ABS figure arrives, each model's earlier answer is scored in code (Brier score; hit and interval score).
+
+## data/history/
+
+Historical occupation series for trend identification. `manifest.json` lists `datasets` (each with `id`, `dataset` (`employment`, `hours` or `ads`), `file`, `title`, `unit`, `source_url`, `source_file`, `first_period`, `last_period`, `frequency`, `status` (`final` when no further releases are expected) and `status_note`) and `expected` datasets the site owner uploads (with `source_url` and a `file_hint`). Each CSV is long format with the header `code,period,value`: ANZSCO 4-digit code, `YYYY-MM`, value. A CSV is imported again only when its contents change.
