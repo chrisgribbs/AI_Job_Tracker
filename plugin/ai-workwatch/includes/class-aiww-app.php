@@ -60,12 +60,6 @@ class AIWW_App {
 		add_filter( 'get_canonical_url', static function ( $url, $post ) {
 			return self::is_app_page( $post ) && 'overview' !== self::view() ? self::url( self::view() ) : $url;
 		}, 10, 2 );
-		add_filter( 'document_title_parts', static function ( $parts ) {
-			if ( self::is_app_page() && 'overview' !== self::view() ) {
-				$parts['title'] = self::views()[ self::view() ] . ' · ' . $parts['title'];
-			}
-			return $parts;
-		} );
 		add_action( 'wp_enqueue_scripts', static function () {
 			if ( self::is_app_page() ) {
 				wp_enqueue_style( 'aiww' );
@@ -532,8 +526,10 @@ class AIWW_App {
 		return '<span class="aiww-pill ' . ( $ok ? 'is-ok' : 'is-warn' ) . '"><i></i>' . esc_html( sprintf( $ok ? __( 'Data updated %s', 'ai-workwatch' ) : __( 'Data last updated %s', 'ai-workwatch' ), date_i18n( 'j M Y', strtotime( $last['time'] ) ) ) ) . '</span>';
 	}
 
+	/** A section's heading and lede. The heading is the page's H1, worded for search (see AIWW_SEO::copy()). */
 	private static function intro( $title, $text ) {
-		return '<div class="aiww-intro"><h2>' . esc_html( $title ) . '</h2><p>' . esc_html( $text ) . '</p>' . self::howto( self::view() ) . '</div>';
+		$h1 = class_exists( 'AIWW_SEO' ) ? AIWW_SEO::get( 'h1' ) : '';
+		return '<div class="aiww-intro"><h1>' . esc_html( $h1 ? $h1 : $title ) . '</h1><p>' . esc_html( $text ) . '</p>' . self::howto( self::view() ) . '</div>';
 	}
 
 	private static function view_overview() {
@@ -545,7 +541,7 @@ class AIWW_App {
 			return number_format_i18n( (int) $v );
 		};
 
-		$h  = '<div class="aiww-welcome"><p>' . esc_html__( 'An independent, evidence-based record of Australian jobs that employers say AI has changed.', 'ai-workwatch' ) . '</p>'
+		$h  = '<div class="aiww-welcome"><h1>' . esc_html( class_exists( 'AIWW_SEO' ) ? AIWW_SEO::get( 'h1', 'overview' ) : __( 'AI jobs tracker for Australia', 'ai-workwatch' ) ) . '</h1><p>' . esc_html__( 'An independent, evidence-based record of Australian jobs that employers say AI has changed.', 'ai-workwatch' ) . '</p>'
 			. '<button type="button" class="aiww-btn" data-aiww-help>' . AIWW_Icons::svg( 'help' ) . esc_html__( 'New here? How to read this', 'ai-workwatch' ) . '</button></div>';
 		// Lead with what the data shows: who is most and least exposed, and how their job ads and employment are moving.
 		$lines = class_exists( 'AIWW_Trends' ) ? AIWW_Trends::overview_lines() : array();
