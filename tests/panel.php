@@ -190,6 +190,14 @@ ok( false !== strpos( $html, 'Spread across 2 models: chance supported 30% to 62
 $h2 = substr( $html, strpos( $html, '<h5>H2. ' ), strpos( $html, '<h5>H3. ' ) - strpos( $html, '<h5>H2. ' ) );
 ok( false === strpos( $h2, '<table' ), 'no empty tables for hypotheses nobody answered' );
 ok( false !== strpos( $html, 'Synthesis across models (computed in code)' ), 'the synthesis is shown once two models answer' );
+$legacy = $OPT[ AIWW_Panel::RUNS_OPT ];
+$OPT[ AIWW_Panel::RUNS_OPT ] = json_encode( $legacy );
+ok( 1 === count( AIWW_Panel::runs() ) && 'r1' === AIWW_Panel::runs()[0]['id'] && 'deepseek/deepseek-v4' === AIWW_Panel::runs()[0]['answers']['deepseek']['model'], 'runs saved as JSON read back' );
+$OPT[ AIWW_Panel::RUNS_OPT ] = false;
+ok( array() === AIWW_Panel::runs(), 'an unreadable saved run (stored value false) is dropped, not shown as a broken row' );
+$OPT[ AIWW_Panel::RUNS_OPT ] = array( false, 'x', $legacy[0] );
+ok( 1 === count( AIWW_Panel::runs() ), 'only complete runs are listed' );
+$OPT[ AIWW_Panel::RUNS_OPT ] = $legacy;
 $plan = AIWW_Panel::plan();
 ok( false !== strpos( $plan, 'Not yet tested' ) && false !== strpos( $plan, 'Identify trends.' ), 'research plan lists the hypotheses and the steps' );
 
@@ -229,6 +237,8 @@ $st = AIWW_Trends::status( $man, array( 'employment' => '2026-02', 'ads' => '202
 ok( 'due' === $st['ads']['state'], 'monthly data more than three months old is due an update' );
 $st = AIWW_Trends::status( $man, array( 'employment' => '2026-02', 'ads' => '2026-10' ), '2026-12-20' );
 ok( 'current' === $st['ads']['state'], 'recent monthly data is current' );
+
+ok( AIWW_Panel::due_this_month( '', '2027-01' ) && AIWW_Panel::due_this_month( '2026-12', '2027-01' ) && ! AIWW_Panel::due_this_month( '2027-01', '2027-01' ), 'the scheduled model run fires once in each new calendar month' );
 
 // JSA job ads workbook (a tiny one built here in the same layout as the official file).
 $tmp = tempnam( sys_get_temp_dir(), 'ivi' ) . '.xlsx';
