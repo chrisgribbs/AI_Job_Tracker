@@ -438,8 +438,9 @@ class AIWW_App {
 				__( 'Open "Show the figures" under a chart for the numbers as a table.', 'ai-workwatch' ),
 			),
 			'research'    => array(
-				__( 'Studies are labelled by type. Comparison-group studies are the strongest evidence of cause and effect.', 'ai-workwatch' ),
-				__( 'The research plan was written before the outcome data was opened, so results cannot be cherry-picked.', 'ai-workwatch' ),
+				__( 'Start with the main findings: a plain-English summary of what our study has found so far and its limits.', 'ai-workwatch' ),
+				__( 'Hover over or tap a label such as H1 to see what that hypothesis asks, in plain words.', 'ai-workwatch' ),
+				__( 'Other research is on its own tab. Studies there are labelled by type; comparison-group studies are the strongest evidence of cause and effect.', 'ai-workwatch' ),
 				__( 'Model forecasts are AI judgements, shown for comparison. They are not findings.', 'ai-workwatch' ),
 			),
 			'briefings'   => array(
@@ -911,13 +912,28 @@ class AIWW_App {
 	}
 
 	private static function view_research() {
-		$parts = array(
-			'aiww-r-studies' => array( __( 'What the research says', 'ai-workwatch' ), AIWW_Public::research( array( 'wrap' => 0, 'limit' => 100 ) ) ),
-			'aiww-r-plan'    => array( __( 'How we are testing it', 'ai-workwatch' ), AIWW_Panel::plan() ),
-			'aiww-r-trends'  => array( __( 'Trends in the data', 'ai-workwatch' ), AIWW_Trends::render() ),
-			'aiww-r-models'  => array( __( 'What AI models predict', 'ai-workwatch' ), AIWW_Panel::render() ),
+		$tab   = isset( $_GET['aiww_tab'] ) && 'other' === sanitize_key( wp_unslash( $_GET['aiww_tab'] ) ) ? 'other' : 'ours'; // phpcs:ignore WordPress.Security.NonceVerification
+		$tabs  = array(
+			'ours'  => array( __( 'Our study', 'ai-workwatch' ), self::url( 'research' ) ),
+			'other' => array( __( 'Other research', 'ai-workwatch' ), self::url( 'research', array( 'aiww_tab' => 'other' ) ) ),
 		);
-		$h = self::intro( __( 'Research', 'ai-workwatch' ), __( 'What published studies find about AI and Australian jobs, how this tracker tests it, and what the historical data shows so far.', 'ai-workwatch' ) );
+		$h  = self::intro( __( 'Research', 'ai-workwatch' ), 'other' === $tab
+			? __( 'What published studies in Australia and overseas find about AI and jobs, labelled by how strong their evidence is.', 'ai-workwatch' )
+			: __( 'Our own study of whether AI is changing work in Australia: the main findings so far, how we are testing it, and what AI models predict.', 'ai-workwatch' ) );
+		$h .= '<div class="aiww-tabs" role="tablist" aria-label="' . esc_attr__( 'Research', 'ai-workwatch' ) . '">';
+		foreach ( $tabs as $k => $t ) {
+			$h .= '<a role="tab" href="' . esc_url( $t[1] ) . '"' . ( $k === $tab ? ' aria-current="true" aria-selected="true"' : ' aria-selected="false"' ) . '>' . esc_html( $t[0] ) . '</a>';
+		}
+		$h .= '</div>';
+		if ( 'other' === $tab ) {
+			return $h . '<div class="aiww-panel" id="aiww-r-studies">' . AIWW_Public::research( array( 'wrap' => 0, 'limit' => 100 ) ) . '</div>';
+		}
+		$parts = array(
+			'aiww-r-report' => array( __( 'Main findings', 'ai-workwatch' ), AIWW_Panel::report() ),
+			'aiww-r-plan'   => array( __( 'How we are testing it', 'ai-workwatch' ), AIWW_Panel::plan() ),
+			'aiww-r-trends' => array( __( 'Trends in the data', 'ai-workwatch' ), AIWW_Trends::render() ),
+			'aiww-r-models' => array( __( 'What AI models predict', 'ai-workwatch' ), AIWW_Panel::render() ),
+		);
 		$h .= '<nav class="aiww-toc" aria-label="' . esc_attr__( 'On this page', 'ai-workwatch' ) . '"><span>' . AIWW_Icons::svg( 'contents' ) . esc_html__( 'On this page', 'ai-workwatch' ) . '</span>';
 		foreach ( $parts as $id => $p ) {
 			$h .= '<a href="#' . esc_attr( $id ) . '">' . esc_html( $p[0] ) . '</a>';

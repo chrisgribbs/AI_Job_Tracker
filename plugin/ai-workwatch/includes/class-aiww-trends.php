@@ -697,6 +697,11 @@ class AIWW_Trends {
 
 	/* ------------------------------ Public ------------------------------ */
 
+	/** "2026-11" as "Nov 2026". */
+	private static function month( $p ) {
+		return preg_match( '/^(\d{4})-(\d{2})$/', (string) $p, $m ) ? gmdate( 'M', gmmktime( 0, 0, 0, (int) $m[2], 1, 2000 ) ) . ' ' . $m[1] : (string) $p;
+	}
+
 	private static function pc( $logdiff ) {
 		return sprintf( '%+.1f%%', 100 * ( exp( $logdiff ) - 1 ) );
 	}
@@ -717,9 +722,16 @@ class AIWW_Trends {
 			$g  = $a['gradient']['deviation_weighted'];
 			$h .= '<p>' . esc_html( sprintf(
 				__( 'For each standard deviation of AI automation exposure, %1$s in %2$s stood %3$s against its pre-2020 path (95%% interval %4$s to %5$s), across %6$d occupations.', 'ai-workwatch' ),
-				self::NOUNS[ $ds ] ?? $ds, $a['latest'], self::pc( $g['slope'] ), self::pc( $g['lo95'] ), self::pc( $g['hi95'] ), $a['occupations']
+				self::NOUNS[ $ds ] ?? $ds, self::month( $a['latest'] ), self::pc( $g['slope'] ), self::pc( $g['lo95'] ), self::pc( $g['hi95'] ), $a['occupations']
 			) ) . '</p>';
-			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Exposure quintile', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Occupations', 'ai-workwatch' ) . '</th><th>' . esc_html( sprintf( __( 'Change since %s', 'ai-workwatch' ), $a['base'] ) ) . '</th><th>' . esc_html__( 'Against pre-2020 path', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+			$noun = self::NOUNS[ $ds ] ?? $ds;
+			$from = self::month( $a['base'] );
+			$to   = self::month( $a['latest'] );
+			$h   .= '<p class="aiww-read">' . esc_html( sprintf(
+				__( 'How to read the table: occupations are split into five groups by how exposed they are to AI automation, from 1 (least) to 5 (most). "Change" is the plain rise or fall in %1$s for each group from %2$s, the month ChatGPT launched, to %3$s. "Compared with the 2014 to 2019 trend" asks whether the group now sits above or below where its pre-COVID trend would have put it: a minus means fewer than that trend expected. If AI were cutting into exposed jobs, group 5 would show the largest minus.', 'ai-workwatch' ),
+				$noun, $from, $to
+			) ) . '</p>';
+			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Exposure group', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'AI exposure score', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Occupations', 'ai-workwatch' ) . '</th><th>' . esc_html( sprintf( __( 'Change, %1$s to %2$s', 'ai-workwatch' ), $from, $to ) ) . '</th><th>' . esc_html__( 'Compared with the 2014 to 2019 trend', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
 			foreach ( $a['quintiles'] as $q ) {
 				$h .= '<tr><td>' . (int) $q['quintile'] . ( 1 === (int) $q['quintile'] ? ' ' . esc_html__( '(least)', 'ai-workwatch' ) : ( 5 === (int) $q['quintile'] ? ' ' . esc_html__( '(most)', 'ai-workwatch' ) : '' ) ) . '</td><td>' . esc_html( number_format( $q['exposure_min'], 2 ) . '–' . number_format( $q['exposure_max'], 2 ) ) . '</td><td>' . (int) $q['occupations'] . '</td><td>' . esc_html( self::pc( $q['change'] ) ) . '</td><td>' . esc_html( self::pc( $q['deviation'] ) ) . '</td></tr>';
 			}
