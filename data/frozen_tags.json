@@ -1,0 +1,10 @@
+{
+  "about": "Tags that mark a frozen state of the method, such as hypotheses fixed before any result. The 'Freeze tags' workflow creates each missing tag on main after merge. A tag is never moved once made.",
+  "tags": [
+    {
+      "tag": "hypotheses-v1",
+      "commit": "c6655ca13be7789c0b7ab78a60f664df6f316a76",
+      "message": "Hypotheses H1 to H6 fixed in data/hypotheses.json before any result was computed"
+    }
+  ]
+}

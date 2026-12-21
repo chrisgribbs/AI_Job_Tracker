@@ -1,0 +1,43 @@
+name: Freeze tags
+
+# Creates each tag listed in data/frozen_tags.json that does not exist yet.
+# These are plain git tags, never GitHub releases: the plugin updater reads
+# the latest release's tag as a version, so a release named hypotheses-v1
+# would break updates. An existing tag is never moved.
+
+on:
+  push:
+    branches: [main]
+    paths: ['data/frozen_tags.json', '.github/workflows/freeze-tags.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Create missing tags
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch --tags --force
+          jq -c '.tags[]' data/frozen_tags.json | while read -r t; do
+            TAG=$(echo "$t" | jq -r .tag)
+            SHA=$(echo "$t" | jq -r .commit)
+            MSG=$(echo "$t" | jq -r .message)
+            if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+              HAVE=$(git rev-list -n1 "$TAG")
+              [ "$HAVE" = "$SHA" ] || { echo "::error::$TAG exists at $HAVE, not $SHA. Tags are never moved."; exit 1; }
+              echo "$TAG already at $SHA"
+              continue
+            fi
+            git cat-file -e "$SHA^{commit}" || { echo "::error::$SHA not found"; exit 1; }
+            git tag -a "$TAG" "$SHA" -m "$MSG"
+            git push origin "refs/tags/$TAG"
+            echo "Created $TAG at $SHA"
+          done
