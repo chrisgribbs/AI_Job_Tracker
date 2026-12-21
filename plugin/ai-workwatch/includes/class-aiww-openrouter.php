@@ -190,6 +190,15 @@ class AIWW_OpenRouter {
 	const OWN_BUDGET = array( 'crosscheck' );
 
 	/**
+	 * Purposes bounded by a cost cap per run instead of the daily budget (the
+	 * admin model comparison, Settings: cost cap per run). They still count
+	 * toward the monthly budget, but not toward the news engine's daily budget,
+	 * so a comparison run neither stops halfway at the daily limit nor uses up
+	 * the day's budget for processing news.
+	 */
+	const RUN_CAPPED = array( 'model_panel' );
+
+	/**
 	 * Spend since $since. With no purpose: everything except purposes that
 	 * have their own budget. With a purpose: that purpose only.
 	 */
@@ -212,7 +221,11 @@ class AIWW_OpenRouter {
 			return self::spend( gmdate( 'Y-m-d 00:00:00' ), $purpose ) < (float) AIWW_Settings::get( $purpose . '_daily_budget' );
 		}
 		$month = self::spend( gmdate( 'Y-m-01 00:00:00' ) );
-		$day   = self::spend( gmdate( 'Y-m-d 00:00:00' ) );
+		if ( in_array( $purpose, self::RUN_CAPPED, true ) ) {
+			// Bounded per run by its own cost cap; the monthly budget still applies.
+			return $month < (float) AIWW_Settings::get( 'ai_monthly_budget' );
+		}
+		$day = self::spend( gmdate( 'Y-m-d 00:00:00' ) ) - self::spend( gmdate( 'Y-m-d 00:00:00' ), 'model_panel' );
 		return $month < (float) AIWW_Settings::get( 'ai_monthly_budget' ) && $day < (float) AIWW_Settings::get( 'ai_daily_budget' );
 	}
 

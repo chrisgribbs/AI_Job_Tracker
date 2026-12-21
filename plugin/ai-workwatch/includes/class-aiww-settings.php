@@ -62,7 +62,7 @@ class AIWW_Settings {
 			'panel_providers'     => 'deepseek, anthropic, openai, qwen, mistralai',
 			'panel_models'        => '', // Optional pins, one per line: model/id.
 			'panel_max_price'     => 30, // USD per million tokens (input + output).
-			'panel_run_cap'       => 0.5, // USD per run.
+			'panel_run_cap'       => 1.5, // USD per run; five flagship models cost about $0.75 a run.
 			'panel_schedule'      => 'off', // off | monthly.
 			// ABS series: one per line "label|dataflow|key|unit".
 			'abs_series'          => '',
