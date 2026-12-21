@@ -2,6 +2,8 @@
  * WorkWatch workforce planner: AI readiness and workforce transformation.
  * Runs entirely in the browser; the workforce, systems, capability ratings,
  * readiness answers and assumptions stay in this browser's local storage.
+ * People meet it as a guided interview (aiww-interview.js), which shares this
+ * file's state and model; this file also holds the full form and the report.
  *
  * Capacity model capacity-v2 (Readiness and Transformation addendum, s.7):
  *   D = F × (1 + g)
@@ -191,7 +193,7 @@
 		['L5', 'Is there an investment review linking measured benefits, costs and risk?', 'A benefits register, pilot evaluation and outcome reporting']
 	];
 	var RATINGS = ['0 Not established', '1 Initial', '2 Developing', '3 Established', '4 Demonstrated'];
-	var EVIDENCE = { self: 'Self-reported', documented: 'Documented', reviewed: 'Independently reviewed', observed: 'Observed' };
+	var EVIDENCE = { self: 'Self-reported', documented: 'Documented', reviewed: 'Independently reviewed', observed: 'Observed', assumed: 'Starting estimate, not confirmed' };
 
 	/* Workforce capability by department (addendum s.6). */
 	var CAPS = [
@@ -204,7 +206,7 @@
 		['change', 'Change readiness', 'Time, support and consultation to adapt'],
 		['oversight', 'Human oversight', 'Clear authority and procedures to verify, correct and escalate']
 	];
-	var CAP_EVIDENCE = { manager: 'Manager assessment', survey: 'Anonymous staff survey (aggregate)', observed: 'Observed exercise' };
+	var CAP_EVIDENCE = { manager: 'Manager assessment', survey: 'Anonymous staff survey (aggregate)', observed: 'Observed exercise', assumed: 'Starting estimate, not confirmed' };
 
 	/* Systems inventory (addendum s.5). Product names are examples only. */
 	var SYS_CATS = {
@@ -227,7 +229,7 @@
 
 	function blank() {
 		return {
-			model: boot.model, rubric: RUBRIC, org: '', profile: { sector: '', size: '', service: '' }, baseline_date: new Date().toISOString().slice(0, 10),
+			model: boot.model, rubric: RUBRIC, view: 'interview', iv: { path: '', at: 'home', level: '', est: {}, notes: {}, money: '', example: false }, org: '', profile: { sector: '', size: '', service: '' }, baseline_date: new Date().toISOString().slice(0, 10),
 			horizon: 3, growth_mode: 'cumulative', ramp: { start: null, years: null },
 			defaults: { growth: null, autoShare: null, augShare: null, autoAdopt: null, autoSaving: null, augAdopt: null, augGain: null },
 			depts: {}, roles: [], sample: false, seq: 1,
@@ -239,7 +241,7 @@
 	function upgrade(s) {
 		var b = blank();
 		Object.keys(b).forEach(function (k) { if (s[k] === undefined) { s[k] = b[k]; } });
-		['ready', 'cap', 'fin', 'ramp', 'profile', 'defaults'].forEach(function (k) { Object.keys(b[k]).forEach(function (j) { if (s[k][j] === undefined) { s[k][j] = b[k][j]; } }); });
+		['ready', 'cap', 'fin', 'ramp', 'profile', 'defaults', 'iv'].forEach(function (k) { Object.keys(b[k]).forEach(function (j) { if (s[k][j] === undefined) { s[k][j] = b[k][j]; } }); });
 		s.roles.forEach(function (r) { r.ov = r.ov || {}; });
 		return s;
 	}
@@ -364,7 +366,17 @@
 		R.evidence = {};
 		Object.keys(EVIDENCE).forEach(function (k) { R.evidence[k] = 0; });
 		QUESTIONS.forEach(function (q) { if (isNum(S.ready.answers[q[0]])) { var e = S.ready.evidence[q[0]] || 'self'; R.evidence[e]++; } });
+		// A critical item is never cleared by a starting estimate, whatever its value.
+		R.reviewRequired = engine.CRITICAL.filter(function (q) { return R.reviewRequired.indexOf(q) > -1 || S.ready.evidence[q] === 'assumed'; });
 		return R;
+	}
+	/* How a critical item stands, for the lists of what to review. */
+	function ratedText(q) { var v = S.ready.answers[q]; return S.ready.evidence[q] === 'assumed' && isNum(v) ? 'starting estimate, not confirmed' : (isNum(v) ? 'rated ' + v : 'unknown'); }
+	/* The person has set this value themselves: it is no longer a starting estimate. */
+	function own(k) { delete S.iv.est[k]; }
+	/* Assumptions still on the starting estimate, by name. */
+	function estimated() {
+		return FIELDS.filter(function (f) { return S.iv.est[f]; }).map(function (f) { return lc(LABEL[f]); }).concat(S.iv.est.start || S.iv.est.years ? ['deployment timing'] : []);
 	}
 	function lc(t) { return t.charAt(0).toLowerCase() + t.slice(1); }
 	function stage(score) {
@@ -476,9 +488,19 @@
 		var at = c.hasAttribute('data-task') ? 'data-task' : (c.hasAttribute('data-row') ? 'data-row' : 'data-sys');
 		return '[' + at + '="' + c.getAttribute(at) + '"] ' + sel;
 	}
+	var interview = null;
 	function render() {
+		if (interview && S.view !== 'form' && interview.hold()) { save(); return; }
 		var fk = focusKey();
-		var h = '<nav class="aiww-plan-nav" aria-label="Planner steps"><ol>';
+		if (interview && S.view !== 'form') {
+			interview.render();
+			labelCells(root);
+			if (fk) { var f = root.querySelector(fk); if (f) { f.focus({ preventScroll: true }); } }
+			save();
+			return;
+		}
+		var h = interview ? '<p class="aiww-iv-switch">You are in the full form, with every number on one page. <button type="button" class="aiww-linkbtn" data-iv="guided">Back to the guided version</button></p>' : '';
+		h += '<nav class="aiww-plan-nav" aria-label="Planner steps"><ol>';
 		STEPS.forEach(function (s, i) { h += '<li><a href="#aiww-step-' + s[0] + '"' + (stepDone(s[0]) ? ' class="is-done"' : '') + ' title="' + esc(s[1]) + '"><span>' + (i + 1) + '</span>' + esc(s[2]) + (stepDone(s[0]) ? '<span class="aiww-sr"> (done)</span>' : '') + '</a></li>'; });
 		h += '</ol></nav><div class="aiww-plan-steps">';
 		var bodies = { org: workforce, review: review, systems: systemsPanel, cap: capabilityPanel, ready: readinessPanel, assume: assumptions, results: function () { return '<div id="aiww-plan-res">' + results() + '</div>'; }, money: function () { return '<div id="aiww-plan-money">' + moneyPanel() + '</div>'; }, report: reportControls };
@@ -514,6 +536,8 @@
 		return '<details class="aiww-panel aiww-plan-sec" id="aiww-step-' + id + '" data-step="' + id + '"' + (ui.closed[id] ? '' : ' open') + '><summary class="aiww-panel-head"><h3><span class="aiww-plan-n">' + n + '</span>' + esc(title) + '</h3></summary><div class="aiww-plan-body">' + body + '</div></details>';
 	}
 	function caveat(short) { return '<p class="aiww-plan-caveat" role="note"><strong>' + (short ? esc(CAVEAT_SHORT) : esc(CAVEAT)) + '</strong></p>'; }
+	/* 'Starting estimate' is listed only where it is the current value; nobody picks it. */
+	function evOpts(map, cur) { var o = Object.assign({}, map); if (cur !== 'assumed') { delete o.assumed; } return o; }
 	function opts(map, cur) { return Object.keys(map).map(function (k) { return '<option value="' + esc(k) + '"' + (String(cur === undefined || cur === null ? '' : cur) === k ? ' selected' : '') + '>' + esc(map[k]) + '</option>'; }).join(''); }
 
 	function workforce() {
@@ -687,7 +711,7 @@
 		depts().forEach(function (d) {
 			var row = S.cap.depts[d] || { v: {}, ev: '' };
 			h += '<tr><td>' + esc(d) + '</td>' + CAPS.map(function (c) { var v = row.v[c[0]]; return '<td><select data-cd="' + esc(d) + '" data-cc="' + c[0] + '" aria-label="' + esc(d + ': ' + c[1]) + '">' + opts(CAPOPT, v === undefined ? '' : v) + '</select></td>'; }).join('')
-				+ '<td><select data-cd="' + esc(d) + '" data-cc="_ev" aria-label="' + esc(d) + ': how assessed">' + opts(Object.assign({ '': 'Not recorded' }, CAP_EVIDENCE), row.ev) + '</select></td></tr>';
+				+ '<td><select data-cd="' + esc(d) + '" data-cc="_ev" aria-label="' + esc(d) + ': how assessed">' + opts(evOpts(Object.assign({ '': 'Not recorded' }, CAP_EVIDENCE), row.ev), row.ev) + '</select></td></tr>';
 		});
 		h += '</tbody></table></div>';
 		var gaps = capGaps();
@@ -723,7 +747,7 @@
 		if (ev.length) { h += '<p class="aiww-note">Evidence behind the answers: ' + esc(ev.join(', ')) + '.</p>'; }
 		if (R.answeredAny || R.needAdvice.length) {
 			h += '<div class="aiww-plan-gates"><h4>' + (R.reviewRequired.length ? 'Not implementation-ready: review required' : 'No critical item flagged') + '</h4>';
-			if (R.reviewRequired.length) { h += '<ul>' + R.reviewRequired.map(function (q) { var v = S.ready.answers[q]; return '<li><strong>' + q + '</strong> ' + esc(qText(q)) + ' <em>(' + (isNum(v) ? 'rated ' + v : 'unknown') + ')</em></li>'; }).join('') + '</ul><p>Use cases that depend on these remain exploratory. Resolve them, with specialist advice where needed, before deployment.</p>'; } else { h += '<p>Even so, each proposed use case needs its own evidence and approval; a high average never approves a use.</p>'; }
+			if (R.reviewRequired.length) { h += '<ul>' + R.reviewRequired.map(function (q) { return '<li><strong>' + q + '</strong> ' + esc(qText(q)) + ' <em>(' + ratedText(q) + ')</em></li>'; }).join('') + '</ul><p>Use cases that depend on these remain exploratory. Resolve them, with specialist advice where needed, before deployment.</p>'; } else { h += '<p>Even so, each proposed use case needs its own evidence and approval; a high average never approves a use.</p>'; }
 			h += '</div>';
 		}
 		h += '<div class="aiww-plan-q">';
@@ -733,7 +757,7 @@
 				var a = S.ready.answers[q[0]], crit = engine.CRITICAL.indexOf(q[0]) > -1;
 				h += '<div class="aiww-plan-qi' + (crit ? ' is-critical' : '') + '"><label for="aiww-q-' + q[0] + '"><strong>' + q[0] + '</strong>' + (crit ? ' <span class="aiww-tag">Critical</span>' : '') + ' ' + esc(q[1]) + '</label><small>High maturity looks like: ' + esc(q[2]) + '</small>'
 					+ '<div class="aiww-plan-qc"><select id="aiww-q-' + q[0] + '" data-q="' + q[0] + '">' + '<option value=""' + (a === undefined || a === '' ? ' selected' : '') + '>Not answered</option><option value="u"' + (a === 'u' ? ' selected' : '') + '>Not known / need advice</option>' + RATINGS.map(function (l, i) { return '<option value="' + i + '"' + (a === i ? ' selected' : '') + '>' + esc(l) + '</option>'; }).join('') + '</select>'
-					+ '<select data-qe="' + q[0] + '" aria-label="Evidence for ' + q[0] + '"' + (isNum(a) ? '' : ' disabled') + '>' + opts(EVIDENCE, S.ready.evidence[q[0]] || 'self') + '</select></div></div>';
+					+ '<select data-qe="' + q[0] + '" aria-label="Evidence for ' + q[0] + '"' + (isNum(a) ? '' : ' disabled') + '>' + opts(evOpts(EVIDENCE, S.ready.evidence[q[0]]), S.ready.evidence[q[0]] || 'self') + '</select></div></div>';
 			});
 			h += '</fieldset>';
 		});
@@ -1033,7 +1057,7 @@
 		var m = compute(), t = m.t, R = readinessState(), Y = yearly(t), today = new Date().toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
 		var mapped = S.roles.filter(function (r) { return r.code && r.status === 'confirmed'; }).reduce(function (a, r) { return a + (r.fte || 0); }, 0);
 		var moneyOk = !!(Y && !Y.missing.length && Y.alloc <= 100.0001 && Y.rows.every(function (r) { return r.fin && !r.fin.error; }));
-		var modelled = t.modelled_fte > 0, road = roadmap(), nd = depts().length;
+		var est = estimated(), estR = R.evidence.assumed, modelled = t.modelled_fte > 0, road = roadmap(), nd = depts().length;
 		var pay = !moneyOk ? '' : (Y.payback ? 'Cumulative net turns positive in year ' + Y.payback : 'No payback within the horizon');
 		var yrs = S.horizon + ' year' + (S.horizon > 1 ? 's' : '');
 		var kpi = function (l, v, n) { return '<div class="r-kpi"><div class="l">' + l + '</div><b>' + v + '</b>' + n + '</div>'; }, kn = function (x) { return '<div class="n">' + x + '</div>'; };
@@ -1052,7 +1076,7 @@
 			['Readiness', R.reviewRequired.length ? '<strong>Not implementation-ready.</strong> Critical items ' + R.reviewRequired.join(', ') + ' need review.' : 'No critical item flagged; each use case still needs its own review.'],
 			['Capacity', modelled ? 'Without AI, ' + num(t.demand, 2) + ' FTE would be needed at the horizon. Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
 			['Cost and ROI', moneyOk ? 'Cumulative net ' + money(Y.cum) + ' over ' + yrs + '. ' + pay + '.' : 'Not available until timing and every cost and allocation are entered.']
-		].map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
+		].concat(est.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length ? est.length + ' planning assumption' + (est.length > 1 ? 's' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
 		h += '<div class="r-first"><h3>' + esc(road[0][0]) + '</h3>' + bullets(road[0][1]) + '</div>';
 		h += '<div class="r-legal"><strong>' + esc(CAVEAT.split('. ')[0]) + '.</strong> ' + esc(CAVEAT.split('. ').slice(1).join('. ')) + '<br>Model ' + esc(boot.model) + ' · Rubric ' + esc(RUBRIC) + '</div></div></div>';
 
@@ -1084,7 +1108,7 @@
 		// 5. Readiness.
 		var dom = engine.DOMAIN_IDS.map(function (d) { return { id: d, name: DOMAINS[d].name, score: R.domains[d].score, answered: R.domains[d].answered }; });
 		var ranked = dom.slice().sort(function (a, b) { return (a.score === null ? 101 : a.score) - (b.score === null ? 101 : b.score); }), low = ranked[0];
-		var rated = function (q) { var a = S.ready.answers[q]; return isNum(a) ? 'Rated ' + a + ' of 4' : (a === 'u' ? 'Not known' : 'Not answered'); };
+		var rated = function (q) { var a = S.ready.answers[q]; return S.ready.evidence[q] === 'assumed' && isNum(a) ? 'Estimate only' : isNum(a) ? 'Rated ' + a + ' of 4' : (a === 'u' ? 'Not known' : 'Not answered'); };
 		var items = dom.map(function (d) {
 			return '<tr class="r-grp"><td>' + esc(d.name) + '</td><td>' + (d.score === null ? '–' : Math.round(d.score) + ' of 100') + '</td><td class="r-nw">' + esc(stage(d.score)) + '</td></tr>' + QUESTIONS.filter(function (q) { return q[0].charAt(0) === d.id; }).map(function (q) {
 				var a = S.ready.answers[q[0]], p = '';
@@ -1133,14 +1157,21 @@
 			: repTable(['Scope'].concat(FIELDS.map(function (f) { return '#' + SHORT[f]; })), reg.map(function (r) { return [esc(r[0])].concat(r[1]); })) + rNote(FIELDS.map(function (f) { return SHORT[f] + ': ' + lc(LABEL[f]); }).join('; ') + '.');
 		h += repSec(10, 'Method, assumptions and sources', '<div class="r-formula"><strong>For each modelled role</strong><table><tbody>' + [['Workload at the horizon', 'D = FTE × (1 + g)'], ['Automation capacity', 'D × a × p(a) × s'], ['Augmentation capacity', 'D × u × p(u) × q ÷ (1 + q)'], ['Requirement with AI', 'D − automation − augmentation + new work']].map(function (r) { return '<tr><td>' + r[0] + '</td><td><strong>' + r[1] + '</strong></td></tr>'; }).join('') + '</tbody></table></div>'
 			+ '<p>Automation and augmentation shares are disjoint and cannot exceed 100% together. Totals are sums of roles. Growth is ' + (S.growth_mode === 'annual' ? 'entered per year and compounded' : 'cumulative over the horizon') + '.</p>' + regT
-			+ rNote((reg.length > 1 ? 'A dash means the wider default applies. ' : '') + 'Provenance: ' + (S.sample ? 'illustrative sample values' : 'user assumptions') + '. No value was derived from exposure scores or readiness. Deployment timing: ' + (isNum(S.ramp.start) && isNum(S.ramp.years) ? 'start year ' + S.ramp.start + ', ' + S.ramp.years + ' year' + (S.ramp.years > 1 ? 's' : '') + ' to full adoption' : 'not set') + '.')
-			+ '<h3>Sources</h3><ul class="t">' + boot.vintages.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '<li>Australian Government, Guidance for AI Adoption (AI6), and NIST AI Risk Management Framework (design references only)</li><li>Model ' + esc(boot.model) + '; rubric ' + esc(RUBRIC) + '</li></ul>', true);
+			+ rNote((reg.length > 1 ? 'A dash means the wider default applies. ' : '') + 'Provenance: ' + (S.sample ? 'illustrative sample values' : 'user assumptions') + '. ' + (est.length ? 'Uncalibrated starting estimates, loaded from the level "' + esc(levelName()) + '" and not changed: ' + esc(est.join('; ')) + '. ' : '') + 'No value was derived from exposure scores or readiness. Deployment timing: ' + (isNum(S.ramp.start) && isNum(S.ramp.years) ? 'start year ' + S.ramp.start + ', ' + S.ramp.years + ' year' + (S.ramp.years > 1 ? 's' : '') + ' to full adoption' : 'not set') + '.')
+			+ notesReport() + '<h3>Sources</h3><ul class="t">' + boot.vintages.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '<li>Australian Government, Guidance for AI Adoption (AI6), and NIST AI Risk Management Framework (design references only)</li><li>Model ' + esc(boot.model) + '; rubric ' + esc(RUBRIC) + '</li></ul>', true);
 
 		// 11. Limitations.
 		h += repSec(11, 'Limitations', '<p>Published statistics describe their original populations and periods; they do not establish this organisation\'s future requirements. The model is a simplified capacity relationship and may omit fixed staffing, regulated activities, service quality, demand changes, implementation problems, task redistribution and new work. The readiness rubric has not been validated for reliability or prediction. Capacity released is a theoretical unit of workload, not a number of employees who can or should be dismissed. Capacity value is not cash. Results are experimental and indicative, not validated forecasts, employment advice or guarantees. Independent review, consultation with affected staff and organisation-specific verification are needed before consequential decisions.</p>'
 			+ '<div class="r-call"><h3>Fair Work obligations apply</h3><p>Any change to staff roles, duties, hours or headcount is subject to the Fair Work Act 2009, modern awards and enterprise agreements, including the duty to consult about major workplace change, and to work health and safety law. Obtain your own Fair Work or employment-law advice.</p></div>'
 			+ rNote('Generated in the browser by the ' + esc(boot.brand) + ' planner on ' + esc(boot.site || '') + '. Every figure is computed from the inputs listed; no AI model produced them.'));
 		return h;
+	}
+
+	function levelName() { var L = boot.interview && boot.interview.levels[S.iv.level]; return L ? L.label : 'not recorded'; }
+	/* Notes the person added in their own words, beside the question they belong to. */
+	function notesReport() {
+		var rows = interview ? interview.notes() : [];
+		return rows.length ? '<h3>Notes from the interview</h3>' + repTable(['Question', 'Note'], rows.map(function (n) { return [esc(n[0]), esc(n[1])]; })) : '';
 	}
 
 	function report() {
@@ -1268,8 +1299,9 @@
 	};
 	function sample(kind) {
 		var d = SAMPLES[kind] || SAMPLES.ngo;
+		var view = S.view;
 		S = blank();
-		S.org = d.org; S.sample = true; S.profile = Object.assign({}, d.profile);
+		S.view = view; S.org = d.org; S.sample = true; S.profile = Object.assign({}, d.profile);
 		S.defaults = Object.assign({}, S.defaults, d.defaults);
 		S.depts = JSON.parse(JSON.stringify(d.depts));
 		S.ramp = Object.assign({}, d.ramp);
@@ -1297,7 +1329,7 @@
 		ui.msg = '';
 		switch (a) {
 			case 'sample': if (S.roles.length && !window.confirm('Replace everything in the planner with the fictional sample?')) { return; } sample(ui.sampleKind || 'ngo'); break;
-			case 'clear': if (!window.confirm('Remove your workforce, systems, ratings, answers and assumptions from this browser?')) { return; } S = blank(); localStorage.removeItem('aiww-planner-import'); localStorage.removeItem(OLD_KEY); ui.scope = 'org'; break;
+			case 'clear': if (!window.confirm('Remove your workforce, systems, ratings, answers and assumptions from this browser?')) { return; } var kept = S.view; S = blank(); S.view = kept; localStorage.removeItem('aiww-planner-import'); localStorage.removeItem(OLD_KEY); ui.scope = 'org'; break;
 			case 'import-analysis':
 				try { JSON.parse(localStorage.getItem('aiww-planner-import')).forEach(function (x) { S.roles.push({ id: 'r' + (S.seq++), title: x.role, dept: x.team || '', code: x.code && OCC[x.code] ? x.code : null, status: x.code && OCC[x.code] ? 'suggested' : 'unmapped', fte: isNum(x.count) ? x.count : null, fteCheck: true, hc: null, cost: null, newWork: null, ov: {} }); }); S.sample = false; ui.msg = 'Workforce analysis brought in. Confirm the occupations and check the FTE figures.'; } catch (e) { ui.msg = 'Could not read the workforce analysis.'; }
 				localStorage.removeItem('aiww-planner-import'); break;
@@ -1313,12 +1345,12 @@
 			case 'clear-tasks': if (openRow) { openRow.tasks = null; } ui.open = null; break;
 			case 'add-occ': if (openRow) { var c = b.getAttribute('data-code'); if (c !== openRow.code && openRow.tasks.extra.indexOf(c) < 0 && openRow.tasks.extra.length < 3) { openRow.tasks.extra.push(c); } } break;
 			case 'drop-occ': if (openRow) { var d = b.getAttribute('data-code'); openRow.tasks.extra = openRow.tasks.extra.filter(function (x) { return x !== d; }); Object.keys(openRow.tasks.items).forEach(function (k) { if (k.indexOf(d + ':') === 0) { delete openRow.tasks.items[k]; } }); } break;
-			case 'preset': var o = scopeObj(), p = PRESETS[b.getAttribute('data-p')]; ['autoAdopt', 'autoSaving', 'augAdopt', 'augGain'].forEach(function (f) { o[f] = p[f]; }); break;
-			case 'reset': delete scopeObj()[b.getAttribute('data-f')]; if (ui.scope === 'org') { S.defaults[b.getAttribute('data-f')] = null; } break;
+			case 'preset': var o = scopeObj(), p = PRESETS[b.getAttribute('data-p')]; ['autoAdopt', 'autoSaving', 'augAdopt', 'augGain'].forEach(function (f) { o[f] = p[f]; if (ui.scope === 'org') { own(f); } }); break;
+			case 'reset': delete scopeObj()[b.getAttribute('data-f')]; if (ui.scope === 'org') { S.defaults[b.getAttribute('data-f')] = null; own(b.getAttribute('data-f')); } break;
 			case 'reset-scope': var so = scopeObj(); FIELDS.forEach(function (f) { delete so[f]; }); break;
 			case 'sys-add': S.systems.push({ id: 's' + (S.seq++), cat: ui.sysCat || 'finance', name: '', usedBy: '', sens: '', ai: '', integ: '', constraint: '', opportunity: '', next: '' }); break;
 			case 'sys-remove': if (fs) { var sid = fs.getAttribute('data-sys'); S.systems = S.systems.filter(function (x) { return x.id !== sid; }); } break;
-			case 'apply-timing': var st = suggestedTiming(readinessState()); S.ramp = { start: st.start, years: st.years }; ui.msg = 'Deployment timing set from the readiness suggestion. You can change it in step 6.'; break;
+			case 'apply-timing': var st = suggestedTiming(readinessState()); S.ramp = { start: st.start, years: st.years }; own('start'); own('years'); ui.msg = 'Deployment timing set from the readiness suggestion. You can change it in step 6.'; break;
 			case 'go': goStep(b.getAttribute('data-step-to')); return;
 			case 'report': report(); return;
 			case 'export-json': exportJson(); return;
@@ -1328,12 +1360,22 @@
 		render();
 	});
 	root.addEventListener('submit', function (ev) {
+		var f = ev.target;
+		if (f.getAttribute('data-a') !== 'add') { return; }
 		ev.preventDefault();
-		var f = ev.target, title = f.title.value.trim(), fte = parseNum(f.fte.value), hc = parseNum(f.hc.value);
+		var el = f.elements, title = el.title.value.trim(), fte = parseNum(el.fte.value), hc = el.hc ? parseNum(el.hc.value) : null;
 		if (!title || !isNum(fte) || fte < 0) { return; }
 		var code = exact(title);
-		var row = { id: 'r' + (S.seq++), title: title.slice(0, 150), dept: f.dept.value.trim().slice(0, 80), code: code, status: code ? 'suggested' : 'unmapped', fte: fte, hc: isNum(hc) && hc >= 0 ? hc : null, cost: null, newWork: null, ov: {} };
+		var row = { id: 'r' + (S.seq++), title: title.slice(0, 150), dept: el.dept.value.trim().slice(0, 80), code: code, status: code ? 'suggested' : 'unmapped', fte: fte, hc: isNum(hc) && hc >= 0 ? hc : null, cost: null, newWork: null, ov: {} };
 		S.roles.push(row);
+		S.sample = false;
+		if (S.view !== 'form') {
+			// In the interview a known title needs no search; the match is shown on the role and confirmed with the team.
+			ui.searchFor = code ? null : row.id; ui.search = ''; ui.msg = '';
+			render();
+			var next = root.querySelector(code ? '[data-a="add"] [name="title"]' : '[data-a="search"]'); if (next) { next.focus(); }
+			return;
+		}
 		ui.searchFor = row.id; ui.search = ''; ui.msg = code ? 'Check the suggested occupation, or pick another.' : 'Pick the occupation that fits, or keep it unmapped.';
 		render();
 		var s = root.querySelector('[data-a="search"]'); if (s) { s.focus(); }
@@ -1345,6 +1387,7 @@
 			if (!isNum(v)) { return; }
 			v = f === 'growth' ? Math.max(-100, v) : Math.max(0, Math.min(MAXV[f], v));
 			scopeObj()[f] = v;
+			if (ui.scope === 'org') { own(f); }
 			var pair = root.querySelector(t.hasAttribute('data-s') ? '[data-n="' + f + '"]' : '[data-s="' + f + '"]');
 			if (pair) { pair.value = v; pair.classList.remove('is-unset'); }
 			t.classList.remove('is-unset');
@@ -1375,7 +1418,9 @@
 					var d = JSON.parse(x), inp = d.inputs || d;
 					if (!inp.roles || !Array.isArray(inp.roles)) { throw new Error(); }
 					var v1 = !inp.ready || !inp.fin || (d.model_version && /capacity-v1/.test(d.model_version)) || inp.model === 'capacity-v1';
+					var view = S.view;
 					S = v1 ? fromV1(inp) : upgrade(Object.assign(blank(), inp));
+					S.view = view; S.iv.at = S.roles.length ? 'results' : 'home';
 					S.roles = S.roles.filter(function (r) { return r && typeof r.title === 'string'; }).map(function (r) { if (r.code && !OCC[r.code]) { r.code = null; r.status = 'unmapped'; } r.ov = r.ov || {}; return r; });
 					ui.msg = v1 ? 'Saved inputs from model capacity-v1 opened: the workforce was kept and the assumptions need setting for ' + boot.model + '.' : 'Saved inputs opened' + (d.model_version && d.model_version !== boot.model ? ' (made with model ' + d.model_version + ', now ' + boot.model + ')' : '') + '.';
 				} catch (e) { ui.msg = 'That file is not a planner export.'; }
@@ -1383,19 +1428,20 @@
 			});
 			return;
 		}
-		if (t.hasAttribute('data-q')) { var q = t.getAttribute('data-q'); if (t.value === '') { delete S.ready.answers[q]; } else { S.ready.answers[q] = t.value === 'u' ? 'u' : Number(t.value); } render(); return; }
+		if (t.hasAttribute('data-q')) { var q = t.getAttribute('data-q'); if (t.value === '') { delete S.ready.answers[q]; } else { S.ready.answers[q] = t.value === 'u' ? 'u' : Number(t.value); } if (S.ready.evidence[q] === 'assumed') { delete S.ready.evidence[q]; } render(); return; }
 		if (t.hasAttribute('data-qe')) { S.ready.evidence[t.getAttribute('data-qe')] = t.value; render(); return; }
 		if (t.hasAttribute('data-ct')) { S.cap.targets[t.getAttribute('data-ct')] = Number(t.value); render(); return; }
 		if (t.hasAttribute('data-cd')) {
 			var dn = t.getAttribute('data-cd'), cc = t.getAttribute('data-cc');
 			S.cap.depts[dn] = S.cap.depts[dn] || { v: {}, ev: '' };
+			if (S.cap.depts[dn].ev === 'assumed') { S.cap.depts[dn].ev = ''; }
 			if (cc === '_ev') { S.cap.depts[dn].ev = t.value; } else if (t.value === '') { delete S.cap.depts[dn].v[cc]; } else { S.cap.depts[dn].v[cc] = t.value === 'u' ? 'u' : Number(t.value); }
 			render(); return;
 		}
 		if (t.hasAttribute('data-y')) { var fs = t.closest('[data-sys]'), sid = fs.getAttribute('data-sys'); S.systems.forEach(function (s) { if (s.id === sid) { s[t.getAttribute('data-y')] = t.value.slice(0, 200); } }); render(); return; }
 		if (t.hasAttribute('data-fin')) { render(); return; }
 		if (t.hasAttribute('data-p')) { S.profile[t.getAttribute('data-p')] = t.value.slice(0, 80); save(); return; }
-		if (t.hasAttribute('data-r')) { S.ramp[t.getAttribute('data-r')] = t.value === '' ? null : Number(t.value); render(); return; }
+		if (t.hasAttribute('data-r')) { own(t.getAttribute('data-r')); S.ramp[t.getAttribute('data-r')] = t.value === '' ? null : Number(t.value); render(); return; }
 		if (t.getAttribute('data-a') === 'sample-kind') { ui.sampleKind = t.value; return; }
 		if (t.getAttribute('data-a') === 'sys-cat') { ui.sysCat = t.value; return; }
 		if (t.getAttribute('data-a') === 'ack') { ui.ack = t.checked; render(); return; }
@@ -1416,5 +1462,19 @@
 		}
 	});
 
+	// Links to a step of the full form, such as the readiness assessment, open the form.
+	function hashStep() { var m = /^#aiww-step-([a-z]+)$/.exec(location.hash); return m && STEPS.some(function (s) { return s[0] === m[1]; }) ? m[1] : ''; }
+	if (hashStep()) { S.view = 'form'; ui.closed[hashStep()] = false; }
+	window.addEventListener('hashchange', function () { if (hashStep() && S.view !== 'form') { S.view = 'form'; render(); goStep(hashStep()); } });
+	if (typeof window.aiwwInterview === 'function' && boot.interview && boot.interview.questions) {
+		interview = window.aiwwInterview({
+			root: root, boot: boot, iv: boot.interview, engine: engine, ui: ui, OCC: OCC,
+			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, readiness: readinessState, roadmap: roadmap, depts: depts, own: own, estimated: estimated,
+			mapper: mapper, sample: sample, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
+			esc: esc, num: num, hours: hours, isNum: isNum, parseNum: parseNum, money: money, weekHours: WEEK_HOURS,
+			FIELDS: FIELDS, QUESTIONS: QUESTIONS, DOMAINS: DOMAINS, EVIDENCE: EVIDENCE, CAPS: CAPS, CAP_EVIDENCE: CAP_EVIDENCE, SYS_CATS: SYS_CATS, SENS: SENS, AIUSE: AIUSE, INTEG: INTEG, FIN: FIN
+		});
+	}
 	render();
+	if (hashStep()) { goStep(hashStep()); }
 }());

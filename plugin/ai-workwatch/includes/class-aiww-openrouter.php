@@ -186,8 +186,8 @@ class AIWW_OpenRouter {
 		return $out;
 	}
 
-	/** Purposes with a budget of their own, kept out of the AI engine's budget (the report cross-check). */
-	const OWN_BUDGET = array( 'crosscheck' );
+	/** Purposes with a budget of their own, kept out of the AI engine's budget (the report cross-check and the planner's question helper). */
+	const OWN_BUDGET = array( 'crosscheck', 'planner_chat' );
 
 	/**
 	 * Purposes bounded by a cost cap per run instead of the daily budget (the
@@ -214,7 +214,7 @@ class AIWW_OpenRouter {
 
 	/**
 	 * Remaining budget check. Uses UTC month/day boundaries for simplicity.
-	 * The report cross-check has its own daily cap (Settings, cross-check).
+	 * The report cross-check and the planner's question helper each have their own daily cap.
 	 */
 	public static function budget_ok( $purpose = '' ) {
 		if ( in_array( $purpose, self::OWN_BUDGET, true ) ) {

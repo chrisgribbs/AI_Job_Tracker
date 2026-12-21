@@ -7,7 +7,11 @@
  * department or a single row, and sees the capacity each row would need
  * with and without AI. Everything runs in the visitor's browser
  * (assets/aiww-planner.js) and is kept only in that browser; nothing is
- * sent to this site except requests for the public JSA task lists.
+ * sent to this site except requests for the public JSA task lists and
+ * messages a person chooses to send to the question helper
+ * (AIWW_Planner_Chat). People meet it as a guided interview
+ * (assets/aiww-interview.js, data/planner-interview.json) with a quick
+ * path from one tick and a detailed path; the full form is still there.
  *
  * Model capacity-v2 follows the AI Readiness and Transformation addendum:
  * automation and augmentation are separate (role_capacity), readiness is a
@@ -24,7 +28,10 @@
  *
  * Exposure scores are shown as context only. They never fill in the
  * eligible share, adoption or time saving: those are the employer's
- * assumptions, or come from its own task breakdown.
+ * assumptions, come from its own task breakdown, or are uncalibrated
+ * starting estimates loaded from the level the employer ticked. Estimates
+ * stay labelled until the employer answers, and an estimated rating never
+ * clears a critical readiness item.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -36,7 +43,8 @@ class AIWW_Planner {
 	const MODEL_VERSION = 'capacity-v2';
 	const TASKS_FILE    = 'role-tasks.json';
 
-	private static $tasks = null;
+	private static $tasks     = null;
+	private static $interview = null;
 
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'routes' ) );
@@ -325,15 +333,32 @@ class AIWW_Planner {
 			'adsPeriod' => $ads ? array( $ads['base'], $ads['latest'] ) : null,
 			'brand'     => AIWW_Employer::brand(),
 			'site'      => wp_parse_url( home_url(), PHP_URL_HOST ),
+			'interview' => self::interview(),
+			'chat'      => class_exists( 'AIWW_Planner_Chat' ) && AIWW_Planner_Chat::available() ? rest_url( 'aiww/v1/planner/ask' ) : '',
 		);
 	}
 
+	/**
+	 * The guided interview: its questions, built-in explanations, starting
+	 * levels and example teams. One file, read by the page and by the
+	 * question helper, so the AI is told exactly what the person sees.
+	 */
+	public static function interview() {
+		if ( null === self::$interview ) {
+			$path            = AIWW_DIR . 'data/planner-interview.json';
+			$d               = is_readable( $path ) ? json_decode( (string) file_get_contents( $path ), true ) : null; // phpcs:ignore WordPress.WP.AlternativeFunctions
+			self::$interview = is_array( $d ) ? $d : array();
+		}
+		return self::$interview;
+	}
+
 	public static function view() {
-		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-interview', AIWW_URL . 'assets/aiww-interview.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array( 'aiww-interview' ), AIWW_VERSION, true );
 		$json = wp_json_encode( self::boot_data(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
-		$h    = '<details class="aiww-panel aiww-plan-notice"><summary><span><strong>' . esc_html__( 'Experimental and indicative only.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'What you enter stays in this browser. Read the limits, Fair Work and privacy notes', 'ai-workwatch' ) . '</span></summary>' . self::caveat()
+		$h    = '<details class="aiww-panel aiww-plan-notice"><summary><span><strong>' . esc_html__( 'Experimental and indicative only.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Your answers stay in this browser. Read the limits, Fair Work and privacy notes', 'ai-workwatch' ) . '</span></summary>' . self::caveat()
 			. AIWW_Employer::fair_work()
-			. '<p class="aiww-note">' . esc_html__( 'Everything you enter stays in this browser. It is not sent to this site or anyone else; only the public JSA task lists are fetched. Use Export to keep a copy, and Clear to remove it from this browser.', 'ai-workwatch' ) . '</p></details>';
+			. '<p class="aiww-note">' . esc_html__( 'Your organisation, roles, figures and answers stay in this browser and are not sent to this site or anyone else. The one exception is the question helper: when you send it a message, that message, the question you are on and your answers about type of work, size and AI level go to an AI model through OpenRouter. Use Export to keep a copy, and Clear to remove everything from this browser.', 'ai-workwatch' ) . '</p></details>';
 		$h   .= '<div id="aiww-planner" class="aiww-planner" data-boot="aiww-planner-data"><p class="aiww-empty">' . esc_html__( 'The workforce planner needs JavaScript. The quick role check and workforce analysis work without it.', 'ai-workwatch' ) . '</p></div>';
 		$h   .= '<script type="application/json" id="aiww-planner-data">' . $json . '</script>';
 		return $h;

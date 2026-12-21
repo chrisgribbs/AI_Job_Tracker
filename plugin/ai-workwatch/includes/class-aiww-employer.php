@@ -942,7 +942,7 @@ class AIWW_Employer {
 		$t = array(
 			'quick'     => array( '', __( 'Type up to five job titles to see how AI could change the work and what the research says. It is not a prediction of job losses.', 'ai-workwatch' ) ),
 			'workforce' => array( __( 'Whole-workforce analysis', 'ai-workwatch' ), __( 'Add your role list to get a full report on how AI could change the work. It is not a prediction of job losses.', 'ai-workwatch' ) ),
-			'planner'   => array( __( 'Workforce planner', 'ai-workwatch' ), __( 'Add your roles, then work through the steps to model capacity, readiness and cost.', 'ai-workwatch' ) ),
+			'planner'   => array( __( 'Workforce planner', 'ai-workwatch' ), __( 'Answer a few plain questions and get a plan for how AI could change the work. Tick one box for a quick version, or go into detail.', 'ai-workwatch' ) ),
 		);
 		return $t[ $tab ] ?? $t['quick'];
 	}
