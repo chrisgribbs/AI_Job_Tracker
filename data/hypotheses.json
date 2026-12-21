@@ -85,6 +85,13 @@
       "plain": "A check on the method: the same test at a fake date (late 2018, before ChatGPT) or on jobs AI barely touches should find nothing. If it does, the method is picking up something other than AI."
     },
     {
+      "id": "H7",
+      "statement": "Descriptive check, fixed on 20 December 2026: occupations named in counted AI-attributed job cuts are more exposed to AI automation than the average job (employment-weighted).",
+      "test": "Descriptive only, with no verdict: the JSA automation exposure of occupations named in counted events, against the employment-weighted mean of all occupations. Fixed in PREREGISTRATION.md section 4; not run until there are 30 counted events, so a handful of cases cannot drive it.",
+      "smallest_effect": "None: descriptive, reported without a verdict.",
+      "plain": "Are the jobs that employers say they cut because of AI the ones AI is most exposed to? Checked once 30 cuts have been counted."
+    },
+    {
       "id": "H8",
       "statement": "Secondary test, fixed on 21 December 2026 before it was run: since 2022 Q4 the gap between more and less automation-exposed occupations has widened in step with frontier AI capability (METR's 50% task time horizon), beyond a one-off shift at the break.",
       "test": "Model 1 with a second term: exposure times the number of doublings of the frontier METR time horizon since 2022 Q4 (recomputed in code from METR's raw runs), keeping the one-off step term. Job ads (H8a) and employment (H8b), unit groups, data to 2026 Q1, Holm-corrected as a pair. To be credited to capability rather than to a steady post-2022 trend, the capability term must also hold up with a straight-line time trend beside it, and for job ads lie outside the pre-AI placebo spread. Outside the H1 to H5 family; it changes no other verdict. Plan: PREREGISTRATION.md section 14.",
