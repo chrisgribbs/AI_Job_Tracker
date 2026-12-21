@@ -119,7 +119,7 @@ The public methodology page is set out under the seven dimensions of the ABS Dat
 Still to do before claiming research standing:
 
 - Mint a versioned DOI: switch on the Zenodo GitHub integration for this repository (the licence, `CITATION.cff` and `.zenodo.json` are in place), then cut a release.
-- The hypotheses, tests and verdict rules were fixed in a public, dated commit (c6655ca, 20 December 2026) before the tests were run: an informal date-stamp, not a registry filing ([PREREGISTRATION.md](PREREGISTRATION.md) has the plan, the analysis code in `analysis/` and the power check).
+- The hypotheses, tests and verdict rules were fixed in a public, dated commit (c6655ca, 20 December 2026) before the tests were run: an informal date-stamp, not a registry filing ([PREREGISTRATION.md](PREREGISTRATION.md) has the plan, the analysis code in `analysis/` and the power check). A hindsight back-test of the method since 2022 is in [BACKTEST.md](BACKTEST.md).
 - Recruit a second coder, so blind second coding and alpha can start.
 - Ask one or two Australian labour economists to review this methodology, and list them and any conflicts of interest.
 
