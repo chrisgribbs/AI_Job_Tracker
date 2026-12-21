@@ -416,9 +416,15 @@ class AIWW_App {
 		// Masthead: the tracker's name, and the way into WorkWatch Pro, set apart from the tracker's sections.
 		$h .= '<header class="aiww-mast"><div class="aiww-wrap aiww-mast-in">';
 		$h .= '<a class="aiww-logo" href="' . esc_url( self::url() ) . '"' . ( 'overview' === $view ? ' aria-current="page"' : '' ) . '>' . self::mark() . '<span><strong>' . esc_html( $brand ) . '</strong><small>' . esc_html__( 'Tracking AI and Australian work, from the evidence', 'ai-workwatch' ) . '</small></span></a>';
-		$h .= '<a class="aiww-pro-link" href="' . esc_url( self::url( 'employers' ) ) . '"' . ( $pro ? ' aria-current="page"' : '' ) . '>'
-			. '<span class="aiww-pro-ic">' . AIWW_Icons::line( 'employer' ) . '</span><span><small>' . esc_html__( 'For employers', 'ai-workwatch' ) . '</small><strong>' . esc_html( $pron ) . '</strong></span>'
-			. AIWW_Icons::line( 'arrow', 'aiww-pro-arrow' ) . '</a>';
+		if ( $pro ) {
+			// Already in WorkWatch Pro: the button leads back to the research tracker.
+			$h .= '<a class="aiww-pro-link aiww-to-tracker" href="' . esc_url( self::url() ) . '">'
+				. '<span class="aiww-pro-ic">' . AIWW_Icons::line( 'back' ) . '</span><span><small>' . esc_html( sprintf( __( 'You are in %s', 'ai-workwatch' ), $pron ) ) . '</small><strong>' . esc_html__( 'Back to the research tracker', 'ai-workwatch' ) . '</strong></span></a>';
+		} else {
+			$h .= '<a class="aiww-pro-link" href="' . esc_url( self::url( 'employers' ) ) . '">'
+				. '<span class="aiww-pro-ic">' . AIWW_Icons::line( 'employer' ) . '</span><span><small>' . esc_html__( 'For employers', 'ai-workwatch' ) . '</small><strong>' . esc_html( $pron ) . '</strong></span>'
+				. AIWW_Icons::line( 'arrow', 'aiww-pro-arrow' ) . '</a>';
+		}
 		$h .= '</div></header>';
 
 		// Up front on every page: the research is AI-assisted and partly AI-generated.
@@ -462,19 +468,30 @@ class AIWW_App {
 			. '<span class="aiww-menu-l">' . esc_html__( 'Menu', 'ai-workwatch' ) . '</span><span class="aiww-menu-cur"><span class="aiww-sr">' . esc_html__( 'Current page:', 'ai-workwatch' ) . ' </span>' . esc_html( $cur ) . '</span>'
 			. AIWW_Icons::svg( 'down', 'aiww-menu-caret' ) . '</button>';
 		$h .= '<div class="aiww-nav-menu" id="aiww-nav-menu">';
-		$h .= '<p class="aiww-nav-h" id="aiww-nav-h-tracker">' . esc_html( sprintf( __( '%s research tracker', 'ai-workwatch' ), $brand ) ) . '</p>';
-		$h .= '<ul class="aiww-nav-track" aria-labelledby="aiww-nav-h-tracker">';
+		// The research tracker's sections.
+		$track  = '<p class="aiww-nav-h" id="aiww-nav-h-tracker">' . esc_html( sprintf( __( '%s research tracker', 'ai-workwatch' ), $brand ) ) . '</p>';
+		$track .= '<ul class="{cls}" aria-labelledby="aiww-nav-h-tracker">';
 		foreach ( self::tracker_views() as $slug => $label ) {
-			$h .= '<li><a href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $view ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::svg( $slug ) . '</span>' . esc_html( $label ) . '</a></li>';
+			$track .= '<li><a href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $view ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::svg( $slug ) . '</span>' . esc_html( $label ) . '</a></li>';
 		}
-		$h .= '</ul>';
+		$track .= '</ul>';
+		// WorkWatch Pro's tools.
+		$protools = '';
 		if ( $tools ) {
-			$h .= '<div class="aiww-nav-progroup"><p class="aiww-nav-h aiww-nav-h-pro" id="aiww-nav-h-pro">' . esc_html( sprintf( __( '%s for employers', 'ai-workwatch' ), $pron ) ) . '</p>';
-			$h .= '<ul class="aiww-nav-pro" aria-labelledby="aiww-nav-h-pro">';
+			$protools = '<p class="aiww-nav-h aiww-nav-h-pro" id="aiww-nav-h-pro">' . esc_html( sprintf( __( '%s for employers', 'ai-workwatch' ), $pron ) ) . '</p><ul class="{cls}" aria-labelledby="aiww-nav-h-pro">';
 			foreach ( $tools as $k => $t ) {
-				$h .= '<li><a href="' . esc_url( AIWW_Employer::tool_url( $k ) ) . '"' . ( $pro && $k === $tab ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::line( $t['icon'] ) . '</span>' . esc_html( $t['label'] ) . '</a></li>';
+				$protools .= '<li><a href="' . esc_url( AIWW_Employer::tool_url( $k ) ) . '"' . ( $pro && $k === $tab ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::line( $t['icon'] ) . '</span>' . esc_html( $t['label'] ) . '</a></li>';
 			}
-			$h .= '</ul></div>';
+			$protools .= '</ul>';
+		}
+		// The bar shows the part of the site you are in: the tracker's sections, or in
+		// WorkWatch Pro its tools. The other part is in the phone Menu (and the masthead button).
+		if ( $pro && $protools ) {
+			$h .= str_replace( '{cls}', 'aiww-nav-track aiww-nav-pro', $protools );
+			$h .= '<div class="aiww-nav-progroup aiww-nav-other">' . str_replace( '{cls}', 'aiww-nav-trackmenu', $track ) . '</div>';
+		} else {
+			$h .= str_replace( '{cls}', 'aiww-nav-track', $track );
+			$h .= $protools ? '<div class="aiww-nav-progroup">' . str_replace( '{cls}', 'aiww-nav-pro', $protools ) . '</div>' : '';
 		}
 		return $h . '</div></div></nav>';
 	}

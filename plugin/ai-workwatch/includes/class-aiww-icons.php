@@ -75,6 +75,7 @@ class AIWW_Icons {
 		'overview'    => '<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>',
 		'research'    => '<path d="M12 6.5v13.5"/><path d="M12 6.5C10 5 7 4.5 3.5 5v14c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/>',
 		'arrow'       => '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+		'back'        => '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',
 		'check'       => '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
 		'table'       => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.5h18M9 4v16"/>',
 	);

@@ -883,6 +883,7 @@ class AIWW_Employer {
 		);
 		if ( class_exists( 'AIWW_CrossCheck' ) && 'off' !== AIWW_Settings::get( 'crosscheck_access' ) ) {
 			// Offered under a finished report, so there is no page of its own to link to.
+			$t['quick']['includes'][]     = array( 'label' => __( 'Optional AI cross-check of the results', 'ai-workwatch' ), 'anchor' => '' );
 			$t['workforce']['includes'][] = array( 'label' => __( 'Optional AI cross-check of the report', 'ai-workwatch' ), 'anchor' => '' );
 		}
 		if ( class_exists( 'AIWW_Planner' ) && method_exists( 'AIWW_Planner', 'readiness' ) ) {
