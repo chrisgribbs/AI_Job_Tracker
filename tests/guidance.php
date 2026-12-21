@@ -26,7 +26,8 @@ function add_shortcode() {}
 function shortcode_atts( $d, $a ) { return array_merge( $d, (array) $a ); }
 function wp_enqueue_style() {}
 class AIWW_Events { public static function stats() { return array( 'created_total' => 0 ); } }
-class AIWW_Public { public static function events( $a ) { return '<p class="aiww-empty">none</p>'; } }
+$EV_CATS = array();
+class AIWW_Public { public static function events( $a ) { global $EV_CATS; return in_array( $a['category'], $EV_CATS, true ) ? '<article class="aiww-event cat-' . $a['category'] . '">x</article>' : '<p class="aiww-empty">none</p>'; } }
 class AIWW_App {
 	public static function views() { return array( 'overview' => 1, 'occupations' => 1, 'new-jobs' => 1, 'research' => 1, 'careers' => 1 ); }
 	public static function url( $v ) { return '/ai-jobs-tracker/' . $v . '/'; }
@@ -69,6 +70,12 @@ ok( false !== strpos( $h2, 'id="aiww-for-worker" aria-labelledby="aiww-tab-worke
 $nj = AIWW_Guidance::new_jobs( array( 'wrap' => 0 ) );
 ok( false !== strpos( $nj, 'No AI-related hiring announcements have been verified yet.' ), 'new jobs shows empty state when nothing is verified' );
 ok( substr_count( $nj, 'class="aiww-signal"' ) === count( $cr['signals'] ), 'new jobs shows every signal' );
+ok( false === strpos( $nj, 'Work redesign and reskilling' ), 'no work redesign section when none is verified' );
+$EV_CATS = array( 'work_redesign' );
+$nj = AIWW_Guidance::new_jobs( array( 'wrap' => 0 ) );
+ok( false !== strpos( $nj, 'Work redesign and reskilling' ) && 1 === substr_count( $nj, 'cat-work_redesign' ), 'work redesign programs get their own section' );
+ok( false !== strpos( $nj, 'No AI-related hiring announcements have been verified yet.' ), 'work redesign is not listed as new jobs' );
+$EV_CATS = array();
 update_option( AIWW_Guidance::GUIDANCE_OPT, array() );
 ok( false !== strpos( AIWW_Guidance::careers( array( 'wrap' => 0 ) ), 'not been loaded' ), 'careers handles missing data' );
 

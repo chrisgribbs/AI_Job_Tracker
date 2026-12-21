@@ -16,6 +16,7 @@ class AIWW_Events {
 		'recruitment_expansion'  => 'AI-related recruitment expansion',
 		'recruitment_slowdown'   => 'AI-related recruitment slowdown',
 		'transformation'         => 'AI-related job transformation',
+		'work_redesign'          => 'AI work redesign or reskilling program',
 		'adoption_unquantified'  => 'AI adoption without quantified workforce impact',
 		'restructuring_mixed'    => 'Restructuring with mixed or uncertain causes',
 		'reductions_not_ai'      => 'Job cuts with no AI link stated (logged for comparison)',

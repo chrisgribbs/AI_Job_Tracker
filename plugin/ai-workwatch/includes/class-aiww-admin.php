@@ -1132,7 +1132,7 @@ class AIWW_Admin {
 			. '<tr><td><code>[ai_workwatch_occupations]</code></td><td>Searchable occupation and AI exposure table.</td></tr>'
 			. '<tr><td><code>[ai_workwatch_briefing count="1"]</code></td><td>Latest daily briefing.</td></tr>'
 			. '<tr><td><code>[ai_workwatch_stats label="…"]</code></td><td>Chart of one ABS series (label as in Settings).</td></tr>'
-			. '<tr><td><code>[ai_workwatch_research limit="20" type=""]</code></td><td>What the research says: published studies with method and limits. <code>type</code>: causal, descriptive, exposure, adoption, attribution.</td></tr>'
+			. '<tr><td><code>[ai_workwatch_research limit="20" type=""]</code></td><td>What the research says: published studies with method and limits. <code>type</code>: causal, descriptive, scenario, exposure, adoption, attribution, foresight.</td></tr>'
 			. '<tr><td><code>[ai_workwatch_methodology open="1"]</code></td><td>Methodology, quality and limitations (ABS Data Quality Framework), with live reliability figures.</td></tr>'
 			. '</tbody></table>';
 	}

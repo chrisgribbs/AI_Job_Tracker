@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release in late 2022. So far it finds small effects overall, concentrated in hiring of young workers in the most exposed jobs, and no broad disruption in Australia.",
   "studies": [
     {
@@ -12,7 +12,8 @@
       "method": "Occupations grouped into employment-weighted quintiles of JSA automation exposure; series indexed to November 2022; young (15-24) compared with 25-64 workers",
       "finding": "Little evidence to date of material AI disruption. Job ads fell in every exposure group since late 2022, most in the most exposed; employment and hours grew in most groups but more weakly in the most exposed, with hours for 15-24-year-olds falling in the two most exposed groups.",
       "limitations": "Descriptive, not causal. Youth outcomes are volatile and the 2022 starting point was an unusually tight labour market; exposure measures potential, not actual, AI use.",
-      "url": "https://rba.gov.au/publications/insights/australian-economy/2026/monitoring-early-effects-of-ai-on-the-labour-market.html"
+      "url": "https://rba.gov.au/publications/insights/australian-economy/2026/monitoring-early-effects-of-ai-on-the-labour-market.html",
+      "compare": "Agrees. Our pre-registered tests point the same way: employment −3.7% and job ads −7.3% per step up in automation exposure (H1, H4), but neither is statistically clear yet. On young workers we find no clear gap in employment (H2); the RBA's youth finding is about hours, which we do not split by age."
     },
     {
       "title": "The AI and employment in Australia report",
@@ -24,7 +25,8 @@
       "method": "Monitoring framework combining descriptive statistics and statistical modelling",
       "finding": "No evidence yet of broad AI-driven labour market upheaval. Occupations more exposed to generative AI automation have grown more slowly than others, which the authors call suggestive, not definitive.",
       "limitations": "Early evidence; the report monitors rather than forecasts.",
-      "url": "https://www.dewr.gov.au/node/17696"
+      "url": "https://www.dewr.gov.au/node/17696",
+      "compare": "Agrees. DEWR's slower growth in exposed occupations has the same sign as our H1 estimate (−3.7% per step up in exposure, 95% range −8.4% to +1.0%), which is also not yet conclusive."
     },
     {
       "title": "Employment Forecasts: Stalling momentum (December 2026)",
@@ -36,7 +38,8 @@
       "method": "Occupations classed as AI-disrupted or AI-enhanced by the share of their tasks existing AI or agentic tools could automate or augment and how much those tasks need human skills; five-year employment forecasts compared with and without AI",
       "finding": "86 AI-disrupted occupations (more than a quarter of the workforce) are forecast to grow 0.6% a year instead of 1.3%, about 147,000 fewer workers over five years; 43 AI-enhanced occupations (13% of workers) are forecast to grow 2.3% a year instead of 1.4%, about 88,300 more. Clerical and administrative workers face the most disruption. Deloitte finds little evidence so far of a material effect on total employment, but early-career employment in disrupted occupations fell 0.3% a year over three years.",
       "limitations": "Forecast modelling, not observed job losses: the 147,000 is a gap between two forecasts, not layoffs. Only the press release is public (the full report is by subscription), the 86 occupations are not listed publicly, and gains in enhanced occupations depend on work being redesigned.",
-      "url": "https://www.deloitte.com/au/en/about/press-room/deloitte-access-economics-employment-forecasts.html"
+      "url": "https://www.deloitte.com/au/en/about/press-room/deloitte-access-economics-employment-forecasts.html",
+      "compare": "A forecast, so not directly testable yet. Its 'little evidence so far' matches our H1. Its early-career finding is in line with the sign of our H2b job-ad check (−4.5%), which is inconclusive."
     },
     {
       "title": "Our Gen AI Transition: Implications for Work and Skills (final report)",
@@ -48,7 +51,8 @@
       "method": "Illustrative economy-wide (CGE) scenarios in which Gen AI reaches 50% of its exposure potential after 5 to 12 years, plus early evidence on adoption, displacement, productivity and entry-level hiring",
       "finding": "No broad displacement yet: in 2024 only 12 firms reporting group retrenchments cited Gen AI or technological change, and the entry-level share of job ads stayed stable to 2024, including in the most exposed jobs. Adoption is well below exposure potential and led by tech and finance. The scenarios show slower employment growth for about a decade, then faster growth, with no fall in total employment; clerks, receptionists, bookkeepers, sales and marketing professionals, and business analysts and programmers lose most against the baseline, while cleaners, nurses, construction labourers and hospitality workers gain most.",
       "limitations": "The scenarios are illustrations, not forecasts: they assume every hour saved by AI (including augmentation) displaces labour, and cannot capture new jobs, changes in hours or redesigned work. Early evidence runs only to 2024 and leans on surveys of early adopters.",
-      "url": "https://www.jobsandskills.gov.au/publications/generative-ai-capacity-study-report"
+      "url": "https://www.jobsandskills.gov.au/publications/generative-ai-capacity-study-report",
+      "compare": "Agrees. Like JSA, we find no broad displacement. Our check S1 compares JSA's five expected losers with its five expected gainers and finds no clear gap yet (+1.7%, 95% range −5.9% to +9.3%). JSA's stable entry-level share of ads fits our inconclusive H2b."
     },
     {
       "title": "Our Gen AI Transition: occupation exposure scores (Generative AI Capacity Study)",
@@ -60,7 +64,34 @@
       "method": "Adapts the ILO method: each task scored 0 to 1 for how far generative AI could automate it and how far it could augment (assist) it",
       "finding": "Generative AI is more likely to augment jobs than replace them. Automation potential is concentrated in routine roles.",
       "limitations": "Scores show potential assuming full adoption, not actual use or job losses. No uncertainty ranges are published.",
-      "url": "https://www.jobsandskills.gov.au/studies/generative-artificial-intelligence-capacity-study/our-gen-ai-transition-exposure"
+      "url": "https://www.jobsandskills.gov.au/studies/generative-artificial-intelligence-capacity-study/our-gen-ai-transition-exposure",
+      "compare": "These are the exposure scores our tests use. In our data, augmentation exposure goes with slightly faster employment growth (+5.7%) and automation exposure with slower growth (−7.1%) (H3), consistent with AI assisting more than replacing."
+    },
+    {
+      "title": "The 2027 Skills Horizon",
+      "authors": "Sandra Peter, Kai Riemer and Pat Norman (Sydney Executive Plus, University of Sydney)",
+      "published": "2026",
+      "country": "Australia",
+      "type": "foresight",
+      "data": "Interviews and focus groups with hundreds of senior leaders; review of future-of-work and skills reports; topic and meaning-drift analysis of eight media outlets, 2021 to mid-2026",
+      "method": "Strategic foresight and synthesis of leader views into a map of leadership skills",
+      "finding": "\"So far there's scant evidence that AI has had any large-scale impact on job markets\" (p. 20). It cites Deloitte for 84% of companies not having redesigned jobs around AI (p. 19), finds media talk of layoffs up 129% (p. 53), and adds a skills group for leading the AI transition, including work redesign (pp. 99–104).",
+      "limitations": "A leadership skills report, not a labour-market study: it measures no employment. Statistics are quoted from consultancy, vendor and press sources. Its claim that heavy AI adopters are hiring more entry-level staff cites a Financial Times article we could not open; secondary coverage of that article does not show this. Page numbers are PDF pages.",
+      "compare": "Agrees on the main point: no large-scale job impact yet, matching our H1 and the RBA and DEWR. Its 84% figure is confirmed in Deloitte's own July 2026 article, which cites Deloitte's 2026 State of AI in the Enterprise report.",
+      "url": "https://doi.org/10.25910/d443-2a97"
+    },
+    {
+      "title": "The 2026 Skills Horizon",
+      "authors": "Sandra Peter, Kai Riemer and Pat Norman (Sydney Executive Plus, University of Sydney)",
+      "published": "2025",
+      "country": "Australia",
+      "type": "foresight",
+      "data": "Interviews with more than 150 senior leaders; review of skills reports; media analysis",
+      "method": "Strategic foresight and synthesis of leader views into a map of leadership skills",
+      "finding": "The clearest statement of the entry-level claim: \"junior roles disappear because AI-enabled seniors can handle the workload\" (p. 26), and leaders should plan for a workforce \"when entry-level jobs will be absorbed by AI use\" (p. 62).",
+      "limitations": "The entry-level claim rests on leader interviews, not employment data. The 2027 edition steps back from it. Page numbers are PDF pages.",
+      "compare": "Not supported yet. Our H2 (young against older workers) and H2b (job ads in exposed occupations that hire many beginners) are the tracker's test of this claim; both are inconclusive so far, and JSA found the entry-level share of job ads stable to 2024.",
+      "url": "https://doi.org/10.25910/xrre-x449"
     },
     {
       "title": "Canaries in the Coal Mine? Six Facts about the Recent Employment Effects of Artificial Intelligence",
@@ -72,7 +103,8 @@
       "method": "Workers aged 22-25 in highly exposed occupations compared with similar workers in less exposed ones, accounting for firm-wide hiring changes",
       "finding": "Employment of 22-25-year-olds in the most exposed jobs was about 19% below its expected level by June 2026, mainly through less hiring. No comparable effect for experienced workers, and declines are concentrated where AI automates rather than assists.",
       "limitations": "The authors describe the results as descriptive rather than causal; gaps shrink once education is accounted for and some trends began before generative AI.",
-      "url": "https://digitaleconomy.stanford.edu/news/canariesaug26/"
+      "url": "https://digitaleconomy.stanford.edu/news/canariesaug26/",
+      "compare": "Not yet seen in Australia. We find no clear extra effect on 15-to-24-year-olds (H2: +1.5%, 95% range −9.7% to +12.7%). Our data are far smaller than US payroll records, so an effect this size could still be hidden."
     },
     {
       "title": "Evaluating the impact of AI on the labor market",
@@ -84,7 +116,8 @@
       "method": "Synthetic difference-in-differences: the most exposed third of occupations against a weighted comparison group built from the least exposed third, fitted on pre-2022 trends",
       "finding": "No statistically significant effect of AI exposure on employment share or wages so far. Unemployment estimates for exposed occupations were slightly positive in early 2026 but not statistically significant.",
       "limitations": "Offsetting effects inside a group can hide impacts; the survey is too small for some groups such as recent graduates.",
-      "url": "https://budgetlab.yale.edu/research/what-we-do-and-dont-know-about-how-ai-affecting-labor-market"
+      "url": "https://budgetlab.yale.edu/research/what-we-do-and-dont-know-about-how-ai-affecting-labor-market",
+      "compare": "Agrees. Like Yale's, our Australian estimates are not statistically significant so far (H1 to H5 all inconclusive)."
     },
     {
       "title": "Large Language Models, Small Labor Market Effects",
@@ -96,7 +129,8 @@
       "method": "Difference-in-differences on actual adoption, at worker and workplace level",
       "finding": "Precise null effects on earnings and recorded hours; effects larger than 2% two years after adoption are ruled out. Adoption is linked to task changes and occupation switching.",
       "limitations": "Covers the early period of generative AI; later, more capable tools may have larger effects.",
-      "url": "https://bfi.uchicago.edu/working-paper/large-language-models-small-labor-market-effects/"
+      "url": "https://bfi.uchicago.edu/working-paper/large-language-models-small-labor-market-effects/",
+      "compare": "Agrees. We also find no clear change in hours per worker in exposed occupations (H5: +0.7%, 95% range −0.5% to +1.8%)."
     },
     {
       "title": "Artificial Intelligence and Jobs: Evidence from Online Vacancies",
@@ -108,7 +142,8 @@
       "method": "Compares establishments by their AI exposure and AI hiring",
       "finding": "AI-exposed establishments reduced some non-AI hiring, but there was no detectable effect on employment at the occupation or industry level.",
       "limitations": "Covers machine learning before generative AI.",
-      "url": "https://www.nber.org/papers/w28257"
+      "url": "https://www.nber.org/papers/w28257",
+      "compare": "Agrees in direction. Our job-ad gap (H4: −7.3%) is larger than our employment gap (−3.7%), as it would be if hiring moves first, but neither is conclusive."
     },
     {
       "title": "Generative AI and Jobs: A Refined Global Index of Occupational Exposure",
@@ -120,7 +155,8 @@
       "method": "Surveyed workers and experts rated tasks; a model trained on those ratings scored the remaining tasks; four exposure gradients",
       "finding": "About one in four workers globally is in an occupation with some generative AI exposure, and 3.3% in the most exposed group. Exposure is higher in high-income countries and for women, mainly through clerical work. Transformation of jobs is more likely than outright replacement.",
       "limitations": "Measures potential exposure, not job losses.",
-      "url": "https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure"
+      "url": "https://www.ilo.org/publications/generative-ai-and-jobs-refined-global-index-occupational-exposure",
+      "compare": "We use the ILO index as a robustness check on the JSA scores. Its transformation-not-replacement finding matches our events: employers name AI as the cause mainly for reskilling and work redesign, not cuts."
     },
     {
       "title": "The Risk of Automation for Jobs in OECD Countries",
@@ -132,7 +168,8 @@
       "method": "Task-based rather than whole-occupation assessment",
       "finding": "Looking at tasks rather than job titles cut the share of jobs at high risk of automation to about 9%, far below earlier occupation-level estimates. A key reason exposure scores are not job-loss probabilities.",
       "limitations": "Pre-dates generative AI.",
-      "url": "https://www.oecd.org/en/publications/the-risk-of-automation-for-jobs-in-oecd-countries_5jlz9h56dvq7-en"
+      "url": "https://www.oecd.org/en/publications/the-risk-of-automation-for-jobs-in-oecd-countries_5jlz9h56dvq7-en",
+      "compare": "Supports how we read exposure: our tests treat exposure as a dose, not a probability of job loss."
     },
     {
       "title": "AI blamed for job cuts, but the labour data is not buying it",
@@ -144,7 +181,8 @@
       "method": "Counts the reasons employers give in announcements",
       "finding": "Employers cited AI for 121,401 announced US job cuts through October 2026, up from 54,836 in all of 2025. Economists note this records stated reasons, not independent evidence of cause, and that labour market data do not show displacement on that scale.",
       "limitations": "The same limit applies to this tracker's counter: it records what employers say.",
-      "url": "https://www.hcamag.com/us/news/general/ai-blamed-for-121401-job-cuts-but-the-labor-data-isnt-buying-it/594129"
+      "url": "https://www.hcamag.com/us/news/general/ai-blamed-for-121401-job-cuts-but-the-labor-data-isnt-buying-it/594129",
+      "compare": "Same pattern in Australia, but weaker attribution. Few Australian employers state AI as a reason; most AI links come from unions or journalists, and employers often deny them (Telstra, Canva, NAB, Westpac)."
     },
     {
       "title": "Companies accused of 'AI washing' job cuts",
@@ -156,7 +194,8 @@
       "method": "Commentary on layoff attribution",
       "finding": "AI was cited for about 55,000 US job cuts in the first 11 months of 2025, 4.5% of all announced cuts, against 245,000 attributed to market and economic conditions. Economists suggest some firms cite AI instead of weaker conditions.",
       "limitations": "Journalism summarising research, not a study itself.",
-      "url": "https://fortune.com/2026/02/02/ai-labor-market-yale-budget-lab-ai-washing/"
+      "url": "https://fortune.com/2026/02/02/ai-labor-market-yale-budget-lab-ai-washing/",
+      "compare": "Agrees. In our records AI usually sits beside offshoring or outsourcing (Accenture, TCS, Infosys, Capgemini), so we record those as other reasons and count only the employer's own words."
     },
     {
       "title": "How Australia uses Claude (Anthropic Economic Index)",
@@ -168,7 +207,8 @@
       "method": "Usage per working-age person compared with what population would predict; tasks matched to occupational task lists",
       "finding": "Australians used Claude about four times more than their working-age population would predict. 46% of use was for work, and use was mostly collaborative rather than handing tasks over entirely.",
       "limitations": "One AI product, consumer use only (not business or API use). Published by the company that makes the product.",
-      "url": "https://anthropic.com/research/how-australia-uses-claude"
+      "url": "https://anthropic.com/research/how-australia-uses-claude",
+      "compare": "Context, not an employment measure. High, mostly collaborative use fits our finding that employers link AI to redesign and reskilling more than to cuts."
     }
   ]
 }
