@@ -952,7 +952,7 @@
 		}, true);
 
 		acct = window.aiwwAccounts({
-			root: root, boot: P.boot.account, esc: esc, state: S, render: P.render, redraw: redraw, started: started, nameOf: planName, putAway: putAway, show: show,
+			root: root, boot: P.boot.account, sectors: IV.sectors, sizes: IV.questions.size.options, esc: esc, state: S, render: P.render, redraw: redraw, started: started, nameOf: planName, putAway: putAway, show: show,
 			clear: function () { blankPlan(); S().iv.at = 'home'; P.save(); }, say: function (text) { ui.msg = text; }
 		});
 		return {

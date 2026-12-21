@@ -29,7 +29,13 @@ ok( 1 === count( $MAIL ) && 'ann+x@example.org' === $MAIL[0]['to'] && 8 === strl
 ok( false === strpos( $MAIL[0]['message'], 'wp-login' ), 'the email does not give away the WordPress login page' );
 $c = $code(); $bad = '00000000' === $c ? '11111111' : '00000000';
 ok( 400 === $call( 'POST', 'account/verify', array( 'ticket' => $t, 'code' => $bad ) )[0] && 410 === $call( 'POST', 'account/verify', array( 'ticket' => 'x', 'code' => $c ) )[0], 'a wrong code, or the right code from another browser, is refused' );
-ok( 200 === $call( 'POST', 'account/verify', array( 'ticket' => $t, 'code' => substr( $c, 0, 4 ) . ' ' . substr( $c, 4 ) ) )[0], 'the right code signs in' );
+$who = array( 'name' => "Ann O'Hara Lee", 'org' => 'Bay \\ <i>Co</i>', 'sector' => 'Retail', 'size' => 'small' );
+ok( 410 === $call( 'POST', 'account/details', array( 'ticket' => $t ) + $who )[0], 'details are refused before the code' );
+$r = $call( 'POST', 'account/verify', array( 'ticket' => $t, 'code' => substr( $c, 0, 4 ) . ' ' . substr( $c, 4 ) ) );
+ok( 200 === $r[0] && ! empty( $r[1]->details ) && ! get_user_by( 'email', 'ann+x@example.org' ) && ! get_current_user_id(), 'the right code asks a new person for their details, with no account yet' );
+ok( 400 === $call( 'POST', 'account/details', array( 'ticket' => $t, 'org' => ' ' ) + $who )[0] && 400 === $call( 'POST', 'account/details', array( 'ticket' => $t, 'size' => 'vast' ) + $who )[0] && ! get_user_by( 'email', 'ann+x@example.org' ), 'the organisation details are required' );
+ok( 200 === $call( 'POST', 'account/details', array( 'ticket' => $t ) + $who )[0], 'with them, the account is made and signed in' );
+ok( array( 'name' => "Ann O'Hara Lee", 'org' => 'Bay \\ Co', 'sector' => 'Retail', 'size' => 'small' ) === AIWW_Planner_Accounts::details_of( get_user_by( 'email', 'ann+x@example.org' ) ), 'and the details are kept as given' );
 $ann = get_user_by( 'email', 'ann+x@example.org' );
 ok( $ann && array( 'aiww_member' ) === $ann->roles && get_current_user_id() === $ann->ID && ! user_can( $ann, 'edit_posts' ), 'it makes a WordPress user with the member role, who can only read' );
 ok( 0 === strpos( $ann->user_nicename, 'member-' ) && false === strpos( $ann->display_name, 'ann' ), 'the public name does not contain the address' );
@@ -53,7 +59,7 @@ AIWW_Settings::update( array( 'planner_signup' => 1 ) );
 $reset(); wp_set_current_user( 0 ); $s = array();
 for ( $i = 0; $i < 6; $i++ ) { $s[] = $call( 'POST', 'account/code', array( 'email' => 'bob@example.org' ) )[0]; }
 ok( array( 200, 200, 200, 200, 200, 429 ) === $s, 'five codes an hour for one address' );
-$reset(); $r = $call( 'POST', 'account/code', array( 'email' => 'bob@example.org' ) ); $call( 'POST', 'account/verify', array( 'ticket' => $r[1]->ticket, 'code' => $code() ) );
+$reset(); $r = $call( 'POST', 'account/code', array( 'email' => 'bob@example.org' ) ); $call( 'POST', 'account/verify', array( 'ticket' => $r[1]->ticket, 'code' => $code() ) ); $call( 'POST', 'account/details', array( 'ticket' => $r[1]->ticket, 'name' => 'Bob', 'org' => 'Bob Pty', 'sector' => 'Other', 'size' => 'micro' ) );
 $bob = get_user_by( 'email', 'bob@example.org' );
 
 // Plans.
@@ -81,6 +87,18 @@ wp_set_current_user( get_users( array( 'role' => 'administrator', 'number' => 1 
 AIWW_Planner_Accounts::profile_save( $ann->ID ); unset( $_POST['aiww_plan_delete'] );
 ok( ! AIWW_Planner_Accounts::plans_of( $ann->ID ), 'an admin can' );
 ok( false !== strpos( wp_json_encode( AIWW_Planner_Accounts::export( 'bob@example.org', 1 ) ), 'Cook' ) && true === AIWW_Planner_Accounts::export( 'bob@example.org', 21 )['done'], 'the privacy export includes every plan in full' );
+// Banning.
+$admin = get_current_user_id(); $has = static function ( $u ) { return isset( AIWW_Planner_Accounts::row_actions( array(), get_userdata( $u ) )['aiww_ban'] ); };
+ok( $has( $bob->ID ) && ! $has( $ed ) && ! $has( $admin ), 'an admin can ban a member, not an editor or themselves' );
+WP_Session_Tokens::get_instance( $bob->ID )->create( time() + 999 ); AIWW_Planner_Accounts::set_ban( $bob->ID, true );
+ok( ! WP_Session_Tokens::get_instance( $bob->ID )->get_all() && 20 === count( AIWW_Planner_Accounts::plans_of( $bob->ID ) ) && false !== strpos( AIWW_Planner_Accounts::users_cell( '', 'aiww_org', $bob->ID ), 'Banned' ), 'a ban signs them out, keeps their plans and shows on the Users screen' );
+wp_set_current_user( $bob->ID ); ok( 403 === $call( 'GET', 'plans' )[0], 'a banned person cannot reach their plans' ); wp_set_current_user( 0 ); $reset();
+$r = $call( 'POST', 'account/code', array( 'email' => 'bob@example.org' ) ); ok( 200 === $r[0] && '' === $code(), 'or get a code' );
+wp_set_password( 'pw-test-1', $bob->ID ); ok( is_wp_error( wp_authenticate( 'bob@example.org', 'pw-test-1' ) ), 'or log in to WordPress with a password' );
+AIWW_Planner_Accounts::set_ban( $bob->ID, false ); $reset();
+$r = $call( 'POST', 'account/code', array( 'email' => 'bob@example.org' ) ); $r = $call( 'POST', 'account/verify', array( 'ticket' => $r[1]->ticket, 'code' => $code() ) );
+ok( 200 === $r[0] && empty( $r[1]->details ) && get_current_user_id() === $bob->ID, 'once unbanned they sign in as before, without giving details again' );
+wp_set_current_user( $admin );
 wp_delete_user( $bob->ID );
 ok( ! AIWW_Planner_Accounts::plans_of( $bob->ID ), 'deleting the user deletes their plans' );
 wp_set_current_user( $ed ); ok( 403 === $call( 'DELETE', 'account' )[0] && 403 === $call( 'POST', 'account/signout' )[0], 'closing an account here is for members only' );

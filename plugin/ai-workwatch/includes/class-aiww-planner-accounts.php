@@ -11,7 +11,8 @@
  * read; anyone who helps run the site signs in to WordPress as usual.
  *
  * Plans are kept in their own table (AIWW_DB, "plans"), one row each, and only
- * after the person chooses to save. Site admins see whose plans exist, their
+ * after the person chooses to save. New members first give their name and
+ * organisation details. Site admins can ban a member, and see whose plans exist, their
  * names and dates, not the answers in them. Plans go when the user is deleted.
  */
 
@@ -28,6 +29,8 @@ class AIWW_Planner_Accounts {
 	const TRIES     = 5;       // Wrong codes before a new one is needed.
 	const PER_EMAIL = 5;       // Codes per address an hour.
 	const PER_IP    = 20;      // Codes per visitor address a day.
+	const BANNED    = 'aiww_banned'; // User meta: the date someone was banned.
+	const DETAILS   = array( 'org' => 'aiww_org', 'sector' => 'aiww_org_sector', 'size' => 'aiww_org_size' ); // User meta.
 	const PER_DAY   = 300;     // Codes a day across everyone, so the form can't be used to send mail in bulk.
 
 	public static function init() {
@@ -37,6 +40,10 @@ class AIWW_Planner_Accounts {
 		add_filter( 'show_admin_bar', array( __CLASS__, 'admin_bar' ) );
 		add_filter( 'manage_users_columns', array( __CLASS__, 'users_column' ) );
 		add_filter( 'manage_users_custom_column', array( __CLASS__, 'users_cell' ), 10, 3 );
+		add_filter( 'user_row_actions', array( __CLASS__, 'row_actions' ), 10, 2 );
+		add_action( 'admin_post_aiww_ban', array( __CLASS__, 'do_ban' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'ban_notice' ) );
+		add_filter( 'wp_authenticate_user', array( __CLASS__, 'refuse_banned' ) );
 		add_action( 'show_user_profile', array( __CLASS__, 'profile' ) );
 		add_action( 'edit_user_profile', array( __CLASS__, 'profile' ) );
 		add_action( 'personal_options_update', array( __CLASS__, 'profile_save' ) );
@@ -89,6 +96,64 @@ class AIWW_Planner_Accounts {
 		return $user && $user->ID && in_array( self::ROLE, (array) $user->roles, true ) && self::is_plain( $user );
 	}
 
+	public static function is_banned( $user_id ) {
+		return '' !== (string) get_user_meta( $user_id, self::BANNED, true );
+	}
+
+	/** Bans or unbans someone. Banning signs them out everywhere at once. Their plans are kept in case it is undone. */
+	public static function set_ban( $user_id, $on ) {
+		if ( ! $on ) {
+			delete_user_meta( $user_id, self::BANNED );
+			return;
+		}
+		update_user_meta( $user_id, self::BANNED, gmdate( 'Y-m-d' ) );
+		WP_Session_Tokens::get_instance( $user_id )->destroy_all();
+	}
+
+	/** Banned people cannot log in to WordPress with a password either. */
+	public static function refuse_banned( $user ) {
+		return $user instanceof WP_User && self::is_banned( $user->ID ) ? new WP_Error( 'aiww_banned', __( 'This account has been closed by the site.', 'ai-workwatch' ) ) : $user;
+	}
+
+	/** The listed sizes: key => label. */
+	private static function sizes() {
+		$iv = AIWW_Planner::interview();
+		return array_column( $iv['questions']['size']['options'], 1, 0 );
+	}
+
+	/** Name and organisation as given at sign-up. */
+	public static function details_of( $user ) {
+		$out = array( 'name' => trim( $user->first_name . ' ' . $user->last_name ) );
+		foreach ( self::DETAILS as $k => $meta ) {
+			$out[ $k ] = (string) get_user_meta( $user->ID, $meta, true );
+		}
+		return $out;
+	}
+
+	/** Checks the sign-up details. Returns them cleaned, or a WP_Error. */
+	public static function read_details( $in ) {
+		$d = array();
+		foreach ( array( 'name', 'org', 'sector', 'size' ) as $k ) {
+			$d[ $k ] = isset( $in[ $k ] ) && is_string( $in[ $k ] ) ? mb_substr( sanitize_text_field( $in[ $k ] ), 0, 120 ) : '';
+		}
+		$iv = AIWW_Planner::interview();
+		if ( '' === $d['name'] || '' === $d['org'] ) {
+			return self::err( 'details', __( 'Please fill in your name and your organisation\'s name.', 'ai-workwatch' ), 400 );
+		}
+		if ( ! in_array( $d['sector'], array_merge( $iv['sectors'], array( 'Other' ) ), true ) || ! isset( self::sizes()[ $d['size'] ] ) ) {
+			return self::err( 'details', __( 'Please choose your type of work and how many people work there.', 'ai-workwatch' ), 400 );
+		}
+		return $d;
+	}
+
+	private static function keep_details( $user_id, array $d ) {
+		$n = explode( ' ', $d['name'], 2 );
+		wp_update_user( array( 'ID' => $user_id, 'first_name' => wp_slash( $n[0] ), 'last_name' => wp_slash( $n[1] ?? '' ) ) );
+		foreach ( self::DETAILS as $k => $meta ) {
+			update_user_meta( $user_id, $meta, wp_slash( $d[ $k ] ) );
+		}
+	}
+
 	/** Members have nothing to do in wp-admin; the planner is their home. */
 	public static function keep_out_of_admin() {
 		global $pagenow;
@@ -111,6 +176,7 @@ class AIWW_Planner_Accounts {
 		};
 		$r( 'account/code', 'POST', 'rest_code', 'can_sign_in' );
 		$r( 'account/verify', 'POST', 'rest_verify', 'can_sign_in' );
+		$r( 'account/details', 'POST', 'rest_details', 'can_sign_in' );
 		$r( 'account/signout', 'POST', 'rest_signout', 'can_sign_out' );
 		$r( 'account', 'DELETE', 'rest_close', 'can_close' );
 		$r( 'plans', 'GET', 'rest_list', 'can_save' );
@@ -134,7 +200,7 @@ class AIWW_Planner_Accounts {
 
 	/** WordPress counts a request as signed in only when it carries a valid nonce, so other sites cannot make these calls. */
 	public static function can_save() {
-		return self::enabled() && is_user_logged_in();
+		return self::enabled() && is_user_logged_in() && ! self::is_banned( get_current_user_id() );
 	}
 
 	/** People who can sign in with a code can sign out here. Anyone else does that in WordPress. */
@@ -192,7 +258,8 @@ class AIWW_Planner_Accounts {
 			return self::err( 'busy', __( 'Too many codes have been asked for. Use the last one we sent, or try again in an hour. Your plan is still saved in this browser.', 'ai-workwatch' ), 429 );
 		}
 		$user   = get_user_by( 'email', $email );
-		$ok     = $user ? self::is_plain( $user ) : (bool) AIWW_Settings::get( 'planner_signup' );
+		$banned = $user && self::is_banned( $user->ID );
+		$ok     = $user ? self::is_plain( $user ) && ! $banned : (bool) AIWW_Settings::get( 'planner_signup' );
 		$ticket = bin2hex( random_bytes( 16 ) );
 		$code   = sprintf( '%08d', random_int( 0, 99999999 ) );
 		$brand  = AIWW_Employer::brand();
@@ -202,9 +269,9 @@ class AIWW_Planner_Accounts {
 			$body    = sprintf( __( "Your code is %1\$s\n\nType it into the workforce planner to %2\$s. It works for %3\$d minutes, on the device where you asked for it.\n\nIf you didn't ask for this, you can ignore this email. Nobody can sign in without the code, so please don't share it.\n\n%4\$s", 'ai-workwatch' ), $nice, $user ? __( 'sign in', 'ai-workwatch' ) : __( 'create your account', 'ai-workwatch' ), self::CODE_MINS, self::page_url() );
 		} else {
 			$subject = sprintf( __( 'Signing in to %s', 'ai-workwatch' ), $brand );
-			$body    = $user
+			$body    = $banned ? sprintf( __( "Someone, probably you, asked for a code to sign in to the workforce planner with this address.\n\nThis account has been closed by the site, so it can't be used to sign in. You can still use the planner without an account:\n\n%s", 'ai-workwatch' ), self::page_url() ) : ( $user
 				? sprintf( __( "Someone, probably you, asked for a code to sign in to the workforce planner with this address.\n\nThis address belongs to an account that helps run the website, so it can't be signed in to with a code. Log in to WordPress the way you usually do, then open the planner:\n\n%s", 'ai-workwatch' ), self::page_url() )
-				: sprintf( __( "Someone, probably you, asked for a code to sign in to the workforce planner with this address.\n\nThere is no account for this address, and new accounts are closed at the moment. You can still use the planner without one:\n\n%s", 'ai-workwatch' ), self::page_url() );
+				: sprintf( __( "Someone, probably you, asked for a code to sign in to the workforce planner with this address.\n\nThere is no account for this address, and new accounts are closed at the moment. You can still use the planner without one:\n\n%s", 'ai-workwatch' ), self::page_url() ) );
 		}
 		set_transient( self::ticket_key( $ticket ), array( 'email' => $email, 'hash' => $ok ? self::code_hash( $code, $email ) : '', 'tries' => 0, 'until' => time() + self::CODE_MINS * MINUTE_IN_SECONDS ), self::CODE_MINS * MINUTE_IN_SECONDS );
 		if ( ! wp_mail( $email, $subject, $body ) ) {
@@ -214,7 +281,7 @@ class AIWW_Planner_Accounts {
 		return self::send( array( 'ticket' => $ticket ) );
 	}
 
-	/** Checks a code, then signs the person in, creating their account the first time. */
+	/** Checks a code, then signs the person in. Someone new, or without organisation details, is asked for those first. */
 	public static function rest_verify( $req ) {
 		$ticket = $req->get_param( 'ticket' );
 		$code   = $req->get_param( 'code' );
@@ -236,12 +303,45 @@ class AIWW_Planner_Accounts {
 		}
 		delete_transient( $key );
 		$user = get_user_by( 'email', $t['email'] );
-		if ( ! $user ) {
-			$user = AIWW_Settings::get( 'planner_signup' ) ? self::create( $t['email'] ) : null;
+		if ( $user && ( ! self::is_plain( $user ) || self::is_banned( $user->ID ) ) ) {
+			return self::no_account();
 		}
-		if ( ! $user || is_wp_error( $user ) || ! self::is_plain( $user ) ) {
-			return self::err( 'account', __( 'The account could not be opened. Please try again later. Your plan is still saved in this browser.', 'ai-workwatch' ), 500 );
+		if ( ! $user || '' === self::details_of( $user )['org'] ) {
+			set_transient( $key . '_ok', $t['email'], 30 * MINUTE_IN_SECONDS );
+			return self::send( array( 'details' => true ) );
 		}
+		return self::sign_in( $user );
+	}
+
+	private static function no_account() {
+		return self::err( 'account', __( 'The account could not be opened. Please try again later. Your plan is still saved in this browser.', 'ai-workwatch' ), 500 );
+	}
+
+	/** Takes the sign-up details from someone whose code was right, makes the account if it is new, and signs them in. */
+	public static function rest_details( $req ) {
+		$ticket = $req->get_param( 'ticket' );
+		$key    = self::ticket_key( is_string( $ticket ) ? $ticket : '' ) . '_ok';
+		$email  = get_transient( $key );
+		if ( ! is_string( $email ) || '' === $email ) {
+			return self::err( 'expired', __( 'That took a while, so please ask for a new code.', 'ai-workwatch' ), 410 );
+		}
+		$d = self::read_details( (array) $req->get_json_params() );
+		if ( is_wp_error( $d ) ) {
+			return $d;
+		}
+		delete_transient( $key );
+		$user = get_user_by( 'email', $email );
+		if ( ! $user && AIWW_Settings::get( 'planner_signup' ) ) {
+			$user = self::create( $email );
+		}
+		if ( ! $user || is_wp_error( $user ) || ! self::is_plain( $user ) || self::is_banned( $user->ID ) ) {
+			return self::no_account();
+		}
+		self::keep_details( $user->ID, $d );
+		return self::sign_in( $user );
+	}
+
+	private static function sign_in( $user ) {
 		wp_set_current_user( $user->ID );
 		wp_set_auth_cookie( $user->ID, true );
 		do_action( 'wp_login', $user->user_login, $user ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- as wp_signon() does, for security plugins.
@@ -402,11 +502,16 @@ class AIWW_Planner_Accounts {
 	}
 
 	public static function users_column( $cols ) {
-		return $cols + array( 'aiww_plans' => 'Saved plans' );
+		return $cols + array( 'aiww_org' => 'Organisation', 'aiww_plans' => 'Saved plans' );
 	}
 
 	public static function users_cell( $out, $col, $user_id ) {
 		static $n = null;
+		if ( 'aiww_org' === $col ) {
+			$d = self::details_of( get_userdata( $user_id ) );
+			$s = implode( ', ', array_filter( array( $d['sector'], isset( self::sizes()[ $d['size'] ] ) ? self::sizes()[ $d['size'] ] . ' people' : '' ) ) );
+			return ( self::is_banned( $user_id ) ? '<strong style="color:#b32d2e">Banned</strong><br>' : '' ) . esc_html( $d['org'] ) . ( $s ? '<br><small>' . esc_html( $s ) . '</small>' : '' );
+		}
 		if ( 'aiww_plans' !== $col ) {
 			return $out;
 		}
@@ -417,7 +522,62 @@ class AIWW_Planner_Accounts {
 		return empty( $n[ $user_id ] ) ? '0' : '<a href="' . esc_url( get_edit_user_link( $user_id ) . '#aiww-plans' ) . '">' . (int) $n[ $user_id ] . '</a>';
 	}
 
+	/** Only accounts that can do nothing but read can be banned, never staff or yourself. */
+	private static function can_ban( $user ) {
+		return $user && self::is_plain( $user ) && get_current_user_id() !== $user->ID && current_user_can( 'edit_users' ) && current_user_can( 'edit_user', $user->ID );
+	}
+
+	public static function row_actions( $actions, $user ) {
+		if ( self::can_ban( $user ) ) {
+			$on  = self::is_banned( $user->ID );
+			$url = wp_nonce_url( add_query_arg( array( 'action' => 'aiww_ban', 'user' => $user->ID, 'on' => $on ? 0 : 1 ), admin_url( 'admin-post.php' ) ), 'aiww_ban_' . $user->ID );
+			$actions['aiww_ban'] = '<a href="' . esc_url( $url ) . '"' . ( $on ? '' : ' style="color:#b32d2e"' ) . ' aria-label="' . esc_attr( ( $on ? 'Unban ' : 'Ban ' ) . $user->user_email ) . '">' . ( $on ? 'Unban' : 'Ban' ) . '</a>';
+		}
+		return $actions;
+	}
+
+	public static function do_ban() {
+		$id = absint( $_GET['user'] ?? 0 );
+		check_admin_referer( 'aiww_ban_' . $id );
+		if ( ! self::can_ban( get_userdata( $id ) ) ) {
+			wp_die( 'You can\'t ban this account.' );
+		}
+		$on = ! empty( $_GET['on'] );
+		self::set_ban( $id, $on );
+		wp_safe_redirect( add_query_arg( 'aiww_banned', $on ? 'yes' : 'no', wp_get_referer() ? wp_get_referer() : admin_url( 'users.php' ) ) );
+		exit;
+	}
+
+	public static function ban_notice() {
+		$x = sanitize_key( $_GET['aiww_banned'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( 'users' === get_current_screen()->id && in_array( $x, array( 'yes', 'no' ), true ) ) {
+			echo '<div class="notice notice-success is-dismissible"><p>' . ( 'yes' === $x ? 'Banned. They have been signed out and can\'t sign in again. Their plans are kept. Don\'t delete the user, or they could sign up again with the same address.' : 'Unbanned. They can sign in again.' ) . '</p></div>';
+		}
+	}
+
+	/** Organisation details, for an admin to correct, and the ban. */
+	private static function profile_details( $user ) {
+		$d = self::details_of( $user );
+		if ( ! self::can_ban( $user ) || ( '' === $d['org'] && ! self::is_member( $user ) ) ) {
+			return;
+		}
+		$iv  = AIWW_Planner::interview();
+		$sel = static function ( $name, $list, $cur ) {
+			$h = '<select name="aiww_details[' . $name . ']" id="aiww-d-' . $name . '"><option value=""></option>';
+			foreach ( $list as $k => $l ) {
+				$h .= '<option value="' . esc_attr( $k ) . '"' . selected( $cur, (string) $k, false ) . '>' . esc_html( $l ) . '</option>';
+			}
+			return $h . '</select>';
+		};
+		$s = array_merge( $iv['sectors'], array( 'Other' ) );
+		echo '<h2>WorkWatch member</h2><table class="form-table"><tr><th><label for="aiww-d-org">Organisation</label></th><td><input type="text" class="regular-text" maxlength="120" id="aiww-d-org" name="aiww_details[org]" value="' . esc_attr( $d['org'] ) . '"></td></tr>'
+			. '<tr><th><label for="aiww-d-sector">Type of work</label></th><td>' . $sel( 'sector', array_combine( $s, $s ), $d['sector'] ) . '</td></tr>' // phpcs:ignore WordPress.Security.EscapeOutput
+			. '<tr><th><label for="aiww-d-size">People</label></th><td>' . $sel( 'size', self::sizes(), $d['size'] ) . '</td></tr>' // phpcs:ignore WordPress.Security.EscapeOutput
+			. '<tr><th>Ban</th><td><label><input type="checkbox" name="aiww_ban" value="1"' . checked( self::is_banned( $user->ID ), true, false ) . '> Banned: signed out and can\'t sign in. Plans are kept. If you delete the user instead, they can sign up again.</label></td></tr></table>';
+	}
+
 	public static function profile( $user ) {
+		self::profile_details( $user );
 		$plans = self::plans_of( $user->ID );
 		if ( ! $plans ) {
 			return;
@@ -432,6 +592,17 @@ class AIWW_Planner_Accounts {
 
 	/** WordPress has checked the form's nonce before this runs. */
 	public static function profile_save( $user_id ) {
+		// phpcs:disable WordPress.Security.NonceVerification
+		if ( isset( $_POST['aiww_details'] ) && is_array( $_POST['aiww_details'] ) && self::can_ban( get_userdata( $user_id ) ) ) {
+			$in = wp_unslash( $_POST['aiww_details'] );
+			foreach ( self::DETAILS as $k => $meta ) {
+				update_user_meta( $user_id, $meta, wp_slash( mb_substr( sanitize_text_field( $in[ $k ] ?? '' ), 0, 120 ) ) );
+			}
+			if ( self::is_banned( $user_id ) !== ! empty( $_POST['aiww_ban'] ) ) {
+				self::set_ban( $user_id, ! empty( $_POST['aiww_ban'] ) );
+			}
+		}
+		// phpcs:enable
 		if ( current_user_can( 'edit_user', $user_id ) && ! empty( $_POST['aiww_plan_delete'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			self::delete_plans( $user_id, array_map( 'absint', (array) $_POST['aiww_plan_delete'] ) ); // phpcs:ignore WordPress.Security.NonceVerification
 		}
@@ -464,6 +635,13 @@ class AIWW_Planner_Accounts {
 				array( 'name' => 'Contents', 'value' => esc_html( $r['data'] ) ),
 			) );
 		}
+		if ( $u && 1 === (int) $page ) {
+			$d = array();
+			foreach ( array( 'org' => 'Organisation', 'sector' => 'Type of work', 'size' => 'People' ) as $k => $l ) {
+				$d[] = array( 'name' => $l, 'value' => esc_html( self::details_of( $u )[ $k ] ) );
+			}
+			$out[] = array( 'group_id' => 'aiww-member', 'group_label' => 'WorkWatch member', 'item_id' => 'aiww-member-' . $u->ID, 'data' => $d );
+		}
 		return array( 'data' => $out, 'done' => ! $r );
 	}
 
@@ -473,12 +651,15 @@ class AIWW_Planner_Accounts {
 		if ( $n ) {
 			self::forget_user( $u->ID );
 		}
+		foreach ( $u ? self::DETAILS : array() as $meta ) {
+			$n += (int) delete_user_meta( $u->ID, $meta );
+		}
 		return array( 'items_removed' => $n, 'items_retained' => false, 'messages' => array(), 'done' => true );
 	}
 
 	public static function policy_text() {
 		if ( function_exists( 'wp_add_privacy_policy_content' ) ) {
-			wp_add_privacy_policy_content( 'AI WorkWatch', '<p>If you choose to save a workforce plan to an account, we store your email address and what you entered in the plan on this website, so you can open it again on another device. We email you a code each time you sign in. The site\'s admin screens show your email address and the names and dates of your plans, not your answers. You can delete a plan, or your account and everything in it, on the planner\'s start page at any time.</p>' );
+			wp_add_privacy_policy_content( 'AI WorkWatch', '<p>If you choose to save a workforce plan to an account, we store your email address, your name, your organisation\'s name, type of work and size, and what you entered in the plan on this website, so you can open it again on another device. We email you a code each time you sign in. The site\'s admin screens show those details and the names and dates of your plans, not your answers. You can delete a plan, or your account and everything in it, on the planner\'s start page at any time.</p>' );
 		}
 	}
 }

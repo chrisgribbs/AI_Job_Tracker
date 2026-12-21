@@ -42,7 +42,7 @@
 	window.aiwwAccounts = function (P) {
 		var A = P.boot, esc = P.esc, S = P.state, user = A && A.user;
 		var seen = {}, plans = null, waiting = {}, sending = '', after = [], timer = null, trouble = '', stopped = false, asked = 0;
-		var step = '', email = '', ticket = '', code = '', msg = '', busy = false;
+		var step = '', email = '', ticket = '', code = '', msg = '', busy = false, about = {};
 		try { seen = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { /* storage blocked */ }
 
 		function remember(id, rev, sig) { if (rev) { seen[id] = { rev: rev, sig: sig }; } else { delete seen[id]; } try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) { /* storage blocked */ } }
@@ -216,14 +216,29 @@
 			busy = true; msg = ''; draw();
 			call('POST', 'account/verify', { ticket: ticket, code: code }, function (r) {
 				busy = false;
-				if (r.d) {
-					try { if (P.started() && !S().sample) { localStorage.setItem(KEEP, String(Date.now())); } } catch (e) { /* storage blocked */ }
-					reload(); return;
+				if (r.d && r.d.details) {
+					var s = S(), own = !s.sample;
+					about = { name: '', org: own ? s.org : '', sector: own && s.profile.sector ? (P.sectors.indexOf(s.profile.sector) > -1 ? s.profile.sector : 'Other') : '', size: own ? s.profile.size : '' };
+					step = 'details'; msg = ''; draw('name'); return;
 				}
-				msg = r.err; code = '';
-				if (r.code === 'aiww_expired') { step = 'email'; }
-				draw(step);
+				arrived(r);
 			});
+		}
+		function sendDetails() {
+			if (busy) { return; }
+			var miss = ['name', 'org', 'sector', 'size'].filter(function (k) { return !about[k].trim(); })[0];
+			if (miss) { msg = { name: 'Please fill in your name.', org: 'Please fill in your organisation\'s name.', sector: 'Please choose the type of work.', size: 'Please choose how many people work there.' }[miss]; draw(miss); return; }
+			busy = true; msg = ''; draw();
+			call('POST', 'account/details', Object.assign({ ticket: ticket }, about), function (r) { busy = false; arrived(r); });
+		}
+		function arrived(r) {
+			if (r.d) {
+				try { if (P.started() && !S().sample) { localStorage.setItem(KEEP, String(Date.now())); } } catch (e) { /* storage blocked */ }
+				reload(); return;
+			}
+			msg = r.err; code = '';
+			if (r.code === 'aiww_expired') { step = 'email'; ticket = ''; about = {}; }
+			draw(step === 'details' ? 'name' : step);
 		}
 		/* A fresh page brings the signed-in version, with its own security token. */
 		function reload() { window.location.reload(); }
@@ -287,12 +302,16 @@
 			if (step === 'email') {
 				h += '<p>We\'ll email you a code to sign in with, so there\'s no password to remember.' + (A.signup ? ' If you\'re new, this creates your account.' : ' New accounts are closed at the moment, so this only works if you already have one.') + '</p>'
 					+ '<label for="aiww-acct-email">Email address</label><div class="aiww-iv-acct-in"><input type="email" id="aiww-acct-email" data-acct-in="email" value="' + esc(email) + '" maxlength="100" autocomplete="email" inputmode="email"' + (msg ? ' aria-invalid="true" aria-describedby="aiww-acct-msg"' : '') + '><button type="submit" class="aiww-btn"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Sending…' : 'Email me a code') + '</button></div>';
+			} else if (step === 'details') {
+				var pick = function (k, label, list) { return '<label>' + label + '<select id="aiww-acct-' + k + '" data-acct-in="' + k + '"><option value="">Choose</option>' + list.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (about[k] === o[0] ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select></label>'; };
+				var type = function (k, label, auto) { return '<label>' + label + '<input type="text" id="aiww-acct-' + k + '" data-acct-in="' + k + '" value="' + esc(about[k]) + '" maxlength="120" autocomplete="' + auto + '"></label>'; };
+				h += '<p>That\'s the right code. Last step: tell us who you are, to finish setting up your account.</p><div class="aiww-iv-two">' + type('name', 'Your name', 'name') + type('org', 'Organisation', 'organization') + pick('sector', 'Type of work', P.sectors.concat(['Other']).map(function (x) { return [x, x]; })) + pick('size', 'How many people work there?', P.sizes) + '</div><div><button type="submit" class="aiww-btn"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Setting up…' : (own ? 'Finish and save my plan' : 'Finish')) + '</button></div>';
 			} else {
 				h += '<p>If ' + esc(email.trim()) + ' can be used here, a code is on its way. It can take a minute, and may land in your junk folder. Keep this page open.</p>'
 					+ '<label for="aiww-acct-code">8-digit code</label><div class="aiww-iv-acct-in"><input type="text" id="aiww-acct-code" data-acct-in="code" value="' + esc(code) + '" maxlength="12" autocomplete="one-time-code" inputmode="numeric"' + (msg ? ' aria-invalid="true" aria-describedby="aiww-acct-msg"' : '') + '><button type="submit" class="aiww-btn"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Checking…' : (own ? 'Sign in and save' : 'Sign in')) + '</button></div><p>' + link_('again', 'Use a different address or get a new code') + '</p>';
 			}
 			return h + '<p class="aiww-iv-acct-msg" id="aiww-acct-msg" role="alert">' + esc(msg) + '</p>'
-				+ '<p class="aiww-note">Plans you save are kept on this website under your email address. The site\'s admin screens show your address and the names and dates of your plans, not your answers. You can delete a plan or your whole account at any time.' + (A.privacy ? ' <a href="' + esc(A.privacy) + '" target="_blank" rel="noopener">Privacy policy</a>' : '') + ' ' + link_('cancel', 'Not now') + '</p></form></div>';
+				+ '<p class="aiww-note">Plans you save are kept on this website with your email address, name and organisation details. The site\'s admin screens show those details and the names and dates of your plans, not your answers. You can delete a plan or your whole account at any time.' + (A.privacy ? ' <a href="' + esc(A.privacy) + '" target="_blank" rel="noopener">Privacy policy</a>' : '') + ' ' + link_('cancel', 'Not now') + '</p></form></div>';
 		}
 		/* The start page's list of plans in the account. */
 		function list() {
@@ -310,8 +329,8 @@
 				var v = b.getAttribute('data-v');
 				P.say('');
 				switch (b.getAttribute('data-acct')) {
-					case 'signin': step = ticket ? 'code' : 'email'; msg = ''; draw(step); return;
-					case 'again': step = 'email'; ticket = ''; msg = ''; draw('email'); return;
+					case 'signin': step = ticket ? (about.name === undefined ? 'code' : 'details') : 'email'; msg = ''; draw(step === 'details' ? 'name' : step); return;
+					case 'again': step = 'email'; ticket = ''; about = {}; msg = ''; draw('email'); return;
 					case 'cancel': step = ''; msg = ''; draw(); return;
 					case 'keep': keepThis(); return;
 					case 'retry': if (plans === null) { arrive(); } else { waiting[S().acct.id] = JSON.stringify(S()); trouble = ''; pump(); } return;
@@ -322,8 +341,8 @@
 					case 'close': closeAccount(); return;
 				}
 			});
-			P.root.addEventListener('input', function (ev) { var k = ev.target.getAttribute('data-acct-in'); if (k === 'email') { email = ev.target.value; } else if (k === 'code') { code = ev.target.value; } });
-			P.root.addEventListener('submit', function (ev) { var k = ev.target.getAttribute('data-acct-form'); if (!k) { return; } ev.preventDefault(); if (k === 'email') { sendCode(); } else { checkCode(); } });
+			P.root.addEventListener('input', function (ev) { var k = ev.target.getAttribute('data-acct-in'); if (k === 'email') { email = ev.target.value; } else if (k === 'code') { code = ev.target.value; } else if (k) { about[k] = ev.target.value; } });
+			P.root.addEventListener('submit', function (ev) { var k = ev.target.getAttribute('data-acct-form'); if (!k) { return; } ev.preventDefault(); if (k === 'email') { sendCode(); } else if (k === 'details') { sendDetails(); } else { checkCode(); } });
 			document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden' && Object.keys(waiting).length) { pump(); } });
 			if (user) { setTimeout(arrive, 0); }
 		}
