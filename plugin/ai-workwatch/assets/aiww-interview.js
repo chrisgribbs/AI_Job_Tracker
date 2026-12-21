@@ -120,7 +120,7 @@
 		}
 		function fill(level) { core.applyLevel(S(), IV, level, S().roles.length ? P.depts() : [], QIDS, P.engine.CRITICAL, CAPIDS); }
 		function go(step) {
-			S().iv.at = step; draft = ''; moved = true; ui.searchFor = null; ui.msg = ''; ui.undo = null;
+			S().iv.seen[at()] = 1; S().iv.at = step; draft = ''; moved = true; ui.searchFor = null; ui.msg = ''; ui.undo = null; ui.back = null;
 			if (step === 'results' && S().iv.level) { fill(S().iv.level); }
 			P.render();
 		}
@@ -304,6 +304,100 @@
 			if (!Object.keys(P.samples).some(function (x) { return P.samples[x].org === org; })) { s.org = org; }
 			return s;
 		}
+		/* ------------------------------ Starting again ------------------------------ */
+		var SAVED = 'aiww-planner-saved', IMPORT = 'aiww-planner-import', MAXPLANS = 10;
+		function plans() { try { var a = JSON.parse(localStorage.getItem(SAVED)); return Array.isArray(a) ? a.filter(function (p) { return p && p.state && Array.isArray(p.state.roles); }) : []; } catch (e) { return []; } }
+		function keepPlans(a) { try { if (a.length) { localStorage.setItem(SAVED, JSON.stringify(a)); } else { localStorage.removeItem(SAVED); } return true; } catch (e) { return false; } }
+		function started() { var s = S(); return !!(s.roles.length || s.iv.level || s.org || s.systems.length); }
+		function planName() { var s = S(); return s.org || (IV.teams[s.iv.team] ? IV.teams[s.iv.team].label : 'Unnamed organisation'); }
+		/* Puts the current plan in the saved list. The made-up example isn't worth keeping. */
+		function shelve() {
+			var a = plans();
+			if (!started() || S().sample) { return ''; }
+			if (a.length >= MAXPLANS) { return 'You already have ' + MAXPLANS + ' saved plans. Delete one on the start page first.'; }
+			a.unshift({ id: String(Date.now()), name: planName().slice(0, 120), on: new Date().toISOString().slice(0, 10), state: S() });
+			return keepPlans(a) ? '' : 'This browser has no room to save your plan, so I left it open. You can save a copy from the results page first.';
+		}
+		function blankPlan() { fills = {}; logs = {}; draft = ''; ui.scope = 'org'; ui.ivKind = null; ui.payMsg = ''; ui.ack = false; ui.searchFor = null; P.fresh(); S().view = 'interview'; }
+		/* Every clear can be undone until the person moves on. The copy is held only by the open page. */
+		function undoable(text, was) { ui.back = { text: text, was: was }; moved = true; P.render(); }
+		function restore() {
+			var b = ui.back; if (!b) { return; }
+			P.replace(JSON.parse(b.was.state));
+			if (b.was.list) { localStorage.setItem(IMPORT, b.was.list); }
+			ui.back = null; moved = true; P.render();
+		}
+		function clearAll() {
+			var was = { state: JSON.stringify(S()), list: localStorage.getItem(IMPORT) };
+			blankPlan(); localStorage.removeItem(IMPORT); localStorage.removeItem(P.OLD_KEY); go('home');
+			undoable('Cleared. You\'re starting fresh.', was);
+		}
+		function newOrg() {
+			var kept = started() && !S().sample, name = planName(), err = shelve();
+			if (err) { S().view = 'interview'; ui.msg = err; P.render(); return; }
+			blankPlan(); go('home');
+			ui.msg = kept ? 'I\'ve saved ' + name + ' below. Now tell me about the new organisation.' : 'Now tell me about the new organisation.'; P.render();
+		}
+		function openPlan(id) {
+			var p = plans().filter(function (x) { return x.id === id; })[0], err;
+			if (!p) { return; }
+			// Taken off the list first, so there is always room for the one being put away.
+			keepPlans(plans().filter(function (x) { return x.id !== id; }));
+			err = shelve();
+			if (err) { keepPlans([p].concat(plans())); ui.msg = err; P.render(); return; }
+			blankPlan(); P.replace(p.state); go(S().roles.length ? 'results' : 'team');
+		}
+		function savedList() {
+			var a = plans();
+			return a.length ? '<section class="aiww-iv-card is-wide aiww-iv-saved"><h3>Your other organisations</h3><p class="aiww-iv-why">Saved only in this browser. Opening one puts away the plan you have open now.</p><ul>' + a.map(function (p) {
+				return '<li><span><strong>' + esc(p.name) + '</strong><small>' + p.state.roles.length + ' role' + (p.state.roles.length === 1 ? '' : 's') + ', saved ' + esc(p.on) + '</small></span><span><button type="button" class="aiww-btn aiww-btn-quiet" data-iv="openplan" data-v="' + esc(p.id) + '" aria-label="Open ' + esc(p.name) + '">Open</button> <button type="button" class="aiww-iv-chip" data-iv="delplan" data-v="' + esc(p.id) + '" aria-label="Delete ' + esc(p.name) + '">Delete</button></span></li>';
+			}).join('') + '</ul></section>' : '';
+		}
+		/* Wipes what was entered on one screen. Planning and readiness answers go back to the level's estimates. */
+		function clearStep(step) {
+			var s = S(), q = Q(step), k = qid(step), was = { state: JSON.stringify(s) };
+			var change = function (id) { var f = IV.questions[id].field || id; if (f === 'horizon') { s.horizon = 3; s.iv.mine = false; } else if (f === 'start' || f === 'years') { s.ramp[f] = null; } else { s.defaults[f] = null; } P.own(f); };
+			var rating = function (id) { delete s.ready.answers[id]; delete s.ready.evidence[id]; delete s.iv.ai[id]; };
+			if (k === 'team' || k === 'people') { s.roles = []; s.depts = {}; s.cap.depts = {}; s.iv.team = ''; s.iv.example = false; ui.scope = 'org'; ui.undo = null; }
+			else if (k === 'change') { CHANGE.forEach(function (c) { change(c[0]); }); }
+			else if (k === 'check') { QIDS.forEach(rating); }
+			else if (q.type === 'rating') { rating(k); }
+			else if (q.type === 'pct') { change(k); s.roles.forEach(function (r) { delete r.ov[q.field]; }); Object.keys(s.depts).forEach(function (d) { delete s.depts[d][q.field]; }); }
+			else if (k === 'horizon' || k === 'start' || k === 'years') { change(k); }
+			else if (q.type === 'level') { s.iv.level = ''; }
+			else if (k === 'org') { s.org = ''; }
+			else if (k === 'sector' || k === 'size') { s.profile[k] = ''; delete s.iv.auto[k]; }
+			else if (k === 'money') { s.iv.money = ''; }
+			else if (k === 'systems') { s.systems = []; }
+			else if (k === 'system') { ['usedBy', 'sens', 'ai', 'integ', 'constraint', 'opportunity', 'next'].forEach(function (f) { system(arg(step))[f] = ''; }); }
+			else if (k === 'cap') { delete s.cap.depts[arg(step)]; }
+			else if (k === 'costs') { s.roles.forEach(function (r) { r.casual = false; P.usePay(r, 'avg'); }); P.setRoi('on', null); }
+			else if (q.type === 'fin') { q.fields.forEach(function (f) { s.fin[f] = null; delete s.iv.ai['fin:' + f]; }); }
+			delete s.iv.notes[step]; fills = {};
+			if (s.iv.level) { fill(s.iv.level); }
+			undoable('Cleared this step.', was);
+		}
+
+		/* ------------------------------ Where you are ------------------------------ */
+		var QUICK = [['level', 'AI today', 'How much AI you use now. It sets the starting estimates.'], ['team', 'Organisation', 'Pick one like yours to get a list of roles, or list your own.'], ['people', 'Your team', 'Check the roles and how many people do each.'], ['change', 'The work', 'How much AI might change the work. You can keep the estimates.'], ['check', 'Readiness', 'What\'s in place, and what to settle first. You can skip it.']];
+		var PARTS = { about: 'Your name, type of work and size.', people: 'The roles you have.', today: 'How much AI you use now.', change: 'How much AI might change the work, and when.', systems: 'The software you use.', skills: 'How confident each team is.', ready: 'Rules, privacy, skills and systems: 25 questions.', money: 'Pay and costs, if you want dollar figures.' };
+		function parts() {
+			var s = S(), f = flow(), cur = at(), done = function (list) { return list.length > 0 && list.every(function (x) { return s.iv.seen[x]; }); };
+			var out = s.iv.path !== 'full' ? QUICK.map(function (x) { return { to: x[0], name: x[1], text: x[2], here: qid(cur) === x[0], done: x[0] === 'people' ? s.roles.length > 0 && !s.iv.example : (x[0] === 'team' ? s.roles.length > 0 : (x[0] === 'level' ? !!s.iv.level : !!s.iv.seen[x[0]])) }; })
+				: IV.chapters.map(function (c) { var l = f.filter(function (x) { return x !== 'results' && Q(x).ch === c[0]; }); return { to: l[0], name: c[1], text: PARTS[c[0]], here: cur !== 'results' && Q(cur) && Q(cur).ch === c[0], done: done(l) }; }).filter(function (x) { return x.to; });
+			out.push({ to: 'results', name: 'Results', text: 'Hours freed up, what it\'s worth, and your report.', here: cur === 'results', done: false, off: !s.roles.length });
+			return out;
+		}
+		function bar(step) {
+			var s = S(), p = parts(), i = p.map(function (x) { return x.here; }).indexOf(true), f = flow(), n = f.indexOf(step), nxt = p[i + 1];
+			var go_ = function (x, text) { return x.off ? '<span class="is-off">' + text + '</span>' : '<button type="button" data-iv="go" data-to="' + esc(x.to) + '"' + (x.here ? ' aria-current="step"' : '') + '>' + text + '</button>'; };
+			return '<div class="aiww-iv-where"><div class="aiww-iv-top"><label>Organisation <input type="text" data-iv-name value="' + esc(s.org) + '" maxlength="120" placeholder="Name (optional)" autocomplete="off"></label><p><button type="button" class="aiww-linkbtn" data-iv="neworg">New organisation</button> <button type="button" class="aiww-linkbtn" data-iv="clearall">Start over</button></p></div>'
+				+ '<nav class="aiww-iv-chaps" aria-label="Where you are"><ol>' + p.map(function (x) { return '<li' + (x.done ? ' class="is-done"' : '') + '>' + go_(x, (x.done ? '<span aria-hidden="true">✓ </span>' : '') + esc(x.name) + (x.done ? '<span class="aiww-sr"> (done)</span>' : '')) + '</li>'; }).join('') + '</ol></nav>'
+				+ (n >= 0 && step !== 'results' ? '<div class="aiww-iv-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (n + 1) / (f.length - 1)) + '%"></i></div>' : '')
+				+ '<details class="aiww-iv-more aiww-iv-lost" data-iv-keep="lost"' + (ui.ivOpen === 'lost' ? ' open' : '') + '><summary data-iv-sum="lost">' + (step === 'results' ? 'You\'re at the results.' : (n < 0 ? 'You came here from your results.' : (s.iv.path === 'full' ? 'Question ' : 'Step ') + (n + 1) + ' of ' + (f.length - 1) + '.' + (nxt ? ' Next part: ' + esc(nxt.name) + '.' : ''))) + ' <span>Lost? See all the steps</span></summary>'
+				+ '<p>' + (step === 'results' ? 'Everything here comes from the steps below. Go back to any of them and the results update.' : 'Fill in what you can and press the blue button at the bottom. You can skip anything and come back. Your answers save as you go.') + '</p><ol>' + p.map(function (x) { return '<li>' + go_(x, esc(x.name)) + ' <small>' + esc(x.text) + ' <strong>' + (x.here ? 'You\'re here' : (x.done ? 'Done' : (x.off ? 'Needs some roles first' : (x.to === 'results' ? 'Ready to look at' : 'To do')))) + '</strong></small></li>'; }).join('') + '</ol><p><button type="button" class="aiww-linkbtn" data-iv="go" data-to="home">Go to the start page</button></p></details></div>' + backBar();
+		}
+		function backBar() { return ui.back ? '<p class="aiww-iv-undo" role="status">' + esc(ui.back.text) + ' <button type="button" class="aiww-linkbtn" data-iv="restore">Undo</button></p>' : ''; }
 		function putBack(text, snap) {
 			return { text: text, at: -1, run: function () { var now = S(), was = JSON.parse(snap); Object.keys(was).forEach(function (x) { now[x] = was[x]; }); now.iv.at = 'people'; } };
 		}
@@ -467,7 +561,7 @@
 			return payCheck() + payList() + '<div class="aiww-iv-roi-in">' + roiInput('on') + '</div>';
 		}
 		/* Full-time yearly pay for each role, starting from ABS averages. */
-		function payFrom(r) { return { market: 'Advertised pay, from the AI check', award: 'Award minimum, from the AI check' }[r.payFrom] || (r.costEst ? 'Australian average' : (isNum(P.payOf(r)) ? 'Your figure' : 'No pay entered, so left out')); }
+		function payFrom(r) { return { market: 'Advertised pay, from the AI check', award: 'Award minimum, from the AI check' }[r.payFrom] || (r.costEst ? (P.payGuess(r) ? 'Estimate from ABS pay data' : 'Australian average') : (isNum(P.payOf(r)) ? 'Your figure' : 'No pay entered, so left out')); }
 		function payRow(r, label) {
 			var v = P.payOf(r);
 			return '<div><label for="aiww-pay-' + esc(r.id) + '"><span>' + esc(label || r.title) + '<small>' + payFrom(r) + '</small></span></label><span><label class="aiww-iv-casual"><input type="checkbox" data-iv-casual="' + esc(r.id) + '"' + (r.casual ? ' checked' : '') + ' aria-label="' + esc(r.title) + ' is casual"> Casual</label> A$<input type="number" id="aiww-pay-' + esc(r.id) + '" data-iv-pay="' + esc(r.id) + '" min="0" step="any" value="' + (isNum(v) ? Math.round(v) : '') + '" placeholder="a year"></span></div>' + payFound(r);
@@ -481,7 +575,7 @@
 				bits.push((k === 'award' ? 'Award minimum: ' : 'Advertised pay: ') + (ok ? 'about ' + P.money(x.low) + (x.high > x.low ? ' to ' + P.money(x.high) : '') + ' a year (<a href="' + esc(x.url) + '" target="_blank" rel="noopener nofollow">' + esc(x.name || 'source') + '</a>)' : 'nothing I could back up with a source'));
 				if (ok && P.foundPay(r, k) !== null) { pick.push([k, k === 'award' ? 'Use the award' : 'Use advertised pay']); }
 			});
-			if (pick.length && (P.boot.pay.pay || {})[r.code]) { pick.push(['avg', 'Use the average']); }
+			if (pick.length && (P.boot.pay.pay || {})[r.code]) { pick.push(['avg', P.payGuess(r) ? 'Use the ABS estimate' : 'Use the average']); }
 			return '<div class="aiww-iv-found"><p>' + bits.join('<br>') + '</p>' + (pick.length ? chips('data-iv="usepay" data-k="' + esc(r.id) + '"', pick, r.payFrom || (r.costEst ? 'avg' : '')) : '') + '</div>';
 		}
 		function toCheck() { var old = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10); return S().roles.filter(function (r) { return r.title && !(r.look && r.look.on > old); }); }
@@ -525,8 +619,8 @@
 		function payList() {
 			var n = P.payEst();
 			return '<div class="aiww-iv-ovs is-pay">' + S().roles.map(function (r) { return payRow(r); }).join('') + '</div><p class="aiww-note">Yearly pay for full-time hours, before super. Tick Casual to add the usual ' + IV.roi.casual + '% loading. Leave the pay itself at the ordinary rate.</p>'
-				+ (n ? '<p class="aiww-note">Averages are full-time ordinary pay for the wider occupation group, before super: <a href="' + esc(P.boot.pay.url) + '" target="_blank" rel="noopener">' + esc(P.boot.pay.source) + '</a>. Small organisations and community services may pay differently.</p>' : '')
-				+ (n < S().roles.length ? '<p class="aiww-iv-ways"><button type="button" class="aiww-linkbtn" data-iv="avgpay">Put all pay back to the averages</button></p>' : '');
+				+ (n ? '<p class="aiww-note">These start from full-time ordinary pay, before super. The ABS publishes it for groups of similar jobs. Where it says estimate, I\'ve worked out the figure for that job from other ABS pay and hours data: <a href="' + esc(P.boot.pay.url) + '" target="_blank" rel="noopener">' + esc(P.boot.pay.source) + '</a>. Small organisations and community services may pay differently.</p>' : '')
+				+ (n < S().roles.length ? '<p class="aiww-iv-ways"><button type="button" class="aiww-linkbtn" data-iv="avgpay">Put all pay back to the ABS figures</button></p>' : '');
 		}
 		var ROITEXT = { use: ['Freed time you\'d put to good use', '', '%', 100], tool: ['AI tools, per person a month', 'A$', '', 10000], train: ['Training, hours per person', '', 'hours', 1000], setup: ['Setup and advice, once', 'A$', '', 1e8], on: ['Super and other on-costs, on top of pay', '', '%', 200] };
 		function roiInput(k) {
@@ -633,30 +727,19 @@
 
 		/* ------------------------------ Screens ------------------------------ */
 		function startScreen() {
-			var s = S(), h = '';
-			if (s.roles.length || s.iv.level) {
-				h += '<div class="aiww-iv-welcome"><p><strong>Welcome back.</strong> ' + (s.roles.length ? 'You have ' + s.roles.length + ' role' + (s.roles.length > 1 ? 's' : '') + ' saved in this browser.' : 'Your answers are saved in this browser.') + '</p><p><button type="button" class="aiww-btn" data-iv="go" data-to="' + (s.roles.length ? 'results' : 'team') + '">' + (s.roles.length ? 'See my results' : 'Carry on') + '</button> <button type="button" class="aiww-linkbtn" data-a="clear">Clear everything and start again</button></p></div>';
+			var s = S(), h = backBar() + (ui.msg ? '<p class="aiww-plan-msg" role="status">' + esc(ui.msg) + '</p>' : '');
+			if (started()) {
+				h += '<div class="aiww-iv-welcome"><p><strong>Welcome back' + (s.org ? ' to ' + esc(s.org) : '') + '.</strong> ' + (s.roles.length ? 'You have ' + s.roles.length + ' role' + (s.roles.length > 1 ? 's' : '') + ' saved in this browser.' : 'Your answers are saved in this browser.') + '</p><p><button type="button" class="aiww-btn" data-iv="go" data-to="' + (s.roles.length ? 'results' : 'team') + '">' + (s.roles.length ? 'See my results' : 'Carry on') + '</button> <button type="button" class="aiww-btn aiww-btn-quiet" data-iv="neworg">New organisation</button> <button type="button" class="aiww-linkbtn" data-iv="clearall">Start over</button></p></div>';
 			}
 			h += '<div class="aiww-iv-start"><section class="aiww-iv-card"><p class="aiww-iv-k">Quick plan: tick one box</p><h3 id="aiww-iv-q" tabindex="-1">' + esc(IV.questions.level.ask) + '</h3><p class="aiww-iv-why">I\'ll fill in a cautious or ambitious starting point to match. Then you pick an organisation like yours, check the roles and a few estimates, and see the results. Every step has a simple and a detailed version.</p>' + levelList('home') + '</section>'
 				+ '<section class="aiww-iv-card is-alt"><p class="aiww-iv-k">Detailed plan: a guided interview</p><h3>Rather go through it properly?</h3><p>I\'ll ask one plain question at a time about your people, systems, skills, readiness and costs. Skip anything you like, ask for help on any question, and stop whenever you want. Your answers save as you go.</p><p><button type="button" class="aiww-btn" data-iv="full">Start the interview</button></p>'
 				+ '<ul class="aiww-iv-alts"><li>' + samplePick() + '</li><li>' + openFile() + '</li><li><button type="button" class="aiww-linkbtn" data-iv="form">Go to the full form</button></li></ul></section></div>';
-			return h;
-		}
-		function progress(step, f) {
-			var s = S(), i = f.indexOf(step), n = f.length - 1;
-			if (i < 0) { return '<div class="aiww-iv-top"><p>One question from your results</p></div>'; }
-			var h = '<div class="aiww-iv-top"><p>Question ' + (i + 1) + ' of ' + n + '</p><p>' + (s.roles.length && s.iv.path === 'full' ? '<button type="button" class="aiww-linkbtn" data-iv="go" data-to="results">See results so far</button> · ' : '') + '<button type="button" class="aiww-linkbtn" data-iv="go" data-to="home">Save and go to the start</button></p></div><div class="aiww-iv-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (i + 1) / n) + '%"></i></div>';
-			if (s.iv.path !== 'full') { return h; }
-			var cur = Q(step).ch;
-			return h + '<nav class="aiww-iv-chaps" aria-label="Parts of the interview"><ol>' + IV.chapters.map(function (c) {
-				var first = f.filter(function (x) { return x !== 'results' && Q(x).ch === c[0]; })[0];
-				return first ? '<li><button type="button" data-iv="go" data-to="' + esc(first) + '"' + (c[0] === cur ? ' aria-current="step"' : '') + '>' + esc(c[1]) + '</button></li>' : '';
-			}).join('') + '</ol></nav>';
+			return h + savedList();
 		}
 		function questionScreen(step) {
 			var s = S(), q = Q(step), k = qid(step), f = flow(), i = f.indexOf(step), r = BODY[q.type] ? reply(step) : '', note = s.iv.notes[step] || '';
 			var why = q.why || IV.readyWhy[k.charAt(0)] || '', prev = i > 0 && s.iv.path === 'full' ? said(f[i - 1]) : '';
-			var h = progress(step, f) + '<div class="aiww-iv-grid"><section class="aiww-iv-card">' + (prev ? '<p class="aiww-iv-said">' + prev + ' <button type="button" class="aiww-linkbtn" data-iv="back">Change</button></p>' : '')
+			var h = bar(step) + '<div class="aiww-iv-grid"><section class="aiww-iv-card">' + (prev ? '<p class="aiww-iv-said">' + prev + ' <button type="button" class="aiww-linkbtn" data-iv="back">Change</button></p>' : '')
 				+ '<h3 id="aiww-iv-q" tabindex="-1">' + esc(ask(step)) + '</h3>' + (why ? '<p class="aiww-iv-why">' + esc(why) + '</p>' : '') + (ui.msg ? '<p class="aiww-plan-msg" role="status">' + esc(ui.msg) + '</p>' : '')
 				+ (s.iv.path === 'full' && (k === 'horizon' || k === QIDS[0]) ? fillBox(k === 'horizon' ? 'change' : 'check') : '') + BODY[q.type](step, q) + '<div aria-live="polite">' + (r ? '<p class="aiww-iv-reply">' + r + '</p>' : '') + '</div>';
 			if (s.iv.path === 'full' && k !== 'org') { h += '<details class="aiww-iv-more" data-iv-keep="note"' + (note || ui.ivOpen === 'note' ? ' open' : '') + '><summary data-iv-sum="note">Add something in your own words</summary><label class="aiww-sr" for="aiww-iv-note">Your note</label><textarea id="aiww-iv-note" data-iv-note rows="2" maxlength="600" placeholder="e.g. Only the front desk does this, and it changes at end of month">' + esc(note) + '</textarea><p class="aiww-note">Notes go in your report beside this question. They don\'t change the numbers.</p></details>'; }
@@ -664,7 +747,7 @@
 			if (k === 'people') { label = s.roles.length ? 'Yes, that\'s my team' : 'Continue'; } else if (k === 'team') { label = s.roles.length ? 'Keep the roles I have' : 'None of these, I\'ll list my own'; } else if (k === 'check') { label = QIDS.some(answered) ? (i < 0 ? label : 'See my results') : 'Skip, and use estimates'; } else if (i >= 0) {
 				if (isEst(step)) { label = (aiWhy(k) ? 'Keep suggestion' : 'Keep estimate') + (q.type === 'cap' || q.type === 'change' ? 's' : '') + ' and continue'; } else if (['choice', 'rating', 'pct', 'sector', 'level'].indexOf(q.type) > -1 && value(step) === '') { label = 'Skip for now'; } else if (k === 'org' && !s.org || k === 'systems' && !s.systems.length) { label = 'Skip for now'; }
 			}
-			h += '<div class="aiww-iv-go">' + (i < 0 ? '' : '<button type="button" class="aiww-btn aiww-btn-quiet" data-iv="back">Back</button>') + '<button type="button" class="aiww-btn" data-iv="next"' + (k === 'people' && !ready ? ' disabled' : '') + '>' + label + '</button></div>';
+			h += '<div class="aiww-iv-go">' + (i < 0 ? '' : '<button type="button" class="aiww-btn aiww-btn-quiet" data-iv="back">Back</button>') + '<button type="button" class="aiww-btn" data-iv="next"' + (k === 'people' && !ready ? ' disabled' : '') + '>' + label + '</button>' + (k === 'level' ? '' : '<button type="button" class="aiww-linkbtn aiww-iv-clear" data-iv="clearstep">Clear this step</button>') + '</div>';
 			return h + '</section>' + helper(step) + '</div>';
 		}
 		/* One line recalling the last answer, so it reads as a conversation. */
@@ -680,13 +763,13 @@
 		function resultsScreen() {
 			P.fillPay();
 			var s = S(), m = P.compute(), t = m.t, R = P.readiness(), Y = P.yearly(t), last = Y ? Y.rows[Y.rows.length - 1] : null, est = P.estimated(), h = '';
-			if (!s.roles.length) { return '<section class="aiww-iv-card"><h3 id="aiww-iv-q" tabindex="-1">I need to know who works there first</h3><p>Add your roles and I can show you results.</p><p><button type="button" class="aiww-btn" data-iv="go" data-to="team">Add my team</button></p></section>'; }
+			if (!s.roles.length) { return bar('results') + '<section class="aiww-iv-card"><h3 id="aiww-iv-q" tabindex="-1">I need to know who works there first</h3><p>Add your roles and I can show you results.</p><p><button type="button" class="aiww-btn" data-iv="go" data-to="team">Add my team</button></p></section>'; }
 			var yrs = s.horizon + ' year' + (s.horizon > 1 ? 's' : ''), net = last ? t.net * last.k : t.net, head, sub = '';
 			if (!t.modelled_fte) { head = 'A few answers are still missing'; sub = 'Tick the level that fits you and I\'ll fill the gaps with starting estimates, or answer the questions about how work may change.'; }
 			else if (last && last.k === 0) { head = 'Nothing would change within ' + yrs; sub = 'Benefits start after your plan ends. Choose an earlier start or look further ahead.'; }
 			else if (net <= 0) { head = 'These answers don\'t free up any time overall'; sub = 'That\'s a real answer: the extra work takes up what AI would save.'; }
 			else { head = 'AI could free up about ' + P.hours(net) + ' hours a week within ' + yrs; sub = 'That\'s across your whole team of ' + people(Math.round(t.baseline * 100) / 100) + ', if these answers hold.' + (last && last.k < 1 ? ' It would reach about ' + P.hours(t.net) + ' hours a week once it\'s fully in place.' : ''); }
-			h += '<section class="aiww-iv-card aiww-iv-res">' + (s.sample ? '<p class="aiww-iv-warn">This is a made-up example organisation. <button type="button" class="aiww-linkbtn" data-a="clear">Clear it and start your own</button></p>' : '') + (ui.msg && !s.sample ? '<p class="aiww-plan-msg" role="status">' + esc(ui.msg) + '</p>' : '')
+			h += '<section class="aiww-iv-card aiww-iv-res">' + (s.sample ? '<p class="aiww-iv-warn">This is a made-up example organisation. <button type="button" class="aiww-linkbtn" data-iv="clearall">Clear it and start your own</button></p>' : '') + (ui.msg && !s.sample ? '<p class="aiww-plan-msg" role="status">' + esc(ui.msg) + '</p>' : '')
 				+ '<p class="aiww-iv-k">' + esc(s.org || 'Your results') + '</p><h3 id="aiww-iv-q" tabindex="-1">' + head + '</h3><p class="aiww-iv-why">' + sub + '</p>';
 			if (t.modelled_fte && net > 0) {
 				var rows = m.rows.filter(function (x) { return x.c; }).map(function (x) { return [x.r.title, x.c.netReleased * (last ? last.k : 1) * P.weekHours, x.r.fte * P.weekHours]; }).sort(function (a, b) { return b[1] - a[1]; }), top = Math.max(rows[0][1], 0.001), show = rows.slice(0, 8);
@@ -714,7 +797,7 @@
 			h += '<p class="aiww-iv-go"><button type="button" class="aiww-btn' + (bits.length ? '' : ' aiww-btn-quiet') + '" data-iv="deeper">' + (s.iv.path === 'full' ? 'Go back through the questions' : 'Answer the questions properly') + '</button><button type="button" class="aiww-btn aiww-btn-quiet" data-iv="go" data-to="people">Change my team</button><button type="button" class="aiww-btn aiww-btn-quiet" data-iv="form" data-to="results">See every number</button></p></section>';
 			h += '<section class="aiww-iv-card"><h4>Take it with you</h4>' + P.caveat(true) + '<label class="aiww-plan-ack"><input type="checkbox" data-a="ack"' + (ui.ack ? ' checked' : '') + '> I understand these are experimental, indicative scenarios based on my answers and estimates. They don\'t predict job losses, recommend staffing or guarantee savings, and staff changes need Fair Work advice and consultation.</label>'
 				+ '<p class="aiww-iv-go"><button type="button" class="aiww-btn" data-a="report"' + (ui.ack ? '' : ' disabled') + '>Create my report (PDF)</button><button type="button" class="aiww-btn aiww-btn-quiet" data-a="export-json">Save a copy of my plan</button><button type="button" class="aiww-btn aiww-btn-quiet" data-a="export-csv">Download the numbers (CSV)</button></p><p><button type="button" class="aiww-linkbtn" data-iv="go" data-to="home">Back to the start</button></p></section>';
-			return '<div class="aiww-iv-results">' + h + '</div>';
+			return bar('results') + '<div class="aiww-iv-results">' + h + '</div>';
 		}
 
 		function render() {
@@ -736,6 +819,7 @@
 			var b = ev.target.closest('[data-iv]'); if (!b) { return; }
 			var s = S(), step = at(), v = b.getAttribute('data-v'), sys = system(arg(step)), k = b.getAttribute('data-k');
 			ui.msg = '';
+			if (!/^(restore|clearstep|clearall)$/.test(b.getAttribute('data-iv'))) { ui.back = null; }
 			switch (b.getAttribute('data-iv')) {
 				case 'pick': case 'use': set(step, v); return;
 				case 'next':
@@ -754,6 +838,12 @@
 				case 'drop': var gone = s.roles.filter(function (r) { return r.id === v; }); if (gone.length) { drop(gone, 'Removed ' + (gone[0].title || 'that role') + '.'); } return;
 				case 'dropteam': var team = s.roles.filter(function (r) { return (r.dept || 'Unassigned') === v; }); if (team.length) { drop(team, 'Removed the ' + v + ' team (' + team.length + ' role' + (team.length > 1 ? 's' : '') + ').'); } return;
 				case 'undo': if (ui.undo) { (fills.people || {}).msg = ''; ui.undo.run(); ui.undo = null; moved = true; P.render(); } return;
+				case 'neworg': newOrg(); return;
+				case 'clearall': clearAll(); return;
+				case 'clearstep': clearStep(step); return;
+				case 'restore': restore(); return;
+				case 'openplan': openPlan(v); return;
+				case 'delplan': if (window.confirm('Delete this saved plan? You can\'t undo this.')) { keepPlans(plans().filter(function (x) { return x.id !== v; })); P.render(); } return;
 				case 'mode': s.iv.mode[k] = v; P.render(); return;
 				case 'ans': set(k, v); return;
 				case 'keep': keep(k); P.render(); return;
@@ -795,14 +885,16 @@
 			var t = ev.target, s = S();
 			if (t.id === 'aiww-iv-msg') { draft = t.value; return; }
 			if (t.hasAttribute('data-iv-fill')) { (fills[t.getAttribute('data-iv-fill')] = fills[t.getAttribute('data-iv-fill')] || {}).text = t.value; return; }
+			if (t.hasAttribute('data-iv-name')) { s.org = t.value.slice(0, 120); P.save(); return; }
 			if (t.hasAttribute('data-iv-note')) { if (t.value.trim()) { s.iv.notes[at()] = t.value.slice(0, 600); } else { delete s.iv.notes[at()]; } P.save(); return; }
 			if (t.getAttribute('data-iv-text') === 'org') { s.org = t.value.slice(0, 120); P.save(); }
 			if (t.getAttribute('data-iv-text') === 'sector') { s.profile.sector = t.value.trim().slice(0, 80); P.save(); }
 		});
 		root.addEventListener('change', function (ev) {
 			var t = ev.target, s = S(), n;
+			ui.back = null; // Undoing a clear now would lose this change.
 			if (t.hasAttribute('data-f') && ui.undo && ui.undo.at < 0) { ui.undo = null; } // Undoing the swap now would lose this change.
-			if (t.hasAttribute('data-iv-text')) { P.save(); P.render(); return; }
+			if (t.hasAttribute('data-iv-name') || t.hasAttribute('data-iv-text')) { P.save(); P.render(); return; }
 			if (t.hasAttribute('data-iv-num')) {
 				n = P.parseNum(t.value); var f = t.getAttribute('data-iv-num');
 				if (isNum(n)) { set(at(), Math.max(f === 'growth' ? -100 : 0, Math.min(f === 'growth' ? 1000 : 100, n))); }

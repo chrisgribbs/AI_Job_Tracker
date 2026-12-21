@@ -885,7 +885,7 @@ class AIWW_Employer {
 				'includes' => array(),
 			),
 			'workforce' => array(
-				'label'    => __( 'Whole-workforce analysis', 'ai-workwatch' ),
+				'label'    => __( 'Quick workforce analysis', 'ai-workwatch' ),
 				'desc'     => __( 'Paste or upload your role list for a full report', 'ai-workwatch' ),
 				'icon'     => 'users',
 				'includes' => array(),
@@ -941,7 +941,7 @@ class AIWW_Employer {
 	public static function lead( $tab ) {
 		$t = array(
 			'quick'     => array( '', __( 'Type up to five job titles to see how AI could change the work and what the research says. It is not a prediction of job losses.', 'ai-workwatch' ) ),
-			'workforce' => array( __( 'Whole-workforce analysis', 'ai-workwatch' ), __( 'Add your role list to get a full report on how AI could change the work. It is not a prediction of job losses.', 'ai-workwatch' ) ),
+			'workforce' => array( __( 'Quick workforce analysis', 'ai-workwatch' ), __( 'Add your role list to get a full report on how AI could change the work. It is not a prediction of job losses.', 'ai-workwatch' ) ),
 			'planner'   => array( __( 'Workforce planner', 'ai-workwatch' ), __( 'Answer a few plain questions and get a plan for how AI could change the work. Tick one box for a quick version, or go into detail.', 'ai-workwatch' ) ),
 		);
 		return $t[ $tab ] ?? $t['quick'];
@@ -1210,10 +1210,10 @@ class AIWW_Employer {
 			return $h . self::examples( $base );
 		}
 		if ( self::limited( 'quick', self::QUICK_PER_DAY ) ) {
-			return $h . '<p class="aiww-stale">' . esc_html__( 'You have reached today\'s limit of free checks. Please try again tomorrow, or use the whole-workforce analysis.', 'ai-workwatch' ) . '</p>';
+			return $h . '<p class="aiww-stale">' . esc_html__( 'You have reached today\'s limit of free checks. Please try again tomorrow, or use the quick workforce analysis.', 'ai-workwatch' ) . '</p>';
 		}
 		if ( $more ) {
-			$h .= '<p class="aiww-stale">' . esc_html( sprintf( __( 'Only the first %d roles were checked. For more, use the whole-workforce analysis.', 'ai-workwatch' ), self::QUICK_MAX ) ) . '</p>';
+			$h .= '<p class="aiww-stale">' . esc_html( sprintf( __( 'Only the first %d roles were checked. For more, use the quick workforce analysis.', 'ai-workwatch' ), self::QUICK_MAX ) ) . '</p>';
 		}
 		$alt = static function ( $title, $code ) use ( $base ) {
 			return add_query_arg( array( 'aiww_roles' => rawurlencode( $title ), 'aiww_code' => $code ), $base ) . '#aiww-emp-results';
@@ -1490,7 +1490,7 @@ class AIWW_Employer {
 
 	private static function paywall() {
 		$url = (string) AIWW_Settings::get( 'employer_checkout_url' );
-		$h   = '<section class="aiww-panel aiww-panel-hero"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'employer' ) . esc_html__( 'Whole-workforce analysis is part of an employer plan', 'ai-workwatch' ) . '</h3></div>'
+		$h   = '<section class="aiww-panel aiww-panel-hero"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'employer' ) . esc_html__( 'Quick workforce analysis is part of an employer plan', 'ai-workwatch' ) . '</h3></div>'
 			. '<p>' . esc_html__( 'Analyse every role in your organisation at once, by team, with priorities for redesign, hiring and training and the research behind each one. The quick role check stays free.', 'ai-workwatch' ) . '</p><p>';
 		if ( $url ) {
 			$h .= '<a class="aiww-btn" href="' . esc_url( $url ) . '">' . esc_html__( 'Choose a plan', 'ai-workwatch' ) . '</a> ';
