@@ -107,7 +107,7 @@ ok( 2 === count( AIWW_Employer::plans() ) && 'A$490–990' === AIWW_Employer::pl
 // Pages.
 $_SERVER['REQUEST_METHOD'] = 'GET'; $_SERVER['REMOTE_ADDR'] = '203.0.113.9';
 $html = AIWW_Employer::view();
-ok( false !== strpos( $html, 'Check up to five roles' ) && false !== strpos( $html, 'WorkWatch Pro' ) && false !== strpos( $html, 'Preview' ), 'quick check page renders with the product band' );
+ok( false !== strpos( $html, 'id="aiww-roles"' ) && false !== strpos( $html, 'WorkWatch Pro' ) && false !== strpos( $html, 'Preview' ), 'quick check page renders with the product band' );
 $_GET = array( 'aiww_roles' => "Software developer\nPayroll officer, Zorblax wrangler" );
 $html = AIWW_Employer::view();
 ok( 2 === substr_count( $html, 'Fair Work obligations apply' ), 'each matched role card carries the Fair Work notice' );

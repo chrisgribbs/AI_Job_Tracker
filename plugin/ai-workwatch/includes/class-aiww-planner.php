@@ -328,9 +328,9 @@ class AIWW_Planner {
 	public static function view() {
 		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array(), AIWW_VERSION, true );
 		$json = wp_json_encode( self::boot_data(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
-		$h    = '<section class="aiww-panel aiww-plan-notice" role="note">' . self::caveat()
+		$h    = '<details class="aiww-panel aiww-plan-notice"><summary><span><strong>' . esc_html__( 'Experimental and indicative only.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'What you enter stays in this browser. Read the limits, Fair Work and privacy notes', 'ai-workwatch' ) . '</span></summary>' . self::caveat()
 			. AIWW_Employer::fair_work()
-			. '<p class="aiww-note">' . esc_html__( 'Everything you enter stays in this browser. It is not sent to this site or anyone else; only the public JSA task lists are fetched. Use Export to keep a copy, and Clear to remove it from this browser.', 'ai-workwatch' ) . '</p></section>';
+			. '<p class="aiww-note">' . esc_html__( 'Everything you enter stays in this browser. It is not sent to this site or anyone else; only the public JSA task lists are fetched. Use Export to keep a copy, and Clear to remove it from this browser.', 'ai-workwatch' ) . '</p></details>';
 		$h   .= '<div id="aiww-planner" class="aiww-planner" data-boot="aiww-planner-data"><p class="aiww-empty">' . esc_html__( 'The workforce planner needs JavaScript. The quick role check and workforce analysis work without it.', 'ai-workwatch' ) . '</p></div>';
 		$h   .= '<script type="application/json" id="aiww-planner-data">' . $json . '</script>';
 		return $h;

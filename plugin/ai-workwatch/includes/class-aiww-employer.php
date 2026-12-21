@@ -923,25 +923,28 @@ class AIWW_Employer {
 		return 'quick' === $tab ? $base : add_query_arg( 'aiww_tab', $tab, $base );
 	}
 
-	/** The WorkWatch Pro tool menu: a labelled navigation landmark, current tool marked. */
+	/**
+	 * Compact tool switcher for narrow screens, where the section bar that
+	 * lists the same tools is folded into the Menu button. Hidden on wide
+	 * screens, so the tools are only ever listed once.
+	 */
 	public static function tools_nav( $tab ) {
 		$h = '<nav class="aiww-pro-nav" aria-label="' . esc_attr( sprintf( __( '%s tools', 'ai-workwatch' ), self::brand() ) ) . '"><ul class="aiww-pro-tools">';
 		foreach ( self::tools() as $k => $t ) {
 			$h .= '<li><a class="aiww-pro-tool" href="' . esc_url( self::tool_url( $k ) ) . '"' . ( $k === $tab ? ' aria-current="page"' : '' ) . '>'
-				. '<span class="aiww-pro-ic">' . AIWW_Icons::line( $t['icon'] ) . '</span>'
-				. '<span class="aiww-pro-txt"><strong>' . esc_html( $t['label'] ) . '</strong><small>' . esc_html( $t['desc'] ) . '</small></span></a>';
-			// Features inside a tool get their own line, linked straight to them where they have a place on the page.
-			foreach ( $t['includes'] as $inc ) {
-				$h .= '<p class="aiww-pro-inc">' . esc_html__( 'Includes', 'ai-workwatch' ) . ': ' . ( $inc['anchor']
-					? '<a href="' . esc_url( self::tool_url( $k ) ) . '#' . esc_attr( $inc['anchor'] ) . '">' . esc_html( $inc['label'] ) . '</a>'
-					: esc_html( $inc['label'] ) ) . '</p>';
-			}
-			$h .= '</li>';
+				. AIWW_Icons::line( $t['icon'] ) . '<span>' . esc_html( $t['label'] ) . '</span></a></li>';
 		}
-		$h .= '</ul><p class="aiww-pro-more"><a href="#aiww-emp-method">' . esc_html__( 'How the tools work', 'ai-workwatch' ) . '</a>'
-			. ( self::show_pricing() ? ' <span aria-hidden="true">·</span> <a href="#aiww-emp-pricing">' . esc_html__( 'Plans', 'ai-workwatch' ) . '</a>' : '' )
-			. ' <span aria-hidden="true">·</span> <a href="' . esc_url( AIWW_App::url() ) . '">' . esc_html__( 'Back to the research tracker', 'ai-workwatch' ) . '</a></p></nav>';
-		return $h;
+		return $h . '</ul></nav>';
+	}
+
+	/** Heading and one-line lead for the open tool. An empty heading keeps the page's own H1. */
+	public static function lead( $tab ) {
+		$t = array(
+			'quick'     => array( '', __( 'Type up to five job titles to see how AI could change the work and what the research says. It is not a prediction of job losses.', 'ai-workwatch' ) ),
+			'workforce' => array( __( 'Whole-workforce analysis', 'ai-workwatch' ), __( 'Add your role list to get a full report on how AI could change the work. It is not a prediction of job losses.', 'ai-workwatch' ) ),
+			'planner'   => array( __( 'Workforce planner', 'ai-workwatch' ), __( 'Add your roles, then work through the steps to model capacity, readiness and cost.', 'ai-workwatch' ) ),
+		);
+		return $t[ $tab ] ?? $t['quick'];
 	}
 
 	/** The "For employers" section. */
@@ -952,8 +955,7 @@ class AIWW_Employer {
 		$ads  = self::ads();
 		$tab  = self::tab();
 		$post = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['aiww_roster_go'] ); // phpcs:ignore WordPress.Security.NonceVerification
-		$h    = self::pro_band();
-		$h   .= self::tools_nav( $tab );
+		$h    = self::tools_nav( $tab );
 		$h   .= '<div class="aiww-pro-body" id="aiww-pro-tool">';
 		if ( 'planner' === $tab ) {
 			$h .= AIWW_Planner::view();
@@ -1006,13 +1008,14 @@ class AIWW_Employer {
 		return $out;
 	}
 
-	private static function pro_band() {
-		$h = '<div class="aiww-emp-band"><p><strong>' . esc_html( self::brand() ) . '</strong> <span class="aiww-tag">' . esc_html__( 'Preview', 'ai-workwatch' ) . '</span> '
+	/** What the tools are and which data they rest on. Shown inside the folded "How this works" panel. */
+	private static function about() {
+		$h = '<p><strong>' . esc_html( self::brand() ) . '</strong> <span class="aiww-tag">' . esc_html__( 'Preview', 'ai-workwatch' ) . '</span> '
 			. esc_html__( 'A workforce planning tool for employers, built on the open data behind this tracker. It reads official exposure measures and rigorous research for your roles; it does not predict job losses. The independent research tracker and its method are unchanged by it.', 'ai-workwatch' ) . '</p><ul class="aiww-emp-vint">';
 		foreach ( self::vintages( self::ads() ) as $v ) {
 			$h .= '<li>' . esc_html( $v ) . '</li>';
 		}
-		return $h . '</ul></div>';
+		return $h . '</ul>';
 	}
 
 	/** Pilot or briefing call to action, when a link is set in Settings. */
@@ -1032,7 +1035,7 @@ class AIWW_Employer {
 		$roles = array_values( array_unique( array_filter( array_map( 'trim', preg_split( '/[\r\n;]+|,(?!\d)/', $raw ) ) ) ) );
 		$more  = count( $roles ) > self::QUICK_MAX;
 		$roles = array_slice( $roles, 0, self::QUICK_MAX );
-		$h     = '<section class="aiww-panel aiww-emp-form"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'search' ) . esc_html__( 'Check up to five roles', 'ai-workwatch' ) . '</h3></div>';
+		$h     = '<section class="aiww-panel aiww-emp-form">';
 		$h    .= '<form method="get" action="' . esc_url( $base ) . '">';
 		if ( ! get_option( 'permalink_structure' ) ) {
 			$h .= '<input type="hidden" name="' . esc_attr( AIWW_App::QUERY_VAR ) . '" value="employers">';
@@ -1040,7 +1043,7 @@ class AIWW_Employer {
 		$h .= '<label for="aiww-roles">' . esc_html__( 'Job titles as you use them, one per line or separated by commas', 'ai-workwatch' ) . '</label>'
 			. '<textarea id="aiww-roles" name="aiww_roles" rows="3" class="aiww-search" placeholder="' . esc_attr__( "Software developer\nPayroll officer\nCustomer service team leader", 'ai-workwatch' ) . '">' . esc_textarea( $force ? '' : $raw ) . '</textarea>'
 			. '<button type="submit" class="aiww-btn">' . AIWW_Icons::line( 'search' ) . esc_html__( 'Check roles', 'ai-workwatch' ) . '</button></form>';
-		$h .= '<p class="aiww-note">' . esc_html__( 'Free. Nothing you type is saved. Titles are matched to Australian occupations (ANZSCO) and read against the Jobs and Skills Australia AI exposure data and peer-reviewed research. With the results you can have an AI write up the reading and watch it checked in three more passes, step by step.', 'ai-workwatch' ) . '</p></section>';
+		$h .= '<p class="aiww-note">' . esc_html__( 'Free. Nothing you type is saved.', 'ai-workwatch' ) . '</p></section>';
 		if ( ! $roles ) {
 			return $h . self::examples( $base );
 		}
@@ -1099,14 +1102,16 @@ class AIWW_Employer {
 		if ( ! self::access( 'workforce' ) ) {
 			return self::paywall();
 		}
-		$h  = '<section class="aiww-panel aiww-emp-form"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'employer' ) . esc_html__( 'Analyse your whole workforce', 'ai-workwatch' ) . '</h3></div>';
-		$h .= '<p>' . esc_html__( 'Paste or upload a list of your roles. Use one row per role with how many people hold it, and the team if you like. A spreadsheet saved as CSV works.', 'ai-workwatch' ) . '</p>';
-		$h .= '<pre class="aiww-emp-sample">role,headcount,team' . "\n" . 'Software developer,14,Technology' . "\n" . 'Accounts payable officer,6,Finance' . "\n" . 'Customer service officer,40,Service centre</pre>';
-		$h .= '<form method="post" enctype="multipart/form-data" action="' . esc_url( add_query_arg( 'aiww_tab', 'workforce', $base ) ) . '#aiww-emp-results">';
-		$h .= '<label for="aiww-roster">' . esc_html__( 'Paste your list', 'ai-workwatch' ) . '</label><textarea id="aiww-roster" name="aiww_roster" rows="8" class="aiww-search"></textarea>';
-		$h .= '<label for="aiww-roster-file">' . esc_html__( 'Or upload a CSV file (up to 512 KB)', 'ai-workwatch' ) . '</label> <input id="aiww-roster-file" type="file" name="aiww_roster_file" accept=".csv,.txt,text/csv,text/plain">';
+		$h  = '<section class="aiww-panel aiww-emp-form"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'employer' ) . esc_html__( 'Add your role list', 'ai-workwatch' ) . '</h3></div>';
+		$h .= '<form method="post" enctype="multipart/form-data" action="' . esc_url( add_query_arg( 'aiww_tab', 'workforce', $base ) ) . '#aiww-emp-results"><div class="aiww-emp-in">';
+		$h .= '<div class="aiww-emp-way"><label for="aiww-roster-file">' . esc_html__( 'Upload a CSV file', 'ai-workwatch' ) . '</label><input id="aiww-roster-file" type="file" name="aiww_roster_file" accept=".csv,.txt,text/csv,text/plain" aria-describedby="aiww-roster-file-h">'
+			. '<p class="aiww-note" id="aiww-roster-file-h">' . esc_html__( 'Up to 512 KB. In Excel or Google Sheets, save or download the sheet as CSV.', 'ai-workwatch' ) . '</p></div>';
+		$h .= '<div class="aiww-emp-way"><div class="aiww-emp-way-h"><label for="aiww-roster">' . esc_html__( 'Or paste your list', 'ai-workwatch' ) . '</label>'
+			. '<button type="button" class="aiww-linkbtn" data-aiww-expand="aiww-roster" aria-controls="aiww-roster" aria-expanded="false" data-less="' . esc_attr__( 'Make smaller', 'ai-workwatch' ) . '" hidden>' . esc_html__( 'Make bigger', 'ai-workwatch' ) . '</button></div>'
+			. '<textarea id="aiww-roster" name="aiww_roster" rows="3" class="aiww-search" placeholder="' . esc_attr__( "role,headcount,team\nSoftware developer,14,Technology", 'ai-workwatch' ) . '"></textarea></div></div>';
 		$h .= '<p><button type="submit" name="aiww_roster_go" value="1" class="aiww-btn">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Analyse workforce', 'ai-workwatch' ) . '</button></p></form>';
-		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'Privacy:', 'ai-workwatch' ) . '</strong> ' . esc_html( sprintf( __( 'Do not include names or other personal details; only role, headcount, team and ANZSCO code columns are read and every other column is ignored. Your list is analysed in this one request and is not saved, logged or sent anywhere. The optional AI cross-check in the report sends only summary figures, and only if you start it. Up to %s roles.', 'ai-workwatch' ), number_format_i18n( self::ROSTER_MAX ) ) ) . '</p></section>';
+		$h .= self::example_file();
+		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'Privacy:', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Leave out names and personal details. Your list is not saved, logged or sent anywhere. The optional AI cross-check sends only summary figures, and only if you start it.', 'ai-workwatch' ) . '</p></section>';
 		if ( ! $post ) {
 			return $h;
 		}
@@ -1130,6 +1135,34 @@ class AIWW_Employer {
 			return $h . '<p class="aiww-stale">' . esc_html__( 'No roles were found. Put one role per line, or use a CSV with a "role" column.', 'ai-workwatch' ) . '</p>';
 		}
 		return $h . self::workforce_report( $parsed, self::analyse( $parsed['rows'], $ads ), $ads );
+	}
+
+	/** Rows of the example role list: the header, then fictional roles. */
+	public static function example_rows() {
+		return array(
+			array( 'role', 'headcount', 'team', 'anzsco' ),
+			array( 'Software developer', '14', 'Technology', '2613' ),
+			array( 'Accounts payable officer', '6', 'Finance', '' ),
+			array( 'Customer service officer', '40', 'Service centre', '' ),
+			array( 'Registered nurse', '12', 'Clinical', '' ),
+		);
+	}
+
+	/** The file format, shown as the spreadsheet it would be, with the same rows to download. */
+	private static function example_file() {
+		$rows = self::example_rows();
+		$csv  = implode( "\r\n", array_map( static function ( $r ) {
+			return implode( ',', $r );
+		}, $rows ) ) . "\r\n";
+		$h = '<div class="aiww-emp-eg"><div class="aiww-emp-way-h"><h4>' . esc_html__( 'Example file', 'ai-workwatch' ) . '</h4><a class="aiww-emp-dl" download="workforce-example.csv" href="data:text/csv;charset=utf-8;base64,' . esc_attr( base64_encode( $csv ) ) . '">' . AIWW_Icons::line( 'table' ) . esc_html__( 'Download example CSV', 'ai-workwatch' ) . '</a></div><table class="aiww-table"><thead><tr>';
+		foreach ( $rows[0] as $c ) {
+			$h .= '<th scope="col">' . esc_html( $c ) . '</th>';
+		}
+		$h .= '</tr></thead><tbody>';
+		foreach ( array_slice( $rows, 1 ) as $r ) {
+			$h .= '<tr><td>' . implode( '</td><td>', array_map( 'esc_html', $r ) ) . '</td></tr>';
+		}
+		return $h . '</tbody></table><p class="aiww-note">' . esc_html( sprintf( __( 'Only the role column is required. Without a headcount, each row counts as one person. Team and anzsco (the four-digit occupation code) are optional, and any other column is ignored. Up to %s roles.', 'ai-workwatch' ), number_format_i18n( self::ROSTER_MAX ) ) ) . '</p></div>';
 	}
 
 	private static function workforce_report( array $parsed, array $a, $ads ) {
@@ -1327,7 +1360,7 @@ class AIWW_Employer {
 
 	private static function method_panel() {
 		$n = count( self::evidence() );
-		return '<section id="aiww-emp-method" class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'methodology' ) . esc_html__( 'How this works and what it can tell you', 'ai-workwatch' ) . '</h3></div><dl class="aiww-gloss">'
+		return '<details id="aiww-emp-method" class="aiww-panel aiww-emp-more"><summary class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'methodology' ) . esc_html__( 'How this works and what it can tell you', 'ai-workwatch' ) . '</h3></summary><div class="aiww-emp-more-in">' . self::about() . '<dl class="aiww-gloss">'
 			. '<div><dt>' . esc_html__( 'Matching your titles', 'ai-workwatch' ) . '</dt><dd>' . esc_html( sprintf( __( 'Each title is matched to one of %1$s Australian occupations (ANZSCO v1.3 unit groups) using a list of about %2$s common job titles (drafted with AI assistance from the ANZSCO descriptions), then shared words. The match is always shown so you can change it; a four-digit ANZSCO code overrides it.', 'ai-workwatch' ), number_format_i18n( count( self::occupations() ) ), number_format_i18n( round( count( self::titles() ), -2 ) ) ) ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From Jobs and Skills Australia\'s Generative AI Capacity Study (2025): how much of an occupation\'s tasks generative AI could potentially do on its own, from 0 to 1. JSA calls 0.7 and above high, 0.5 to 0.7 medium, 0.25 to 0.5 low and below 0.25 very low.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Augmentation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From the same study: how much of the work AI could help a person do faster or better, on the same scale.', 'ai-workwatch' ) . '</dd></div>'
@@ -1336,6 +1369,6 @@ class AIWW_Employer {
 			. '<div><dt>' . esc_html__( 'Which research is used', 'ai-workwatch' ) . '</dt><dd>' . esc_html( sprintf( __( '%d studies: randomised trials, studies of payroll or job-ad records, and official Australian reports, each labelled peer-reviewed, working paper or report, with its limits. No news articles, vendor claims or opinion surveys. Summaries are written with AI assistance and checked against the original; follow the links before relying on them.', 'ai-workwatch' ), $n ) ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Workplace law', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'The tools do not give legal or industrial relations advice and include no consultation templates. Any change to roles, duties, hours or headcount is subject to the Fair Work Act, modern awards and enterprise agreements, including consultation about major workplace change, and to work health and safety law. Employers need their own Fair Work or employment-law advice.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Your data', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Nothing you enter is saved or sent to any other service, and no AI model calculates anything. Results are calculated on this site from the published data each time. The optional AI cross-check of the workforce report sends only summary figures and official occupation names, and only when you start it; code checks every number it writes against the report.', 'ai-workwatch' ) . '</dd></div>'
-			. '</dl></section>';
+			. '</dl></div></details>';
 	}
 }
