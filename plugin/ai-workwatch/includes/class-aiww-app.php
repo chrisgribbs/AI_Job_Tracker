@@ -557,11 +557,6 @@ class AIWW_App {
 				__( 'Select a column heading to sort. Search by job title, alias or group.', 'ai-workwatch' ),
 				__( 'Exposure is not the chance of losing a job: many highly exposed jobs are also highly augmented.', 'ai-workwatch' ),
 			),
-			'employers'   => array(
-				__( 'Type your job titles as you use them. Each is matched to an Australian occupation; check the match and pick another if it is wrong.', 'ai-workwatch' ),
-				__( 'Automation exposure is how much of the work AI could do on its own; augmentation exposure is how much it could help a person do. Neither is the chance of losing a job.', 'ai-workwatch' ),
-				__( 'Research is labelled peer-reviewed, working paper or report, with its limits. Follow the links before relying on a figure.', 'ai-workwatch' ),
-			),
 			'careers'     => array(
 				__( 'Pick the tab that fits you: worker, school student or uni and TAFE student.', 'ai-workwatch' ),
 				__( 'The steps are general guidance from the evidence, not personal advice. The linked government tools are free.', 'ai-workwatch' ),
@@ -1049,8 +1044,11 @@ class AIWW_App {
 	}
 
 	private static function view_employers() {
-		return self::intro( __( 'AI and your workforce', 'ai-workwatch' ), __( 'See how AI could change the roles in your organisation: official exposure measures in plain English, what they may mean for hiring, training and job design, and the strongest research on each kind of work.', 'ai-workwatch' ) )
-			. AIWW_Employer::view();
+		// Straight to the tool: a heading and one line, with the background folded below it.
+		list( $h, $lead ) = AIWW_Employer::lead( AIWW_Employer::tab() );
+		$h1               = class_exists( 'AIWW_SEO' ) ? AIWW_SEO::get( 'h1' ) : '';
+		$h                = '' !== $h ? $h : ( $h1 ? $h1 : __( 'AI and your workforce', 'ai-workwatch' ) );
+		return '<div class="aiww-intro"><h1>' . esc_html( $h ) . '</h1><p>' . esc_html( $lead ) . '</p></div>' . AIWW_Employer::view();
 	}
 
 	private static function view_statistics() {

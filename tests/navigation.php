@@ -69,7 +69,12 @@ ok( false !== strpos( $html, 'Current page: </span>WorkWatch Pro: Whole-workforc
 ok( preg_match( '#<nav class="aiww-pro-nav" aria-label="WorkWatch Pro tools"><ul class="aiww-pro-tools">#', $html ), 'the tools are a labelled navigation landmark' );
 preg_match( '#<nav class="aiww-pro-nav".*?</nav>#s', $html, $pn );
 ok( 3 === substr_count( $pn[0] ?? '', 'class="aiww-pro-tool"' ) && 1 === substr_count( $pn[0] ?? '', 'aria-current="page"' ) && false !== strpos( $pn[0], 'aiww_tab=workforce" aria-current="page"' ), 'three tools, the open one marked current' );
-ok( false !== strpos( $pn[0] ?? '', 'Back to the research tracker' ) && false !== strpos( $pn[0], 'href="#aiww-emp-method"' ), 'tool menu links back to the tracker and to how it works' );
+ok( false !== strpos( $html, '<details id="aiww-emp-method" class="aiww-panel aiww-emp-more"><summary' ) && false === strpos( $html, 'aiww-emp-band' ), 'background and method are one folded panel, with no separate banner' );
+ok( strpos( $html, 'id="aiww-roster"' ) < strpos( $html, 'id="aiww-emp-method"' ) && false !== strpos( $html, '<h1>Whole-workforce analysis</h1>' ), 'the role list form comes before the background, under the tool\'s own heading' );
+ok( preg_match( '#<textarea id="aiww-roster"[^>]*rows="3"#', $html ) && false !== strpos( $html, 'data-aiww-expand="aiww-roster"' ), 'paste box starts small and can be made bigger' );
+preg_match( '#download="workforce-example.csv" href="data:text/csv;charset=utf-8;base64,([^"]+)"#', $html, $eg );
+$eg = AIWW_Employer::parse_roster( base64_decode( $eg[1] ?? '' ) );
+ok( 4 === count( $eg['rows'] ) && ! $eg['ignored'] && 0 === $eg['skipped'] && '2613' === $eg['rows'][0]['code'], 'the example file downloads and reads back with every column recognised' );
 ok( false !== strpos( $html, 'id="aiww-emp-method"' ), 'the "how it works" link has a target' );
 
 $_GET = array();
