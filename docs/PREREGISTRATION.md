@@ -160,3 +160,11 @@ What this means:
 - H4 local projections were not run: the rule needs them only if the ads effect is Supported.
 
 Deviations and notes: none from the commands in section 4. `analysis/hypotheses.py` adds what the plan specifies but the `fit --history` shortcut leaves out (2021 employment weights and the unemployment-rate cycle term). Before c6655ca was merged, a different draft specification from a parallel branch (sub-major groups as the main test) was run once in that branch; its results were not published and were not available to the branch that wrote c6655ca.
+
+## 11. Rules added after the back-test (21 December 2026)
+
+A hindsight back-test of the method ([BACKTEST.md](BACKTEST.md)) found that job-ad gaps of the size seen since 2022 also occurred at fake break dates before AI, that one fake date would have given a false "Supported", and that an early S1 reading reversed within 18 months. Three rules are added for every test run from now on. They are recorded here as a dated amendment to the plan, not applied retrospectively; applied to the results in section 10 they change nothing, because every verdict there is already Inconclusive.
+
+1. **Job ads against the placebo spread.** Every job-ad estimate is reported against the spread of estimates from pre-AI fake breaks (`analysis/backtest.py`; currently −13.3% to +10.7% per SD) as well as its bootstrap interval. A job-ad result is called Supported only if it also lies outside that spread.
+2. **Shuffle test.** Every main estimate is published with a shuffled-exposure p-value (exposure permuted within major group, 500 shuffles, seed 20261221) beside the wild cluster bootstrap p-value.
+3. **Two-year minimum.** No verdict is published on less than two years (8 quarters) of data after the break.

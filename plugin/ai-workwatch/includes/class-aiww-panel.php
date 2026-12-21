@@ -396,6 +396,47 @@ class AIWW_Panel {
 		);
 	}
 
+	/** The hindsight check of the method (docs/BACKTEST.md): what it found and the rules it added. */
+	private static function backtest( $b ) {
+		if ( ! is_array( $b ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $b['date'] ?? '' ) ) || '' === trim( (string) ( $b['summary'] ?? '' ) ) ) {
+			return null;
+		}
+		$list = static function ( $v ) {
+			return array_values( array_filter( array_map( static function ( $x ) { return is_scalar( $x ) ? self::txt( $x ) : ''; }, is_array( $v ) ? $v : array() ), 'strlen' ) );
+		};
+		$url = (string) ( $b['url'] ?? '' );
+		return array(
+			'date'       => $b['date'],
+			'title'      => sanitize_text_field( (string) ( $b['title'] ?? '' ) ),
+			'summary'    => self::txt( $b['summary'] ),
+			'findings'   => $list( $b['findings'] ?? null ),
+			'rules'      => $list( $b['rules'] ?? null ),
+			'rules_note' => self::txt( $b['rules_note'] ?? '' ),
+			'url'        => preg_match( '#^https://github\.com/[A-Za-z0-9._/-]+$#', $url ) ? $url : '',
+		);
+	}
+
+	/** The hindsight check as a short block on the Research page. */
+	private static function render_backtest( array $b ) {
+		$h = '<div class="aiww-backtest"><h4>' . esc_html( $b['title'] ? $b['title'] : __( 'Hindsight check', 'ai-workwatch' ) ) . '</h4><p>' . esc_html( $b['summary'] ) . '</p>';
+		if ( $b['findings'] ) {
+			$h .= '<ul>';
+			foreach ( $b['findings'] as $f ) {
+				$h .= '<li>' . esc_html( $f ) . '</li>';
+			}
+			$h .= '</ul>';
+		}
+		if ( $b['rules'] ) {
+			$h .= '<p><strong>' . esc_html__( 'Rules added for every test from now on:', 'ai-workwatch' ) . '</strong></p><ol>';
+			foreach ( $b['rules'] as $r ) {
+				$h .= '<li>' . esc_html( $r ) . '</li>';
+			}
+			$h .= '</ol>';
+		}
+		$h .= '<p class="aiww-note">' . esc_html( $b['rules_note'] ) . ( $b['url'] ? ' <a href="' . esc_url( $b['url'] ) . '">' . esc_html__( 'Full back-test and figures', 'ai-workwatch' ) . '</a>.' : '' ) . '</p>';
+		return $h . '</div>';
+	}
+
 	/** "20 December 2026" from a Y-m-d date. */
 	public static function day( $ymd ) {
 		$t = strtotime( $ymd . ' 12:00:00 UTC' );
@@ -412,6 +453,7 @@ class AIWW_Panel {
 			'method'        => self::txt( $d['method'] ?? '' ),
 			'verdict_rules' => self::txt( $d['verdict_rules'] ?? '' ),
 			'fixed'         => self::fixed( $d['fixed'] ?? null ),
+			'backtest'      => self::backtest( $d['backtest'] ?? null ),
 			'hypotheses'    => array(),
 			'forecasts'     => array(),
 		);
@@ -1145,6 +1187,9 @@ class AIWW_Panel {
 				. esc_html( $f['note'] ) . '</p>';
 		} elseif ( 'draft' === $q['status'] ) {
 			$h .= '<p class="aiww-note">' . esc_html__( 'Draft: the hypotheses and tests will be fixed, with a public date-stamp, before the formal tests are run.', 'ai-workwatch' ) . '</p>';
+		}
+		if ( ! empty( $q['backtest'] ) ) {
+			$h .= self::render_backtest( $q['backtest'] );
 		}
 		return $h . '</section>';
 	}
