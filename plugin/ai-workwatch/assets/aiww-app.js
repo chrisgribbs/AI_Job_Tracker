@@ -121,6 +121,26 @@
 	window.addEventListener('hashchange', openTarget);
 	window.addEventListener('load', openTarget);
 
+	/* ---------- Folded background sections print in full, then fold again ---------- */
+	var unfolded = [];
+	window.addEventListener('beforeprint', function () {
+		unfolded = Array.prototype.filter.call(app.querySelectorAll('.aiww-emp-more:not([open])'), function (d) { d.open = true; return true; });
+	});
+	window.addEventListener('afterprint', function () { unfolded.forEach(function (d) { d.open = false; }); unfolded = []; });
+
+	/* ---------- A small text box with a button that makes it bigger (the corner handle does not work on touch) ---------- */
+	Array.prototype.forEach.call(app.querySelectorAll('[data-aiww-expand]'), function (b) {
+		var box = document.getElementById(b.getAttribute('data-aiww-expand')), more = b.textContent, rows = box.rows;
+		b.hidden = false;
+		b.addEventListener('click', function () {
+			var big = b.getAttribute('aria-expanded') !== 'true';
+			box.style.height = '';
+			box.rows = big ? 16 : rows;
+			b.setAttribute('aria-expanded', big ? 'true' : 'false');
+			b.textContent = big ? b.getAttribute('data-less') : more;
+		});
+	});
+
 	/* ---------- Skip link: move focus into the content, not just the scroll position ---------- */
 	var skip = app.querySelector('.aiww-skip');
 	var main = document.getElementById('aiww-main');

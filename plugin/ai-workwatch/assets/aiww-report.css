@@ -50,8 +50,8 @@
 .aiww-rep.aiww-rep h3{font-size:10.5pt!important;font-weight:700;margin:5mm 0 2mm!important}
 .aiww-rep.aiww-rep .r-lead{font-size:9.5pt!important;color:var(--r-ink)}
 .aiww-rep.aiww-rep .r-note{font-size:8pt!important;color:var(--r-mute);margin:2mm 0 0;break-before:avoid}
-/* A note under a table never starts a page on its own. */
-.aiww-rep.aiww-rep table:has(+.r-note) tbody tr:last-child{break-before:avoid}
+/* Neither the last row of a table nor the note under it starts a page on its own. */
+.aiww-rep.aiww-rep tbody tr:last-child{break-before:avoid}
 .aiww-rep.aiww-rep table{width:100%;border-collapse:collapse;font-size:8.5pt!important;line-height:1.35!important}
 .aiww-rep.aiww-rep thead{display:table-header-group}
 .aiww-rep.aiww-rep tr{break-inside:avoid}
@@ -250,4 +250,10 @@ body.aiww-app-page .aiww-emp-results{display:block;margin:0!important;padding:0!
 .aiww-app .aiww-emp-results .aiww-cc-cell[data-state=warn]{background:#fdf0e4;border-color:#efc79f;color:#1a2230}
 .aiww-app .aiww-emp-results .aiww-cc-cell[data-state=bad]{background:#fbe6e6;border-color:#e2a3a3;color:#1a2230}
 /* The tool page printed before anything has been checked */
-.aiww-app #aiww-emp-method,.aiww-app .aiww-emp-try{display:none!important}
+.aiww-app .aiww-emp-try,.aiww-app:has(.aiww-emp-results) #aiww-emp-method{display:none!important}
+.aiww-app #aiww-emp-method{border:0;padding:0;background:none;box-shadow:none;break-inside:auto}
+.aiww-app #aiww-emp-method>summary::after,.aiww-app #aiww-emp-method>summary svg{display:none}
+.aiww-app #aiww-emp-method :is(h3,dt){color:#1f3a5f!important}
+.aiww-app #aiww-emp-method :is(p,dd,li){color:#1a2230!important}
+.aiww-app #aiww-emp-method .aiww-gloss>div{border-color:#d9e0ea;background:none;break-inside:avoid}
+.aiww-app .aiww-noprint{display:none!important}

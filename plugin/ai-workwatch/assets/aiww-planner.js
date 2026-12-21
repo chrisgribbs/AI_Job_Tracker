@@ -223,7 +223,7 @@
 	var INTEG = { '': 'Unknown: requires vendor or technical confirmation', docs: 'Vendor documentation checked for our edition', tested: 'Tested in our environment', none: 'No supported integration' };
 
 	var taskCache = {};
-	var ui = { scope: 'org', open: null, search: '', searchFor: null, msg: '', closed: {}, sampleKind: 'ngo' };
+	var ui = { scope: 'org', open: null, search: '', searchFor: null, msg: '', closed: { review: true, systems: true, cap: true, ready: true, assume: true, results: true, money: true, report: true }, sampleKind: 'ngo' };
 
 	function blank() {
 		return {
@@ -449,8 +449,8 @@
 
 	/* ------------------------------ Rendering ------------------------------ */
 	var STEPS = [
-		['org', 'Organisation and workforce'], ['review', 'Composition and research context'], ['systems', 'Systems'], ['cap', 'Workforce capability'],
-		['ready', 'Readiness diagnostic'], ['assume', 'Assumptions and timing'], ['results', 'Capacity results'], ['money', 'Costs and ROI scenario'], ['report', 'Roadmap, report and export']
+		['org', 'Organisation and workforce', 'Workforce'], ['review', 'Composition and research context', 'Context'], ['systems', 'Systems', 'Systems'], ['cap', 'Workforce capability', 'Capability'],
+		['ready', 'Readiness diagnostic', 'Readiness'], ['assume', 'Assumptions and timing', 'Assumptions'], ['results', 'Capacity results', 'Results'], ['money', 'Costs and ROI scenario', 'Costs'], ['report', 'Roadmap, report and export', 'Report']
 	];
 	function stepDone(id) {
 		switch (id) {
@@ -479,16 +479,38 @@
 	function render() {
 		var fk = focusKey();
 		var h = '<nav class="aiww-plan-nav" aria-label="Planner steps"><ol>';
-		STEPS.forEach(function (s, i) { h += '<li><a href="#aiww-step-' + s[0] + '"' + (stepDone(s[0]) ? ' class="is-done"' : '') + '><span>' + (i + 1) + '</span>' + esc(s[1]) + (stepDone(s[0]) ? '<span class="aiww-sr"> (done)</span>' : '') + '</a></li>'; });
+		STEPS.forEach(function (s, i) { h += '<li><a href="#aiww-step-' + s[0] + '"' + (stepDone(s[0]) ? ' class="is-done"' : '') + ' title="' + esc(s[1]) + '"><span>' + (i + 1) + '</span>' + esc(s[2]) + (stepDone(s[0]) ? '<span class="aiww-sr"> (done)</span>' : '') + '</a></li>'; });
 		h += '</ol></nav><div class="aiww-plan-steps">';
 		var bodies = { org: workforce, review: review, systems: systemsPanel, cap: capabilityPanel, ready: readinessPanel, assume: assumptions, results: function () { return '<div id="aiww-plan-res">' + results() + '</div>'; }, money: function () { return '<div id="aiww-plan-money">' + moneyPanel() + '</div>'; }, report: reportControls };
 		STEPS.forEach(function (s, i) { h += section(i + 1, s[0], s[1], bodies[s[0]]()); });
 		h += '</div><div class="aiww-plan-report" id="aiww-plan-report" hidden></div>';
 		root.innerHTML = h;
+		labelCells(root);
 		if (fk) { var el = root.querySelector(fk); if (el) { el.focus({ preventScroll: true }); } }
 		save();
 	}
+	/* Copies each column heading onto its cells, so narrow screens can stack rows instead of scrolling sideways. */
+	function labelCells(el) {
+		Array.prototype.forEach.call(el.querySelectorAll('.aiww-scroll > table'), function (t) {
+			var heads = Array.prototype.map.call(t.tHead.rows[0].cells, function (c) { return c.textContent; });
+			Array.prototype.forEach.call(t.tBodies[0].rows, function (r) {
+				var col = 0;
+				Array.prototype.forEach.call(r.cells, function (c) { if (c.colSpan === 1 && heads[col]) { c.setAttribute('data-label', heads[col]); } col += c.colSpan; });
+			});
+		});
+	}
+	/* Opens one step and brings it to the top, whether it was closed or already open. */
+	function goStep(id) {
+		var d = document.getElementById('aiww-step-' + id);
+		if (!d) { return; }
+		ui.closed[id] = false;
+		d.open = true;
+		d.scrollIntoView();
+		d.querySelector('summary').focus({ preventScroll: true });
+	}
 	function section(n, id, title, body) {
+		var next = STEPS[n];
+		if (next) { body += '<p class="aiww-plan-next"><button type="button" class="aiww-btn aiww-btn-quiet" data-a="go" data-step-to="' + next[0] + '">Next: ' + esc(next[1]) + '</button></p>'; }
 		return '<details class="aiww-panel aiww-plan-sec" id="aiww-step-' + id + '" data-step="' + id + '"' + (ui.closed[id] ? '' : ' open') + '><summary class="aiww-panel-head"><h3><span class="aiww-plan-n">' + n + '</span>' + esc(title) + '</h3></summary><div class="aiww-plan-body">' + body + '</div></details>';
 	}
 	function caveat(short) { return '<p class="aiww-plan-caveat" role="note"><strong>' + (short ? esc(CAVEAT_SHORT) : esc(CAVEAT)) + '</strong></p>'; }
@@ -508,7 +530,7 @@
 			+ '<span class="aiww-plan-samp"><select data-a="sample-kind" aria-label="Sample organisation">' + Object.keys(SAMPLES).map(function (k) { return '<option value="' + k + '"' + (ui.sampleKind === k ? ' selected' : '') + '>' + esc(SAMPLES[k].label) + '</option>'; }).join('') + '</select><button type="button" class="aiww-btn" data-a="sample">Load fictional sample</button></span>'
 			+ (localStorage.getItem('aiww-planner-import') ? '<button type="button" class="aiww-btn" data-a="import-analysis">Bring in my workforce analysis</button>' : '')
 			+ '<label class="aiww-btn aiww-plan-file">Import CSV<input type="file" accept=".csv,text/csv,text/plain" data-a="csv" hidden></label>'
-			+ '<a class="aiww-btn" download="workforce-template.csv" href="data:text/csv;charset=utf-8,' + encodeURIComponent('role,department,fte,headcount,anzsco_code,annual_cost_per_fte\nCustomer service officer,Service centre,12.5,14,5411,\nAccountant,Finance,3,3,,\n') + '">CSV template</a>'
+			+ '<a class="aiww-btn" download="workforce-template.csv" href="data:text/csv;charset=utf-8,' + encodeURIComponent('role,department,fte,headcount,anzsco_code,annual_cost_per_fte\nCustomer service officer,Service centre,12.5,14,5411,\nAccountant,Finance,3,3,,\n') + '">Example CSV</a>'
 			+ (S.roles.length ? '<button type="button" class="aiww-btn aiww-btn-quiet" data-a="clear">Clear everything</button>' : '')
 			+ '</div>';
 		h += '<form class="aiww-plan-add" data-a="add"><label>Role title <input type="text" name="title" required maxlength="150" placeholder="e.g. Case manager"></label>'
@@ -518,7 +540,7 @@
 			+ '<button type="submit" class="aiww-btn">Add role</button></form>'
 			+ '<datalist id="aiww-plan-depts">' + depts().map(function (d) { return '<option value="' + esc(d) + '">'; }).join('') + '</datalist>';
 		if (!S.roles.length) { return h + '<p class="aiww-empty">Add the types of roles you employ, import a CSV, or load a fictional sample to try it. Enter roles and FTE only, never names or details of individual staff.</p>'; }
-		h += '<div class="aiww-scroll"><table class="aiww-table aiww-plan-wf"><thead><tr><th>Role</th><th>Department</th><th>Occupation (ANZSCO) and tasks</th><th class="num">FTE</th><th class="num">Headcount</th><th class="num">Cost per FTE (A$/yr, fully loaded)</th><th class="num">New AI-related work (FTE)</th><th></th></tr></thead><tbody>';
+		h += '<div class="aiww-scroll"><table class="aiww-table aiww-plan-wf"><thead><tr><th>Role</th><th>Department</th><th>Occupation (ANZSCO) and tasks</th><th class="num">FTE</th><th class="num">Headcount</th><th class="num">Cost per FTE (A$/yr)</th><th class="num">New AI work (FTE)</th><th></th></tr></thead><tbody>';
 		S.roles.forEach(function (r) {
 			var o = r.code ? OCC[r.code] : null, ts = taskShares(r);
 			var st = r.status === 'confirmed' ? '<span class="aiww-emp-conf is-exact">Confirmed</span>' : (r.status === 'suggested' ? '<span class="aiww-emp-conf is-possible">Suggested, please confirm</span>' : '<span class="aiww-emp-conf">Unmapped</span>');
@@ -538,7 +560,7 @@
 			if (ui.searchFor === r.id) { h += '<tr class="aiww-plan-sub"><td colspan="8">' + mapper(r) + '</td></tr>'; }
 			if (ui.open === r.id) { h += '<tr class="aiww-plan-sub"><td colspan="8">' + taskPanel(r) + '</td></tr>'; }
 		});
-		h += '</tbody></table></div><p class="aiww-note">Cost per FTE is the organisation\'s own fully loaded figure, never inferred. New AI-related work is genuinely additional work such as oversight or support that is not already netted out of your time-saving assumptions; leave it blank for none.</p>';
+		h += '</tbody></table></div><p class="aiww-note">Cost per FTE is the organisation\'s own fully loaded figure, never inferred. New AI work is genuinely additional work such as oversight or support that is not already netted out of your time-saving assumptions; leave it blank for none.</p>';
 		if (S.roles.some(function (r) { return r.status === 'suggested'; })) { h += '<p><button type="button" class="aiww-btn" data-a="confirm-all">Confirm all suggested occupations</button></p>'; }
 		return h;
 	}
@@ -628,7 +650,7 @@
 	function tile(v, l) { return '<div><span class="aiww-num">' + v + '</span><span class="aiww-lbl">' + esc(l) + '</span></div>'; }
 
 	function systemsPanel() {
-		var h = caveat(true) + '<p>List the systems the organisation actually uses. Product names in the suggestions are examples only. Integrations, AI features and data handling are recorded as <em>unknown, requires vendor or technical confirmation</em> until you have checked the vendor documentation for your edition or tested it; a brand name alone proves nothing. Never enter passwords or API keys here.</p>';
+		var h = '<p>List the systems the organisation actually uses. Product names in the suggestions are examples only. Integrations, AI features and data handling are recorded as <em>unknown, requires vendor or technical confirmation</em> until you have checked the vendor documentation for your edition or tested it; a brand name alone proves nothing. Never enter passwords or API keys here.</p>';
 		h += '<div class="aiww-plan-actions"><select data-a="sys-cat" aria-label="System category">' + Object.keys(SYS_CATS).map(function (k) { return '<option value="' + k + '"' + (ui.sysCat === k ? ' selected' : '') + '>' + esc(SYS_CATS[k][0]) + '</option>'; }).join('') + '</select><button type="button" class="aiww-btn" data-a="sys-add">Add system</button></div>';
 		Object.keys(SYS_CATS).forEach(function (k) { h += '<datalist id="aiww-sys-' + k + '">' + SYS_CATS[k][1].map(function (p) { return '<option value="' + esc(p) + '">'; }).join('') + '</datalist>'; });
 		if (!S.systems.length) { return h + '<p class="aiww-empty">No systems listed yet.</p>'; }
@@ -657,7 +679,7 @@
 	}
 
 	function capabilityPanel() {
-		var h = caveat(true) + '<p>Rate each department\'s capability as a group, never named people. Use 0 (not established) to 4 (demonstrated), or "Not known". Self-reported confidence is not the same as demonstrated skill, so record how you know. Target levels default to 3 and can be changed.</p>';
+		var h = '<p>Rate each department\'s capability as a group, never named people. Use 0 (not established) to 4 (demonstrated), or "Not known". Self-reported confidence is not the same as demonstrated skill, so record how you know. Target levels default to 3 and can be changed.</p>';
 		if (!S.roles.length) { return h + '<p class="aiww-empty">Add your workforce first.</p>'; }
 		var CAPOPT = { '': '–', u: 'Not known', 0: '0', 1: '1', 2: '2', 3: '3', 4: '4' };
 		h += '<div class="aiww-scroll"><table class="aiww-table aiww-plan-cap"><thead><tr><th>Department</th>' + CAPS.map(function (c) { return '<th title="' + esc(c[2]) + '">' + esc(c[1]) + '</th>'; }).join('') + '<th>How assessed</th></tr></thead><tbody>';
@@ -988,7 +1010,7 @@
 		var ramp = ['#eaf1f9', '#c3d7ee', '#86aedb', '#3f7cc0', '#1f3a5f'];
 		var val = function (d, c) { return S.cap.depts[d].v[c[0]]; }, target = function (c) { var t = S.cap.targets[c[0]]; return isNum(t) ? t : 3; };
 		var same = CAPS.every(function (c) { return target(c) === target(CAPS[0]); });
-		var h = '<div class="r-fig"><h3>Capability by department</h3><p class="s">Group ratings from 0 to 4' + (same ? ' against a target of ' + target(CAPS[0]) : '') + '. Darker is stronger; ? means not known. Self-reported confidence is not demonstrated skill.</p><table class="r-heat"><thead><tr><th>Department</th>'
+		var h = '<div class="r-fig"><h3>Capability by department</h3><p class="s">Rated 0 to 4' + (same ? ', target ' + target(CAPS[0]) : '') + '. Darker is stronger; ? means not known. Self-reported confidence is not demonstrated skill.</p><table class="r-heat"><thead><tr><th>Department</th>'
 			+ CAPS.map(function (c) { return '<th>' + esc(c[1]).replace(/ (?=\S+$)/, '<br>') + '</th>'; }).join('') + '<th>How assessed</th></tr></thead><tbody>'
 			+ list.map(function (d) {
 				return '<tr><td>' + esc(d) + '</td>' + CAPS.map(function (c) { var v = val(d, c); return isNum(v) ? '<td style="background:' + ramp[v] + (v > 2 ? ';color:#fff' : '') + '">' + v + '</td>' : '<td class="r-unk">' + (v === 'u' ? '?' : '–') + '</td>'; }).join('') + '<td>' + esc(CAP_EVIDENCE[S.cap.depts[d].ev] || 'Not recorded') + '</td></tr>';
@@ -998,7 +1020,7 @@
 			return { c: c, max: Math.max.apply(null, g), sum: g.reduce(function (a, b) { return a + b; }, 0) };
 		}).filter(function (x) { return x.sum > 0; }).sort(function (a, b) { return b.max - a.max || b.sum - a.sum; });
 		if (rows.length) {
-			var state = function (d, c) { var v = val(d, c); return v === 'u' ? '<span class="r-tag w">Not assessed</span>' : !isNum(v) ? '–' : v >= target(c) ? 'At target' : RS + 'Level ' + v + ' → ' + target(c) + '</span>'; };
+			var state = function (d, c) { var v = val(d, c); return v === 'u' ? '<span class="r-tag w r-nw">Not assessed</span>' : !isNum(v) ? '–' : v >= target(c) ? 'At target' : RS + 'Level ' + v + ' → ' + target(c) + '</span>'; };
 			var wide = list.length <= 3;
 			h += '<h3>Training priorities, largest gap first</h3>' + repTable(['Capability', 'Suggested training or support'].concat(wide ? list.map(esc) : ['Departments below target']), rows.map(function (x) {
 				return ['<strong class="r-nw">' + esc(x.c[1]) + '</strong>', esc(x.c[2])].concat(wide ? list.map(function (d) { return state(d, x.c); }) : [list.filter(function (d) { var v = val(d, x.c); return v === 'u' || (isNum(v) && v < target(x.c)); }).map(function (d) { return RS + esc(d) + ': ' + state(d, x.c) + '</span>'; }).join('<br>')]);
@@ -1178,7 +1200,7 @@
 		var head = rows[0].map(function (h) { return norm(h); }), col = {};
 		var keys = { title: /^(role|title|job title|position|role title)$/, dept: /^(department|dept|team|unit|business unit|division)$/, fte: /^(fte|full time equivalent)$/, hc: /^(headcount|head count|staff|employees|people)$/, code: /^(anzsco|anzsco code|code|occupation code)$/, cost: /^(annual cost per fte|cost per fte|annual cost|cost)$/ };
 		head.forEach(function (h, i) { Object.keys(keys).forEach(function (k) { if (col[k] === undefined && keys[k].test(h)) { col[k] = i; } }); });
-		if (col.title === undefined) { ui.msg = 'The CSV needs a "role" column. Download the template for the layout.'; return; }
+		if (col.title === undefined) { ui.msg = 'The CSV needs a "role" column. Download the example CSV for the layout.'; return; }
 		var added = 0, ignored = head.filter(function (h, i) { return Object.keys(col).every(function (k) { return col[k] !== i; }); });
 		rows.slice(1, 2001).forEach(function (r) {
 			var title = String(r[col.title] || '').trim().slice(0, 150);
@@ -1261,12 +1283,14 @@
 
 	/* ------------------------------ Events ------------------------------ */
 	function refreshLive() {
-		var r = document.getElementById('aiww-plan-res'); if (r) { r.innerHTML = results(); }
-		var mo = document.getElementById('aiww-plan-money'); if (mo) { mo.innerHTML = moneyPanel(); }
+		var r = document.getElementById('aiww-plan-res'); if (r) { r.innerHTML = results(); labelCells(r); }
+		var mo = document.getElementById('aiww-plan-money'); if (mo) { mo.innerHTML = moneyPanel(); labelCells(mo); }
 		save();
 	}
 	root.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.hasAttribute && d.hasAttribute('data-step')) { ui.closed[d.getAttribute('data-step')] = !d.open; } }, true);
 	root.addEventListener('click', function (ev) {
+		var jump = ev.target.closest('.aiww-plan-nav a');
+		if (jump) { ev.preventDefault(); goStep(jump.hash.replace('#aiww-step-', '')); return; }
 		var b = ev.target.closest('[data-a]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'FORM' || b.tagName === 'SELECT') { return; }
 		var a = b.getAttribute('data-a'), tr = b.closest('[data-row]'), r = tr ? rowById(tr.getAttribute('data-row')) : null;
 		var openRow = ui.open ? rowById(ui.open) : null, fs = b.closest('[data-sys]');
@@ -1295,6 +1319,7 @@
 			case 'sys-add': S.systems.push({ id: 's' + (S.seq++), cat: ui.sysCat || 'finance', name: '', usedBy: '', sens: '', ai: '', integ: '', constraint: '', opportunity: '', next: '' }); break;
 			case 'sys-remove': if (fs) { var sid = fs.getAttribute('data-sys'); S.systems = S.systems.filter(function (x) { return x.id !== sid; }); } break;
 			case 'apply-timing': var st = suggestedTiming(readinessState()); S.ramp = { start: st.start, years: st.years }; ui.msg = 'Deployment timing set from the readiness suggestion. You can change it in step 6.'; break;
+			case 'go': goStep(b.getAttribute('data-step-to')); return;
 			case 'report': report(); return;
 			case 'export-json': exportJson(); return;
 			case 'export-csv': exportCsv(); return;
