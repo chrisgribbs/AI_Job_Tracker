@@ -1,6 +1,6 @@
 <?php
 // Search titles, descriptions, structured data and sitemap URLs for the tracker sections, with WordPress stubbed. Run: php tests/seo.php
-define('ABSPATH','/'); define('AIWW_VERSION','0.11.3'); define('AIWW_METHOD_VERSION','2.1');
+define('ABSPATH','/'); define('AIWW_VERSION','0.11.4'); define('AIWW_METHOD_VERSION','2.1');
 $OPT=['permalink_structure'=>'/%postname%/','aiww_app_page'=>7,'aiww_feed_last'=>['time'=>'2026-12-21 06:00:00','ok'=>1]]; $QV=''; $ADMIN=false; $HOOKS=[];
 function __($s){return $s;} function esc_html__($s){return $s;} function esc_attr($s){return htmlspecialchars($s,ENT_QUOTES);} function esc_html($s){return htmlspecialchars($s);}
 function get_option($k,$d=false){global $OPT;return $OPT[$k]??$d;} function update_option($k,$v){global $OPT;$OPT[$k]=$v;}
