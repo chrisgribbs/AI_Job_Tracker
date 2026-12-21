@@ -12,6 +12,8 @@ The tracker has two layers. They answer different questions and are never added 
 | **Exposure gradient monitor** | Are occupations more exposed to AI faring worse than less exposed ones? | Step 1, trend identification on uploaded historical data, built (v0.8.0); step 2, pre-registered comparison-group design (see section 5), planned | Partly built |
 | **Multi-model comparison** | What do five AI model families expect each hypothesis and forecast to show, and how well do they do? | Same prompt and data packet to each model via OpenRouter; scored in code (see section 6) | Built (v0.8.0) |
 
+Public worry runs well ahead of measured losses. The University of Sydney's [2027 Skills Horizon](https://doi.org/10.25910/d443-2a97) found media talk of layoffs up 129% from 2021 to mid-2026 (PDF p. 53) and cites a Stanford survey in which 73% of AI experts but 23% of the public expect AI to help jobs (p. 99). The same report finds "scant evidence" of any large-scale job impact so far (p. 20). How each study in the research panel compares with the tracker's own data is in `data/research.json` (`compare`).
+
 The counter records **stated attribution, not cause**. Employers can blame AI for cuts made for other reasons ("AI washing"). The counter is a lower bound of documented cases, not an estimate of all jobs affected by AI. The public page says so wherever the numbers appear.
 
 ## 2. Counting rules (enforced in code)
@@ -28,6 +30,7 @@ Shown separately, never added in:
 - Cuts linked to AI only by journalists, unions or analysts.
 - Planned cuts. Each gets a follow-up after six months; reversed cuts drop out of the planned total.
 - Jobs created.
+- Work redesign and reskilling programs (`work_redesign`), such as CBA's Future Workforce program. Employers name AI here far more often than in redundancy announcements, a pattern the University of Sydney's Skills Horizon reports also describe from leader interviews.
 - Events with no reported number (counted as events, not jobs).
 
 Dates are effective dates, else announcement dates, never discovery dates. Global figures are never shared out to Australia.

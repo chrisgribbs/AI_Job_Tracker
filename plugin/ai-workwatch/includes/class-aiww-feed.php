@@ -269,7 +269,7 @@ class AIWW_Feed {
 	 * must carry a source link; findings are shown as written.
 	 */
 	private static function clean_research( array $data ) {
-		$types = array( 'causal', 'descriptive', 'scenario', 'exposure', 'adoption', 'attribution' );
+		$types = array( 'causal', 'descriptive', 'scenario', 'exposure', 'adoption', 'attribution', 'foresight' );
 		$out   = array(
 			'updated' => sanitize_text_field( $data['updated'] ?? '' ),
 			'intro'   => sanitize_textarea_field( $data['intro'] ?? '' ),
@@ -290,6 +290,7 @@ class AIWW_Feed {
 				'method'      => sanitize_text_field( $r['method'] ?? '' ),
 				'finding'     => sanitize_textarea_field( $r['finding'] ?? '' ),
 				'limitations' => sanitize_textarea_field( $r['limitations'] ?? '' ),
+				'compare'     => sanitize_textarea_field( $r['compare'] ?? '' ),
 				'url'         => $url,
 			);
 		}

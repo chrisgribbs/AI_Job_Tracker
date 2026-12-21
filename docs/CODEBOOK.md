@@ -20,7 +20,8 @@ Pick the first that applies.
 | `jobs_created` | New roles have been created or committed with a number. |
 | `recruitment_expansion` | Hiring is increased, without a fixed number of new jobs. |
 | `recruitment_slowdown` | Hiring is paused or reduced, with no cuts to current staff. |
-| `transformation` | Roles are redesigned or staff redeployed, with no net loss stated. |
+| `transformation` | Named roles or teams are redesigned or staff redeployed, with no net loss stated. |
+| `work_redesign` | An employer announces an organisation-wide program to redesign work or reskill staff for AI (for example a reskilling fund, or Chief AI Officer roles given to existing staff), with no number of jobs created or cut. Logged because employers name AI here far more often than in redundancy announcements; never counted. |
 | `adoption_unquantified` | AI is adopted and workforce impact is mentioned, but no change is quantified. |
 | `restructuring_mixed` | Cuts or changes with several causes, where someone mentions AI but it is not clearly one of the reasons. |
 | `reductions_not_ai` | A redundancy round where no one links the cuts to AI. Logged for comparison (section 2a); never counted. Set attribution and AI role to `unconfirmed`. |

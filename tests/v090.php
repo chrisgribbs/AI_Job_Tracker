@@ -8,6 +8,15 @@
 define( 'ABSPATH', '/' );
 function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); }
 function esc_url_raw( $u ) { return (string) $u; }
+function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); }
+function __( $s ) { return $s; }
+function esc_html__( $s ) { return htmlspecialchars( $s ); }
+function esc_html( $s ) { return htmlspecialchars( (string) $s ); }
+function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function shortcode_atts( $d, $a ) { return array_merge( $d, (array) $a ); }
+$OPT = array();
+function get_option( $k, $d = false ) { global $OPT; return $OPT[ $k ] ?? $d; }
 $dir = __DIR__ . '/../plugin/ai-workwatch/includes/';
 require $dir . 'class-aiww-reliability.php';
 require $dir . 'class-aiww-events.php';
@@ -77,6 +86,21 @@ foreach ( $events as $e ) {
 		ok( 1 === preg_match( '/\b(AI|artificial intelligence|automation)\b/i', $e['evidence'] ), "$k: employer attribution quote names AI" );
 	}
 }
+
+// Research panel: every study says how it compares with the tracker's data.
+$res   = json_decode( file_get_contents( __DIR__ . '/../data/research.json' ), true );
+$clean = ( new ReflectionMethod( 'AIWW_Feed', 'clean_research' ) )->invoke( null, $res );
+ok( count( $clean['studies'] ) === count( $res['studies'] ), 'every study in research.json is kept' );
+foreach ( $clean['studies'] as $s ) {
+	ok( '' !== $s['compare'], $s['title'] . ': has a "how this compares" line' );
+}
+$fs = array_values( array_filter( $clean['studies'], static function ( $s ) { return 'foresight' === $s['type']; } ) );
+ok( 2 === count( $fs ) && false !== strpos( $fs[0]['title'], 'Skills Horizon' ), 'Skills Horizon reports kept as leader foresight' );
+$OPT['aiww_research'] = $clean;
+$html = AIWW_Public::research( array( 'wrap' => 0, 'limit' => 100 ) );
+ok( substr_count( $html, 'How this compares with our data:' ) === count( $clean['studies'] ), 'every study shows its comparison' );
+ok( 2 === substr_count( $html, 'Leader interviews and foresight' ), 'foresight studies are labelled' );
+ok( isset( AIWW_Events::CATEGORIES['work_redesign'] ) && ! in_array( 'work_redesign', AIWW_Events::ROUND_CATEGORIES, true ), 'work redesign is its own kind and never a redundancy round' );
 
 echo $fails ? "$fails failed\n" : "All passed\n";
 exit( $fails ? 1 : 0 );

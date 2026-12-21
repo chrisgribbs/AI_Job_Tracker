@@ -43,7 +43,7 @@ The example above shows the shape only. It is not a real event.
 | Field | Values |
 |---|---|
 | `event_key` | Stable unique id. Keep it the same when revising an event. |
-| `category` | `jobs_eliminated`, `reductions_announced`, `jobs_created`, `recruitment_expansion`, `recruitment_slowdown`, `transformation`, `adoption_unquantified`, `restructuring_mixed`, `reductions_not_ai` (comparison round, never counted), `unrelated` |
+| `category` | `jobs_eliminated`, `reductions_announced`, `jobs_created`, `recruitment_expansion`, `recruitment_slowdown`, `transformation`, `work_redesign`, `adoption_unquantified`, `restructuring_mixed`, `reductions_not_ai` (comparison round, never counted), `unrelated` |
 | `number_precision` | `exact`, `approximate`, `unknown` (with `unknown`, numbers are discarded) |
 | `ai_role` | `primary`, `contributing`, `unconfirmed` (only the first two count) |
 | `attribution` | Who links it to AI: `employer_stated`, `employer_mentioned` (only these two count), `reported_inference` (journalist, union or analyst only; shown separately), `unconfirmed` |
@@ -111,13 +111,14 @@ Studies for the "What the research says" panel. Summarise each finding as the st
       "title": "…", "authors": "…", "published": "November 2026", "country": "Australia",
       "type": "descriptive",
       "data": "…", "method": "…", "finding": "…", "limitations": "…",
+      "compare": "How the finding sits with the tracker's own data and tests.",
       "url": "https://…"
     }
   ]
 }
 ```
 
-`type`: `causal` (comparison-group study), `descriptive` (monitoring report), `scenario` (scenario modelling, not a forecast), `exposure` (exposure measure), `adoption` (AI use data), `attribution` (layoff announcements). Entries without a `url` are skipped.
+`type`: `causal` (comparison-group study), `descriptive` (monitoring report), `scenario` (scenario modelling, not a forecast), `exposure` (exposure measure), `adoption` (AI use data), `attribution` (layoff announcements), `foresight` (leader interviews and foresight, such as the Skills Horizon reports; no employment data). `compare` (optional) says in one or two sentences whether the tracker's events and pre-registered tests agree with the finding, naming the hypothesis (H1 to H6) where one applies; it is shown as "How this compares with our data". Entries without a `url` are skipped.
 
 ## data/context.json
 
