@@ -2,6 +2,12 @@
  "note": "Rigorous studies linked to occupations for the employer tools. Only peer-reviewed papers, randomised trials, administrative-data studies and official reports; no news. Each 'applies' entry is an ANZSCO v1.3 code prefix, or * for economy-wide studies. Summaries written with AI assistance and checked against the source pages in December 2026.",
  "checked": "2026-12-21",
  "benchmarks": {
+  "people": {
+   "note": "Shown with the purpose and trust warnings. Survey associations, not proof of cause, and never used in a calculation. Checked against the source pages in December 2026.",
+   "HR1": {"text": "In a 2024 US survey of about 21,500 workers, those who strongly agreed their employer had a clear AI plan were 4.7 times as likely to feel comfortable using AI at work.", "name": "Gallup", "url": "https://www.gallup.com/workplace/651203/ai-workplace-productivity-leaders-need-know.aspx"},
+   "HR2": {"text": "In a 2025 survey of about 48,000 people in 47 countries, people who trusted AI more were more likely to use it.", "name": "University of Melbourne and KPMG", "url": "https://assets.kpmg.com/content/dam/kpmgsites/xx/pdf/2025/05/trust-attitudes-and-use-of-ai-global-report.pdf"},
+   "backing": {"text": "In Denmark, workers gained 10% to 40% more from AI, including time saved, where employers encouraged its use.", "name": "Humlum and Vestergaard, 2025", "url": "https://bfi.uchicago.edu/working-paper/large-language-models-small-labor-market-effects/"}
+  },
   "note": "Measured results the planner compares a plan with. Each figure appears in the finding of the study named. time_saved: share of all working time saved by people using the tools. output_gain: average gain in field trials inside real companies, not lab tasks.",
   "time_saved": {
    "pct": 3,

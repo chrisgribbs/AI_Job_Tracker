@@ -89,6 +89,11 @@
 .aiww-rep.aiww-rep .r-call{border-radius:2mm;background:#fdf4ec;padding:3.5mm 4mm;margin:4mm 0;break-inside:avoid}
 .aiww-rep.aiww-rep .r-call h3{margin:0 0 1.5mm!important;color:#8a4300!important}
 .aiww-rep.aiww-rep .r-call p:last-child{margin:0}
+.aiww-rep.aiww-rep .aiww-plan-alert{border:.6mm solid #b45309;border-radius:2mm;background:#fdf4ec;padding:3mm 4mm;margin:4mm 0;break-inside:avoid;font-size:8.5pt!important}
+.aiww-rep.aiww-rep .aiww-plan-alert-h{display:flex;align-items:center;gap:1.5mm;font-weight:700;color:#8a4300!important;font-size:10.5pt!important;margin:0 0 1.5mm}
+.aiww-rep.aiww-rep .aiww-plan-alert svg{width:5mm;height:5mm;flex:none}
+.aiww-rep.aiww-rep .aiww-plan-alert ul{margin:0 0 1.5mm;padding-left:4.5mm}
+.aiww-rep.aiww-rep .aiww-plan-alert>p:last-child{margin:0}
 .aiww-rep.aiww-rep .r-flow{display:flex;align-items:stretch;gap:1.5mm;break-inside:avoid;margin:0 0 4mm}
 .aiww-rep.aiww-rep .r-flow div{flex:1;border-radius:2mm;background:var(--r-tint);padding:2.5mm 2.8mm}
 .aiww-rep.aiww-rep .r-flow div.op{background:none;border:.3mm solid var(--r-line)}
@@ -224,6 +229,18 @@ body.aiww-app-page .aiww-emp-results{display:block;margin:0!important;padding:0!
 .aiww-app .aiww-emp-results [data-aiww-count]{display:none}
 /* Chrome leaves buttons out of a table heading it repeats on the next page. */
 .aiww-app .aiww-emp-results .aiww-table th button{display:contents}
+.aiww-rep.aiww-rep .r-warned .r-hero{padding-top:9mm;padding-bottom:7mm}
+.aiww-rep.aiww-rep .r-warned .r-hero .r-brand{margin-bottom:6mm}
+.aiww-rep.aiww-rep .r-warned .r-hero dl{margin-top:4mm}
+.aiww-rep.aiww-rep .r-warned .r-cbody{padding-top:5mm;padding-bottom:6mm}
+.aiww-rep.aiww-rep .r-warned .aiww-plan-alert{padding:2.5mm 4mm;margin:3mm 0}
+.aiww-rep.aiww-rep .r-warned .r-first{margin-top:4mm;margin-bottom:3mm;padding:2.5mm 4mm}
+.aiww-rep.aiww-rep .r-warned .r-sample{margin-bottom:3mm;padding:1.2mm 3.5mm}
+.aiww-rep.aiww-rep .r-warned h2{margin-bottom:3mm!important}
+.aiww-rep.aiww-rep .r-warned .r-kpis{margin:0 0 3mm}
+.aiww-rep.aiww-rep .r-warned .r-kpi{padding-top:2mm;padding-bottom:2mm}
+.aiww-rep.aiww-rep .r-warned .r-find td{padding-top:1mm;padding-bottom:1mm}
+.aiww-rep.aiww-rep .r-warned .r-legal{padding-top:2.5mm;font-size:7.5pt!important}
 .aiww-rep.aiww-rep .r-short .r-hero{padding-top:11mm;padding-bottom:9mm}
 .aiww-rep.aiww-rep .r-short .r-hero .r-brand{margin-bottom:8mm}
 .aiww-rep.aiww-rep .r-short .r-hero dl{margin-top:5mm}
