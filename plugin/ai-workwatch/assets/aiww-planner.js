@@ -229,7 +229,7 @@
 
 	function blank() {
 		return {
-			model: boot.model, rubric: RUBRIC, view: 'interview', iv: { path: '', at: 'home', level: '', est: {}, notes: {}, money: '', example: false, team: '', auto: {}, roi: {}, ai: {}, mode: {} }, org: '', profile: { sector: '', size: '', service: '' }, baseline_date: new Date().toISOString().slice(0, 10),
+			model: boot.model, rubric: RUBRIC, view: 'interview', iv: { path: '', at: 'home', level: '', est: {}, notes: {}, money: '', example: false, team: '', auto: {}, roi: {}, ai: {}, mode: {}, seen: {} }, org: '', profile: { sector: '', size: '', service: '' }, baseline_date: new Date().toISOString().slice(0, 10),
 			horizon: 3, growth_mode: 'cumulative', ramp: { start: null, years: null },
 			defaults: { growth: null, autoShare: null, augShare: null, autoAdopt: null, autoSaving: null, augAdopt: null, augGain: null },
 			depts: {}, roles: [], sample: false, seq: 1,
@@ -500,7 +500,7 @@
 			save();
 			return;
 		}
-		var h = interview ? '<p class="aiww-iv-switch">You are in the full form, with every number on one page. <button type="button" class="aiww-linkbtn" data-iv="guided">Back to the guided version</button></p>' : '';
+		var h = interview ? '<p class="aiww-iv-switch">You are in the full form, with every number on one page. <button type="button" class="aiww-linkbtn" data-iv="guided">Back to the guided version</button> · <button type="button" class="aiww-linkbtn" data-iv="neworg">New organisation</button> · <button type="button" class="aiww-linkbtn" data-iv="clearall">Start over</button></p>' : '';
 		h += '<nav class="aiww-plan-nav" aria-label="Planner steps"><ol>';
 		STEPS.forEach(function (s, i) { h += '<li><a href="#aiww-step-' + s[0] + '"' + (stepDone(s[0]) ? ' class="is-done"' : '') + ' title="' + esc(s[1]) + '"><span>' + (i + 1) + '</span>' + esc(s[2]) + (stepDone(s[0]) ? '<span class="aiww-sr"> (done)</span>' : '') + '</a></li>'; });
 		h += '</ol></nav><div class="aiww-plan-steps">';
@@ -1414,6 +1414,8 @@
 
 	/* A new plan in the same view, for when someone starts their own from the sample. */
 	function fresh() { var view = S.view; S = blank(); S.view = view; }
+	/* Swaps in another plan, such as a saved one. */
+	function replace(o) { var view = S.view; S = upgrade(Object.assign(blank(), o)); S.view = view; }
 
 	/* ------------------------------ Events ------------------------------ */
 	function refreshLive() {
@@ -1574,7 +1576,7 @@
 		interview = window.aiwwInterview({
 			root: root, boot: boot, iv: boot.interview, engine: engine, ui: ui, OCC: OCC,
 			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, readiness: readinessState, roadmap: roadmap, depts: depts, own: own, estimated: estimated,
-			mapper: mapper, fresh: fresh, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, sample: sample, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
+			mapper: mapper, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, sample: sample, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
 			esc: esc, num: num, hours: hours, isNum: isNum, parseNum: parseNum, money: money, weekHours: WEEK_HOURS,
 			FIELDS: FIELDS, QUESTIONS: QUESTIONS, DOMAINS: DOMAINS, EVIDENCE: EVIDENCE, CAPS: CAPS, CAP_EVIDENCE: CAP_EVIDENCE, SYS_CATS: SYS_CATS, SENS: SENS, AIUSE: AIUSE, INTEG: INTEG, FIN: FIN
 		});
