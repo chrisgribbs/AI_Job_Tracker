@@ -55,7 +55,7 @@ function near( $a, $b, $tol = 1e-6 ) { return null !== $a && abs( $a - $b ) < $t
 // Data file.
 $r = AIWW_Panel::sync( array( 'errors' => array() ) );
 $q = AIWW_Panel::questions();
-ok( 6 === count( $q['hypotheses'] ) && 2 === count( $q['forecasts'] ) && ! $r['errors'], 'hypotheses.json loads 6 hypotheses and 2 forecasts' );
+ok( 7 === count( $q['hypotheses'] ) && 2 === count( $q['forecasts'] ) && ! $r['errors'], 'hypotheses.json loads 7 hypotheses (H1 to H6 and H8) and 2 forecasts' );
 ok( isset( $r['history']['employment'], $r['history']['hours'], $r['history']['ads'] ) && $r['history']['employment'] > 20000 && $r['history']['ads'] > 80000 && $wpdb->q < 400, 'the committed ABS history loads with the feed, in batches' );
 $n = $wpdb->q; $r2 = AIWW_Panel::sync( array( 'errors' => array() ) );
 ok( $n === $wpdb->q && empty( $r2['history'] ), 'unchanged history files are not imported again' );

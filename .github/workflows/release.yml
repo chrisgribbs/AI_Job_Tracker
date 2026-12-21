@@ -36,7 +36,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Analysis tests
-        run: python -m pip install --quiet -r analysis/requirements.txt && python -I analysis/test_gradient.py
+        run: python -m pip install --quiet -r analysis/requirements.txt && python -I analysis/test_gradient.py && python -I analysis/test_h8.py
       - name: Zip
         run: cd plugin && zip -r ../ai-workwatch.zip ai-workwatch
       - uses: actions/upload-artifact@v4

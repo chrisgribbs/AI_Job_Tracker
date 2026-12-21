@@ -83,6 +83,13 @@
         "details": "analysis/results/hypotheses-v1.json"
       },
       "plain": "A check on the method: the same test at a fake date (late 2018, before ChatGPT) or on jobs AI barely touches should find nothing. If it does, the method is picking up something other than AI."
+    },
+    {
+      "id": "H8",
+      "statement": "Secondary test, fixed on 21 December 2026 before it was run: since 2022 Q4 the gap between more and less automation-exposed occupations has widened in step with frontier AI capability (METR's 50% task time horizon), beyond a one-off shift at the break.",
+      "test": "Model 1 with a second term: exposure times the number of doublings of the frontier METR time horizon since 2022 Q4 (recomputed in code from METR's raw runs), keeping the one-off step term. Job ads (H8a) and employment (H8b), unit groups, data to 2026 Q1, Holm-corrected as a pair. To be credited to capability rather than to a steady post-2022 trend, the capability term must also hold up with a straight-line time trend beside it, and for job ads lie outside the pre-AI placebo spread. Outside the H1 to H5 family; it changes no other verdict. Plan: PREREGISTRATION.md section 14.",
+      "smallest_effect": "0.25% per SD of exposure for each doubling of the frontier time horizon (1% for every four doublings, matching H1 and H4 over the period).",
+      "plain": "As AI has grown more capable since late 2022 (the length of task the best model can do alone has doubled about nine times), have AI-exposed jobs fallen further behind, step by step with it?"
     }
   ],
   "forecasts": [
