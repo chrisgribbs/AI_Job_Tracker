@@ -74,6 +74,7 @@ class AIWW_Panel {
 	);
 
 	public static function init() {
+		self::raise_old_cap();
 		add_shortcode( 'ai_workwatch_model_panel', array( __CLASS__, 'shortcode' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'route' ) );
 		add_action( self::BG_HOOK, array( __CLASS__, 'run_background' ) );
@@ -860,6 +861,102 @@ class AIWW_Panel {
 		return $out;
 	}
 
+	/* ------------------------------ Cost -------------------------------- */
+
+	const OLD_RUN_CAP = 0.5; // The default before 0.19.1: too low for five flagship models.
+
+	/**
+	 * Once: a cost cap still at the old $0.50 default becomes the new default,
+	 * since $0.50 skipped the last models of every run. A cap the admin set to
+	 * any other value is kept.
+	 */
+	public static function raise_old_cap() {
+		if ( get_option( 'aiww_panel_cap_raised' ) ) {
+			return;
+		}
+		$saved = get_option( AIWW_Settings::OPTION, array() );
+		if ( is_array( $saved ) && isset( $saved['panel_run_cap'] ) && abs( (float) $saved['panel_run_cap'] - self::OLD_RUN_CAP ) < 1e-9 ) {
+			$saved['panel_run_cap'] = AIWW_Settings::defaults()['panel_run_cap'];
+			update_option( AIWW_Settings::OPTION, $saved, false );
+		}
+		update_option( 'aiww_panel_cap_raised', 1, false );
+	}
+
+	/**
+	 * Expected cost of one model's answer in USD: the prompt in (about three
+	 * characters a token for this JSON-heavy packet) and a full answer out at
+	 * the listed prices. Null when the model is not in the price list. Pure.
+	 */
+	public static function estimate_cost( $model, $chars, $list ) {
+		foreach ( is_array( $list ) ? $list : array() as $m ) {
+			if ( ( $m['id'] ?? '' ) === $model ) {
+				return ( $chars / 3 ) * (float) $m['in'] / 1e6 + self::MAX_TOKENS * (float) $m['out'] / 1e6;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * Order to ask the models in: cheapest expected cost first, models with no
+	 * estimate last, the Settings order kept among equals. So if the cap is
+	 * reached, as many models as possible have answered. Pure.
+	 */
+	public static function ask_order( array $models, array $est ) {
+		$keys = array_keys( $models );
+		$pos  = array_flip( $keys );
+		usort( $keys, static function ( $a, $b ) use ( $est, $pos ) {
+			$ea = $est[ $a ] ?? null;
+			$eb = $est[ $b ] ?? null;
+			if ( null === $ea || null === $eb ) {
+				return ( null === $ea ) <=> ( null === $eb ) ?: $pos[ $a ] <=> $pos[ $b ];
+			}
+			return $ea <=> $eb ?: $pos[ $a ] <=> $pos[ $b ];
+		} );
+		$out = array();
+		foreach ( $keys as $k ) {
+			$out[ $k ] = $models[ $k ];
+		}
+		return $out;
+	}
+
+	/**
+	 * Why a model is skipped for the run's cost cap, or '' to ask it. A model
+	 * is asked while its expected cost fits in what is left of the cap, so
+	 * one expensive model does not stop the cheaper ones after it. Pure.
+	 */
+	public static function cap_skip( $cap, $spent, $est ) {
+		$cap = (float) $cap;
+		if ( $cap <= 0 ) {
+			return '';
+		}
+		$left = $cap - (float) $spent;
+		if ( $left <= 0 ) {
+			return sprintf( 'Skipped: the models before it used the whole $%.2f cost cap for this run. Raise it under Settings, Multi-model comparison.', $cap );
+		}
+		if ( null !== $est && $est > $left ) {
+			return sprintf( 'Skipped: about $%.2f of the $%.2f cost cap was left and this model needs about $%.2f. Raise the cap under Settings, Multi-model comparison.', $left, $cap, $est );
+		}
+		return '';
+	}
+
+	/**
+	 * Expected cost per provider for the models the next run would use, from
+	 * the last run's packet size (about 130,000 characters before any run).
+	 * For the admin screen; the run itself measures its own packet.
+	 */
+	public static function expected_costs( $models = null, $list = null ) {
+		$models = null === $models ? self::pick_models() : $models;
+		$list   = null === $list ? AIWW_OpenRouter::models() : $list;
+		$runs   = self::runs();
+		$packet = ! empty( $runs[0]['packet'] ) ? strlen( wp_json_encode( $runs[0]['packet'] ) ) : 130000;
+		$chars  = $packet + strlen( self::system_prompt() ) + strlen( wp_json_encode( self::schema() ) );
+		$out    = array();
+		foreach ( $models as $p => $m ) {
+			$out[ $p ] = '' === $m ? null : self::estimate_cost( $m, $chars, is_wp_error( $list ) ? array() : $list );
+		}
+		return $out;
+	}
+
 	/* ------------------------------ Packet ------------------------------ */
 
 	/** Latest observations for a forecast series, oldest first. */
@@ -1048,15 +1145,21 @@ class AIWW_Panel {
 			'cost_usd'       => 0.0,
 			'answers'        => array(),
 		);
-		$cap = (float) AIWW_Settings::get( 'panel_run_cap' );
+		$cap   = (float) AIWW_Settings::get( 'panel_run_cap' );
+		$chars = strlen( $json ) + strlen( self::system_prompt() ) + strlen( wp_json_encode( self::schema() ) );
+		$list  = AIWW_OpenRouter::models();
+		$est   = array();
 		foreach ( $models as $prov => $model ) {
+			$est[ $prov ] = '' === $model ? null : self::estimate_cost( $model, $chars, is_wp_error( $list ) ? array() : $list );
+		}
+		foreach ( self::ask_order( $models, $est ) as $prov => $model ) {
 			$name = self::PROVIDER_NAMES[ $prov ] ?? $prov;
 			self::progress( array( 'now' => sprintf( 'Asking %s%s', $name, $model ? ' (' . $model . ')' : '' ) ) );
 			$row = array( 'provider' => $prov, 'model' => $model, 'ok' => false, 'error' => '', 'dropped' => 0, 'cost_usd' => 0.0 );
 			if ( '' === $model ) {
 				$row['error'] = 'No suitable model from this provider on OpenRouter (check the price ceiling).';
-			} elseif ( $cap > 0 && $run['cost_usd'] >= $cap ) {
-				$row['error'] = 'Skipped: this run reached its cost cap.';
+			} elseif ( '' !== ( $skip = self::cap_skip( $cap, $run['cost_usd'], $est[ $prov ] ) ) ) {
+				$row['error'] = $skip;
 			} else {
 				$asking = sprintf( 'Asking %1$s (%2$s); waiting for its reply, up to %3$d seconds per attempt', $name, $model, AIWW_OpenRouter::MODEL_TIMEOUT );
 				self::progress( array( 'now' => $asking ) );
@@ -1075,6 +1178,8 @@ class AIWW_Panel {
 			$run['answers'][ $prov ] = $row;
 			self::progress( array(), array( 'label' => $name . ( $row['model'] ? ' (' . $row['model'] . ')' : '' ), 'ok' => ! empty( $row['ok'] ), 'detail' => $row['ok'] ? sprintf( 'answered%s, $%.4f', ! empty( $row['note'] ) ? ' (' . $row['note'] . ')' : '', $row['cost_usd'] ) : $row['error'] ) );
 		}
+		// Store the answers in the Settings order, whatever order they were asked in.
+		$run['answers'] = array_replace( array_intersect_key( $models, $run['answers'] ), $run['answers'] );
 		self::progress( array( 'now' => 'Computing the synthesis and saving the run' ) );
 		$run['synthesis'] = self::synthesis( $run['answers'], $q );
 		$runs = self::runs();
