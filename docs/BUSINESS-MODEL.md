@@ -20,6 +20,10 @@ Recorded 21 December 2026 from Chris's decisions. Prices are in Australian dolla
 
 The free tier stays free and separate. The research tracker's method and open data do not depend on sales.
 
+## Pricing in the readiness addendum
+
+The AI Readiness and Transformation addendum lists illustrative tiers (A$199 to A$999 reports, roadmaps from A$2,500 and monthly advisory). They were not adopted: Chris's decisions above stand (one A$750 product, no subscription, an optional A$7,000 consultancy).
+
 ## Target
 
 A$200,000 a year at A$750 is about **267 sales a year**, roughly **5 a week** (before payment fees and GST). Refresh-edition sales from past buyers add to this from the second year. Each optional consultancy (A$7,000) is worth about nine product sales, so a few a year add to the target without becoming the main business.

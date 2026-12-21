@@ -73,23 +73,39 @@ $t = AIWW_Planner::totals( array(
 ok( near( $t['baseline'], 27 ) && near( $t['modelled_fte'], 20 ) && near( $t['unmodelled_fte'], 7 ) && near( $t['post'], 20.02 ), 'partial coverage keeps unmodelled FTE out of the totals and reports it' );
 ok( near( AIWW_Planner::cumulative( 0.05, 3 ), 1.05 ** 3 - 1 ), 'annual growth compounds over the horizon' );
 
-// Readiness: index, level only when complete, and a linear realisation range.
-$R = AIWW_Planner::readiness( array( 'policy' => 1, 'use' => 1, 'literacy' => 1, 'commit' => 2, 'data' => 2, 'risk' => 2, 'people' => 2 ) );
-ok( 7 === $R['answered'] && near( $R['index'], 1100 / 28 ) && 'developing' === $R['level']['id'], 'readiness index 39 sets the Developing level' );
-$R2 = AIWW_Planner::readiness( array( 'policy' => 4, 'use' => 4 ) );
-ok( 2 === $R2['answered'] && null === $R2['level'], 'an incomplete assessment sets no level' );
-ok( 'early' === AIWW_Planner::readiness( array_fill( 0, 7, 0 ) )['level']['id'] && 'advanced' === AIWW_Planner::readiness( array_fill( 0, 7, 3 ) )['level']['id'], 'level boundaries: all 0 is Early, all 3 (75) is Advanced' );
-$adj = AIWW_Planner::adjust( 1.98, 35, 65 );
-ok( near( $adj['low'], 0.693 ) && near( $adj['high'], 1.287 ) && null === AIWW_Planner::adjust( 1, 60, 40 ) && null === AIWW_Planner::adjust( 1, -1, 40 ), 'realisation range scales released capacity and rejects bad ranges' );
-$c1 = AIWW_Planner::capacity( 20, 0.1, 0.3, 0.5 * 0.35, 0.6 );
-ok( near( $c1['released'], $adj['low'] ), 'applying the range equals scaling adoption (no hidden multiplier)' );
+// Addendum fixtures: readiness (s.4), role capacity (s.7), money (s.8).
+$all = static function ( $v ) { $o = array(); foreach ( array( 'S', 'W', 'G', 'P', 'L' ) as $d ) { for ( $i = 1; $i <= 5; $i++ ) { $o[ $d . $i ] = $v; } } return $o; };
+$R0 = AIWW_Planner::readiness( $all( 0 ) );
+ok( near( $R0['overall'], 0 ) && 5 === count( $R0['reviewRequired'] ), 'readiness: all 0 scores 0 and every critical item needs review' );
+$R4 = AIWW_Planner::readiness( $all( 4 ) );
+ok( near( $R4['overall'], 100 ) && ! $R4['reviewRequired'] && 'requires review' === $R4['useCaseApproval'], 'readiness: all 4 scores 100, and use-case approval still requires review' );
+$mix = array(); foreach ( array( 'S' => 2, 'W' => 1, 'G' => 1, 'P' => 3, 'L' => 2 ) as $d => $v ) { for ( $i = 1; $i <= 5; $i++ ) { $mix[ $d . $i ] = $v; } }
+ok( near( AIWW_Planner::readiness( $mix )['overall'], 45 ), 'readiness: domains 2, 1, 1, 3, 2 give 45' );
+$u = $all( 3 ); $u['G4'] = null; $Ru = AIWW_Planner::readiness( $u );
+ok( null === $Ru['overall'] && array( 'G4' ) === $Ru['reviewRequired'], 'readiness: an unknown critical item means no overall score and review required' );
+$m2 = $all( 3 ); unset( $m2['S1'], $m2['S2'] ); $Rm = AIWW_Planner::readiness( $m2 );
+ok( null === $Rm['domains']['S']['score'] && null === $Rm['overall'] && 3 === $Rm['domains']['S']['answered'], 'readiness: two missing items leave the domain and overall unavailable, not zero' );
+ok( isset( AIWW_Planner::readiness( array_merge( $all( 2 ), array( 'S1' => 5 ) ) )['error'], AIWW_Planner::readiness( array_merge( $all( 2 ), array( 'S1' => -1 ) ) )['error'], AIWW_Planner::readiness( array_merge( $all( 2 ), array( 'S1' => 1.5 ) ) )['error'] ), 'readiness: out-of-range, negative and non-integer responses are errors' );
+$rc = static function ( $f, $a, $u ) { return AIWW_Planner::role_capacity( $f, 0.1, array( array( 'share' => $a, 'adoption' => 0.6, 'netSaving' => 0.6 ) ), array( array( 'share' => $u, 'adoption' => 0.6, 'outputGain' => 0.25 ) ) ); };
+$five = array( $rc( 3, 0.3, 0.35 ), $rc( 1, 0.1, 0.5 ), $rc( 1, 0.2, 0.45 ) );
+$D5 = array_sum( array_column( $five, 'demand' ) ); $G5 = array_sum( array_column( $five, 'grossReleased' ) );
+ok( near( $D5, 5.5 ) && near( $G5, 0.7392 ) && near( $D5 - $G5 + 0.15, 4.9108 ), 'five-FTE example: demand 5.50, gross released 0.7392, requirement 4.9108 with 0.15 new work' );
+ok( isset( AIWW_Planner::role_capacity( 1, 0, array( array( 'share' => 0.6, 'adoption' => 1, 'netSaving' => 1 ) ), array( array( 'share' => 0.5, 'adoption' => 1, 'outputGain' => 0.2 ) ) )['error'] ), 'overlapping task shares over 100% are a validation error' );
+$z = AIWW_Planner::role_capacity( 1, 0, array( array( 'share' => 0.5, 'adoption' => 0, 'netSaving' => 1 ) ), array(), 0.2 );
+ok( near( $z['grossReleased'], 0 ) && near( $z['projected'], 1.2 ), 'zero adoption releases nothing; separate new work still counts' );
+ok( near( AIWW_Planner::role_capacity( 1, 0, array(), array( array( 'share' => 1, 'adoption' => 1, 'outputGain' => 0.25 ) ) )['grossReleased'], 0.2 ), 'a 25% output gain saves 20% of time for fixed output, not 25%' );
+ok( null === AIWW_Planner::role_capacity( 1, 0, null, array() ), 'a missing task inventory leaves the role unmodelled' );
+$f1 = AIWW_Planner::financial( 12000, 0, 0, 0, 3000 ); $f2 = AIWW_Planner::financial( 0, 0, 0, 0, 3000 ); $f3 = AIWW_Planner::financial( 5, 0, 0, 0, 0 );
+ok( near( $f1['net'], 9000 ) && near( $f1['roiPct'], 300 ) && near( $f2['net'], -3000 ) && near( $f2['roiPct'], -100 ) && null === $f3['roiPct'] && null === AIWW_Planner::financial( null, 0, 0, 0, 1 ), 'ROI: A$9,000 net and 300%; -A$3,000 and -100%; unavailable at zero cost or missing input' );
+ok( 0.0 === AIWW_Planner::ramp( 1, 2, 3 ) && near( AIWW_Planner::ramp( 2, 2, 3 ), 1 / 3 ) && near( AIWW_Planner::ramp( 5, 2, 3 ), 1 ), 'deployment ramp: nothing before the start year, then linear to full' );
+ok( false !== strpos( AIWW_Planner::caveat(), 'not a validated forecast, certification or percentage of benefits achievable' ), 'shared caveat helper carries the addendum statement' );
 
 // The JavaScript engine must give the same answers.
 $node = trim( (string) shell_exec( 'command -v node' ) );
 if ( $node ) {
 	$js  = escapeshellarg( realpath( AIWW_DIR . 'assets/aiww-planner.js' ) );
 	$in  = json_encode( array_map( static function ( $v ) { return array_map( static function ( $x ) { return is_float( $x ) && is_nan( $x ) ? 'NaN' : $x; }, $v ); }, $fx ) );
-	$out = shell_exec( $node . ' -e ' . escapeshellarg( 'const e=require(' . $js . ');const fx=' . $in . ';const o={};for(const k in fx){o[k]=e.calc(...fx[k].map(x=>x==="NaN"?NaN:x));}o._tot=e.totals([{fte:20,growth:.1,eligible:.3,adoption:.5,saving:.6},{fte:10,growth:0,eligible:0,adoption:.5,saving:.6},{fte:7,growth:0,eligible:null,adoption:.5,saving:.6}]);o._cum=e.cumulative(.05,3);o._rd=e.readiness({policy:1,use:1,literacy:1,commit:2,data:2,risk:2,people:2});o._rd2=e.readiness({a:4,b:4});o._adj=e.adjust(1.98,35,65);o._lv=e.LEVELS;console.log(JSON.stringify(o));' ) );
+	$out = shell_exec( $node . ' -e ' . escapeshellarg( 'const e=require(' . $js . ');const fx=' . $in . ';const o={};for(const k in fx){o[k]=e.calc(...fx[k].map(x=>x==="NaN"?NaN:x));}o._tot=e.totals([{fte:20,growth:.1,eligible:.3,adoption:.5,saving:.6},{fte:10,growth:0,eligible:0,adoption:.5,saving:.6},{fte:7,growth:0,eligible:null,adoption:.5,saving:.6}]);o._cum=e.cumulative(.05,3);const A=v=>{const r={};for(const d of e.DOMAIN_IDS)for(let i=1;i<=5;i++)r[d+i]=v;return r};o._r0=e.readiness(A(0));o._r4=e.readiness(A(4));const U=A(3);U.G4=null;o._ru=e.readiness(U);const M=A(3);delete M.S1;delete M.S2;o._rm=e.readiness(M);const rc=(f,a,u)=>e.roleCapacity({fte:f,growth:.1,newDemand:0,automation:[{share:a,adoption:.6,netSaving:.6}],augmentation:[{share:u,adoption:.6,outputGain:.25}]});o._five=[rc(3,.3,.35),rc(1,.1,.5),rc(1,.2,.45)];o._f1=e.financial({cashSavings:12000,avoidedCost:0,incrementalMargin:0,otherBenefit:0,cost:3000});o._ramp=[e.ramp(1,2,3),e.ramp(2,2,3),e.ramp(5,2,3)];console.log(JSON.stringify(o));' ) );
 	$J   = json_decode( (string) $out, true );
 	$bad = array();
 	foreach ( $fx as $k => $v ) {
@@ -98,7 +114,8 @@ if ( $node ) {
 		if ( null === $p ? null !== $j : ( isset( $p['error'] ) ? ! isset( $j['error'] ) : ( ! is_array( $j ) || ! near( $p['demand'], $j['demand'] ) || ! near( $p['released'], $j['released'] ) || ! near( $p['post'], $j['post'] ) ) ) ) { $bad[] = $k; }
 	}
 	ok( is_array( $J ) && ! $bad, 'JavaScript engine matches PHP on every fixture ' . implode( ', ', $bad ) );
-	ok( is_array( $J ) && near( $J['_rd']['index'], $R['index'] ) && 'developing' === $J['_rd']['level']['id'] && null === $J['_rd2']['level'] && near( $J['_adj']['low'], $adj['low'] ) && near( $J['_adj']['high'], $adj['high'] ) && $J['_lv'] == AIWW_Planner::levels(), 'JavaScript readiness, levels and range match PHP' );
+	$Jd = 0; foreach ( $five as $k => $c ) { $Jd += abs( $c['demand'] - $J['_five'][ $k ]['demand'] ) + abs( $c['grossReleased'] - $J['_five'][ $k ]['grossReleased'] ) + abs( $c['autoCapacity'] - $J['_five'][ $k ]['autoCapacity'] ); }
+	ok( is_array( $J ) && near( $J['_r0']['overall'], 0 ) && near( $J['_r4']['overall'], 100 ) && null === $J['_ru']['overall'] && array( 'G4' ) === $J['_ru']['reviewRequired'] && null === $J['_rm']['domains']['S']['score'] && $Jd < 1e-9 && near( $J['_f1']['roiPct'], 300 ) && near( $J['_ramp'][1], 1 / 3 ), 'JavaScript readiness, role capacity, ROI and ramp match PHP' );
 	ok( is_array( $J ) && near( $J['_tot']['post'], 30.02 ) && near( $J['_tot']['unmodelled_fte'], 7 ) && near( $J['_cum'], 1.05 ** 3 - 1 ), 'JavaScript totals and compounding match' );
 } else {
 	echo "SKIP node not installed: JavaScript parity not checked\n";
@@ -125,11 +142,11 @@ ok( null === AIWW_Planner::tasks_for( '0000' ), 'unknown code has no tasks' );
 $_GET = array( 'aiww_tab' => 'planner' );
 $html = AIWW_Employer::view();
 ok( false !== strpos( $html, 'id="aiww-planner"' ) && in_array( 'aiww-planner', $ENQ, true ), 'planner tab renders its mount point and script' );
-ok( false !== strpos( $html, 'Experimental workforce scenario tool: indicative results only.' ) && false !== strpos( $html, 'Fair Work obligations apply' ) && false !== strpos( $html, 'stays in this browser' ), 'planner shows the brief\'s notice, the Fair Work note and the privacy note' );
+ok( false !== strpos( $html, 'Experimental decision-support tool: indicative results only.' ) && false !== strpos( $html, 'Fair Work obligations apply' ) && false !== strpos( $html, 'stays in this browser' ), 'planner shows the brief\'s notice, the Fair Work note and the privacy note' );
 ok( 1 === substr_count( $html, 'aria-current="page">Workforce planner' ), 'planner tab is marked current' );
 preg_match( '#<script type="application/json" id="aiww-planner-data">(.*?)</script>#s', $html, $m );
 $boot = json_decode( $m[1] ?? '', true );
-ok( $boot && 'capacity-v1' === $boot['model'] && count( $boot['occ'] ) === count( $occ ) && isset( $boot['titles']['software developer'] ) && $boot['vintages'], 'boot data: model version, every occupation, titles and vintages' );
+ok( $boot && 'capacity-v2' === $boot['model'] && count( $boot['occ'] ) === count( $occ ) && isset( $boot['titles']['software developer'] ) && $boot['vintages'], 'boot data: model version, every occupation, titles and vintages' );
 ok( false === strpos( $m[1] ?? '', '</' ), 'boot JSON cannot close its script tag' );
 $_GET = array( 'aiww_tab' => 'workforce' ); $_SERVER['REQUEST_METHOD'] = 'POST'; $_POST = array( 'aiww_roster_go' => 1, 'aiww_roster' => "role,headcount,team\nSoftware developer,10,Tech\nZorblax wrangler,2,Ops" );
 $html = AIWW_Employer::view();
