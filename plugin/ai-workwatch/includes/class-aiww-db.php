@@ -1,6 +1,6 @@
 <?php
 /**
- * Database schema. Six small custom tables; everything else is in wp_options.
+ * Database schema. Seven small custom tables; everything else is in wp_options.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -166,6 +166,23 @@ class AIWW_DB {
 			PRIMARY KEY  (id),
 			UNIQUE KEY snap_date (snap_date)
 		) $c;" );
+
+		// Workforce plans people chose to save to their account. "rev" goes up
+		// with each save, so an older copy cannot replace a newer one.
+		$plans = self::t( 'plans' );
+		dbDelta( "CREATE TABLE $plans (
+			id bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+			user_id bigint(20) unsigned NOT NULL,
+			name varchar(191) NOT NULL DEFAULT '',
+			roles int(11) NOT NULL DEFAULT 0,
+			rev int(11) NOT NULL DEFAULT 1,
+			data longtext NOT NULL,
+			created_at datetime NOT NULL,
+			updated_at datetime NOT NULL,
+			PRIMARY KEY  (id),
+			KEY user_id (user_id)
+		) $c;" );
+		AIWW_Planner_Accounts::add_role();
 
 		self::backfill();
 		if ( version_compare( (string) get_option( 'aiww_db_version', '0' ), '3', '<' ) ) {

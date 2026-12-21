@@ -1089,6 +1089,10 @@ class AIWW_Admin {
 		$text( 'employer_checkout_url', 'Checkout link', 'A payment page, such as a Stripe Payment Link. Used only when access is set to Members.', 'large-text', 'url' );
 		$text( 'employer_contact_url', 'Pilot or briefing link', 'Optional. A contact or booking page; adds a "Get in touch" panel.', 'large-text', 'url' );
 		$text( 'employer_contact_text', 'Pilot or briefing text', '', 'large-text' );
+		$t = AIWW_Planner_Accounts::totals();
+		$check( 'planner_accounts', 'Planner accounts', 'Let people save plans to an account and open them on another device. They sign in on the planner page with a code sent to their email. Their accounts are WordPress users with the role WorkWatch member and no access to wp-admin.' );
+		$check( 'planner_signup', 'New planner accounts', 'Let new people create an account. Untick to keep saving open only to people who already have one. This does not change the site\'s own Membership setting.' );
+		echo '<tr><th>Members</th><td><a href="' . esc_url( admin_url( 'users.php?role=' . AIWW_Planner_Accounts::ROLE ) ) . '">' . esc_html( sprintf( _n( '%s member', '%s members', $t['members'], 'ai-workwatch' ), number_format_i18n( $t['members'] ) ) ) . '</a>, ' . esc_html( sprintf( _n( '%s saved plan', '%s saved plans', $t['plans'], 'ai-workwatch' ), number_format_i18n( $t['plans'] ) ) ) . '. Delete a user on the Users screen to remove their account and plans.</td></tr>';
 		$check( 'planner_chat', 'Planner question helper', 'Let people ask an AI about the question they are on in the guided planner, or describe their workplace and have it suggest answers. It helps only with the planner. Needs OpenRouter; without it, people still see the built-in explanations.' );
 		$text( 'planner_chat_daily_budget', 'Helper daily spend cap (USD)', 'Across everyone, separate from the AI engine\'s budget. Spent today: US$' . number_format( AIWW_OpenRouter::spend( gmdate( 'Y-m-d 00:00:00' ), 'planner_chat' ), 3 ) . '. The day resets at 10am Brisbane time.', 'small-text', 'number' );
 		$text( 'planner_chat_per_day', 'Helper questions per visitor a day', 'Counted by connection, using a salted hash kept for a day.', 'small-text', 'number' );
@@ -1109,7 +1113,7 @@ class AIWW_Admin {
 		$def = AIWW_Settings::defaults();
 		$out = array();
 		foreach ( $def as $k => $d ) {
-			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email', 'employer_show_pricing', 'planner_chat', 'planner_pay' ), true ) ) {
+			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email', 'employer_show_pricing', 'planner_chat', 'planner_pay', 'planner_accounts', 'planner_signup' ), true ) ) {
 				$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 			} elseif ( ! array_key_exists( $k, $in ) ) {
 				continue;
