@@ -256,6 +256,15 @@ if ( $node ) {
 	ok( 20 === $T['S']['defaults']['autoShare'] && 0 === $T['S']['ready']['answers']['S1'] && 'assumed' === $T['S']['ready']['evidence']['S1'] && 80 === $T['S']['defaults']['autoAdopt'], 'changing the level keeps suggestions, which still count as unconfirmed' );
 }
 
+// Saving to an account: which side wins when the plan is opened again.
+if ( $node ) {
+	$code = 'const c=require("' . AIWW_DIR . 'assets/aiww-accounts.js");const S={org:"A",view:"form",acct:{id:"1"},iv:{at:"home",seen:{a:1},level:"x"},roles:[]};const T=JSON.parse(JSON.stringify(S));T.view="interview";T.acct=null;T.iv.at="results";T.iv.seen={};'
+		. 'const a=c.sig(S),r=c.reconcile;const same=c.sig(T)===a;T.org="B";console.log(JSON.stringify({same,diff:c.sig(T)!==a,r:[r(a,{rev:2,sig:a},2),r("x",{rev:2,sig:a},2),r(a,{rev:2,sig:a},3),r("x",{rev:2,sig:a},3),r(a,undefined,3),r(a,{rev:2,sig:a},undefined)]}))';
+	$T = json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( $code ) ), true );
+	ok( true === $T['same'] && true === $T['diff'], 'moving around a plan is not a change to it; editing it is' );
+	ok( array( 'same', 'push', 'pull', 'copy', 'copy', 'unlink' ) === $T['r'], 'the newer side wins, and when both changed, both are kept' );
+}
+
 // Pay check.
 $src  = array( array( 'url' => 'https://www.fairwork.gov.au/x', 'content' => 'Level 4 $1,083.00 a week, $28.50 an hour' ) );
 $good = array( 'found' => true, 'low' => 28.5, 'high' => 28.5, 'per' => 'hour', 'name' => 'Award', 'source_url' => 'https://www.fairwork.gov.au/x' );

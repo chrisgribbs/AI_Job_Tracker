@@ -1,7 +1,8 @@
 /*
  * WorkWatch workforce planner: AI readiness and workforce transformation.
  * Runs entirely in the browser; the workforce, systems, capability ratings,
- * readiness answers and assumptions stay in this browser's local storage.
+ * readiness answers and assumptions stay in this browser's local storage, and
+ * go to the person's account only if they save the plan there (aiww-accounts.js).
  * People meet it as a guided interview (aiww-interview.js), which shares this
  * file's state and model; this file also holds the full form and the report.
  *
@@ -232,7 +233,7 @@
 			model: boot.model, rubric: RUBRIC, view: 'interview', iv: { path: '', at: 'home', level: '', est: {}, notes: {}, money: '', example: false, team: '', auto: {}, roi: {}, ai: {}, mode: {}, seen: {} }, org: '', profile: { sector: '', size: '', service: '' }, baseline_date: new Date().toISOString().slice(0, 10),
 			horizon: 3, growth_mode: 'cumulative', ramp: { start: null, years: null },
 			defaults: { growth: null, autoShare: null, augShare: null, autoAdopt: null, autoSaving: null, augAdopt: null, augGain: null },
-			depts: {}, roles: [], sample: false, seq: 1,
+			depts: {}, roles: [], sample: false, seq: 1, acct: null,
 			ready: { answers: {}, evidence: {}, notes: {} },
 			systems: [], cap: { targets: {}, depts: {} },
 			fin: { cashPct: null, avoidPct: null, servicePct: null, margin: null, other: null, oneOff: null, training: null, ongoing: null, advice: null }
@@ -268,7 +269,13 @@
 		} catch (e) {}
 		return blank();
 	}
-	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+	function save() {
+		var json = JSON.stringify(S);
+		try { localStorage.setItem(KEY, json); } catch (e) {}
+		if (interview) { interview.saved(json); }
+	}
+	/* A plan from a file or an account may name occupations this version doesn't have. */
+	function known(roles) { return roles.filter(function (r) { return r && typeof r.title === 'string'; }).map(function (r) { if (r.code && !OCC[r.code]) { r.code = null; r.status = 'unmapped'; } r.ov = r.ov || {}; return r; }); }
 
 	/* ------------------------------ Helpers ------------------------------ */
 	function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -500,7 +507,7 @@
 			save();
 			return;
 		}
-		var h = interview ? '<p class="aiww-iv-switch">You are in the full form, with every number on one page. <button type="button" class="aiww-linkbtn" data-iv="guided">Back to the guided version</button> · <button type="button" class="aiww-linkbtn" data-iv="neworg">New organisation</button> · <button type="button" class="aiww-linkbtn" data-iv="clearall">Start over</button></p>' : '';
+		var h = interview ? '<p class="aiww-iv-switch">You are in the full form, with every number on one page. <button type="button" class="aiww-linkbtn" data-iv="guided">Back to the guided version</button> · <button type="button" class="aiww-linkbtn" data-iv="neworg">New organisation</button> · <button type="button" class="aiww-linkbtn" data-iv="clearall">Start over</button></p>' + interview.account() : '';
 		h += '<nav class="aiww-plan-nav" aria-label="Planner steps"><ol>';
 		STEPS.forEach(function (s, i) { h += '<li><a href="#aiww-step-' + s[0] + '"' + (stepDone(s[0]) ? ' class="is-done"' : '') + ' title="' + esc(s[1]) + '"><span>' + (i + 1) + '</span>' + esc(s[2]) + (stepDone(s[0]) ? '<span class="aiww-sr"> (done)</span>' : '') + '</a></li>'; });
 		h += '</ol></nav><div class="aiww-plan-steps">';
@@ -1293,7 +1300,7 @@
 	/* ------------------------------ Export ------------------------------ */
 	function exportJson() {
 		var m = compute(), R = readinessState(), Y = yearly(m.t);
-		download('workforce-assessment.json', 'application/json', JSON.stringify({ model_version: boot.model, rubric_version: RUBRIC, exported: new Date().toISOString(), data_vintages: boot.vintages, inputs: S, results: { totals: m.t, readiness: R, yearly: Y, rows: m.rows.map(function (x) { return { role: x.r.title, department: x.r.dept, fte: x.r.fte, inputs: x.i.raw, result: x.c, unmodelled: x.c ? null : (x.err || x.why.join('; ')) }; }) } }, null, 2));
+		download('workforce-assessment.json', 'application/json', JSON.stringify({ model_version: boot.model, rubric_version: RUBRIC, exported: new Date().toISOString(), data_vintages: boot.vintages, inputs: Object.assign({}, S, { acct: undefined }), results: { totals: m.t, readiness: R, yearly: Y, rows: m.rows.map(function (x) { return { role: x.r.title, department: x.r.dept, fte: x.r.fte, inputs: x.i.raw, result: x.c, unmodelled: x.c ? null : (x.err || x.why.join('; ')) }; }) } }, null, 2));
 	}
 	function cell(v) { v = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(v) && !isFinite(Number(v))) { v = "'" + v; } return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 	function exportCsv() {
@@ -1415,7 +1422,7 @@
 	/* A new plan in the same view, for when someone starts their own from the sample. */
 	function fresh() { var view = S.view; S = blank(); S.view = view; }
 	/* Swaps in another plan, such as a saved one. */
-	function replace(o) { var view = S.view; S = upgrade(Object.assign(blank(), o)); S.view = view; }
+	function replace(o) { var view = S.view; S = upgrade(Object.assign(blank(), o)); S.view = view; S.roles = known(S.roles); }
 
 	/* ------------------------------ Events ------------------------------ */
 	function refreshLive() {
@@ -1526,7 +1533,7 @@
 					var view = S.view;
 					S = v1 ? fromV1(inp) : upgrade(Object.assign(blank(), inp));
 					S.view = view; S.iv.at = S.roles.length ? 'results' : 'home';
-					S.roles = S.roles.filter(function (r) { return r && typeof r.title === 'string'; }).map(function (r) { if (r.code && !OCC[r.code]) { r.code = null; r.status = 'unmapped'; } r.ov = r.ov || {}; return r; });
+					S.acct = null; S.roles = known(S.roles);
 					ui.msg = v1 ? 'Saved inputs from model capacity-v1 opened: the workforce was kept and the assumptions need setting for ' + boot.model + '.' : 'Saved inputs opened' + (d.model_version && d.model_version !== boot.model ? ' (made with model ' + d.model_version + ', now ' + boot.model + ')' : '') + '.';
 				} catch (e) { ui.msg = 'That file is not a planner export.'; }
 				render();

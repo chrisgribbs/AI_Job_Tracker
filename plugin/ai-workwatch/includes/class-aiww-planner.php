@@ -6,10 +6,11 @@
  * department), then sets planning assumptions for the whole workforce, a
  * department or a single row, and sees the capacity each row would need
  * with and without AI. Everything runs in the visitor's browser
- * (assets/aiww-planner.js) and is kept only in that browser; nothing is
- * sent to this site except requests for the public JSA task lists and
+ * (assets/aiww-planner.js) and is kept in that browser; nothing is
+ * sent to this site except requests for the public JSA task lists,
  * messages a person chooses to send to the question helper
- * (AIWW_Planner_Chat). People meet it as a guided interview
+ * (AIWW_Planner_Chat), and plans they choose to save to an account
+ * (AIWW_Planner_Accounts). People meet it as a guided interview
  * (assets/aiww-interview.js, data/planner-interview.json) with a quick
  * path from one tick and a detailed path; the full form is still there.
  *
@@ -337,6 +338,7 @@ class AIWW_Planner {
 			'pay'       => self::pay(),
 			'chat'      => class_exists( 'AIWW_Planner_Chat' ) && AIWW_Planner_Chat::available() ? rest_url( 'aiww/v1/planner/ask' ) : '',
 			'fill'      => class_exists( 'AIWW_Planner_Assist' ) && AIWW_Planner_Chat::available() ? rest_url( 'aiww/v1/planner/fill' ) : '',
+			'account'   => class_exists( 'AIWW_Planner_Accounts' ) ? AIWW_Planner_Accounts::boot() : null,
 			'payCheck'  => class_exists( 'AIWW_Planner_Assist' ) && AIWW_Planner_Assist::pay_available() ? rest_url( 'aiww/v1/planner/pay' ) : '',
 		);
 	}
@@ -363,12 +365,13 @@ class AIWW_Planner {
 	}
 
 	public static function view() {
-		wp_enqueue_script( 'aiww-interview', AIWW_URL . 'assets/aiww-interview.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-accounts', AIWW_URL . 'assets/aiww-accounts.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-interview', AIWW_URL . 'assets/aiww-interview.js', array( 'aiww-accounts' ), AIWW_VERSION, true );
 		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array( 'aiww-interview' ), AIWW_VERSION, true );
 		$json = wp_json_encode( self::boot_data(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
-		$h    = '<details class="aiww-panel aiww-plan-notice"><summary><span><strong>' . esc_html__( 'Experimental and indicative only.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Your answers stay in this browser. Read the limits, Fair Work and privacy notes', 'ai-workwatch' ) . '</span></summary>' . self::caveat()
+		$h    = '<details class="aiww-panel aiww-plan-notice"><summary><span><strong>' . esc_html__( 'Experimental and indicative only.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Your answers stay in this browser unless you save them to an account. Read the limits, Fair Work and privacy notes', 'ai-workwatch' ) . '</span></summary>' . self::caveat()
 			. AIWW_Employer::fair_work()
-			. '<p class="aiww-note">' . esc_html__( 'Your organisation, roles, figures and answers stay in this browser and are not sent to this site or anyone else, except when you use an AI helper. When you ask a question or have it fill something in, what you wrote, the question you are on and your answers about type of work, size and AI level go to an AI model through OpenRouter. When you check pay, your role titles and type of work go to an AI web search, and what it finds is kept on this site for a month without anything about you. Use Export to keep a copy, and Start over to remove the plan you have open from this browser. Other organisations you saved stay until you delete them on the start page.', 'ai-workwatch' ) . '</p></details>';
+			. '<p class="aiww-note">' . esc_html__( 'Your organisation, roles, figures and answers stay in this browser and are not sent to this site or anyone else, unless you save the plan to an account or use an AI helper. A plan you save to an account is kept on this website with your email address, name and organisation details, and later changes to it are saved there too, until you delete the plan or your account. The site\'s admin screens show those details and the names and dates of your plans, not your answers. When you ask a question or have it fill something in, what you wrote, the question you are on and your answers about type of work, size and AI level go to an AI model through OpenRouter. When you check pay, your role titles and type of work go to an AI web search, and what it finds is kept on this site for a month without anything about you. Use Export to keep a copy, and Start over to remove the plan you have open from this browser. Other organisations you saved stay until you delete them on the start page.', 'ai-workwatch' ) . '</p></details>';
 		$h   .= '<div id="aiww-planner" class="aiww-planner" data-boot="aiww-planner-data"><p class="aiww-empty">' . esc_html__( 'The workforce planner needs JavaScript. The quick role check and workforce analysis work without it.', 'ai-workwatch' ) . '</p></div>';
 		$h   .= '<script type="application/json" id="aiww-planner-data">' . $json . '</script>';
 		return $h;

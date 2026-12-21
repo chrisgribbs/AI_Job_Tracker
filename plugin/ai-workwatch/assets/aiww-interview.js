@@ -17,6 +17,7 @@
  * answer the person gave, and count as estimates until the person says they're right.
  * What leaves the browser: what is typed to a helper with the question and three list
  * answers (type of work, size, AI level), and for the pay check role titles and type of work.
+ * Saving to an account, when the person chooses to, is in aiww-accounts.js.
  */
 (function () {
 	'use strict';
@@ -104,6 +105,7 @@
 		var CAPOPT = [[0, 'Not yet'], [1, 'Beginning'], [2, 'Partly'], [3, 'Good'], [4, 'Strong'], ['u', 'Not sure']];
 		var CHANGE = [['horizon', 'How far ahead'], ['growth', 'How much work there\'ll be, leaving AI aside'], ['autoShare', 'Routine work AI could do, with someone checking'], ['autoAdopt', 'How much of that would really be done with AI'], ['autoSaving', 'Time saved when it is'], ['augShare', 'Work people could do faster with AI\'s help'], ['augAdopt', 'How much of that would really use AI'], ['augGain', 'How much more they\'d get done'], ['start', 'First benefits'], ['years', 'Then, time until it\'s how you work']];
 		var fills = {}, filling = '', paying = null;
+		var acct;
 		var logs = {}, draft = '', busy = false, moved = false, helpOpen = window.matchMedia ? window.matchMedia('(min-width:901px)').matches : true;
 		function S() { return P.state(); }
 
@@ -309,48 +311,68 @@
 		function plans() { try { var a = JSON.parse(localStorage.getItem(SAVED)); return Array.isArray(a) ? a.filter(function (p) { return p && p.state && Array.isArray(p.state.roles); }) : []; } catch (e) { return []; } }
 		function keepPlans(a) { try { if (a.length) { localStorage.setItem(SAVED, JSON.stringify(a)); } else { localStorage.removeItem(SAVED); } return true; } catch (e) { return false; } }
 		function started() { var s = S(); return !!(s.roles.length || s.iv.level || s.org || s.systems.length); }
-		function planName() { var s = S(); return s.org || (IV.teams[s.iv.team] ? IV.teams[s.iv.team].label : 'Unnamed organisation'); }
+		function planName(o) { var s = o || S(); return s.org || (IV.teams[s.iv.team] ? IV.teams[s.iv.team].label : 'Unnamed organisation'); }
 		/* Puts the current plan in the saved list. The made-up example isn't worth keeping. */
 		function shelve() {
 			var a = plans();
 			if (!started() || S().sample) { return ''; }
+			a = a.filter(function (p) { return !S().acct || !p.state.acct || p.state.acct.id !== S().acct.id; });
 			if (a.length >= MAXPLANS) { return 'You already have ' + MAXPLANS + ' saved plans. Delete one on the start page first.'; }
 			a.unshift({ id: String(Date.now()), name: planName().slice(0, 120), on: new Date().toISOString().slice(0, 10), state: S() });
 			return keepPlans(a) ? '' : 'This browser has no room to save your plan, so I left it open. You can save a copy from the results page first.';
+		}
+		/* Puts the open plan away: in the account if it lives there, or in this browser's list. */
+		function putAway(then) {
+			if (!acct.linked()) { then(shelve(), false); return; }
+			acct.flush(function (ok) { then(ok ? '' : shelve(), ok); });
 		}
 		function blankPlan() { fills = {}; logs = {}; draft = ''; ui.scope = 'org'; ui.ivKind = null; ui.payMsg = ''; ui.ack = false; ui.searchFor = null; P.fresh(); S().view = 'interview'; }
 		/* Every clear can be undone until the person moves on. The copy is held only by the open page. */
 		function undoable(text, was) { ui.back = { text: text, was: was }; moved = true; P.render(); }
 		function restore() {
 			var b = ui.back; if (!b) { return; }
+			var a = S().acct;
 			P.replace(JSON.parse(b.was.state));
+			if (a) { S().acct = a; } // Saved to an account since the clear.
 			if (b.was.list) { localStorage.setItem(IMPORT, b.was.list); }
 			ui.back = null; moved = true; P.render();
 		}
 		function clearAll() {
-			var was = { state: JSON.stringify(S()), list: localStorage.getItem(IMPORT) };
+			var was = { state: JSON.stringify(S()), list: localStorage.getItem(IMPORT) }, there = acct.linked();
 			blankPlan(); localStorage.removeItem(IMPORT); localStorage.removeItem(P.OLD_KEY); go('home');
-			undoable('Cleared. You\'re starting fresh.', was);
+			undoable('Cleared. You\'re starting fresh.' + (there ? ' The copy in your account is still there.' : ''), was);
 		}
 		function newOrg() {
-			var kept = started() && !S().sample, name = planName(), err = shelve();
-			if (err) { S().view = 'interview'; ui.msg = err; P.render(); return; }
-			blankPlan(); go('home');
-			ui.msg = kept ? 'I\'ve saved ' + name + ' below. Now tell me about the new organisation.' : 'Now tell me about the new organisation.'; P.render();
+			var kept = started() && !S().sample, name = planName();
+			putAway(function (err, there) {
+				if (err) { S().view = 'interview'; ui.msg = err; P.render(); return; }
+				blankPlan(); go('home');
+				ui.msg = kept ? 'I\'ve saved ' + name + (there ? ' in your account' : ' below') + '. Now tell me about the new organisation.' : 'Now tell me about the new organisation.'; P.render();
+			});
 		}
 		function openPlan(id) {
-			var p = plans().filter(function (x) { return x.id === id; })[0], err;
+			var p = plans().filter(function (x) { return x.id === id; })[0];
 			if (!p) { return; }
 			// Taken off the list first, so there is always room for the one being put away.
 			keepPlans(plans().filter(function (x) { return x.id !== id; }));
-			err = shelve();
-			if (err) { keepPlans([p].concat(plans())); ui.msg = err; P.render(); return; }
-			blankPlan(); P.replace(p.state); go(S().roles.length ? 'results' : 'team');
+			putAway(function (err) {
+				if (err) { keepPlans([p].concat(plans())); ui.msg = err; P.render(); return; }
+				show(p.state);
+			});
+		}
+		function show(state) { blankPlan(); P.replace(state); go(S().roles.length ? 'results' : 'team'); }
+		function moveUp(id) {
+			var p = plans().filter(function (x) { return x.id === id; })[0];
+			if (!p) { return; }
+			acct.add(p.state, function (err) {
+				if (!err) { keepPlans(plans().filter(function (x) { return x.id !== id; })); }
+				ui.msg = err || p.name + ' is in your account now.'; redraw();
+			});
 		}
 		function savedList() {
 			var a = plans();
-			return a.length ? '<section class="aiww-iv-card is-wide aiww-iv-saved"><h3>Your other organisations</h3><p class="aiww-iv-why">Saved only in this browser. Opening one puts away the plan you have open now.</p><ul>' + a.map(function (p) {
-				return '<li><span><strong>' + esc(p.name) + '</strong><small>' + p.state.roles.length + ' role' + (p.state.roles.length === 1 ? '' : 's') + ', saved ' + esc(p.on) + '</small></span><span><button type="button" class="aiww-btn aiww-btn-quiet" data-iv="openplan" data-v="' + esc(p.id) + '" aria-label="Open ' + esc(p.name) + '">Open</button> <button type="button" class="aiww-iv-chip" data-iv="delplan" data-v="' + esc(p.id) + '" aria-label="Delete ' + esc(p.name) + '">Delete</button></span></li>';
+			return a.length ? '<section class="aiww-iv-card is-wide aiww-iv-saved"><h3>' + (acct.user() ? 'Only in this browser' : 'Your other organisations') + '</h3><p class="aiww-iv-why">' + (acct.user() ? 'These are not in your account yet.' : 'Saved only in this browser.') + ' Opening one puts away the plan you have open now.</p><ul>' + a.map(function (p) {
+				return '<li><span><strong>' + esc(p.name) + '</strong><small>' + p.state.roles.length + ' role' + (p.state.roles.length === 1 ? '' : 's') + ', saved ' + esc(p.on) + '</small></span><span>' + (acct.user() ? '<button type="button" class="aiww-btn aiww-btn-quiet" data-iv="upplan" data-v="' + esc(p.id) + '" aria-label="Move ' + esc(p.name) + ' to my account">Move to my account</button> ' : '') + '<button type="button" class="aiww-btn aiww-btn-quiet" data-iv="openplan" data-v="' + esc(p.id) + '" aria-label="Open ' + esc(p.name) + '">Open</button> <button type="button" class="aiww-iv-chip" data-iv="delplan" data-v="' + esc(p.id) + '" aria-label="Delete ' + esc(p.name) + '">Delete</button></span></li>';
 			}).join('') + '</ul></section>' : '';
 		}
 		/* Wipes what was entered on one screen. Planning and readiness answers go back to the level's estimates. */
@@ -391,7 +413,7 @@
 		function bar(step) {
 			var s = S(), p = parts(), i = p.map(function (x) { return x.here; }).indexOf(true), f = flow(), n = f.indexOf(step), nxt = p[i + 1];
 			var go_ = function (x, text) { return x.off ? '<span class="is-off">' + text + '</span>' : '<button type="button" data-iv="go" data-to="' + esc(x.to) + '"' + (x.here ? ' aria-current="step"' : '') + '>' + text + '</button>'; };
-			return '<div class="aiww-iv-where"><div class="aiww-iv-top"><label>Organisation <input type="text" data-iv-name value="' + esc(s.org) + '" maxlength="120" placeholder="Name (optional)" autocomplete="off"></label><p><button type="button" class="aiww-linkbtn" data-iv="neworg">New organisation</button> <button type="button" class="aiww-linkbtn" data-iv="clearall">Start over</button></p></div>'
+			return '<div class="aiww-iv-where"><div class="aiww-iv-top"><label>Organisation <input type="text" data-iv-name value="' + esc(s.org) + '" maxlength="120" placeholder="Name (optional)" autocomplete="off"></label><p><button type="button" class="aiww-linkbtn" data-iv="neworg">New organisation</button> <button type="button" class="aiww-linkbtn" data-iv="clearall">Start over</button></p></div>' + acct.strip()
 				+ '<nav class="aiww-iv-chaps" aria-label="Where you are"><ol>' + p.map(function (x) { return '<li' + (x.done ? ' class="is-done"' : '') + '>' + go_(x, (x.done ? '<span aria-hidden="true">✓ </span>' : '') + esc(x.name) + (x.done ? '<span class="aiww-sr"> (done)</span>' : '')) + '</li>'; }).join('') + '</ol></nav>'
 				+ (n >= 0 && step !== 'results' ? '<div class="aiww-iv-bar" aria-hidden="true"><i style="width:' + Math.round(100 * (n + 1) / (f.length - 1)) + '%"></i></div>' : '')
 				+ '<details class="aiww-iv-more aiww-iv-lost" data-iv-keep="lost"' + (ui.ivOpen === 'lost' ? ' open' : '') + '><summary data-iv-sum="lost">' + (step === 'results' ? 'You\'re at the results.' : (n < 0 ? 'You came here from your results.' : (s.iv.path === 'full' ? 'Question ' : 'Step ') + (n + 1) + ' of ' + (f.length - 1) + '.' + (nxt ? ' Next part: ' + esc(nxt.name) + '.' : ''))) + ' <span>Lost? See all the steps</span></summary>'
@@ -399,7 +421,7 @@
 		}
 		function backBar() { return ui.back ? '<p class="aiww-iv-undo" role="status">' + esc(ui.back.text) + ' <button type="button" class="aiww-linkbtn" data-iv="restore">Undo</button></p>' : ''; }
 		function putBack(text, snap) {
-			return { text: text, at: -1, run: function () { var now = S(), was = JSON.parse(snap); Object.keys(was).forEach(function (x) { now[x] = was[x]; }); now.iv.at = 'people'; } };
+			return { text: text, at: -1, run: function () { var now = S(), was = JSON.parse(snap); Object.keys(was).forEach(function (x) { if (x !== 'acct') { now[x] = was[x]; } }); now.iv.at = 'people'; } };
 		}
 		/* Each step of the quick plan can be done simply or in detail. */
 		function detail(k) { var m = S().iv.mode[k]; return m ? m === 'detail' : S().iv.path === 'full'; }
@@ -729,12 +751,12 @@
 		function startScreen() {
 			var s = S(), h = backBar() + (ui.msg ? '<p class="aiww-plan-msg" role="status">' + esc(ui.msg) + '</p>' : '');
 			if (started()) {
-				h += '<div class="aiww-iv-welcome"><p><strong>Welcome back' + (s.org ? ' to ' + esc(s.org) : '') + '.</strong> ' + (s.roles.length ? 'You have ' + s.roles.length + ' role' + (s.roles.length > 1 ? 's' : '') + ' saved in this browser.' : 'Your answers are saved in this browser.') + '</p><p><button type="button" class="aiww-btn" data-iv="go" data-to="' + (s.roles.length ? 'results' : 'team') + '">' + (s.roles.length ? 'See my results' : 'Carry on') + '</button> <button type="button" class="aiww-btn aiww-btn-quiet" data-iv="neworg">New organisation</button> <button type="button" class="aiww-linkbtn" data-iv="clearall">Start over</button></p></div>';
+				h += '<div class="aiww-iv-welcome"><p><strong>Welcome back' + (s.org ? ' to ' + esc(s.org) : '') + '.</strong> ' + (s.roles.length ? 'You have ' + s.roles.length + ' role' + (s.roles.length > 1 ? 's' : '') + ' saved ' : 'Your answers are saved ') + (acct.linked() ? 'in your account.' : 'in this browser.') + '</p><p><button type="button" class="aiww-btn" data-iv="go" data-to="' + (s.roles.length ? 'results' : 'team') + '">' + (s.roles.length ? 'See my results' : 'Carry on') + '</button> <button type="button" class="aiww-btn aiww-btn-quiet" data-iv="neworg">New organisation</button> <button type="button" class="aiww-linkbtn" data-iv="clearall">Start over</button></p></div>';
 			}
-			h += '<div class="aiww-iv-start"><section class="aiww-iv-card"><p class="aiww-iv-k">Quick plan: tick one box</p><h3 id="aiww-iv-q" tabindex="-1">' + esc(IV.questions.level.ask) + '</h3><p class="aiww-iv-why">I\'ll fill in a cautious or ambitious starting point to match. Then you pick an organisation like yours, check the roles and a few estimates, and see the results. Every step has a simple and a detailed version.</p>' + levelList('home') + '</section>'
+			h += acct.strip() + '<div class="aiww-iv-start"><section class="aiww-iv-card"><p class="aiww-iv-k">Quick plan: tick one box</p><h3 id="aiww-iv-q" tabindex="-1">' + esc(IV.questions.level.ask) + '</h3><p class="aiww-iv-why">I\'ll fill in a cautious or ambitious starting point to match. Then you pick an organisation like yours, check the roles and a few estimates, and see the results. Every step has a simple and a detailed version.</p>' + levelList('home') + '</section>'
 				+ '<section class="aiww-iv-card is-alt"><p class="aiww-iv-k">Detailed plan: a guided interview</p><h3>Rather go through it properly?</h3><p>I\'ll ask one plain question at a time about your people, systems, skills, readiness and costs. Skip anything you like, ask for help on any question, and stop whenever you want. Your answers save as you go.</p><p><button type="button" class="aiww-btn" data-iv="full">Start the interview</button></p>'
 				+ '<ul class="aiww-iv-alts"><li>' + samplePick() + '</li><li>' + openFile() + '</li><li><button type="button" class="aiww-linkbtn" data-iv="form">Go to the full form</button></li></ul></section></div>';
-			return h + savedList();
+			return h + acct.list() + savedList();
 		}
 		function questionScreen(step) {
 			var s = S(), q = Q(step), k = qid(step), f = flow(), i = f.indexOf(step), r = BODY[q.type] ? reply(step) : '', note = s.iv.notes[step] || '';
@@ -843,6 +865,7 @@
 				case 'clearstep': clearStep(step); return;
 				case 'restore': restore(); return;
 				case 'openplan': openPlan(v); return;
+				case 'upplan': moveUp(v); return;
 				case 'delplan': if (window.confirm('Delete this saved plan? You can\'t undo this.')) { keepPlans(plans().filter(function (x) { return x.id !== v; })); P.render(); } return;
 				case 'mode': s.iv.mode[k] = v; P.render(); return;
 				case 'ans': set(k, v); return;
@@ -928,8 +951,13 @@
 			if (k === 'help') { helpOpen = t.open; } else if (k) { ui.ivOpen = t.open ? k : (ui.ivOpen === k ? '' : ui.ivOpen); }
 		}, true);
 
+		acct = window.aiwwAccounts({
+			root: root, boot: P.boot.account, sectors: IV.sectors, sizes: IV.questions.size.options, esc: esc, state: S, render: P.render, redraw: redraw, started: started, nameOf: planName, putAway: putAway, show: show,
+			clear: function () { blankPlan(); S().iv.at = 'home'; P.save(); }, say: function (text) { ui.msg = text; }
+		});
 		return {
 			render: render,
+			saved: acct.saved, account: acct.strip,
 			/* True when the redraw must wait for the press in progress; it then follows by itself. */
 			hold: function () { var h = pressing || leaving; if (h) { waiting = true; } return h; },
 			notes: function () { var n = S().iv.notes; return Object.keys(n).filter(function (k) { return valid(k) && Q(k) && n[k].trim(); }).map(function (k) { return [ask(k), n[k].trim()]; }); }

@@ -34,7 +34,7 @@ What it takes to get there, as a working plan:
 2. **Channels that reach SMEs and NGOs in bulk:** sector peak bodies and community-sector councils, HR and payroll networks, accountants and bookkeepers who advise small businesses, and the tracker's own audience and briefings.
 3. **A sample report** people can see before paying, using the fictional sample workforce.
 4. **Payment and delivery** (not built yet): checkout, a licence for 12 months of re-runs, and delivery of the report. The access switch and plan settings in *Settings → Employer tools* are ready for a payment link.
-5. **Trust:** empirical sources only, visible method versions and caveats, privacy (staff data stays in the browser), and the Fair Work note on every report.
+5. **Trust:** empirical sources only, visible method versions and caveats, privacy (staff data stays in the browser unless someone saves a plan to their account), and the Fair Work note on every report.
 
 ## Settings
 
