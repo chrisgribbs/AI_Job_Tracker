@@ -1024,7 +1024,7 @@ class AIWW_Employer {
 		$h .= '<label for="aiww-roles">' . esc_html__( 'Job titles as you use them, one per line or separated by commas', 'ai-workwatch' ) . '</label>'
 			. '<textarea id="aiww-roles" name="aiww_roles" rows="3" class="aiww-search" placeholder="' . esc_attr__( "Software developer\nPayroll officer\nCustomer service team leader", 'ai-workwatch' ) . '">' . esc_textarea( $force ? '' : $raw ) . '</textarea>'
 			. '<button type="submit" class="aiww-btn">' . AIWW_Icons::line( 'search' ) . esc_html__( 'Check roles', 'ai-workwatch' ) . '</button></form>';
-		$h .= '<p class="aiww-note">' . esc_html__( 'Free. Nothing you type is saved. Titles are matched to Australian occupations (ANZSCO) and read against the Jobs and Skills Australia AI exposure data and peer-reviewed research. Under the results you can have an AI write up the reading and watch it checked in three more passes, step by step.', 'ai-workwatch' ) . '</p></section>';
+		$h .= '<p class="aiww-note">' . esc_html__( 'Free. Nothing you type is saved. Titles are matched to Australian occupations (ANZSCO) and read against the Jobs and Skills Australia AI exposure data and peer-reviewed research. With the results you can have an AI write up the reading and watch it checked in three more passes, step by step.', 'ai-workwatch' ) . '</p></section>';
 		if ( ! $roles ) {
 			return $h . self::examples( $base );
 		}
@@ -1040,9 +1040,10 @@ class AIWW_Employer {
 		$h    .= '<div id="aiww-emp-results" class="aiww-emp-results">';
 		$codes = array();
 		$miss  = 0;
+		$cards = '';
 		foreach ( $roles as $r ) {
-			$m  = self::match( $r, 1 === count( $roles ) ? $force : '' );
-			$h .= self::role_card( $r, $m, $ads, $alt );
+			$m      = self::match( $r, 1 === count( $roles ) ? $force : '' );
+			$cards .= self::role_card( $r, $m, $ads, $alt );
 			if ( '' === $m['code'] ) {
 				++$miss;
 			} else {
@@ -1050,10 +1051,12 @@ class AIWW_Employer {
 			}
 		}
 		// Optional AI-written reading of these roles, cross-checked by four models; sends only official occupation data, and only when asked.
-		if ( $codes && class_exists( 'AIWW_CrossCheck' ) ) {
-			$h .= AIWW_CrossCheck::panel( AIWW_CrossCheck::facts_from_roles( $codes, $miss, $ads ), 'roles' );
+		$cc = $codes && class_exists( 'AIWW_CrossCheck' ) ? AIWW_CrossCheck::panel( AIWW_CrossCheck::facts_from_roles( $codes, $miss, $ads ), 'roles' ) : '';
+		if ( '' !== $cc && count( $codes ) > 1 ) {
+			$h .= AIWW_CrossCheck::jump();
 		}
-		return $h . '</div>';
+		// One role: the cross-check follows its card straight away. Several: the cards, then the cross-check, with a link at the top.
+		return $h . $cards . $cc . '</div>';
 	}
 
 	private static function examples( $base ) {
@@ -1077,7 +1080,7 @@ class AIWW_Employer {
 		$h .= '<label for="aiww-roster">' . esc_html__( 'Paste your list', 'ai-workwatch' ) . '</label><textarea id="aiww-roster" name="aiww_roster" rows="8" class="aiww-search"></textarea>';
 		$h .= '<label for="aiww-roster-file">' . esc_html__( 'Or upload a CSV file (up to 512 KB)', 'ai-workwatch' ) . '</label> <input id="aiww-roster-file" type="file" name="aiww_roster_file" accept=".csv,.txt,text/csv,text/plain">';
 		$h .= '<p><button type="submit" name="aiww_roster_go" value="1" class="aiww-btn">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Analyse workforce', 'ai-workwatch' ) . '</button></p></form>';
-		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'Privacy:', 'ai-workwatch' ) . '</strong> ' . esc_html( sprintf( __( 'Do not include names or other personal details; only role, headcount, team and ANZSCO code columns are read and every other column is ignored. Your list is analysed in this one request and is not saved, logged or sent anywhere. The optional AI cross-check under the report sends only summary figures, and only if you start it. Up to %s roles.', 'ai-workwatch' ), number_format_i18n( self::ROSTER_MAX ) ) ) . '</p></section>';
+		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'Privacy:', 'ai-workwatch' ) . '</strong> ' . esc_html( sprintf( __( 'Do not include names or other personal details; only role, headcount, team and ANZSCO code columns are read and every other column is ignored. Your list is analysed in this one request and is not saved, logged or sent anywhere. The optional AI cross-check in the report sends only summary figures, and only if you start it. Up to %s roles.', 'ai-workwatch' ), number_format_i18n( self::ROSTER_MAX ) ) ) . '</p></section>';
 		if ( ! $post ) {
 			return $h;
 		}
@@ -1146,6 +1149,8 @@ class AIWW_Employer {
 			}
 		}
 		$h .= '<p class="aiww-note">' . esc_html__( 'Averages are weighted by headcount and cover matched roles only. Exposure shows how much of the work AI could potentially change with current technology. It is not the chance that a job will be lost, and many highly exposed roles are also highly augmented.', 'ai-workwatch' ) . '</p>' . self::fair_work() . '</section>';
+		// Optional AI-written commentary, cross-checked by four models, straight after the headline figures; sends only aggregate figures, and only when asked.
+		$h .= class_exists( 'AIWW_CrossCheck' ) ? AIWW_CrossCheck::panel( AIWW_CrossCheck::facts_from_workforce( $a, $ads ) ) : '';
 
 		// Priorities.
 		$list = static function ( $title, $intro, array $rows, $icon ) use ( $occ ) {
@@ -1257,8 +1262,6 @@ class AIWW_Employer {
 				} ) ) ), 0, 5 ) ), array( 'code' => (string) $code, 'confidence' => '', 'alternatives' => array() ), $ads ) . '</details>';
 		}
 		$h .= '</section>';
-		// Optional AI-written commentary, triple-checked; sends only aggregate figures, and only when asked.
-		$h .= class_exists( 'AIWW_CrossCheck' ) ? AIWW_CrossCheck::panel( AIWW_CrossCheck::facts_from_workforce( $a, $ads ) ) : '';
 		return $h . '</div>';
 	}
 
