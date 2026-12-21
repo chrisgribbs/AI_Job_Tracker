@@ -199,6 +199,26 @@ class AIWW_Public {
 		return $h . '</div>';
 	}
 
+	/**
+	 * "1,200 Australian jobs", "~300–400", "up to 400", "at least 1,000", or
+	 * "Number not reported". A ceiling alone is shown but never counted. Pure.
+	 */
+	public static function jobs_label( array $e ) {
+		$min = ( null === $e['au_jobs_min'] || '' === (string) $e['au_jobs_min'] ) ? null : (int) $e['au_jobs_min'];
+		$max = empty( $e['au_jobs_max'] ) ? null : (int) $e['au_jobs_max'];
+		$p   = (string) $e['number_precision'];
+		if ( 'unknown' === $p || ( null === $min && null === $max ) ) {
+			return __( 'Number not reported', 'ai-workwatch' );
+		}
+		if ( 'upper_bound' === $p || null === $min ) {
+			return sprintf( __( 'Up to %s Australian jobs', 'ai-workwatch' ), self::n( $max ) );
+		}
+		if ( 'lower_bound' === $p ) {
+			return sprintf( __( 'At least %s Australian jobs', 'ai-workwatch' ), self::n( $min ) );
+		}
+		return ( 'approximate' === $p ? '~' : '' ) . self::n( $min ) . ( $max && $max !== $min ? '–' . self::n( $max ) : '' ) . ' ' . __( 'Australian jobs', 'ai-workwatch' );
+	}
+
 	public static function counter( $atts = array() ) {
 		$a  = shortcode_atts( array( 'wrap' => 1 ), $atts );
 		$s  = AIWW_Events::stats();
@@ -236,6 +256,9 @@ class AIWW_Public {
 		}
 		if ( $s['events_unknown_num'] ) {
 			$notes[] = sprintf( _n( '%s further event reported cuts without a number and is not counted.', '%s further events reported cuts without a number and are not counted.', $s['events_unknown_num'], 'ai-workwatch' ), self::n( $s['events_unknown_num'] ) );
+		}
+		if ( ! empty( $s['events_upper_only'] ) ) {
+			$notes[] = sprintf( _n( '%s further event gave only a ceiling ("up to") and is not counted until the outcome is known.', '%s further events gave only a ceiling ("up to") and are not counted until the outcome is known.', $s['events_upper_only'], 'ai-workwatch' ), self::n( $s['events_upper_only'] ) );
 		}
 		if ( $s['planned_reversed'] ) {
 			$notes[] = sprintf( _n( '%s announced cut was later reversed and has been removed from the planned total.', '%s announced cuts were later reversed and have been removed from the planned total.', $s['planned_reversed'], 'ai-workwatch' ), self::n( $s['planned_reversed'] ) );
@@ -362,9 +385,7 @@ class AIWW_Public {
 		}
 		$h .= '<ul class="aiww-events">';
 		foreach ( $rows as $e ) {
-			$known   = 'unknown' !== $e['number_precision'] && null !== $e['au_jobs_min'] && '' !== (string) $e['au_jobs_min'];
-			$num     = ! $known ? __( 'Number not reported', 'ai-workwatch' )
-				: ( 'approximate' === $e['number_precision'] ? '~' : '' ) . self::n( $e['au_jobs_min'] ) . ( $e['au_jobs_max'] && $e['au_jobs_max'] !== $e['au_jobs_min'] ? '–' . self::n( $e['au_jobs_max'] ) : '' ) . ' ' . __( 'Australian jobs', 'ai-workwatch' );
+			$num     = self::jobs_label( $e );
 			$row     = self::export_row( $e );
 			$is_cut  = in_array( $e['category'], array( 'jobs_eliminated', 'reductions_announced' ), true );
 			$counted = $row['counted'] && ! ( 'planned' === $e['change_status'] && 'reversed' === ( $e['followup_outcome'] ?? '' ) );
@@ -375,7 +396,7 @@ class AIWW_Public {
 			$h      .= '<li class="aiww-event cat-' . esc_attr( $e['category'] ) . ( $counted ? ' is-counted' : '' ) . '">'
 				. '<div class="aiww-meta"><span class="aiww-tag">' . esc_html( AIWW_Events::CATEGORIES[ $e['category'] ] ?? $e['category'] ) . '</span> '
 				. '<time>' . esc_html( self::d( $e['effective_date'] ? $e['effective_date'] : $e['announcement_date'] ) ) . '</time>'
-				. ( $e['scope'] ? ' · ' . esc_html( $e['scope'] ) : '' ) . '</div>'
+				. ( $e['scope'] ? ' · ' . esc_html( AIWW_Events::SCOPE_LABELS[ $e['scope'] ] ?? $e['scope'] ) : '' ) . '</div>'
 				. '<div class="aiww-ev-org">' . esc_html( $org ) . '</div>'
 				. '<div class="aiww-ev-title">' . esc_html( $title ) . '</div>'
 				. '<div class="aiww-ev-chips"><span class="aiww-ev-num' . ( $known ? '' : ' is-unknown' ) . '">' . esc_html( $num ) . '</span>'
@@ -682,12 +703,14 @@ class AIWW_Public {
 			__( 'Each hypothesis has a smallest effect worth detecting and fixed rules for what counts as supported, rejected or inconclusive. A placebo test at a fake 2018 date must show nothing, or the other results are not treated as credible. All results are published, including null and inconclusive ones.', 'ai-workwatch' ),
 			__( 'Forecasts of official series are always ranges (80% and 95%), never single numbers, and their past accuracy is checked and shown. The tracker does not forecast a number of jobs lost to AI: no such effect has been identified, and exposure is not the same as use.', 'ai-workwatch' ),
 		) );
-		$h .= $sec( __( '9. AI model comparison and review', 'ai-workwatch' ), array(
+		$h .= AIWW_App::MODEL_PANEL_PUBLIC ? $sec( __( '9. AI model comparison and review', 'ai-workwatch' ), array(
 			__( 'The same hypotheses and forecast questions are put to five AI models through OpenRouter: DeepSeek, Claude, ChatGPT, Qwen and Mistral. Each receives the same instructions and the same data, answers once without seeing the others, and is published under its exact model name and date with a fingerprint of the data it saw.', 'ai-workwatch' ),
 			__( 'Each model gives the result it expects for each hypothesis with a probability, an 80% range for each forecast, a description of the trends it sees, and a review of the method and of the outcomes so far. The spread between models is shown.', 'ai-workwatch' ),
 			__( 'These are model judgements, not statistical results. They are never used to calculate any figure or chart on this site. When real results arrive, each model is scored in code (Brier score for hypotheses, hit rate and interval score for forecasts) against the statistical baseline.', 'ai-workwatch' ),
 			__( 'The answers are then synthesised in code, not by a model. The consensus is the median answer, so one extreme model cannot move it. Each model also tags its reasons from a fixed list, so where models differ the page shows which models disagree, on what, and the reasons each side gives. A consensus is called robust only when at least four models answered, they do not split, and leaving out any one model does not change the conclusion.', 'ai-workwatch' ),
 			__( 'The models share much of their training data, so agreement between them is weak evidence. Providers update models under the same name, so answers are tied to the date they were given.', 'ai-workwatch' ),
+		) ) : $sec( __( '9. AI model comparison (paused)', 'ai-workwatch' ), array(
+			__( 'A comparison of what five AI models expect for each hypothesis is built but not shown. It will be published once the formal tests have results the models can be scored against; until then their agreement says little, because the models share much of their training data.', 'ai-workwatch' ),
 		) );
 		$h .= '</details>';
 		return $h . ( $a['wrap'] ? '</div>' : '' );
@@ -698,7 +721,7 @@ class AIWW_Public {
 		return array(
 			__( 'This research is AI-assisted throughout, and parts of it are AI-generated. The site owner sets the questions, makes the decisions and approves every change. An AI model (Claude, by Anthropic) wrote the software and the analysis code, drafted the method, the test plan and the literature review, and wrote most of the text on this site, including the study summaries.', 'ai-workwatch' ),
 			__( 'AI models also find news articles and draft event records. A person checks every event against its source before it counts, and the AI\'s numbers are dropped unless they appear word for word in the source.', 'ai-workwatch' ),
-			__( 'Every statistic, interval and verdict is computed in code from official ABS and Jobs and Skills Australia data, with rules fixed in advance. The code and data are public. What AI models predict is shown separately, labelled as model judgements, and never used to calculate a figure.', 'ai-workwatch' ),
+			__( 'Every statistic, interval and verdict is computed in code from official ABS and Jobs and Skills Australia data, with rules fixed in advance. The code and data are public. AI model predictions are never used to calculate a figure.', 'ai-workwatch' ),
 			__( 'AI-written summaries can misread a source or overstate a finding. Follow the links to the original studies and data before relying on a summary, and tell us about errors.', 'ai-workwatch' ),
 			__( 'The method is improved in dated steps: rules fixed before testing, results published, then a back-test and a review of 20 peer-reviewed studies, each of which added checks. Changes made after seeing results are recorded as amendments, with the earlier results kept beside the new ones.', 'ai-workwatch' ),
 		);

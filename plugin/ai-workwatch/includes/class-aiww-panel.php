@@ -211,10 +211,8 @@ class AIWW_Panel {
 		$ds     = (array) ( $trends['datasets'] ?? array() );
 		$emp    = $ds['employment']['gradient']['deviation_weighted'] ?? null;
 		$ads    = $ds['ads']['gradient']['deviation_weighted'] ?? null;
-		$adsu   = $ds['ads']['gradient']['deviation_unweighted'] ?? null;
 		$de     = $emp ? self::direction( $emp ) : null;
 		$da     = $ads ? self::direction( $ads ) : null;
-		$dau    = $adsu ? self::direction( $adsu ) : null;
 		$tested = count( array_filter( $q['hypotheses'], static function ( $h ) {
 			return ! empty( $h['result'] );
 		} ) );
@@ -225,18 +223,29 @@ class AIWW_Panel {
 			$head = __( 'Jobs and job ads are both falling behind in the occupations most exposed to AI.', 'ai-workwatch' );
 		} elseif ( 'lower' === $de ) {
 			$head = __( 'Employment is falling behind in the occupations most exposed to AI.', 'ai-workwatch' );
-		} elseif ( 'lower' === $da || ( 'unclear' === $da && 'lower' === $dau && $ads['slope'] < 0 ) ) {
+		} elseif ( 'lower' === $da ) {
 			$head = __( 'Early warning sign: job ads are falling fastest in AI-exposed jobs, but employment shows no AI effect yet.', 'ai-workwatch' );
 		} else {
 			$head = __( 'No clear AI effect on Australian jobs yet.', 'ai-workwatch' );
 		}
 
-		$found = array();
+		// The formal tests outrank the descriptive figures: while none is Supported,
+		// the headline says so, whatever the descriptive intervals show.
+		$supported = array_filter( $q['hypotheses'], static function ( $h ) {
+			return 'supported' === ( $h['result']['verdict'] ?? '' );
+		} );
+		if ( $tested > 0 && ! $supported && ( null !== $emp || null !== $ads ) ) {
+			$head = 'lower' === $da
+				? __( 'No clear AI effect on Australian jobs yet. Job ads have fallen more in AI-exposed jobs, but the formal tests cannot yet tell that apart from other causes.', 'ai-workwatch' )
+				: __( 'No clear AI effect on Australian jobs yet: the formal tests are inconclusive.', 'ai-workwatch' );
+		}
+
+		$found = $q['leading'] ?? array();
 		if ( $emp ) {
 			$e     = $ds['employment'];
 			$found[] = sprintf(
 				/* translators: 1: latest period, 2: change per SD, 3: low, 4: high, 5: occupations */
-				__( 'Employment: in %1$s, for each step up in AI exposure (one standard deviation), employment in an occupation stood %2$s its pre-2020 path, with a 95%% range of %3$s to %4$s, across %5$d occupations. %6$s', 'ai-workwatch' ),
+				__( 'Employment: in %1$s, for each step up in AI exposure (one standard deviation), employment in an occupation stood %2$s its own 2014 to 2019 path, with a 95%% range of %3$s to %4$s, across %5$d occupations. %6$s', 'ai-workwatch' ),
 				self::month( $e['latest'] ), self::updown( $emp['slope'] ), self::lpct( $emp['lo95'] ), self::lpct( $emp['hi95'] ), (int) $e['occupations'],
 				'unclear' === $de ? __( 'That range includes zero, so there is no measurable AI effect on employment yet.', 'ai-workwatch' ) : ( 'lower' === $de ? __( 'The whole range is below zero.', 'ai-workwatch' ) : __( 'The whole range is above zero.', 'ai-workwatch' ) )
 			);
@@ -253,11 +262,22 @@ class AIWW_Panel {
 					$q5 = $qq;
 				}
 			}
+			$ln      = $trends['lines']['ads'] ?? null;
+			$fifths  = '';
+			if ( ! empty( $ln['most']['index'] ) && ! empty( $ln['least']['index'] ) ) {
+				$fifths = sprintf(
+					/* translators: 1: base month, 2: latest month, 3: change in the most exposed fifth, 4: in the least exposed fifth */
+					__( 'from %1$s to %2$s, online job ads changed %3$s in the most exposed fifth of jobs and %4$s in the least exposed fifth (each fifth holds a fifth of 2021 employment).', 'ai-workwatch' ),
+					self::month( $ln['base'] ), self::month( $ln['latest'] ),
+					sprintf( '%+.1f%%', end( $ln['most']['index'] ) - 100 ), sprintf( '%+.1f%%', end( $ln['least']['index'] ) - 100 )
+				);
+			}
 			$found[] = sprintf(
-				__( 'Job ads: %1$s Against the pre-2020 path, ads were %2$s lower for each step up in exposure, up to %6$s (95%% range %3$s to %4$s). %5$s', 'ai-workwatch' ),
-				$q1 && $q5 ? sprintf( __( 'since %1$s, online job ads fell %2$s in the fifth of jobs most exposed to AI, against %3$s in the least exposed fifth.', 'ai-workwatch' ), self::month( $a['base'] ), ltrim( self::lpct( $q5['change'] ), '+-' ), ltrim( self::lpct( $q1['change'] ), '+-' ) ) : '',
+				__( 'Job ads: %1$s Against the 2014 to 2019 path, ads were %2$s lower for each step up in exposure, up to %6$s (95%% range %3$s to %4$s). %5$s', 'ai-workwatch' ),
+				$fifths,
 				ltrim( self::lpct( $ads['slope'] ), '+-' ), self::lpct( $ads['lo95'] ), self::lpct( $ads['hi95'] ),
-				'lower' === $da ? __( 'The whole range is below zero: a clear early signal.', 'ai-workwatch' ) : ( 'lower' === $dau ? __( 'The range only just includes zero, and without weighting by job numbers the fall is clear. It fits the RBA\'s finding that hiring shifts before employment, but it is not yet proof.', 'ai-workwatch' ) : __( 'The range includes zero, so this is not yet a measurable effect.', 'ai-workwatch' ) ),
+				( 'lower' === $da ? __( 'That range is below zero, but it describes the data rather than testing it.', 'ai-workwatch' ) : __( 'The range includes zero, so this is not yet a measurable effect.', 'ai-workwatch' ) )
+					. ' ' . __( 'Job ads boomed after COVID and peaked in 2022, and a hindsight check found job-ad gaps this large at fake dates before ChatGPT, so this is not yet evidence of an AI effect.', 'ai-workwatch' ),
 				self::month( $a['latest'] )
 			);
 		}
@@ -279,7 +299,8 @@ class AIWW_Panel {
 			__( 'Exposure measures what AI could do in a job, not whether employers are actually using it.', 'ai-workwatch' ),
 			__( 'Occupation-level employment comes from a survey and is noisy for small jobs; the ABS stopped publishing it at this detail after February 2026.', 'ai-workwatch' ),
 			__( 'Job ads measure hiring plans, not jobs, and cover only online ads.', 'ai-workwatch' ),
-			__( 'The formal tests have little statistical power: a simulation before they were run showed they would usually miss an effect of 1 to 2% per step of exposure, so "inconclusive" is the expected result while effects are small.', 'ai-workwatch' ),
+			__( 'The formal tests have little statistical power: they can reliably detect only effects of about 6.5% per step of exposure for employment and 15% for job ads, so smaller effects would usually be missed, and "inconclusive" is the expected result while effects are small.', 'ai-workwatch' ),
+			__( 'Exposure scores were measured in 2025 and applied to every year, so they assume occupations ranked the same in 2022.', 'ai-workwatch' ),
 			__( 'It has less data than the large US studies (Stanford uses payroll records for millions of workers), so small effects may not show up yet.', 'ai-workwatch' ),
 		) as $l ) {
 			$h .= '<li>' . esc_html( $l ) . '</li>';
@@ -316,7 +337,7 @@ class AIWW_Panel {
 			$p .= ' ' . __( 'None is clear enough to call yet: the data cannot yet tell a small AI effect apart from none, which the power check expected for effects this small. "Inconclusive" is not the same as "no effect".', 'ai-workwatch' );
 		}
 		if ( isset( $by['H6'] ) && 'rejected' !== $by['H6'] ) {
-			$p .= ' ' . __( 'The placebo check (H6), the same test at a fake date before ChatGPT, did not come out clean: it could not rule out an "effect" before AI existed. Under the rules fixed in advance, that means none of H1 to H5 can yet be treated as credible evidence about AI, whatever its estimate.', 'ai-workwatch' );
+			$p .= ' ' . __( 'The placebo check (H6), the same test at a fake date before ChatGPT, did not come out clean: it could not rule out an "effect" before ChatGPT existed. With data this noisy it could not have come out clean, because its range is wider than the smallest effect it had to rule out. Under the rules fixed in advance, that means none of H1 to H5 can yet be treated as credible evidence about AI, whatever its estimate.', 'ai-workwatch' );
 		}
 		return '<p>' . esc_html( $p ) . '</p>';
 	}
@@ -455,6 +476,10 @@ class AIWW_Panel {
 			'fixed'         => self::fixed( $d['fixed'] ?? null ),
 			'backtest'      => self::backtest( $d['backtest'] ?? null ),
 			'review'        => self::backtest( $d['review'] ?? null ),
+			'amendment'     => self::backtest( $d['amendment'] ?? null ),
+			'leading'       => array_values( array_filter( array_map( static function ( $x ) {
+				return is_scalar( $x ) ? self::txt( $x ) : '';
+			}, is_array( $d['leading'] ?? null ) ? $d['leading'] : array() ), 'strlen' ) ),
 			'hypotheses'    => array(),
 			'forecasts'     => array(),
 		);
@@ -515,9 +540,13 @@ class AIWW_Panel {
 
 	/* ----------------------------- Scoring ------------------------------ */
 
-	/** Brier score for a probability of "supported" against the verdict. Inconclusive is not scored. */
+	/**
+	 * Brier score for a probability of "supported" against the verdict. The
+	 * event is "Supported"; Rejected and Inconclusive both count as "not
+	 * Supported", so every verdict is scored and none is left out by outcome.
+	 */
 	public static function brier( $p, $verdict ) {
-		if ( ! is_numeric( $p ) || ! in_array( $verdict, array( 'supported', 'rejected' ), true ) ) {
+		if ( ! is_numeric( $p ) || ! in_array( $verdict, self::VERDICTS, true ) ) {
 			return null;
 		}
 		$o = 'supported' === $verdict ? 1.0 : 0.0;
@@ -1194,6 +1223,9 @@ class AIWW_Panel {
 		}
 		if ( ! empty( $q['review'] ) ) {
 			$h .= self::render_backtest( $q['review'], true );
+		}
+		if ( ! empty( $q['amendment'] ) ) {
+			$h .= self::render_backtest( $q['amendment'], true );
 		}
 		return $h . '</section>';
 	}

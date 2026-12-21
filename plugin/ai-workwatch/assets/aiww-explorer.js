@@ -82,7 +82,7 @@
 			li.appendChild(meta);
 			li.appendChild(el('div', 'aiww-ev-org', e.org));
 			li.appendChild(el('div', 'aiww-ev-title aiww-x-ev-t', e.title));
-			var num = e.jobs === null ? 'Number not reported' : (e.approx ? '~' : '') + fmt(e.jobs) + (e.jobs_max && e.jobs_max !== e.jobs ? '–' + fmt(e.jobs_max) : '') + ' Australian jobs';
+			var num = e.label || (e.jobs === null ? 'Number not reported' : (e.approx ? '~' : '') + fmt(e.jobs) + (e.jobs_max && e.jobs_max !== e.jobs ? '–' + fmt(e.jobs_max) : '') + ' Australian jobs');
 			var chips = el('div', 'aiww-ev-chips');
 			chips.appendChild(el('span', 'aiww-ev-num' + (e.jobs === null ? ' is-unknown' : ''), num));
 			chips.appendChild(el('span', '', e.status === 'occurred' ? 'Occurred' : 'Planned'));

@@ -12,11 +12,16 @@
  *     monthly occupation data are not seasonally adjusted.
  *  2. Pre-2020 path: a straight line through the logs for 2014 to 2019.
  *  3. Deviation: the latest log value minus that line's projection, and the
- *     change since the same month of 2022 (ChatGPT, late November 2022).
+ *     change since the same month of 2022. ChatGPT was released on 30
+ *     November 2022, so for job ads (latest month November) the base is the
+ *     month before release, and for quarterly ABS data (latest month
+ *     February) it is February 2022, nine months before; labels say so.
  *  4. Exposure gradient: least squares of the deviation on standardised JSA
- *     automation exposure, weighted by 2022 size, with robust (HC1)
- *     standard errors and a 95% interval; plus employment-weighted
- *     exposure quintiles.
+ *     automation exposure, weighted by 2021 employment, with robust (HC1)
+ *     standard errors and a 95% interval; plus exposure fifths that each hold
+ *     a fifth of 2021 employment. The same fifths (fifths()) define the
+ *     overview lines, so the overview and the research page describe the
+ *     same groups of occupations (method 2.5).
  *
  * This is descriptive, not the pre-registered causal test, and is labelled
  * so wherever it appears. No AI model touches these numbers; the model
@@ -47,7 +52,7 @@ class AIWW_Trends {
 	const PRE_TO    = 2019;
 	const BASE_YEAR = 2022;
 	/** Bump when the stored result gains fields, so it is recomputed once. */
-	const SCHEMA    = 4;
+	const SCHEMA    = 5;
 	/** ANZSCO (and OSCA) major groups, by the first digit of the code. */
 	const MAJOR     = array(
 		'1' => 'Managers',
@@ -523,7 +528,7 @@ class AIWW_Trends {
 	 * Identify trends in one dataset. $series is code => [ 'YYYY-MM' => value ].
 	 * Pure, so it can be unit tested; compute() feeds it from the database.
 	 */
-	public static function analyse( array $series, array $exposure, array $corr = array() ) {
+	public static function analyse( array $series, array $exposure, array $corr = array(), array $weights = array() ) {
 		$latest = '';
 		foreach ( $series as $s ) {
 			$latest = max( $latest, (string) max( array_keys( $s ) ) );
@@ -572,7 +577,7 @@ class AIWW_Trends {
 			$occ[] = array(
 				'code'      => $code,
 				'exposure'  => $e,
-				'size'      => $base,
+				'size'      => self::size( $weights, $code, $base ),
 				'deviation' => log( $now ) - ( $fit[0] + $fit[1] * $ly ),
 				'change'    => log( $now ) - log( $base ),
 			);
@@ -593,6 +598,7 @@ class AIWW_Trends {
 			'latest'      => $latest,
 			'base'        => self::BASE_YEAR . "-$month",
 			'month_name'  => gmdate( 'F', gmmktime( 0, 0, 0, (int) $month, 1, 2000 ) ),
+			'weights'     => $weights ? '2021_employment' : 'base_size',
 			'occupations' => count( $occ ),
 			'skipped'     => $skip,
 			'gradient'    => array(
@@ -605,24 +611,65 @@ class AIWW_Trends {
 		return $out;
 	}
 
+	/** An occupation's weight: its 2021 employment when known, else its size in the base month. */
+	private static function size( array $weights, $code, $base ) {
+		return isset( $weights[ $code ] ) && $weights[ $code ] > 0 ? (float) $weights[ $code ] : (float) $base;
+	}
+
+	/**
+	 * The one definition of the exposure fifths, used by the research table and
+	 * the overview lines alike: occupations ranked by exposure (ties by code),
+	 * each placed by the midpoint of its weight in the running total, so every
+	 * fifth holds about a fifth of the total weight. $occ rows need code,
+	 * exposure and size. Returns code => fifth (1 least to 5 most exposed). Pure.
+	 */
+	public static function fifths( array $occ ) {
+		usort( $occ, static function ( $a, $b ) {
+			return $a['exposure'] <=> $b['exposure'] ?: strcmp( (string) $a['code'], (string) $b['code'] );
+		} );
+		$total = array_sum( wp_list_pluck( $occ, 'size' ) );
+		$cum   = 0.0;
+		$out   = array();
+		foreach ( $occ as $o ) {
+			$mid  = $total > 0 ? ( $cum + $o['size'] / 2 ) / $total : 0;
+			$cum += $o['size'];
+			$out[ (string) $o['code'] ] = min( 5, 1 + (int) floor( $mid * 5 ) );
+		}
+		return $out;
+	}
+
+	/**
+	 * 2021 employment by code (mean of the 2021 observations), the weights the
+	 * fixed test plan uses (PREREGISTRATION.md section 2). Pure.
+	 */
+	public static function weights_2021( array $employment ) {
+		$w = array();
+		foreach ( $employment as $code => $s ) {
+			$v = array();
+			foreach ( $s as $p => $x ) {
+				if ( 0 === strpos( (string) $p, '2021-' ) && $x > 0 ) {
+					$v[] = (float) $x;
+				}
+			}
+			if ( $v ) {
+				$w[ (string) $code ] = array_sum( $v ) / count( $v );
+			}
+		}
+		return $w;
+	}
+
 	/**
 	 * Size-weighted exposure quintiles with weighted mean deviation and change,
 	 * plus who is in each band: the largest occupations by code and each
 	 * major group's share of the band's size. Pure.
 	 */
 	public static function quintiles( array $occ ) {
-		usort( $occ, static function ( $a, $b ) {
-			return $a['exposure'] <=> $b['exposure'];
-		} );
-		$total = array_sum( wp_list_pluck( $occ, 'size' ) );
-		$cum   = 0.0;
-		$q     = array();
+		$band = self::fifths( $occ );
+		$q    = array();
 		foreach ( $occ as $o ) {
-			$mid = ( $cum + $o['size'] / 2 ) / $total;
-			$cum += $o['size'];
-			$k    = min( 5, 1 + (int) floor( $mid * 5 ) );
-			$q[ $k ][] = $o;
+			$q[ $band[ (string) $o['code'] ] ][] = $o;
 		}
+		ksort( $q );
 		$out = array();
 		foreach ( $q as $k => $list ) {
 			$s = array_sum( wp_list_pluck( $list, 'size' ) );
@@ -672,7 +719,7 @@ class AIWW_Trends {
 	 * every period shown are summed, so the lines never jump when one drops
 	 * out. Also each occupation's change since the base month. Pure.
 	 */
-	public static function lines( array $series, array $exposure, array $corr = array() ) {
+	public static function lines( array $series, array $exposure, array $corr = array(), array $weights = array() ) {
 		$latest = '';
 		foreach ( $series as $s ) {
 			$latest = max( $latest, (string) max( array_keys( $s ) ) );
@@ -711,7 +758,7 @@ class AIWW_Trends {
 					continue 2;
 				}
 			}
-			$rows[] = array( 'code' => $code, 'e' => $e, 's' => $s );
+			$rows[] = array( 'code' => $code, 'e' => $e, 's' => $s, 'exposure' => $e, 'size' => self::size( $weights, $code, $s[ $base ] ?? 0 ) );
 		}
 		if ( count( $rows ) < 10 || ! in_array( $base, $per, true ) ) {
 			return null;
@@ -719,9 +766,17 @@ class AIWW_Trends {
 		usort( $rows, static function ( $a, $b ) {
 			return $a['e'] <=> $b['e'] ?: strcmp( $a['code'], $b['code'] );
 		} );
-		$k   = (int) floor( count( $rows ) / 5 );
-		$out = array( 'base' => $base, 'latest' => $latest, 'periods' => $per, 'change' => $change );
-		foreach ( array( 'least' => array_slice( $rows, 0, $k ), 'most' => array_slice( $rows, -$k ) ) as $g => $list ) {
+		$band  = self::fifths( $rows );
+		$pick  = static function ( $k ) use ( $rows, $band ) {
+			return array_values( array_filter( $rows, static function ( $r ) use ( $k, $band ) {
+				return $k === $band[ $r['code'] ];
+			} ) );
+		};
+		$out = array( 'base' => $base, 'latest' => $latest, 'periods' => $per, 'change' => $change, 'occupations' => count( $rows ), 'weights' => $weights ? '2021_employment' : 'base_size' );
+		foreach ( array( 'least' => $pick( 1 ), 'most' => $pick( 5 ) ) as $g => $list ) {
+			if ( ! $list ) {
+				return null;
+			}
 			$sum = array();
 			foreach ( $per as $p ) {
 				$sum[ $p ] = array_sum( array_map( static function ( $r ) use ( $p ) {
@@ -747,6 +802,7 @@ class AIWW_Trends {
 		$exp  = self::exposure();
 		$corr = (array) get_option( self::CORR_OPT, array() );
 		$res  = array( 'time' => current_time( 'mysql', true ), 'schema' => self::SCHEMA, 'datasets' => array() );
+		$all  = array();
 		foreach ( array_keys( self::DATASETS ) as $ds ) {
 			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT series_key, period, value FROM ' . AIWW_DB::t( 'observations' ) . ' WHERE source = %s AND dataflow = %s', self::SOURCE, $ds ), ARRAY_A );
 			$s    = array();
@@ -756,9 +812,13 @@ class AIWW_Trends {
 				}
 			}
 			if ( $s ) {
-				$res['datasets'][ $ds ] = self::analyse( $s, $exp, $corr );
-				$res['lines'][ $ds ]    = self::lines( $s, $exp, $corr );
+				$all[ $ds ] = $s;
 			}
+		}
+		$w = isset( $all['employment'] ) ? self::weights_2021( $all['employment'] ) : array();
+		foreach ( $all as $ds => $s ) {
+			$res['datasets'][ $ds ] = self::analyse( $s, $exp, $corr, $w );
+			$res['lines'][ $ds ]    = self::lines( $s, $exp, $corr, $w );
 		}
 		AIWW_Feed::save( self::OPT, $res );
 		return $res;
@@ -825,7 +885,7 @@ class AIWW_Trends {
 		}
 		$names = self::names();
 		$h     = '<details class="aiww-bands"' . ( $open ? ' open' : '' ) . '><summary>' . esc_html__( 'Who is in each band', 'ai-workwatch' ) . '</summary>'
-			. '<p class="aiww-note">' . esc_html( sprintf( __( 'Every occupation is ranked by its JSA automation exposure score, lowest to highest, then cut into five bands that each hold a fifth of all %1$s in %2$s, so a band can hold many small occupations or a few large ones. Bands are relative: band 5 is the most exposed fifth of the workforce, which is not the same as JSA’s “high” label (0.7 and above). “Mostly” names the ANZSCO major groups that make up most of a band; the brackets say which parts of each group they are, because a broad group such as Professionals spans every band (health professionals sit low, ICT and accounting professionals high). To place your own job, find its score in Occupations and match it to the score ranges below.', 'ai-workwatch' ), $noun, $base ) ) . '</p><dl>';
+			. '<p class="aiww-note">' . esc_html( ( __( 'Every occupation is ranked by its JSA automation exposure score, lowest to highest, then cut into five bands that each hold a fifth of 2021 employment, so a band can hold many small occupations or a few large ones. Bands are relative: band 5 is the most exposed fifth of the workforce, which is not the same as JSA’s “high” label (0.7 and above). “Mostly” names the ANZSCO major groups that make up most of a band; the brackets say which parts of each group they are, because a broad group such as Professionals spans every band (health professionals sit low, ICT and accounting professionals high). To place your own job, find its score in Occupations and match it to the score ranges below.', 'ai-workwatch' ) ) ) . '</p><dl>';
 		foreach ( $quintiles as $q ) {
 			$k     = (int) $q['quintile'];
 			$mix   = array();
@@ -860,6 +920,20 @@ class AIWW_Trends {
 		return preg_match( '/^(\d{4})-(\d{2})$/', (string) $p, $m ) ? gmdate( 'M', gmmktime( 0, 0, 0, (int) $m[2], 1, 2000 ) ) . ' ' . $m[1] : (string) $p;
 	}
 
+	/**
+	 * Where the base month sits against ChatGPT's release (30 November 2022),
+	 * in words that finish "so this period ...". Pure.
+	 */
+	public static function base_note( $base ) {
+		if ( $base >= '2022-12' ) {
+			return __( 'starts after it', 'ai-workwatch' );
+		}
+		$months = ( 2022 - (int) substr( $base, 0, 4 ) ) * 12 + 11 - (int) substr( $base, 5, 2 );
+		return 0 === $months
+			? __( 'starts in the month of the release, mostly before it', 'ai-workwatch' )
+			: sprintf( _n( 'starts %d month before it', 'starts %d months before it', $months, 'ai-workwatch' ), $months );
+	}
+
 	private static function pc( $logdiff ) {
 		return sprintf( '%+.1f%%', 100 * ( exp( $logdiff ) - 1 ) );
 	}
@@ -889,7 +963,7 @@ class AIWW_Trends {
 			foreach ( $a['quintiles'] as $q ) {
 				$h .= '<tr><td>' . (int) $q['quintile'] . ' ' . esc_html( self::band_label( $q['quintile'] ) ) . '</td><td>' . esc_html( number_format( $q['exposure_min'], 2 ) . '–' . number_format( $q['exposure_max'], 2 ) ) . '</td><td>' . (int) $q['occupations'] . '</td><td>' . esc_html( self::pc( $q['change'] ) ) . '</td><td>' . esc_html( self::pc( $q['deviation'] ) ) . '</td></tr>';
 			}
-			$h .= '</tbody></table><p class="aiww-note">' . esc_html( sprintf( __( 'How to read the last two columns: “Change since” is how much the measure moved in each band from %2$s 2022, when ChatGPT launched, to the latest %2$s. “Against pre-2020 path” compares the latest figure with where the band’s 2014 to 2019 trend would have put it, so it strips out growth that was already happening. Quintiles hold equal shares of the %1$s total. Each year is compared in the same month (%2$s), against a straight-line path through 2014 to 2019. Occupations left out: %3$d without an exposure score, %4$d without enough history; %5$d split or merged occupations scored by the average of their parts.', 'ai-workwatch' ), $from, $a['month_name'], $a['skipped']['no_exposure'], $a['skipped']['short_history'], $a['skipped']['split_or_merged'] ) ) . '</p>';
+			$h .= '</tbody></table><p class="aiww-note">' . esc_html( sprintf( __( 'How to read the last two columns: the change column is the average change in each band from %1$s to the latest %2$s, the same month each year because the data are not seasonally adjusted. ChatGPT was released on 30 November 2022, so this period %3$s. The trend column compares the latest figure with where the band’s 2014 to 2019 straight-line path would have put it, so it strips out growth that was already happening. Each band holds a fifth of 2021 employment, the weights the fixed test plan uses; the overview uses the same bands. Occupations left out: %4$d without an exposure score, %5$d without enough history; %6$d split or merged occupations scored by the average of their parts.', 'ai-workwatch' ), $from, $a['month_name'], self::base_note( $a['base'] ), $a['skipped']['no_exposure'], $a['skipped']['short_history'], $a['skipped']['split_or_merged'] ) ) . '</p>';
 			$h    .= self::bands( $a['quintiles'], self::NOUNS[ $ds ] ?? $ds, $a['month_name'] . ' ' . self::BASE_YEAR, $first );
 			$first = false;
 		}

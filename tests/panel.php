@@ -12,6 +12,7 @@ define( 'AIWW_VERSION', 'test' );
 define( 'ARRAY_A', 'ARRAY_A' );
 $OPT = array();
 function __( $s ) { return $s; }
+function _n( $s, $p, $n ) { return 1 === (int) $n ? $s : $p; }
 function esc_html__( $s ) { return htmlspecialchars( $s ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s ); }
 function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
@@ -91,7 +92,7 @@ ok( 'Add adoption data.' === $clean['method_review']['suggestion'] && 'No result
 
 // Scoring.
 ok( near( AIWW_Panel::brier( 0.7, 'supported' ), 0.09 ) && near( AIWW_Panel::brier( 0.7, 'rejected' ), 0.49 ), 'Brier score' );
-ok( null === AIWW_Panel::brier( 0.7, 'inconclusive' ), 'inconclusive results are not scored' );
+ok( near( AIWW_Panel::brier( 0.7, 'inconclusive' ), 0.49 ) && null === AIWW_Panel::brier( 0.7, 'pending' ), 'inconclusive counts as not Supported, so every verdict is scored' );
 ok( near( AIWW_Panel::interval_score( 4, 6, 5 ), 2 ), 'interval score: a hit costs only the width' );
 ok( near( AIWW_Panel::interval_score( 4, 6, 7 ), 12 ), 'interval score: a miss by 1 adds 2/alpha = 10' );
 
@@ -173,7 +174,17 @@ ok( end( $l['most']['index'] ) < end( $l['least']['index'] ), 'the most exposed 
 ok( isset( $l['change']['2059'] ) && $l['change']['2059'] < $l['change']['2000'] && ! isset( $l['change']['9999'] ), 'each scored occupation has its change since the base month' );
 $gap = $series;
 unset( $gap['2000']['2020-11'] );
-ok( 11 === AIWW_Trends::lines( $gap, $exp )['least']['occupations'], 'an occupation with a missing period is left out of the lines' );
+ok( 59 === AIWW_Trends::lines( $gap, $exp )['occupations'] && 60 === $l['occupations'], 'an occupation with a missing period is left out of the lines' );
+// One definition of the fifths: the overview lines and the research bands put each occupation in the same fifth.
+$w21 = array();
+foreach ( $series as $code => $sv ) { $w21[ (string) $code ] = 1000 + 50 * ( ( (int) $code ) % 11 ); }
+$aw = AIWW_Trends::analyse( $series, $exp, array(), $w21 );
+$lw = AIWW_Trends::lines( $series, $exp, array(), $w21 );
+ok( $aw['quintiles'][0]['occupations'] === $lw['least']['occupations'] && $aw['quintiles'][4]['occupations'] === $lw['most']['occupations'] && '2021_employment' === $lw['weights'] && '2021_employment' === $aw['weights'], 'overview lines and research bands use the same 2021-employment fifths' );
+$fw = AIWW_Trends::fifths( array( array( 'code' => 'a', 'exposure' => 0.1, 'size' => 50 ), array( 'code' => 'b', 'exposure' => 0.9, 'size' => 50 ) ) );
+ok( 2 === $fw['a'] && 4 === $fw['b'], 'each occupation sits in the fifth that holds the midpoint of its weight' );
+ok( array( '1101' => 15.0 ) === AIWW_Trends::weights_2021( array( '1101' => array( '2020-11' => 99, '2021-02' => 10, '2021-11' => 20 ) ) ), '2021 weights are the mean of the 2021 observations' );
+ok( 'starts 9 months before it' === AIWW_Trends::base_note( '2022-02' ) && false !== strpos( AIWW_Trends::base_note( '2022-11' ), 'mostly before it' ) && 'starts after it' === AIWW_Trends::base_note( '2023-02' ), 'the base month is placed against ChatGPT\'s release, not labelled as it' );
 ok( null === AIWW_Trends::lines( array( '1' => array( '2026-11' => 5 ) ), array( '1' => 0.5 ) ), 'no lines from too little data' );
 
 $flat = $series;
@@ -245,9 +256,12 @@ $tr = array( 'time' => '2026-12-20 10:00:00', 'datasets' => array(
 	'employment' => array( 'latest' => '2026-02', 'base' => '2022-02', 'occupations' => 355, 'gradient' => array( 'deviation_weighted' => $g( -0.0044, 0.021 ), 'deviation_unweighted' => $g( 0.001, 0.02 ) ), 'quintiles' => array() ),
 	'ads'        => array( 'latest' => '2026-11', 'base' => '2022-11', 'occupations' => 349, 'gradient' => array( 'deviation_weighted' => $g( -0.1035, 0.0525 ), 'deviation_unweighted' => $g( -0.1557, 0.045 ) ), 'quintiles' => array( array( 'quintile' => 1, 'change' => log( 0.725 ) ), array( 'quintile' => 5, 'change' => log( 0.573 ) ) ) ),
 ) );
+$tr['lines'] = array( 'ads' => array( 'base' => '2022-11', 'latest' => '2026-11', 'most' => array( 'index' => array( 100, 57.3 ) ), 'least' => array( 'index' => array( 100, 72.5 ) ) ) );
 $rep = AIWW_Panel::report( $tr );
-ok( false !== strpos( $rep, 'Early warning sign: job ads are falling fastest in AI-exposed jobs, but employment shows no AI effect yet.' ), 'the headline says what the data shows: ads falling, employment not yet' );
-ok( false !== strpos( $rep, 'since November 2022, online job ads fell 42.7% in the fifth of jobs most exposed to AI, against 27.5% in the least exposed fifth' ) && false !== strpos( $rep, 'no measurable AI effect on employment yet' ), 'the summary gives the outcomes in plain words with the figures' );
+ok( false !== strpos( $rep, 'No clear AI effect on Australian jobs yet. Job ads have fallen more in AI-exposed jobs, but the formal tests cannot yet tell that apart from other causes.' ), 'with every formal test inconclusive, the headline says no clear effect, whatever the descriptive interval' );
+ok( false !== strpos( $rep, 'from November 2022 to November 2026, online job ads changed -42.7% in the most exposed fifth of jobs and -27.5% in the least exposed fifth' ) && false !== strpos( $rep, 'no measurable AI effect on employment yet' ), 'the summary gives the overview\'s own fifths figures in plain words' );
+ok( false !== strpos( $rep, 'hindsight check found job-ad gaps this large at fake dates before ChatGPT' ) && false === strpos( $rep, 'without weighting' ), 'job ads are read against the fake-date spread, and the unweighted run never drives the wording' );
+ok( false !== strpos( $rep, 'Most of the employment gap opened before ChatGPT' ), 'the comparison against the year before ChatGPT leads the findings' );
 ok( false !== strpos( $rep, 'fixed on 20 December 2026, before the tests were run' ) && false !== strpos( $rep, '0 supported, 0 rejected (no effect of a size that matters) and 6 inconclusive' ) && false !== strpos( $rep, 'Limits of the study' ) && false !== strpos( $rep, 'not proof of cause' ), 'the summary says when the tests were fixed, what they found, and the limits' );
 ok( false !== strpos( $rep, 'none of H1 to H5 can yet be treated as credible' ) && false !== strpos( $rep, 'is not the same as' ), 'an unclean placebo and all-inconclusive results are explained in plain words' );
 $saved = $OPT[ AIWW_Panel::OPT ];
@@ -256,10 +270,11 @@ $draft['fixed'] = null;
 foreach ( $draft['hypotheses'] as $i => $hh ) { $draft['hypotheses'][ $i ]['result'] = null; }
 $OPT[ AIWW_Panel::OPT ] = $draft;
 ok( false !== strpos( AIWW_Panel::report( $tr ), 'have not been run yet' ) && false !== strpos( AIWW_Panel::plan(), 'Not yet tested' ), 'before any result, the report and plan say the tests have not been run' );
+ok( false !== strpos( AIWW_Panel::report( $tr ), 'Early warning sign' ), 'before any formal test, the descriptive headline is used' );
 $OPT[ AIWW_Panel::OPT ] = $saved;
 $tr['datasets']['ads']['gradient']['deviation_unweighted'] = $g( -0.01, 0.05 );
 $tr['datasets']['ads']['gradient']['deviation_weighted']   = $g( -0.01, 0.05 );
-ok( false !== strpos( AIWW_Panel::report( $tr ), 'No clear AI effect on Australian jobs yet.' ), 'with no signal the headline says so' );
+ok( false !== strpos( AIWW_Panel::report( $tr ), 'No clear AI effect on Australian jobs yet: the formal tests are inconclusive.' ), 'with no signal the headline says so' );
 ok( false !== strpos( AIWW_Panel::report( array( 'datasets' => array() ) ), 'no findings yet' ), 'with no data the report says so' );
 ok( false !== strpos( $plan, '<strong>Inconclusive</strong>' ) && false !== strpos( $plan, 'Identify trends.' ) && false !== strpos( $plan, 'Hypotheses fixed on 20 December 2026.' ) && false !== strpos( $plan, 'commit/c6655ca' ), 'research plan lists the hypotheses with results, the steps and the date-stamp link' );
 
@@ -386,8 +401,11 @@ $few = AIWW_ModelCheck::evaluate( array( $mkr( '20', array( 'a' => array( $S ), 
 ok( false !== strpos( $few['rating'], 'Too early to rate' ), 'too few judgements are not rated' );
 $acc = AIWW_ModelCheck::accuracy( $runs2, array( 'H1' => 'supported' ), array( 'F1' => 10.5 ) );
 ok( abs( $acc['deepseek']['brier'] - 0.09 ) < 1e-9 && 1 == $acc['deepseek']['hit'] && 0 == $acc['qwen']['hit'], 'accuracy: Brier score on results and hits on forecast ranges' );
-$ev2 = AIWW_ModelCheck::evaluate( $runs2, $q, array( 'H1' => 'supported' ), array( 'F1' => 10.5 ) );
-ok( abs( $ev2['skill']['deepseek']['brier_skill'] - ( 1 - 0.09 / 0.25 ) ) < 1e-9 && null !== $ev2['skill']['deepseek']['range_skill'], 'skill is scored against a coin toss and the statistical baseline' );
+$ev2 = AIWW_ModelCheck::evaluate( $runs2, $q, array( 'H1' => 'supported', 'H2' => 'inconclusive' ), array( 'F1' => 10.5 ) );
+$acc2 = AIWW_ModelCheck::accuracy( $runs2, array( 'H1' => 'supported', 'H2' => 'inconclusive' ), array() );
+ok( 4 === $acc2['deepseek']['scored'] && abs( $ev2['skill']['deepseek']['brier_skill'] - ( 1 - $acc2['deepseek']['brier'] / 0.25 ) ) < 1e-9 && null !== $ev2['skill']['deepseek']['range_skill'], 'skill is scored against the base rate of Supported verdicts (half here) and the statistical baseline' );
+$ev3 = AIWW_ModelCheck::evaluate( $runs2, $q, array( 'H1' => 'inconclusive' ), array() );
+ok( null === $ev3['skill']['deepseek']['brier_skill'], 'no Brier skill while every verdict is Inconclusive: the base rate is never wrong' );
 $mh = AIWW_ModelCheck::render( $runs2, $q, array(), array() );
 ok( false !== strpos( $mh, 'How reliable are the AI models?' ) && false !== strpos( $mh, 'Most different from the rest: Qwen' ) && false !== strpos( $mh, 'Not yet: accuracy can only be scored' ), 'the reliability tab renders the evaluation in plain words' );
 

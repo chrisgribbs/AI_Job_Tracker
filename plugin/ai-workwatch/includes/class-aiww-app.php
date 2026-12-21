@@ -19,6 +19,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AIWW_App {
 
 	const SHORTCODE = 'ai_workwatch_app';
+	/**
+	 * The AI model panel (predictions and model reliability) stays off the
+	 * public site until the formal tests give it results to be scored against
+	 * (method 2.5). The panel still runs and is visible in WordPress admin.
+	 */
+	const MODEL_PANEL_PUBLIC = false;
 	const QUERY_VAR = 'aiww_view';
 	const PAGE_OPT  = 'aiww_app_page';
 	const SIG_OPT   = 'aiww_app_rewrite';
@@ -604,7 +610,7 @@ class AIWW_App {
 			$why     = '';
 			if ( $is_cut && ! $counted ) {
 				$why = ! $by_emp ? __( 'Linked to AI by journalists or analysts only, or not confirmed', 'ai-workwatch' )
-					: ( $reverse ? __( 'Announced, then reversed', 'ai-workwatch' ) : __( 'No number of Australian jobs reported', 'ai-workwatch' ) );
+					: ( $reverse ? __( 'Announced, then reversed', 'ai-workwatch' ) : ( ! empty( $e['au_jobs_max'] ) ? __( 'Only a ceiling ("up to") was reported', 'ai-workwatch' ) : __( 'No exact number of Australian jobs reported', 'ai-workwatch' ) ) );
 			}
 			$out['events'][] = array(
 				'org'      => (string) $e['organisation'],
@@ -617,11 +623,12 @@ class AIWW_App {
 				'jobs'     => null === $e['au_jobs_min'] || '' === (string) $e['au_jobs_min'] ? null : (int) $e['au_jobs_min'],
 				'jobs_max' => empty( $e['au_jobs_max'] ) ? null : (int) $e['au_jobs_max'],
 				'approx'   => 'approximate' === $e['number_precision'],
+				'label'    => AIWW_Public::jobs_label( $e ),
 				'status'   => (string) $e['change_status'],
 				'attr'     => AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'],
 				'industry' => (string) $e['industry'],
 				'occs'     => array_values( array_filter( array_map( 'trim', explode( ',', (string) $e['occupations'] ) ) ) ),
-				'scope'    => (string) $e['scope'],
+				'scope'    => (string) ( AIWW_Events::SCOPE_LABELS[ $e['scope'] ] ?? $e['scope'] ),
 				'url'      => esc_url_raw( (string) $e['source_url'] ),
 				'src'      => (string) ( $e['source_name'] ? $e['source_name'] : wp_parse_url( (string) $e['source_url'], PHP_URL_HOST ) ),
 			);
@@ -864,7 +871,8 @@ class AIWW_App {
 		) ) . '</p>';
 		$h  .= $svg;
 		$h  .= '<p class="aiww-mini-key"><span><i class="is-most"></i>' . esc_html__( 'Most exposed fifth', 'ai-workwatch' ) . '</span><span><i class="is-least"></i>' . esc_html__( 'Least exposed fifth', 'ai-workwatch' ) . '</span><span>' . esc_html( sprintf( __( '%s = 100', 'ai-workwatch' ), $base ) ) . '</span></p>';
-		$h  .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Source: %1$s. Occupations are split by JSA automation exposure; each line adds up its occupations. A difference is a pattern to watch, not proof that AI caused it.', 'ai-workwatch' ), $src[ $ds ] ?? '' ) ) . '</p>';
+		$h  .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Source: %1$s, latest data %2$s. Occupations are ranked by JSA automation exposure and split into fifths that each hold a fifth of 2021 employment, the same bands as the Research page; each line adds up its occupations. ChatGPT was released on 30 November 2022. A difference is a pattern to watch, not proof that AI caused it.', 'ai-workwatch' ), $src[ $ds ] ?? '', $end ) )
+			. ( 'ads' === $ds ? ' ' . esc_html__( 'Job ads boomed after COVID and peaked in 2022, so part of any fall since then is that boom unwinding. A hindsight check found job-ad gaps as large as this one at fake dates before ChatGPT.', 'ai-workwatch' ) : '' ) . '</p>';
 		return $h . '</section>';
 	}
 
@@ -916,15 +924,18 @@ class AIWW_App {
 
 	private static function view_research() {
 		$tab   = isset( $_GET['aiww_tab'] ) ? sanitize_key( wp_unslash( $_GET['aiww_tab'] ) ) : 'ours'; // phpcs:ignore WordPress.Security.NonceVerification
-		$tab   = in_array( $tab, array( 'ours', 'models', 'other' ), true ) ? $tab : 'ours';
 		$tabs  = array(
 			'ours'   => array( __( 'Our study', 'ai-workwatch' ), self::url( 'research' ) ),
 			'models' => array( __( 'Model reliability', 'ai-workwatch' ), self::url( 'research', array( 'aiww_tab' => 'models' ) ) ),
 			'other'  => array( __( 'Other research', 'ai-workwatch' ), self::url( 'research', array( 'aiww_tab' => 'other' ) ) ),
 		);
+		if ( ! self::MODEL_PANEL_PUBLIC ) {
+			unset( $tabs['models'] );
+		}
+		$tab   = isset( $tabs[ $tab ] ) ? $tab : 'ours';
 		$h  = self::intro( __( 'Research', 'ai-workwatch' ), 'other' === $tab
 			? __( 'What published studies in Australia and overseas find about AI and jobs, labelled by how strong their evidence is.', 'ai-workwatch' )
-			: ( 'models' === $tab ? __( 'How far the five AI models can be relied on: whether they agree with each other, give the same answer when asked again, and, once results arrive, were right.', 'ai-workwatch' ) : __( 'Our own study of whether AI is changing work in Australia: the main findings so far, how we are testing it, and what AI models predict.', 'ai-workwatch' ) ) );
+			: ( 'models' === $tab ? __( 'How far the five AI models can be relied on: whether they agree with each other, give the same answer when asked again, and, once results arrive, were right.', 'ai-workwatch' ) : ( self::MODEL_PANEL_PUBLIC ? __( 'Our own study of whether AI is changing work in Australia: the main findings so far, how we are testing it, and what AI models predict.', 'ai-workwatch' ) : __( 'Our own study of whether AI is changing work in Australia: the main findings so far and how we are testing it.', 'ai-workwatch' ) ) ) );
 		$h .= '<div class="aiww-tabs" role="tablist" aria-label="' . esc_attr__( 'Research', 'ai-workwatch' ) . '">';
 		foreach ( $tabs as $k => $t ) {
 			$h .= '<a role="tab" href="' . esc_url( $t[1] ) . '"' . ( $k === $tab ? ' aria-current="true" aria-selected="true"' : ' aria-selected="false"' ) . '>' . esc_html( $t[0] ) . '</a>';
@@ -940,8 +951,10 @@ class AIWW_App {
 			'aiww-r-report' => array( __( 'Main findings', 'ai-workwatch' ), AIWW_Panel::report() ),
 			'aiww-r-plan'   => array( __( 'How we are testing it', 'ai-workwatch' ), AIWW_Panel::plan() ),
 			'aiww-r-trends' => array( __( 'Trends in the data', 'ai-workwatch' ), AIWW_Trends::render() ),
-			'aiww-r-models' => array( __( 'What AI models predict', 'ai-workwatch' ), AIWW_Panel::render() ),
 		);
+		if ( self::MODEL_PANEL_PUBLIC ) {
+			$parts['aiww-r-models'] = array( __( 'What AI models predict', 'ai-workwatch' ), AIWW_Panel::render() );
+		}
 		$h .= '<nav class="aiww-toc" aria-label="' . esc_attr__( 'On this page', 'ai-workwatch' ) . '"><span>' . AIWW_Icons::svg( 'contents' ) . esc_html__( 'On this page', 'ai-workwatch' ) . '</span>';
 		foreach ( $parts as $id => $p ) {
 			$h .= '<a href="#' . esc_attr( $id ) . '">' . esc_html( $p[0] ) . '</a>';
