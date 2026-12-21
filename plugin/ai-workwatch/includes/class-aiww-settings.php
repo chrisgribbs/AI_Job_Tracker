@@ -66,6 +66,14 @@ class AIWW_Settings {
 			'panel_schedule'      => 'off', // off | monthly.
 			// ABS series: one per line "label|dataflow|key|unit".
 			'abs_series'          => '',
+			// Employer tools (WorkWatch Pro). Free while employer_access is 'free'.
+			'employer_brand'        => 'WorkWatch Pro',
+			'employer_access'       => 'free', // free | members.
+			'employer_show_pricing' => 0,
+			'employer_plans'        => "Quick role check | Free | Up to five roles at a time, with what each may mean and the research behind it\nSelf-serve diagnostic | A$490–990 one-off | Whole-workforce analysis from an anonymised role list, with a printable board-ready report\nWorkWatch Pro | A$199–399 a month | Quarterly data updates, saved workforce snapshots and sector briefings (in development)\nExecutive advisory | From A$5,000 | A facilitated board or executive workshop built on your diagnostic",
+			'employer_checkout_url' => '',
+			'employer_contact_url'  => '',
+			'employer_contact_text' => 'Talk to us about a facilitated briefing for your leadership team, or join the pilot group shaping WorkWatch Pro.',
 		);
 	}
 

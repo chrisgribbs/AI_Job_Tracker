@@ -39,6 +39,7 @@ class AIWW_App {
 			'events'      => __( 'Events', 'ai-workwatch' ),
 			'new-jobs'    => __( 'New jobs', 'ai-workwatch' ),
 			'occupations' => __( 'Occupations', 'ai-workwatch' ),
+			'employers'   => __( 'For employers', 'ai-workwatch' ),
 			'careers'     => __( 'Careers', 'ai-workwatch' ),
 			'statistics'  => __( 'Statistics', 'ai-workwatch' ),
 			'research'    => __( 'Research', 'ai-workwatch' ),
@@ -399,6 +400,7 @@ class AIWW_App {
 			'events'      => __( 'Every verified event with its source, filterable by type.', 'ai-workwatch' ),
 			'new-jobs'    => __( 'Jobs and roles that employers link to AI, and signals from job ads.', 'ai-workwatch' ),
 			'occupations' => __( 'Search all occupations and sort by how exposed their tasks are to AI.', 'ai-workwatch' ),
+			'employers'   => __( 'Check your own job titles, or your whole workforce, against AI exposure and the research.', 'ai-workwatch' ),
 			'careers'     => __( 'Practical, evidence-based steps for workers and students, with free official tools.', 'ai-workwatch' ),
 			'statistics'  => __( 'Official ABS labour market figures for scale: employment, unemployment, participation and vacancies.', 'ai-workwatch' ),
 			'research'    => __( 'What published studies find, the pre-registered research plan, trends and model forecasts.', 'ai-workwatch' ),
@@ -433,6 +435,11 @@ class AIWW_App {
 				__( 'Automation exposure is the share of an occupation\'s tasks AI could potentially do. Augmentation exposure is the share where AI could help a worker. Both run from 0 to 1.', 'ai-workwatch' ),
 				__( 'Select a column heading to sort. Search by job title, alias or group.', 'ai-workwatch' ),
 				__( 'Exposure is not the chance of losing a job: many highly exposed jobs are also highly augmented.', 'ai-workwatch' ),
+			),
+			'employers'   => array(
+				__( 'Type your job titles as you use them. Each is matched to an Australian occupation; check the match and pick another if it is wrong.', 'ai-workwatch' ),
+				__( 'Automation exposure is how much of the work AI could do on its own; augmentation exposure is how much it could help a person do. Neither is the chance of losing a job.', 'ai-workwatch' ),
+				__( 'Research is labelled peer-reviewed, working paper or report, with its limits. Follow the links before relying on a figure.', 'ai-workwatch' ),
 			),
 			'careers'     => array(
 				__( 'Pick the tab that fits you: worker, school student or uni and TAFE student.', 'ai-workwatch' ),
@@ -907,6 +914,11 @@ class AIWW_App {
 	private static function view_occupations() {
 		return self::intro( __( 'Occupations and AI exposure', 'ai-workwatch' ), __( 'How much of each occupation\'s tasks AI could change, from published Australian research, beside official employment figures.', 'ai-workwatch' ) )
 			. '<div class="aiww-panel">' . AIWW_Public::occupations( array( 'wrap' => 0 ) ) . '</div>';
+	}
+
+	private static function view_employers() {
+		return self::intro( __( 'AI and your workforce', 'ai-workwatch' ), __( 'See how AI could change the roles in your organisation: official exposure measures in plain English, what they may mean for hiring, training and job design, and the strongest research on each kind of work.', 'ai-workwatch' ) )
+			. AIWW_Employer::view();
 	}
 
 	private static function view_statistics() {
