@@ -669,15 +669,13 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-emp-plan h4{margin:0 0 4px;text-transform:none;letter-spacing:0;color:var(--aiww-fg)}
 .aiww-emp-plan .aiww-num{font-size:1.1rem;font-weight:700;margin:0 0 6px}
 .aiww-emp-print-only{display:none}
+/* The report font. Print styles for WorkWatch Pro are in aiww-report.css; the font is declared here so it can be loaded before printing. */
+@font-face{font-family:"WorkWatch Report";src:url(manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @media print{
-	body.aiww-app-page .aiww-mast,body.aiww-app-page .aiww-bar,body.aiww-app-page .aiww-nav,body.aiww-app-page .aiww-aibar,body.aiww-app-page .aiww-foot,body.aiww-app-page .aiww-emp-form,body.aiww-app-page .aiww-emp-tabs,body.aiww-app-page .aiww-pro-nav,body.aiww-app-page .aiww-skip,body.aiww-app-page .aiww-intro,body.aiww-app-page .aiww-emp-actions,body.aiww-app-page [data-aiww-more],body.aiww-app-page .aiww-tablectl,body.aiww-app-page .aiww-emp-cta,body.aiww-app-page .aiww-emp-plans{display:none!important}
+	body.aiww-app-page .aiww-mast,body.aiww-app-page .aiww-bar,body.aiww-app-page .aiww-nav,body.aiww-app-page .aiww-aibar,body.aiww-app-page .aiww-foot,body.aiww-app-page .aiww-skip,body.aiww-app-page .aiww-intro,body.aiww-app-page [data-aiww-more],body.aiww-app-page .aiww-tablectl{display:none!important}
 	.aiww-app,.aiww-app[data-theme]{--aiww-bg:#fff;--aiww-card:#fff;--aiww-fg:#111;--aiww-muted:#444;--aiww-line:#ccc;--aiww-accent:#0f766e;--aiww-accent-text:#0f766e;--aiww-neg:#b45309;--aiww-pos:#047857;background:#fff!important;color:#111}
-	.aiww-panel,.aiww-emp-card,.aiww-emp-study{break-inside:avoid;box-shadow:none!important}
-	.aiww-emp-detail{display:block}.aiww-emp-detail>*{display:block}
-	.aiww-emp-print-only{display:block;font-weight:600}
-	.aiww-view-employers .aiww-grid-2{display:block}.aiww-view-employers .aiww-grid-2>.aiww-panel{margin-bottom:12px}
+	.aiww-panel{break-inside:avoid;box-shadow:none!important}
 	.aiww-table tr[hidden]{display:table-row!important}
-	.aiww-emp-bar,.aiww-emp-split{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 .aiww .aiww-emp-card h3.aiww-emp-occ{font-size:1.35rem;text-transform:none;letter-spacing:0;color:var(--aiww-fg);font-family:inherit;margin:.3em 0 .35em}
 .aiww .aiww-emp-card h3.aiww-emp-occ small{font-family:var(--aiww-mono);font-size:.72rem;color:var(--aiww-muted);font-weight:400;letter-spacing:.02em}
@@ -737,21 +735,10 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-plan-bars .b0{background:var(--aiww-muted)}.aiww-plan-bars .b1{background:var(--aiww-neg)}.aiww-plan-bars .b2{background:var(--aiww-accent)}
 .aiww-plan-ack{display:flex;gap:10px;align-items:flex-start;font-size:.88rem;margin:0 0 12px}
 .aiww-plan-ack input{margin-top:4px}
-.aiww-app .aiww-plan-sec h4,.aiww-plan-report h3{--aiww-hs:1rem;--aiww-hf:var(--aiww-sans);--aiww-hc:var(--aiww-fg);--aiww-ht:none;--aiww-hl:0;--aiww-hw:700;--aiww-hm:1.1em 0 .45em}
-.aiww-plan-report header h2{margin:.2em 0}
+.aiww-app .aiww-plan-sec h4{--aiww-hs:1rem;--aiww-hf:var(--aiww-sans);--aiww-hc:var(--aiww-fg);--aiww-ht:none;--aiww-hl:0;--aiww-hw:700;--aiww-hm:1.1em 0 .45em}
 .aiww-plan-report[hidden]{display:none}
 .aiww-emp-toplan{font-family:var(--aiww-mono);font-size:.76rem;display:inline-flex;align-items:center;gap:5px}
 @media (max-width:640px){.aiww-plan-add{flex-direction:column;align-items:stretch}.aiww-plan-add input[name=title]{min-width:0}}
-@media print{
-	body.aiww-printing-plan>*:not(.aiww-plan-report){display:none!important}
-	body.aiww-printing-plan{background:#fff!important}
-	body.aiww-printing-plan .aiww-plan-report{display:block!important;color:#111;font:11pt/1.45 system-ui,sans-serif}
-	body.aiww-printing-plan .aiww-plan-report{padding:0!important;margin:0!important;max-width:none!important;width:auto!important}
-	.aiww-plan-report th{white-space:normal!important;font-size:.7rem}
-	.aiww-plan-report table{width:100%;min-width:0!important;border-collapse:collapse;table-layout:auto}.aiww-plan-report th,.aiww-plan-report td{border-bottom:1px solid #ccc;padding:3px 5px;text-align:left}.aiww-plan-report .num{text-align:right}
-	.aiww-plan-report table{font-size:.78rem}
-	.aiww-plan-report input{display:none}
-}
 .aiww-plan-samp{display:inline-flex;gap:6px;align-items:center}
 .aiww-plan-samp select{font:inherit;font-size:.85rem;padding:7px 9px;border-radius:8px;border:1px solid var(--aiww-line);background:var(--aiww-bg,transparent);color:var(--aiww-fg)}
 /* Planner v2: steps, readiness diagnostic, systems, capability, money */

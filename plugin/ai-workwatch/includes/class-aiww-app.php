@@ -108,9 +108,17 @@ class AIWW_App {
 		}, 10, 2 );
 		add_action( 'wp_enqueue_scripts', static function () {
 			if ( self::is_app_page() ) {
-				wp_enqueue_style( 'aiww' );
+				self::styles();
 			}
 		}, 20 );
+	}
+
+	/** The section's stylesheet, and for WorkWatch Pro the print design its PDFs share. */
+	private static function styles() {
+		wp_enqueue_style( 'aiww' );
+		if ( self::is_pro( self::view() ) ) {
+			wp_enqueue_style( 'aiww-report', AIWW_URL . 'assets/aiww-report.css', array( 'aiww' ), AIWW_VERSION, 'print' );
+		}
 	}
 
 	/** Remember which page holds the app, so its sections get clean URLs. */
@@ -371,7 +379,7 @@ class AIWW_App {
 
 	public static function render( $atts = array() ) {
 		$a = shortcode_atts( array( 'full' => 1, 'theme' => 'dark', 'home' => '' ), $atts );
-		wp_enqueue_style( 'aiww' );
+		self::styles();
 		wp_enqueue_script( 'aiww-app', AIWW_URL . 'assets/aiww-app.js', array(), AIWW_VERSION, true );
 		if ( ! get_option( self::PAGE_OPT ) && get_the_ID() && is_page() ) {
 			update_option( self::PAGE_OPT, (int) get_the_ID() );

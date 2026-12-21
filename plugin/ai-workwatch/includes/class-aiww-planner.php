@@ -285,10 +285,13 @@ class AIWW_Planner {
 	 * score, scenario or financial figure. Shared with the other employer tools.
 	 */
 	public static function caveat( $short = false ) {
-		$t = $short
+		return '<p class="aiww-plan-caveat" role="note"><strong>' . esc_html( self::caveat_text( $short ) ) . '</strong></p>';
+	}
+
+	public static function caveat_text( $short = false ) {
+		return $short
 			? __( 'Experimental and indicative only: scenarios under your assumptions, not forecasts, certifications or guaranteed savings.', 'ai-workwatch' )
 			: __( 'Experimental decision-support tool: indicative results only. WorkWatch assesses potential AI opportunities, organisational readiness and conditional workforce outcomes using published research, your information and stated assumptions. The readiness diagnostic is not a validated forecast, certification or percentage of benefits achievable. Actual outcomes depend on your systems, data, workforce capability, task mix, business demand, service obligations, governance and implementation. AI exposure does not establish actual automation, productivity, job losses or savings. Validate assumptions with measured workplace evidence and relevant expert advice before making significant workforce, financial or technology decisions.', 'ai-workwatch' );
-		return '<p class="aiww-plan-caveat" role="note"><strong>' . esc_html( $t ) . '</strong></p>';
 	}
 
 	/* ------------------------------ Page ------------------------------ */

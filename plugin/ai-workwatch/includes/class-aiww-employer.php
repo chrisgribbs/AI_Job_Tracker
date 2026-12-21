@@ -829,7 +829,7 @@ class AIWW_Employer {
 	 */
 	public static function role_research( $code, $wide = true, $title = '' ) {
 		$st = self::studies_for( $code );
-		$h  = '<section><h4>' . esc_html( '' !== $title ? $title : __( 'Research on this kind of work', 'ai-workwatch' ) ) . '</h4>';
+		$h  = '<section class="aiww-emp-res"><h4>' . esc_html( '' !== $title ? $title : __( 'Research on this kind of work', 'ai-workwatch' ) ) . '</h4>';
 		if ( $st['role'] ) {
 			$h .= '<ul class="aiww-emp-studies">';
 			foreach ( $st['role'] as $s ) {
@@ -952,7 +952,7 @@ class AIWW_Employer {
 		$ads  = self::ads();
 		$tab  = self::tab();
 		$post = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['aiww_roster_go'] ); // phpcs:ignore WordPress.Security.NonceVerification
-		$h    = self::pro_band();
+		$h    = self::print_head( $tab ) . self::pro_band();
 		$h   .= self::tools_nav( $tab );
 		$h   .= '<div class="aiww-pro-body" id="aiww-pro-tool">';
 		if ( 'planner' === $tab ) {
@@ -1025,6 +1025,168 @@ class AIWW_Employer {
 			. '<p>' . esc_html( (string) AIWW_Settings::get( 'employer_contact_text' ) ) . '</p><p><a class="aiww-btn" href="' . esc_url( $url ) . '">' . esc_html__( 'Get in touch', 'ai-workwatch' ) . '</a></p></section>';
 	}
 
+	/* ------------------------------ PDF output ------------------------------ */
+
+	/**
+	 * Page size, running header and footer for the PDFs (assets/aiww-report.css
+	 * holds the rest). Here because the header carries the product name. Also
+	 * fetches the report font early, so it is ready when the visitor prints.
+	 */
+	private static function print_head( $tab ) {
+		$titles = array(
+			'quick'     => __( 'Role exposure check', 'ai-workwatch' ),
+			'workforce' => __( 'Workforce AI exposure analysis', 'ai-workwatch' ),
+			'planner'   => __( 'AI workforce transformation assessment', 'ai-workwatch' ),
+		);
+		$css = static function ( $t ) {
+			return '"' . preg_replace( '/["\\\\<>\r\n]/', '', (string) $t ) . '"';
+		};
+		$f = 'pt "WorkWatch Report",Manrope,"Segoe UI",sans-serif;color:';
+		return '<style media="print">@page{size:A4;margin:16mm 15mm 15mm;'
+			. '@top-left{content:' . $css( self::brand() ) . ';font:700 8' . $f . '#1f3a5f}'
+			. '@top-right{content:' . $css( $titles[ $tab ] ) . ';font:500 8' . $f . '#566176}'
+			. '@bottom-left{content:' . $css( __( 'Experimental decision-support tool. Indicative results only.', 'ai-workwatch' ) ) . ';font:500 7.5' . $f . '#566176}'
+			. '@bottom-right{content:"Page " counter(page) " of " counter(pages);font:600 7.5' . $f . '#1f3a5f}}'
+			// After the general rule: Chrome applies the later of the two, not the more specific.
+			. '@page cover{margin:0;@top-left{content:none}@top-right{content:none}@bottom-left{content:none}@bottom-right{content:none}}</style>'
+			. '<script>if(document.fonts&&document.fonts.load){document.fonts.load(\'500 12px "WorkWatch Report"\')}</script>';
+	}
+
+	/**
+	 * Front page for a printed result: title panel, headline figures and a
+	 * body. $kpis is a list of label, value, unit, note; $body is safe HTML.
+	 */
+	private static function print_cover( $sub, $title, array $meta, array $kpis, $body ) {
+		$h = '<div class="aiww-rep aiww-emp-print-only"><div class="r-cover r-short"><div class="r-hero"><div class="r-brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="9"/><path d="M7 22h7l3-9 5 16 4-11 2 4h5"/></svg>'
+			. esc_html( self::brand() ) . '<span>' . esc_html( function_exists( 'home_url' ) ? (string) wp_parse_url( home_url(), PHP_URL_HOST ) : '' ) . '</span></div><p class="r-sub">' . esc_html( $sub ) . '</p><h1>' . esc_html( $title ) . '</h1><dl>';
+		foreach ( $meta as $k => $v ) {
+			$h .= '<div><dt>' . esc_html( $k ) . '</dt><dd>' . esc_html( $v ) . '</dd></div>';
+		}
+		$h .= '</dl></div><div class="r-cbody"><h2>' . esc_html__( 'At a glance', 'ai-workwatch' ) . '</h2><div class="r-kpis">';
+		foreach ( $kpis as $k ) {
+			$h .= '<div class="r-kpi"><div class="l">' . esc_html( $k[0] ) . '</div><b>' . esc_html( $k[1] ) . ( '' !== $k[2] ? ' <small>' . esc_html( $k[2] ) . '</small>' : '' ) . '</b><div class="n">' . esc_html( $k[3] ) . '</div></div>';
+		}
+		$h .= '</div>' . $body . '<div class="r-legal">';
+		if ( class_exists( 'AIWW_Planner' ) ) {
+			$cv = explode( '. ', AIWW_Planner::caveat_text(), 2 );
+			$h .= '<strong>' . esc_html( $cv[0] ) . '.</strong> ' . esc_html( $cv[1] ?? '' ) . '<br>';
+		}
+		return $h . esc_html( implode( ' · ', self::vintages( self::ads() ) ) ) . '</div></div></div></div>';
+	}
+
+	/**
+	 * Printed chart: automation and augmentation exposure for each name, on
+	 * one 0 to 1 scale. $rows is a list of name, automation, augmentation.
+	 */
+	private static function print_chart( $title, $sub, array $rows ) {
+		if ( ! $rows ) {
+			return '';
+		}
+		$x    = static function ( $v ) {
+			return round( 196 + 294 * $v, 1 );
+		};
+		$text = static function ( $x, $y, $s, $cls = '', $anchor = 'start' ) {
+			return '<text x="' . $x . '" y="' . $y . '" class="' . $cls . '" text-anchor="' . $anchor . '">' . esc_html( $s ) . '</text>';
+		};
+		$gap = array_filter( $rows, static function ( $r ) {
+			return strlen( $r[0] ) > 34;
+		} ) ? 26 : 21;
+		$bot = 6 + $gap * count( $rows );
+		$b   = '';
+		foreach ( array( '0' => 0, '0.25' => 0.25, '0.50' => 0.5, '0.75' => 0.75, '1' => 1 ) as $l => $v ) {
+			$b .= '<line x1="' . $x( $v ) . '" y1="6" x2="' . $x( $v ) . '" y2="' . $bot . '" stroke="#dfe5ee" stroke-width=".7"/>' . $text( $x( $v ), $bot + 11, (string) $l, 'm', 'middle' );
+		}
+		foreach ( array_values( $rows ) as $i => $r ) {
+			$y    = 6 + $gap * ( $i + 0.5 );
+			$name = explode( "\n", wordwrap( $r[0], 34, "\n", true ) );
+			if ( count( $name ) > 2 ) {
+				$name = array( $name[0], $name[1] . '…' );
+			}
+			$b .= isset( $name[1] ) ? $text( 0, $y - 2, $name[0] ) . $text( 0, $y + 8, $name[1] ) : $text( 0, $y + 3, $name[0] );
+			$b .= '<line x1="' . $x( $r[1] ) . '" y1="' . $y . '" x2="' . $x( $r[2] ) . '" y2="' . $y . '" stroke="#b9c6d8" stroke-width="1.6"/>';
+			$d  = $r[1] <= $r[2] ? -1 : 1;
+			foreach ( array( array( $r[2], '#1f5fae', -$d ), array( $r[1], '#14a898', $d ) ) as $p ) {
+				$b .= '<circle cx="' . $x( $p[0] ) . '" cy="' . $y . '" r="4.6" fill="' . $p[1] . '" stroke="#fff" stroke-width="1.5"/>' . $text( $x( $p[0] ) + 8 * $p[2], $y + 3, number_format( $p[0], 2 ), 'b', $p[2] < 0 ? 'end' : 'start' );
+			}
+		}
+		return '<div class="r-fig"><h3>' . esc_html( $title ) . '</h3><p class="s">' . esc_html( $sub ) . '</p><div class="r-key"><span><i class="d" style="background:#14a898"></i>' . esc_html__( 'Automation', 'ai-workwatch' ) . '</span><span><i class="d" style="background:#1f5fae"></i>' . esc_html__( 'Augmentation', 'ai-workwatch' ) . '</span></div>'
+			. '<svg viewBox="0 0 520 ' . ( $bot + 14 ) . '" role="img" aria-label="' . esc_attr( $title ) . '">' . $b . '</svg></div>';
+	}
+
+	/** Printed front page for the quick check: the roles side by side. */
+	private static function print_quick( array $read, $miss ) {
+		$occ  = self::occupations();
+		$pt   = self::patterns();
+		$rows = '';
+		$pts  = array();
+		$n    = array( 'redesign' => 0, 'augment' => 0, 'human' => 0 );
+		foreach ( $read as $r ) {
+			$o = $occ[ $r[1] ];
+			$p = self::pattern( $o );
+			++$n[ $p ];
+			$pts[] = array( $r[0], $o['auto'], $o['aug'] );
+			$rows .= '<tr><td><strong>' . esc_html( $r[0] ) . '</strong></td><td>' . esc_html( $o['name'] . ' ' . $o['code'] ) . '</td><td class="r-num">' . esc_html( number_format( $o['auto'], 2 ) ) . '</td><td class="r-num">' . esc_html( number_format( $o['aug'], 2 ) ) . '</td><td><span class="r-tag r-pat-' . esc_attr( $p ) . '">' . esc_html( $pt[ $p ]['label'] ) . '</span></td></tr>';
+		}
+		$body = self::print_chart( __( 'Automation and augmentation exposure by role', 'ai-workwatch' ), __( 'JSA score from 0 to 1 for the matched occupation', 'ai-workwatch' ), $pts )
+			. '<table><thead><tr><th>' . esc_html__( 'Role', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Matched occupation (ANZSCO)', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Automation', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Augmentation', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Pattern', 'ai-workwatch' ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table>'
+			. '<p class="r-note">' . esc_html__( 'Exposure shows how much of the work AI could potentially change with current technology. It is not the chance that a job will be lost.', 'ai-workwatch' ) . '</p>';
+		$kpis = array( array( __( 'Roles checked', 'ai-workwatch' ), number_format_i18n( count( $read ) + $miss ), '', $miss ? sprintf( __( '%s not matched to an occupation', 'ai-workwatch' ), number_format_i18n( $miss ) ) : __( 'All matched to an occupation', 'ai-workwatch' ) ) );
+		foreach ( $pt as $k => $p ) {
+			$kpis[] = array( $p['label'], number_format_i18n( $n[ $k ] ), 1 === $n[ $k ] ? __( 'role', 'ai-workwatch' ) : __( 'roles', 'ai-workwatch' ), $p['short'] );
+		}
+		return self::print_cover( __( 'AI workforce planning for employers', 'ai-workwatch' ), __( 'Role exposure check', 'ai-workwatch' ), array( __( 'Prepared', 'ai-workwatch' ) => wp_date( 'j F Y' ) ), $kpis, $body );
+	}
+
+	/** Printed front page for the workforce analysis: headline figures and the split by pattern. */
+	private static function print_workforce( array $a, $cover ) {
+		$pt   = self::patterns();
+		$kpis = array(
+			array( __( 'Workforce', 'ai-workwatch' ), self::num( $a['headcount'] ), __( 'people', 'ai-workwatch' ), sprintf( __( 'In %s roles', 'ai-workwatch' ), number_format_i18n( $a['roles'] ) ) ),
+			array( __( 'Matched', 'ai-workwatch' ), self::pc( $cover ), '', __( 'Of headcount matched to an occupation', 'ai-workwatch' ) ),
+		);
+		$body = '';
+		if ( null !== $a['auto'] ) {
+			$kpis[] = array( __( 'Automation exposure', 'ai-workwatch' ), number_format( $a['auto'], 2 ), __( 'of 1', 'ai-workwatch' ), sprintf( __( 'Average, %s', 'ai-workwatch' ), self::band( $a['auto'] ) ) );
+			$kpis[] = array( __( 'Augmentation exposure', 'ai-workwatch' ), number_format( $a['aug'], 2 ), __( 'of 1', 'ai-workwatch' ), sprintf( __( 'Average, %s', 'ai-workwatch' ), self::band( $a['aug'] ) ) );
+		}
+		if ( $a['matched'] ) {
+			$bar  = '';
+			$rows = '';
+			foreach ( $pt as $k => $p ) {
+				$s     = $a['patterns'][ $k ] / $a['matched'];
+				$bar  .= $s > 0 ? '<i class="r-pat-' . esc_attr( $k ) . '" style="flex:' . esc_attr( round( $s, 4 ) ) . '">' . ( $s >= 0.08 ? esc_html( self::pc( $s ) ) : '' ) . '</i>' : '';
+				$rows .= '<tr><td><span class="r-tag r-pat-' . esc_attr( $k ) . '">' . esc_html( $p['label'] ) . '</span></td><td class="r-num">' . esc_html( self::num( $a['patterns'][ $k ] ) ) . '</td><td class="r-num">' . esc_html( self::pc( $s ) ) . '</td><td>' . esc_html( $p['short'] ) . '</td></tr>';
+			}
+			$body = '<div class="r-fig"><h3>' . esc_html__( 'How the work is likely to change', 'ai-workwatch' ) . '</h3><p class="s">' . esc_html__( 'Share of matched people by exposure pattern', 'ai-workwatch' ) . '</p><div class="r-split">' . $bar . '</div>'
+				. '<table class="r-plain-head"><thead><tr><th>' . esc_html__( 'Pattern', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'People', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Share', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'What it means', 'ai-workwatch' ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table></div>';
+			if ( $a['range'] ) {
+				$body .= '<p class="r-note">' . esc_html( self::range_note( $a['range'] ) ) . '</p>';
+			}
+		}
+		$body .= '<p class="r-note">' . esc_html( self::average_note() ) . '</p>';
+		return self::print_cover( __( 'AI workforce planning for employers', 'ai-workwatch' ), __( 'Workforce AI exposure analysis', 'ai-workwatch' ), array( __( 'Prepared', 'ai-workwatch' ) => wp_date( 'j F Y' ) ), $kpis, $body );
+	}
+
+	/** Printed chart for the team table: the largest matched teams. */
+	private static function print_teams( array $teams ) {
+		$pts = array();
+		foreach ( $teams as $t ) {
+			if ( null !== $t['auto'] && null !== $t['aug'] && count( $pts ) < 15 ) {
+				$pts[] = array( $t['team'], $t['auto'], $t['aug'] );
+			}
+		}
+		return $pts ? '<div class="aiww-rep aiww-emp-print-only">' . self::print_chart( __( 'Average exposure by team', 'ai-workwatch' ), count( $teams ) > count( $pts ) ? sprintf( __( 'JSA score from 0 to 1, weighted by headcount. Shows %1$s of %2$s teams, largest first; the table lists them all', 'ai-workwatch' ), number_format_i18n( count( $pts ) ), number_format_i18n( count( $teams ) ) ) : __( 'JSA score from 0 to 1, weighted by headcount, largest team first', 'ai-workwatch' ), $pts ) . '</div>' : '';
+	}
+
+	private static function range_note( array $range ) {
+		/* translators: 1: share at cut-off 0.55, 2: share at cut-off 0.45 */
+		return sprintf( __( 'Range: %1$s to %2$s of matched people are in Redesign roles if the automation cut-off is moved from 0.5 to 0.55 or 0.45. Treat the split as indicative, not exact.', 'ai-workwatch' ), self::pc( $range[0] ), self::pc( $range[1] ) );
+	}
+
+	private static function average_note() {
+		return __( 'Averages are weighted by headcount and cover matched roles only. Exposure shows how much of the work AI could potentially change with current technology. It is not the chance that a job will be lost, and many highly exposed roles are also highly augmented.', 'ai-workwatch' );
+	}
+
 	private static function view_quick( $ads ) {
 		$base  = AIWW_App::url( 'employers' );
 		$raw   = isset( $_GET['aiww_roles'] ) ? sanitize_textarea_field( wp_unslash( $_GET['aiww_roles'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
@@ -1055,6 +1217,7 @@ class AIWW_Employer {
 		};
 		$h    .= '<div id="aiww-emp-results" class="aiww-emp-results">';
 		$codes = array();
+		$read  = array();
 		$miss  = 0;
 		$cards = '';
 		$cc_on = class_exists( 'AIWW_CrossCheck' ) && 'off' !== AIWW_Settings::get( 'crosscheck_access' );
@@ -1065,6 +1228,7 @@ class AIWW_Employer {
 				++$miss;
 			} else {
 				$codes[] = $m['code'];
+				$read[]  = array( $r, $m['code'] );
 			}
 		}
 		// Optional AI-written reading of these roles, cross-checked by four models; sends only official occupation data, and only when asked.
@@ -1082,7 +1246,7 @@ class AIWW_Employer {
 			}
 			$research .= self::wide_research() . '</section>';
 		}
-		return $h . $cards . $cc . $research . '</div>';
+		return $h . ( $read ? self::print_quick( $read, $miss ) : '' ) . $cards . $cc . $research . '</div>';
 	}
 
 	private static function examples( $base ) {
@@ -1135,17 +1299,16 @@ class AIWW_Employer {
 	private static function workforce_report( array $parsed, array $a, $ads ) {
 		$occ = self::occupations();
 		$pt  = self::patterns();
-		$h   = '<div id="aiww-emp-results" class="aiww-emp-results">';
+		$cover = $a['headcount'] ? $a['matched'] / $a['headcount'] : 0;
+		$h     = '<div id="aiww-emp-results" class="aiww-emp-results">' . self::print_workforce( $a, $cover );
 		if ( $parsed['truncated'] ) {
 			$h .= '<p class="aiww-stale">' . esc_html( sprintf( __( 'Only the first %s roles were read.', 'ai-workwatch' ), number_format_i18n( self::ROSTER_MAX ) ) ) . '</p>';
 		}
 		if ( $parsed['ignored'] ) {
 			$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Columns ignored and not read: %s.', 'ai-workwatch' ), implode( ', ', $parsed['ignored'] ) ) ) . '</p>';
 		}
-		$cover = $a['headcount'] ? $a['matched'] / $a['headcount'] : 0;
 		$h    .= '<section class="aiww-panel aiww-panel-hero"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'overview' ) . esc_html__( 'Your workforce at a glance', 'ai-workwatch' ) . '</h3>'
-			. '<span class="aiww-emp-actions"><button type="button" class="aiww-linkbtn" onclick="window.print()">' . AIWW_Icons::line( 'briefings' ) . esc_html__( 'Print or save as PDF', 'ai-workwatch' ) . '</button> <a download="workforce-ai-exposure.csv" href="data:text/csv;charset=utf-8;base64,' . esc_attr( base64_encode( "\xEF\xBB\xBF" . self::csv( $a ) ) ) . '">' . AIWW_Icons::line( 'table' ) . esc_html__( 'Download CSV', 'ai-workwatch' ) . '</a> ' . self::planner_link( $a ) . '</span></div>'
-			. '<p class="aiww-emp-print-only">' . esc_html( sprintf( __( 'Workforce AI exposure summary, prepared %s.', 'ai-workwatch' ), wp_date( 'j F Y' ) ) ) . '</p>';
+			. '<span class="aiww-emp-actions"><button type="button" class="aiww-linkbtn" onclick="window.print()">' . AIWW_Icons::line( 'briefings' ) . esc_html__( 'Print or save as PDF', 'ai-workwatch' ) . '</button> <a download="workforce-ai-exposure.csv" href="data:text/csv;charset=utf-8;base64,' . esc_attr( base64_encode( "\xEF\xBB\xBF" . self::csv( $a ) ) ) . '">' . AIWW_Icons::line( 'table' ) . esc_html__( 'Download CSV', 'ai-workwatch' ) . '</a> ' . self::planner_link( $a ) . '</span></div>';
 		$h .= '<div class="aiww-emp-tiles">'
 			. '<div><span class="aiww-num">' . esc_html( self::num( $a['headcount'] ) ) . '</span><span class="aiww-lbl">' . esc_html( sprintf( __( 'People in %s roles', 'ai-workwatch' ), number_format_i18n( $a['roles'] ) ) ) . '</span></div>'
 			. '<div><span class="aiww-num">' . esc_html( self::pc( $cover ) ) . '</span><span class="aiww-lbl">' . esc_html__( 'Of headcount matched to an occupation', 'ai-workwatch' ) . '</span></div>';
@@ -1170,11 +1333,10 @@ class AIWW_Employer {
 			}
 			$h .= '</ul>';
 			if ( $a['range'] ) {
-				/* translators: 1: share at cut-off 0.55, 2: share at cut-off 0.45 */
-				$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Range: %1$s to %2$s of matched people are in Redesign roles if the automation cut-off is moved from 0.5 to 0.55 or 0.45. Treat the split as indicative, not exact.', 'ai-workwatch' ), self::pc( $a['range'][0] ), self::pc( $a['range'][1] ) ) ) . '</p>';
+				$h .= '<p class="aiww-note">' . esc_html( self::range_note( $a['range'] ) ) . '</p>';
 			}
 		}
-		$h .= '<p class="aiww-note">' . esc_html__( 'Averages are weighted by headcount and cover matched roles only. Exposure shows how much of the work AI could potentially change with current technology. It is not the chance that a job will be lost, and many highly exposed roles are also highly augmented.', 'ai-workwatch' ) . '</p>' . self::fair_work() . '</section>';
+		$h .= '<p class="aiww-note">' . esc_html( self::average_note() ) . '</p>' . self::fair_work() . '</section>';
 		// Optional AI-written commentary, cross-checked by four models, straight after the headline figures; sends only aggregate figures, and only when asked.
 		$h .= class_exists( 'AIWW_CrossCheck' ) ? AIWW_CrossCheck::panel( AIWW_CrossCheck::facts_from_workforce( $a, $ads ) ) : '';
 
@@ -1184,11 +1346,13 @@ class AIWW_Employer {
 				return '';
 			}
 			$h = '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( $icon ) . esc_html( $title ) . '</h3></div><p>' . esc_html( $intro ) . '</p><ol class="aiww-emp-pri">';
+			$p = ''; // The same list as a table, for print.
 			foreach ( $rows as $r ) {
 				$o  = $occ[ $r['code'] ];
 				$h .= '<li><strong>' . esc_html( $r['role'] ) . '</strong>' . ( '' !== $r['team'] ? ' <small>' . esc_html( $r['team'] ) . '</small>' : '' ) . ' <span class="aiww-lbl">' . esc_html( sprintf( __( '%1$s people · %2$s · automation %3$s, augmentation %4$s', 'ai-workwatch' ), self::num( $r['count'] ), $o['name'], number_format( $o['auto'], 2 ), number_format( $o['aug'], 2 ) ) . ( null !== $r['ads'] ? ' · ' . sprintf( __( 'job ads %s', 'ai-workwatch' ), sprintf( '%+d%%', round( 100 * $r['ads'] ) ) ) : '' ) ) . '</span></li>';
+				$p .= '<tr><td><strong>' . esc_html( $r['role'] ) . '</strong>' . ( '' !== $r['team'] ? '<small>' . esc_html( $r['team'] ) . '</small>' : '' ) . '</td><td>' . esc_html( $o['name'] ) . '</td><td class="r-num">' . esc_html( self::num( $r['count'] ) ) . '</td><td class="r-num">' . esc_html( number_format( $o['auto'], 2 ) ) . '</td><td class="r-num">' . esc_html( number_format( $o['aug'], 2 ) ) . '</td><td class="r-num">' . esc_html( null !== $r['ads'] ? sprintf( '%+d%%', round( 100 * $r['ads'] ) ) : '–' ) . '</td></tr>';
 			}
-			return $h . '</ol></section>';
+			return $h . '</ol><div class="aiww-rep aiww-emp-print-only"><table><thead><tr><th>' . esc_html__( 'Role', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Occupation', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'People', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Automation', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Augmentation', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Job ads', 'ai-workwatch' ) . '</th></tr></thead><tbody>' . $p . '</tbody></table></div></section>';
 		};
 		$h .= '<div class="aiww-grid aiww-grid-2">';
 		$h .= $list( __( 'Roles to redesign first', 'ai-workwatch' ), __( 'Most people in work where AI could take on a meaningful share of tasks. Review these roles\' tasks, pilot AI where it works well and plan redeployment before backfilling.', 'ai-workwatch' ), $a['redesign'], 'exposure' );
@@ -1202,7 +1366,7 @@ class AIWW_Employer {
 
 		// Teams.
 		if ( count( $a['teams'] ) > 1 ) {
-			$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'industry' ) . esc_html__( 'By team', 'ai-workwatch' ) . '</h3></div><div class="aiww-scroll"><table class="aiww-table" data-aiww-table><thead><tr>'
+			$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'industry' ) . esc_html__( 'By team', 'ai-workwatch' ) . '</h3></div>' . self::print_teams( $a['teams'] ) . '<div class="aiww-scroll"><table class="aiww-table" data-aiww-table><thead><tr>'
 				. '<th scope="col"><button type="button" data-sort="text">' . esc_html__( 'Team', 'ai-workwatch' ) . '</button></th>'
 				. '<th scope="col" class="num"><button type="button" data-sort="num">' . esc_html__( 'People', 'ai-workwatch' ) . '</button></th>'
 				. '<th scope="col" class="num"><button type="button" data-sort="num">' . esc_html__( 'Automation', 'ai-workwatch' ) . '</button></th>'
