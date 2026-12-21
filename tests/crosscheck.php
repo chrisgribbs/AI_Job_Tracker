@@ -48,6 +48,8 @@ ok( false !== strpos( $fj, 'ANZSCO 5411' ) && false !== strpos( $fj, '-25% from'
 ok( (bool) array_filter( $facts, static function ( $x ) { return 'research' === $x['group']; } ) && (bool) array_filter( $facts, static function ( $x ) { return 'definitions' === $x['group']; } ), 'research and definitions are included' );
 ok( AIWW_CrossCheck::sign( $fj ) === AIWW_CrossCheck::sign( $fj ) && AIWW_CrossCheck::sign( $fj ) !== AIWW_CrossCheck::sign( $fj . ' ' ), 'facts are signed so the endpoint only takes this site\'s figures' );
 
+ok( (bool) preg_match( '/\[[a-z0-9-]+\] /', implode( ' ', array_column( array_filter( $facts, static function ( $x ) { return 'research' === $x['group']; } ), 'label' ) ) ), 'research facts carry their evidence id' );
+
 // Numbers.
 ok( array( '1234', '42', '0.62', '-15', '2022' ) === AIWW_CrossCheck::numbers( 'About 1,234 people, 42% of staff, 0.62 exposure, −15% ads since 2022.' ), 'reads numbers from text' );
 ok( AIWW_CrossCheck::number_in( '0.6', array( '0.62' ) ) && AIWW_CrossCheck::number_in( '42', array( '42' ) ) && ! AIWW_CrossCheck::number_in( '43', array( '42' ) ) && ! AIWW_CrossCheck::number_in( '0.62', array( '0.6' ) ), 'a number may be rounded from a fact, never made more precise or changed' );
@@ -104,6 +106,8 @@ foreach ( array_keys( AIWW_CrossCheck::stages() ) as $k ) {
 	$allstrict = $allstrict && strict_ok( $schema, $why, $k );
 	if ( false !== stripos( $sys . $usr, 'Zorblax' ) || false !== stripos( $sys . $usr, 'Skunkworks' ) ) { $allstrict = false; $why = 'leaks a role title'; }
 }
+list( $sys ) = AIWW_CrossCheck::prompt( 'review2', $run );
+ok( false !== strpos( $sys, 'agreeing with a claim is not evidence' ) && false !== strpos( $sys, 'Unknown is unknown' ), 'every pass is told model agreement is not evidence and unknown is not zero' );
 ok( $allstrict, 'every pass has a strict JSON schema and no employer entries in its prompt ' . $why );
 
 // The four passes, with a fake model.
@@ -133,8 +137,11 @@ ok( $fin['caveat'] && 2 === $fin['issues'] && abs( $fin['cost'] - 0.08 ) < 1e-9,
 ok( ! isset( $run['stages']['final']['output']['extra'] ), 'drops anything outside the expected answer shape' );
 $pub = AIWW_CrossCheck::public_run( $run );
 ok( 'Gemini' === $pub['stages']['review2']['vendor'] && false === strpos( json_encode( $pub ), 'Rules that apply' ), 'the page gets results, not prompts' );
+$t = AIWW_CrossCheck::tally( $run );
+ok( 1 === $t['done'] && 2 === $t['published'] && 1 === $t['blocked'] && 2 === $t['ai_issues'] && $t['code_fails'] >= 4, 'tallies what the checks caught for the admin page' );
 $run2 = AIWW_CrossCheck::advance( AIWW_CrossCheck::new_run( $facts ), static function () { return new WP_Error( 'x', 'timed out', array( 'cost' => 0.001 ) ); } );
 ok( 'failed' === $run2['stages']['draft']['status'] && null === AIWW_CrossCheck::next_stage( $run2 ) && null === $run2['final'], 'a failed pass stops the run with nothing marked final' );
+ok( 1 === AIWW_CrossCheck::tally( $run2, $t )['failed'], 'counts runs that stopped early' );
 
 // Sign-up.
 $g = AIWW_CrossCheck::validate_signup( array( 'first_name' => ' Sam ', 'last_name' => 'Lee', 'email' => 'Sam@Example.org ', 'organisation' => '<b>Acme</b>' ) );
@@ -158,6 +165,8 @@ ok( 'everyone' === $cs['crosscheck_access'] && 5.56 === $cs['crosscheck_daily_bu
 $html = AIWW_CrossCheck::panel( $facts );
 ok( 4 === substr_count( $html, 'class="aiww-cc-stage"' ) && false !== strpos( $html, 'Numbers match the report' ) && false !== strpos( $html, 'No underreach' ), 'panel lays out the four passes and what each checks' );
 ok( false !== strpos( $html, 'name="first_name"' ) && false !== strpos( $html, 'name="organisation"' ) && preg_match( '/<input type="checkbox" name="contact_ok" value="1">/', $html ) && ! preg_match( '/<input[^>]*\schecked/', $html ), 'visitors sign up first, and the contact box is not ticked' );
+ok( false !== strpos( $html, 'Experimental decision-support tool — indicative results only.' ) && false !== strpos( $html, 'AI exposure does not establish actual automation' ), 'the addendum section 12 caveat sits beside the cross-check' );
+ok( false !== strpos( $html, 'Agreement between the AI models is not proof' ) || false !== strpos( html_entity_decode( $html ), 'Agreement between the AI models is not proof' ), 'the page says model agreement is not proof' );
 ok( false !== strpos( $html, 'Chris Gribble to contact me' ) && false !== strpos( $html, 'never sent to the AI models' ), 'the sign-up names who may contact them and says where details go' );
 ok( false !== strpos( $html, 'data-sig="' . AIWW_CrossCheck::sign( json_encode( $facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '"' ), 'panel carries the signed facts' );
 $CAN = true; $html = AIWW_CrossCheck::panel( $facts ); ok( false === strpos( $html, 'name="first_name"' ) && false !== strpos( $html, 'aiww-cc-go' ), 'admins skip the sign-up' ); $CAN = false;

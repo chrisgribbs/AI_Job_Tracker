@@ -845,3 +845,7 @@ body.admin-bar .aiww-nav{top:32px}
 @media (max-width:820px){.aiww-cc-pipe{grid-template-columns:repeat(2,1fr)}.aiww-cc-stage:nth-child(2)::after{display:none}.aiww-cc-row{grid-template-columns:1fr}}
 @media (max-width:520px){.aiww-cc-cell{min-width:58px;font-size:.72rem}.aiww-cc-matrix th{white-space:normal}.aiww-cc-now{min-height:0}.aiww-cc-pipe{grid-template-columns:1fr}.aiww-cc-stage::after{display:none}.aiww-cc-fields{grid-template-columns:1fr}}
 @media print{.aiww-cc-signup,.aiww-cc-gowrap,.aiww-cc-what,.aiww-cc-row{display:none!important}.aiww-cc-pass{break-inside:avoid}}
+.aiww-cc-caveat{font-size:.8rem;border-left:3px solid var(--aiww-neg);padding:6px 10px;background:color-mix(in srgb,var(--aiww-neg) 8%,transparent);border-radius:0 8px 8px 0;margin:.6em 0}
+.aiww-cc-consensus{font-size:.84rem;border:1px dashed var(--aiww-line);border-radius:8px;padding:8px 10px}
+.aiww-cc-appendix{margin:10px 0;font-size:.82rem}.aiww-cc-appendix>summary{cursor:pointer;font-weight:600}
+@media print{.aiww-cc-appendix{display:block}.aiww-cc-appendix>*{display:block}}

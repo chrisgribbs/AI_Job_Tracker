@@ -48,6 +48,16 @@ class AIWW_CrossCheck {
 	const RUN_TTL        = 3600;
 	const MAX_FACTS      = 80;
 	const MAX_CLAIMS     = 14;
+
+	/** Readiness addendum, section 12: shown beside the cross-check and in its printed result. */
+	public static function caveat() {
+		return __( 'Experimental decision-support tool — indicative results only. WorkWatch assesses potential AI opportunities, organisational readiness and conditional workforce outcomes using published research, customer information and stated assumptions. The readiness diagnostic is not a validated forecast, certification or percentage of benefits achievable. Actual outcomes depend on this organisation\'s systems, data, workforce capability, task mix, business demand, service obligations, governance and implementation. AI exposure does not establish actual automation, productivity, job losses or savings. Validate assumptions with measured workplace evidence and relevant expert advice before making significant workforce, financial or technology decisions.', 'ai-workwatch' );
+	}
+
+	/** Addendum section 11: agreement between models is not evidence. Said wherever the result is shown. */
+	public static function consensus_note() {
+		return __( 'Agreement between the AI models is not proof that a claim is true. The figures are the evidence: every figure is computed in code from official data, the AI only writes and checks the wording, and code checks every number it writes. Cross-checking reduces errors but cannot remove them all, and no person has reviewed this commentary. Treat it as a draft narrative to test, not as a finding.', 'ai-workwatch' );
+	}
 	const TABLE_VERSION  = '1';
 	const COOKIE         = 'aiww_cc_signup';
 
@@ -223,10 +233,10 @@ class AIWW_CrossCheck {
 		// The research library entries that cover the workforce.
 		foreach ( array_slice( AIWW_Employer::workforce_studies( $a['occupations'] ), 0, 6 ) as $w ) {
 			$s = $w['study'];
-			$add( 'research', $s['title'] . ' (' . $s['year'] . ', ' . str_replace( '_', ' ', (string) $s['evidence'] ) . ', ' . $s['design'] . ')', 'Covers ' . $num( $w['headcount'] ) . ' people in the list. Finding: ' . $s['finding'] . ' Limits: ' . $s['limits'] );
+			$add( 'research', '[' . $s['id'] . '] ' . $s['title'] . ' (' . $s['year'] . ', ' . str_replace( '_', ' ', (string) $s['evidence'] ) . ', ' . $s['design'] . ')', 'Covers ' . $num( $w['headcount'] ) . ' people in the list. Finding: ' . $s['finding'] . ' Limits: ' . $s['limits'] );
 		}
 		foreach ( array_slice( AIWW_Employer::studies_for( '0000' )['wide'], 0, 3 ) as $s ) {
-			$add( 'research', $s['title'] . ' (' . $s['year'] . ', economy-wide, ' . str_replace( '_', ' ', (string) $s['evidence'] ) . ')', 'Finding: ' . $s['finding'] . ' Limits: ' . $s['limits'] );
+			$add( 'research', '[' . $s['id'] . '] ' . $s['title'] . ' (' . $s['year'] . ', economy-wide, ' . str_replace( '_', ' ', (string) $s['evidence'] ) . ')', 'Finding: ' . $s['finding'] . ' Limits: ' . $s['limits'] );
 		}
 		// Definitions the commentary must respect.
 		$add( 'definitions', 'What JSA exposure measures', 'The share of an occupation\'s tasks that generative AI could potentially automate or augment with current technology. It is potential, not adoption, and not a probability of job loss.' );
@@ -371,8 +381,9 @@ class AIWW_CrossCheck {
 		. "5. Online job ads are national demand for new hires, not this employer's staffing and not employment.\n"
 		. "6. Do not claim cause and effect the facts do not show. Say what the figures show and what they cannot show.\n"
 		. "7. Do not understate either: if a large share of the workforce is in the Redesign pattern, or a study found a large effect, say so plainly.\n"
-		. "8. Say when coverage is incomplete (unmatched people, missing job-ad data).\n"
-		. "9. Plain Australian English for an HR director or board. Each claim is one or two sentences. Any change to roles is subject to the Fair Work Act and consultation; give no legal advice.";
+		. "8. Say when coverage is incomplete (unmatched people, missing job-ad data). Unknown is unknown: never treat missing data as zero, low or high.\n"
+		. "9. Plain Australian English for an HR director or board. Each claim is one or two sentences. Any change to roles is subject to the Fair Work Act and consultation; give no legal advice.\n"
+		. "10. Another model agreeing with a claim is not evidence for it. Only the FACTS are evidence. Do not keep a claim because a previous pass accepted it.";
 
 	private static function facts_text( array $facts ) {
 		$l = array();
@@ -956,6 +967,9 @@ class AIWW_CrossCheck {
 		$run = self::advance( $run, static function ( $model, $sys, $usr, $schema ) {
 			return AIWW_OpenRouter::ask_model( $model, $sys, $usr, $schema, 'crosscheck', self::PROMPT_VERSION, 4000 );
 		} );
+		if ( null === self::next_stage( $run ) ) {
+			self::record( $run );
+		}
 		set_transient( 'aiww_cc_' . $id, $run, self::RUN_TTL );
 		delete_transient( $lock );
 		return self::public_run( $run );
@@ -968,6 +982,36 @@ class AIWW_CrossCheck {
 		$c[ $d ] = (int) ( $c[ $d ] ?? 0 ) + 1;
 		krsort( $c );
 		update_option( 'aiww_cc_runs', array_slice( $c, 0, 30, true ), false );
+	}
+
+	/**
+	 * Per-day validation figures for the admin page (addendum section 11):
+	 * finished and failed runs, claims published and blocked by code, issues
+	 * the AI checkers raised and claims the code check failed at any pass.
+	 */
+	public static function tally( array $run, array $day = array() ) {
+		$day += array( 'done' => 0, 'failed' => 0, 'published' => 0, 'blocked' => 0, 'ai_issues' => 0, 'code_fails' => 0, 'numbers' => 0 );
+		if ( $run['final'] ) {
+			++$day['done'];
+			$day['published'] += count( $run['final']['claims'] );
+			$day['blocked']   += count( $run['final']['blocked'] );
+			$day['ai_issues'] += $run['final']['issues'];
+		} else {
+			++$day['failed'];
+		}
+		foreach ( $run['stages'] as $st ) {
+			$day['code_fails'] += (int) ( $st['verify']['failed'] ?? 0 );
+			$day['numbers']    += (int) ( $st['verify']['numbers'] ?? 0 );
+		}
+		return $day;
+	}
+
+	private static function record( array $run ) {
+		$all = (array) get_option( 'aiww_cc_stats', array() );
+		$d   = gmdate( 'Y-m-d' );
+		$all[ $d ] = self::tally( $run, (array) ( $all[ $d ] ?? array() ) );
+		krsort( $all );
+		update_option( 'aiww_cc_stats', array_slice( $all, 0, 90, true ), false );
 	}
 
 	/* ------------------------------ Admin ------------------------------ */
@@ -1005,6 +1049,24 @@ class AIWW_CrossCheck {
 			echo '<p>Runs by day (UTC): ' . esc_html( implode( ' · ', array_map( static function ( $d, $n ) {
 				return $d . ': ' . $n;
 			}, array_keys( array_slice( $runs, 0, 14, true ) ), array_slice( $runs, 0, 14, true ) ) ) ) . '</p>';
+		}
+
+		$stats = (array) get_option( 'aiww_cc_stats', array() );
+		if ( $stats ) {
+			$sum = array();
+			foreach ( $stats as $r ) {
+				foreach ( $r as $k => $v ) {
+					$sum[ $k ] = ( $sum[ $k ] ?? 0 ) + $v;
+				}
+			}
+			$claims = $sum['published'] + $sum['blocked'];
+			echo '<h2>How the checks are performing</h2><p>Last ' . count( $stats ) . ' days with runs: ' . esc_html( (string) $sum['done'] ) . ' finished, ' . esc_html( (string) $sum['failed'] ) . ' stopped early. Of ' . esc_html( (string) $claims ) . ' final claims, ' . esc_html( (string) $sum['blocked'] ) . ' (' . esc_html( $claims ? (string) round( 100 * $sum['blocked'] / $claims ) : '0' ) . '%) were blocked by the code check. The AI checkers raised ' . esc_html( (string) $sum['ai_issues'] ) . ' issues; the code check failed ' . esc_html( (string) $sum['code_fails'] ) . ' claims across all passes and traced ' . esc_html( (string) $sum['numbers'] ) . ' numbers.</p>';
+			echo '<p class="description">These count what the checks caught, not how accurate the commentary is: that needs claims checked by a person against the sources. A high blocked rate means the models are writing numbers the report does not contain.</p>';
+			echo '<table class="widefat striped" style="max-width:820px"><thead><tr><th>Day (UTC)</th><th>Finished</th><th>Stopped</th><th>Claims published</th><th>Blocked by code</th><th>AI issues raised</th><th>Code failures (all passes)</th></tr></thead><tbody>';
+			foreach ( array_slice( $stats, 0, 14, true ) as $d => $r ) {
+				echo '<tr><td>' . esc_html( $d ) . '</td><td>' . esc_html( (string) $r['done'] ) . '</td><td>' . esc_html( (string) $r['failed'] ) . '</td><td>' . esc_html( (string) $r['published'] ) . '</td><td>' . esc_html( (string) $r['blocked'] ) . '</td><td>' . esc_html( (string) $r['ai_issues'] ) . '</td><td>' . esc_html( (string) $r['code_fails'] ) . '</td></tr>';
+			}
+			echo '</tbody></table>';
 		}
 
 		echo '<h2>Settings</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '">';
@@ -1160,11 +1222,18 @@ class AIWW_CrossCheck {
 				return array( 'n' => $s['n'], 'title' => $s['title'], 'does' => $s['does'], 'model' => $s['model'], 'vendor' => self::vendor( $s['model'] ), 'checks' => $s['checks'] );
 			}, $stages ),
 			'dims'   => $dims,
+			'note'   => self::consensus_note(),
+			'caveat' => self::caveat(),
+			'report' => ( function_exists( 'esc_url_raw' ) ? esc_url_raw( (string) AIWW_Settings::get( 'employer_contact_url' ) ) : '' ),
 		);
 		$h  = '<section class="aiww-panel aiww-cc" id="aiww-cc" data-admin="' . ( current_user_can( 'manage_options' ) ? '1' : '0' ) . '" data-facts="' . esc_attr( $json ) . '" data-sig="' . esc_attr( self::sign( $json ) ) . '" data-meta="' . esc_attr( wp_json_encode( $meta ) ) . '"'
 			. ' data-api="' . esc_url( function_exists( 'rest_url' ) ? rest_url( 'aiww/v1/crosscheck/' ) : '/wp-json/aiww/v1/crosscheck/' ) . '" data-nonce="' . esc_attr( function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '' ) . '">';
-		$h .= '<div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'research' ) . esc_html__( 'AI-written commentary, triple-checked', 'ai-workwatch' ) . '</h3></div>';
-		$h .= '<p>' . esc_html__( 'Every figure above is computed in code. This adds a plain-English commentary, written by one AI and checked by two others, then finalised. You can watch each pass as it works and see exactly what it checked and what it changed.', 'ai-workwatch' ) . '</p>';
+		$h .= '<div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'research' ) . esc_html__( 'AI-written commentary, cross-checked', 'ai-workwatch' ) . '</h3></div>';
+		$h .= '<p>' . esc_html__( 'Every figure above is computed in code. This adds a plain-English commentary, written by one AI and checked by two others, then finalised, with code checking every number after each pass. You can watch each pass as it works and see exactly what it checked and what it changed.', 'ai-workwatch' ) . '</p>';
+		$cv = self::caveat();
+		$at = strpos( $cv, '. ' );
+		$h .= '<p class="aiww-cc-caveat"><strong>' . esc_html( false !== $at ? substr( $cv, 0, $at + 1 ) : $cv ) . '</strong>' . esc_html( false !== $at ? substr( $cv, $at + 1 ) : '' ) . '</p>';
+		$h .= '<p class="aiww-cc-consensus">' . esc_html( self::consensus_note() ) . '</p>';
 		$h .= '<ol class="aiww-cc-pipe">';
 		foreach ( $stages as $k => $s ) {
 			$v  = self::vendor( $s['model'] );
@@ -1188,7 +1257,7 @@ class AIWW_CrossCheck {
 			$h .= '<p class="aiww-cc-gowrap"' . ( current_user_can( 'manage_options' ) ? '' : ' hidden' ) . '><button type="button" class="aiww-btn aiww-cc-go">' . AIWW_Icons::svg( 'exposure' ) . esc_html__( 'Run the cross-check', 'ai-workwatch' ) . '</button> <span class="aiww-cc-hello"></span></p>';
 			$h .= '<noscript><p class="aiww-note">' . esc_html__( 'The cross-check needs JavaScript.', 'ai-workwatch' ) . '</p></noscript>';
 		}
-		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'What is sent:', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Only when you press the button, the summary figures above, the official ANZSCO names of your largest occupations and the research summaries go to Anthropic, OpenAI and Google through OpenRouter. Your own role titles, team names and anything else you entered are never sent. The run is kept for an hour so this page can follow it, then discarded. AI commentary can still be wrong: the figures in the report, not the commentary, are the record.', 'ai-workwatch' ) . '</p>';
+		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'What is sent:', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Only when you press the button, the summary figures above, the official ANZSCO names of your largest occupations and the research summaries go to Anthropic, OpenAI and Google through OpenRouter. Your own role titles, team names and anything else you entered are never sent. The run is kept for an hour so this page can follow it, then discarded. Agreement between models is not proof: the figures in the report, not the commentary, are the record.', 'ai-workwatch' ) . '</p>';
 		return $h . '</section>';
 	}
 }

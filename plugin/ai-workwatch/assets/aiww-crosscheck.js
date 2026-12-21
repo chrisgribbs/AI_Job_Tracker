@@ -495,7 +495,7 @@
 		var head = el('div', 'aiww-cc-resulthead');
 		head.appendChild(el('h4', null, 'Cross-checked commentary'));
 		var badge = el('span', 'aiww-cc-badge');
-		badge.textContent = '✓ Drafted, checked twice, finalised · ' + plural(f.issues, 'issue', 'issues') + ' raised · ' + plural(f.checked, 'number', 'numbers') + ' traced by code';
+		badge.textContent = 'AI-drafted, AI-checked twice, AI-finalised · ' + plural(f.issues, 'issue', 'issues') + ' raised · ' + plural(f.checked, 'number', 'numbers') + ' traced by code · not reviewed by a person';
 		head.appendChild(badge);
 		r.appendChild(head);
 		var trail = el('p', 'aiww-cc-trail');
@@ -508,6 +508,7 @@
 			trail.appendChild(x);
 		});
 		r.appendChild(trail);
+		if (this.meta.note) { r.appendChild(el('p', 'aiww-cc-consensus', this.meta.note)); }
 		r.appendChild(this.claimList(f.claims, null, null));
 		if (f.summary) {
 			var p = el('p', 'aiww-cc-summary');
@@ -530,7 +531,21 @@
 			b.appendChild(ol);
 			r.appendChild(b);
 		}
-		r.appendChild(el('p', 'aiww-note', 'Hover over a figure id to see the report figure behind it. AI-written commentary can still be wrong; the figures in the report are the record. Total model cost ' + money(f.cost) + '.'));
+		r.appendChild(this.appendix(f.claims));
+		if (this.meta.caveat) {
+			var cv = el('p', 'aiww-cc-caveat');
+			var cut = this.meta.caveat.indexOf('. ') + 1;
+			cv.appendChild(el('strong', null, this.meta.caveat.slice(0, cut)));
+			cv.appendChild(document.createTextNode(this.meta.caveat.slice(cut)));
+			r.appendChild(cv);
+		}
+		var foot = el('p', 'aiww-note', 'Hover over a figure id to see the report figure behind it. Total model cost ' + money(f.cost) + '. ');
+		if (this.meta.report) {
+			var rep = el('a', null, 'Report a problem with this commentary');
+			rep.href = this.meta.report;
+			foot.appendChild(rep);
+		}
+		r.appendChild(foot);
 		var dl = el('button', 'aiww-linkbtn', 'Download the full audit trail (JSON)');
 		dl.type = 'button';
 		dl.addEventListener('click', function () {
@@ -544,6 +559,28 @@
 		});
 		r.appendChild(dl);
 		r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	};
+
+	/* Every figure the final claims cite, with its id, so each claim can be traced in print too. */
+	CrossCheck.prototype.appendix = function (claims) {
+		var self = this, ids = [];
+		claims.forEach(function (c) { (c.sources || []).forEach(function (id) { if (self.byId[id] && ids.indexOf(id) < 0) { ids.push(id); } }); });
+		ids.sort(function (a, b) { return +a.slice(1) - +b.slice(1); });
+		var d = el('details', 'aiww-cc-appendix');
+		d.appendChild(el('summary', null, 'Evidence: the ' + plural(ids.length, 'report figure', 'report figures') + ' these claims cite'));
+		var t = el('table', 'aiww-table');
+		var hr = el('tr');
+		['Id', 'Figure', 'Value (computed in code)'].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+		t.appendChild(hr);
+		ids.forEach(function (id) {
+			var tr = el('tr');
+			tr.appendChild(el('td', 'aiww-cc-id', id));
+			tr.appendChild(el('td', null, self.byId[id].label));
+			tr.appendChild(el('td', null, self.byId[id].value));
+			t.appendChild(tr);
+		});
+		d.appendChild(t);
+		return d;
 	};
 
 	CrossCheck.prototype.fail = function (k, msg) {
