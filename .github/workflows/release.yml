@@ -31,7 +31,7 @@ jobs:
       - name: Lint PHP
         run: find plugin -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Unit tests
-        run: php tests/unit.php && php tests/app-pages.php && php tests/guidance.php && php tests/panel.php && php tests/v090.php && php tests/openrouter.php && php tests/forecast.php && php tests/storage.php
+        run: php tests/unit.php && php tests/app-pages.php && php tests/guidance.php && php tests/panel.php && php tests/v090.php && php tests/openrouter.php && php tests/forecast.php && php tests/storage.php && php tests/seo.php
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

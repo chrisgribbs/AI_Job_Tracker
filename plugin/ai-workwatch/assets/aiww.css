@@ -1,6 +1,6 @@
 .aiww{--aiww-accent:#14b8a6;--aiww-bg:#0b1324;--aiww-card:#111c33;--aiww-fg:#e6edf7;--aiww-muted:#94a3b8;--aiww-line:#22314f;--aiww-neg:#f59e0b;--aiww-bad:#f87171;--aiww-pos:#34d399;background:var(--aiww-bg);color:var(--aiww-fg);border-radius:14px;padding:clamp(14px,3vw,28px);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5;margin:1.5em 0}
 @media (prefers-color-scheme:light){.aiww.aiww-auto{--aiww-bg:#fff;--aiww-card:#f6f8fb;--aiww-fg:#0f172a;--aiww-muted:#475569;--aiww-line:#e2e8f0;--aiww-neg:#b45309;--aiww-bad:#b91c1c;--aiww-pos:#047857}}
-.aiww h2,.aiww h3,.aiww h4{color:var(--aiww-fg);margin:0 0 .5em;line-height:1.2}
+.aiww h1,.aiww h2,.aiww h3,.aiww h4{color:var(--aiww-fg);margin:0 0 .5em;line-height:1.2}
 .aiww h3{font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;color:var(--aiww-muted)}
 .aiww a{color:var(--aiww-accent)}
 .aiww-head p{color:var(--aiww-muted);margin:0 0 1.2em}
@@ -96,7 +96,7 @@ body.admin-bar .aiww-nav{top:32px}
 /* views and panels */
 .aiww-view{padding:clamp(20px,3.5vw,36px) 0 clamp(28px,4vw,48px)}
 .aiww-intro{margin:0 0 20px;max-width:760px}
-.aiww-intro h2{font-size:clamp(1.3rem,2.6vw,1.75rem);letter-spacing:-.015em;margin:0 0 .35em}
+.aiww-intro :is(h1,h2){font-size:clamp(1.3rem,2.6vw,1.75rem);letter-spacing:-.015em;margin:0 0 .35em}
 .aiww-intro p{color:var(--aiww-muted);margin:0}
 .aiww-panel{background:var(--aiww-card);border:1px solid var(--aiww-line);border-radius:14px;padding:clamp(16px,2.4vw,24px);margin:0 0 20px;position:relative}
 .aiww-panel-hero{border-color:color-mix(in srgb,var(--aiww-accent) 40%,var(--aiww-line));box-shadow:0 0 0 1px color-mix(in srgb,var(--aiww-accent) 10%,transparent),0 20px 60px -30px var(--aiww-glow)}
@@ -288,11 +288,11 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-app.aiww-app :is(p,li,td,dd,dt,blockquote,figcaption){font-family:inherit!important;font-size:var(--aiww-fs,inherit)!important;line-height:var(--aiww-lh,inherit)!important}
 .aiww-app.aiww-app :is(p,dd,blockquote){margin-top:var(--aiww-pt,0)!important;margin-bottom:var(--aiww-pb,.75em)!important}
 .aiww-app.aiww-app :is(h1,h2,h3,h4,h5,h6){font-family:var(--aiww-hf,var(--aiww-sans))!important;font-size:var(--aiww-hs,1rem)!important;color:var(--aiww-hc,var(--aiww-fg))!important;margin:var(--aiww-hm,0 0 .5em)!important;line-height:1.25!important;letter-spacing:var(--aiww-hl,-.01em);text-transform:var(--aiww-ht,none);font-weight:var(--aiww-hw,700)}
-.aiww-app h2{--aiww-hs:clamp(1.35rem,2.6vw,1.8rem);--aiww-hl:-.02em}
+.aiww-app :is(h1,h2){--aiww-hs:clamp(1.35rem,2.6vw,1.8rem);--aiww-hl:-.02em}
 .aiww-app h3{--aiww-hs:.76rem;--aiww-hf:var(--aiww-mono);--aiww-hc:var(--aiww-accent-text,var(--aiww-accent));--aiww-hl:.09em;--aiww-ht:uppercase;--aiww-hw:500}
 .aiww-app h4{--aiww-hs:1.05rem}
 .aiww-app h5{--aiww-hs:.98rem;--aiww-hm:14px 0 6px}
-.aiww-app .aiww-intro h2{--aiww-hm:0 0 .35em}
+.aiww-app .aiww-intro :is(h1,h2){--aiww-hm:0 0 .35em}
 .aiww-app .aiww-study h4{--aiww-hs:1rem;--aiww-hm:.3em 0}
 .aiww-app .aiww-brief h4{--aiww-hs:1.2rem;--aiww-hm:.2em 0 .5em}
 .aiww-app .aiww-guide-title{--aiww-hs:1.15rem;--aiww-hm:0 0 .3em}
@@ -341,6 +341,7 @@ body.admin-bar .aiww-nav{top:32px}
 
 /* Welcome strip and "how to read this page" */
 .aiww-welcome{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin:0 0 18px}
+.aiww-app .aiww-welcome h1{flex:1 0 100%;--aiww-hm:0}
 .aiww-welcome p{color:var(--aiww-muted);--aiww-pb:0;max-width:62ch}
 .aiww-howto{margin:14px 0 0;border:1px solid var(--aiww-line);border-radius:12px;background:color-mix(in srgb,var(--aiww-accent) 5%,transparent);max-width:760px}
 .aiww-howto summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;padding:9px 14px;font-weight:600;font-size:.88rem;color:var(--aiww-fg)}
