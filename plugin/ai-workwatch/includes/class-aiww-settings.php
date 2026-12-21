@@ -62,10 +62,40 @@ class AIWW_Settings {
 			'panel_providers'     => 'deepseek, anthropic, openai, qwen, mistralai',
 			'panel_models'        => '', // Optional pins, one per line: model/id.
 			'panel_max_price'     => 30, // USD per million tokens (input + output).
-			'panel_run_cap'       => 0.5, // USD per run.
+			'panel_run_cap'       => 1.5, // USD per run; five flagship models cost about $0.75 a run.
 			'panel_schedule'      => 'off', // off | monthly.
 			// ABS series: one per line "label|dataflow|key|unit".
 			'abs_series'          => '',
+			// Employer tools (WorkWatch Pro). Free while employer_access is 'free'.
+			'employer_brand'        => 'WorkWatch Pro',
+			'employer_access'       => 'free', // free | members.
+			'employer_show_pricing' => 0,
+			'employer_plans'        => "Free tools | Free | The research tracker, the quick role check for up to five roles, and the workforce planner to try scenarios\nWorkforce Diagnostic | A$750 one-off | Whole-workforce diagnostic and readiness report for your organisation, stamped with its method version, with free re-runs for 12 months as the research and method improve\nRefresh edition | After 12 months | An updated diagnostic on the latest data and method, for past buyers (price to be set)\nConsultancy add-on | A$7,000 | Optional: pre-work and pre-conversations, a day on site, and follow-up, built on your diagnostic",
+			'employer_checkout_url' => '',
+			'employer_contact_url'  => '',
+			'employer_contact_text' => 'Join the pilot group shaping WorkWatch Pro, or ask a question about the Workforce Diagnostic.',
+			// Multi-AI cross-check of report commentary (AIWW_CrossCheck).
+			'crosscheck_access'          => 'everyone', // off | admins | members | everyone.
+			'crosscheck_daily_budget'    => 5,   // USD a day across everyone; a separate pot from the AI engine's budget.
+			'crosscheck_runs_per_person' => 1,   // Per signed-up email address.
+			'crosscheck_per_day'         => 3,   // Per visitor address a day, a backstop for made-up emails.
+			'crosscheck_model_draft'     => '',  // Blank = anthropic/claude-sonnet-5.5.
+			'crosscheck_model_review1'   => '',  // Blank = openai/gpt-6.2-sol.
+			'crosscheck_model_review2'   => '',  // Blank = google/gemini-4-neon.
+			'crosscheck_model_final'     => '',  // Blank = the drafting model.
+			'crosscheck_contact_name'    => 'Chris Gribble',
+			// Question helper in the guided planner (AIWW_Planner_Chat).
+			'planner_chat'               => 1,
+			'planner_chat_daily_budget'  => 1.0, // USD a day across everyone; a separate pot from the AI engine's budget.
+			'planner_chat_per_day'       => 40,  // Questions per visitor address a day.
+			// Award and market pay lookup by web search (AIWW_Planner_Assist).
+			'planner_pay'                => 1,
+			'planner_pay_daily_budget'   => 1.0, // USD a day across everyone, its own pot.
+			'planner_pay_per_day'        => 40,  // Roles per visitor address a day.
+			// Saving plans to a WordPress user account (AIWW_Planner_Accounts).
+			'planner_accounts'           => 1,
+			'planner_signup'             => 1,   // Whether new people can create an account.
+			'planner_chat_model'         => '',  // Blank = AIWW_Planner_Chat::DEFAULT_MODEL.
 		);
 	}
 

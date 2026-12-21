@@ -38,10 +38,33 @@
 		openHelp(e);
 	});
 
-	/* ---------- Section navigation: keep the current section in view, show fades where more items are hidden ---------- */
-	var nav = app.querySelector('.aiww-nav ul');
+	/* ---------- PDFs from the employer tools: folded sections print open, and fold again after ---------- */
+	var unfolded = [];
+	window.addEventListener('beforeprint', function () {
+		unfolded = Array.prototype.filter.call(app.querySelectorAll('.aiww-emp-detail,.aiww-emp-wide,.aiww-cc-appendix,.aiww-cc-blocked'), function (d) { return !d.open; });
+		unfolded.forEach(function (d) { d.open = true; });
+	});
+	window.addEventListener('afterprint', function () { unfolded.forEach(function (d) { d.open = false; }); unfolded = []; });
+
+	/* ---------- Light and dark mode: the switch says which mode is on ---------- */
+	var mode = app.querySelector('[data-aiww-mode]');
+	if (mode) {
+		var syncMode = function () { mode.setAttribute('aria-pressed', app.getAttribute('data-theme') === 'light' ? 'false' : 'true'); };
+		syncMode();
+		mode.addEventListener('click', function () {
+			var t = app.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+			app.setAttribute('data-theme', t);
+			try { localStorage.setItem('aiww-theme', t); } catch (e) { /* private mode */ }
+			syncMode();
+		});
+	}
+
+	/* ---------- Section navigation ---------- */
+	var navEl = app.querySelector('.aiww-nav');
+	var nav = app.querySelector('.aiww-nav-track');
 	if (nav) {
-		var box = nav.parentNode;
+		// Wide screens: keep the current section in view, show fades where more items are hidden.
+		var box = navEl.querySelector('.aiww-nav-in');
 		var cur = nav.querySelector('[aria-current="page"]');
 		if (cur && nav.scrollWidth > nav.clientWidth) {
 			nav.scrollLeft = Math.max(0, cur.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2);
@@ -53,6 +76,76 @@
 		nav.addEventListener('scroll', fades, { passive: true });
 		window.addEventListener('resize', fades);
 		fades();
+	}
+	// Other sticky bars (the planner's steps) sit below the section bar, not under it.
+	if (navEl) {
+		var navH = function () { app.style.setProperty('--aiww-navh', (getComputedStyle(navEl).position === 'sticky' ? navEl.offsetHeight : 0) + 'px'); };
+		navH();
+		window.addEventListener('resize', navH);
+	}
+	// Narrow screens: a Menu button opens every section, grouped. Escape or a click elsewhere closes it.
+	var menuBtn = app.querySelector('.aiww-menu-btn');
+	var menu = document.getElementById('aiww-nav-menu');
+	if (menuBtn && menu && navEl) {
+		menuBtn.hidden = false;
+		navEl.classList.add('is-js');
+		var setMenu = function (open, focusBtn) {
+			menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+			navEl.classList.toggle('is-open', open);
+			if (open) {
+				var first = menu.querySelector('[aria-current="page"]') || menu.querySelector('a');
+				if (first) { first.focus(); }
+			} else if (focusBtn) {
+				menuBtn.focus();
+			}
+		};
+		menuBtn.addEventListener('click', function () { setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'); });
+		navEl.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && navEl.classList.contains('is-open')) { e.preventDefault(); setMenu(false, true); }
+		});
+		document.addEventListener('click', function (e) {
+			if (navEl.classList.contains('is-open') && !navEl.contains(e.target)) { setMenu(false); }
+		});
+		// Closing when focus leaves the menu keeps keyboard users from tabbing through a hidden panel.
+		navEl.addEventListener('focusout', function (e) {
+			if (navEl.classList.contains('is-open') && e.relatedTarget && !navEl.contains(e.relatedTarget)) { setMenu(false); }
+		});
+	}
+
+	/* ---------- Links to a closed section (such as a planner step) open it ---------- */
+	var openTarget = function () {
+		var id = decodeURIComponent((location.hash || '').slice(1));
+		var t = id ? document.getElementById(id) : null;
+		if (t && t.tagName === 'DETAILS' && !t.open) { t.open = true; t.scrollIntoView(); }
+	};
+	window.addEventListener('hashchange', openTarget);
+	window.addEventListener('load', openTarget);
+
+	/* ---------- Folded background sections print in full, then fold again ---------- */
+	var unfolded = [];
+	window.addEventListener('beforeprint', function () {
+		unfolded = Array.prototype.filter.call(app.querySelectorAll('.aiww-emp-more:not([open])'), function (d) { d.open = true; return true; });
+	});
+	window.addEventListener('afterprint', function () { unfolded.forEach(function (d) { d.open = false; }); unfolded = []; });
+
+	/* ---------- A small text box with a button that makes it bigger (the corner handle does not work on touch) ---------- */
+	Array.prototype.forEach.call(app.querySelectorAll('[data-aiww-expand]'), function (b) {
+		var box = document.getElementById(b.getAttribute('data-aiww-expand')), more = b.textContent, rows = box.rows;
+		b.hidden = false;
+		b.addEventListener('click', function () {
+			var big = b.getAttribute('aria-expanded') !== 'true';
+			box.style.height = '';
+			box.rows = big ? 16 : rows;
+			b.setAttribute('aria-expanded', big ? 'true' : 'false');
+			b.textContent = big ? b.getAttribute('data-less') : more;
+		});
+	});
+
+	/* ---------- Skip link: move focus into the content, not just the scroll position ---------- */
+	var skip = app.querySelector('.aiww-skip');
+	var main = document.getElementById('aiww-main');
+	if (skip && main) {
+		skip.addEventListener('click', function (e) { e.preventDefault(); main.focus(); main.scrollIntoView(); });
 	}
 
 	/* ---------- Tables: sort by column, search, show more ---------- */

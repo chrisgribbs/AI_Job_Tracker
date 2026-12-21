@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-21T18:30:00+10:00",
+  "generated": "2026-12-22T03:30:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -1266,6 +1266,73 @@
       "source_name": "Information Age (ACS)",
       "source_reliability": "secondary",
       "evidence": "Up to 2,800 Telstra workers will be retrenched by year's end ... Many believe that the company's successful addition of artificial intelligence (AI) has facilitated some of the cutbacks",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "ferrari-formalwear-2026-12-196",
+      "organisation": "Ferrari Formalwear",
+      "title": "Ferrari Formalwear collapses; all 196 staff lose their jobs",
+      "summary": "Worrells was appointed voluntary administrator of Ferrari East Pty Ltd, trading as Ferrari Formalwear, on Tuesday 15 December 2026 and ceased trading at all Ferrari Formalwear and Bridal stores, including Myer concessions, with immediate effect (Worrells media release, 15 December 2026). Mediaweek reports the administrator confirmed all 196 employees, including a significant casual workforce, have lost their jobs. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-12-15",
+      "effective_date": "2026-12-15",
+      "au_jobs_min": 196,
+      "au_jobs_max": 196,
+      "global_jobs": null,
+      "number_precision": "exact",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "voluntary administration",
+        "rising operating costs",
+        "low consumer confidence",
+        "reduced discretionary spending",
+        "cash flow position"
+      ],
+      "change_status": "occurred",
+      "scope": "national",
+      "industry": "Retail",
+      "occupations": [
+        "Retail workers"
+      ],
+      "source_url": "https://www.mediaweek.com.au/iconic-bridal-and-formal-wear-shop-collapses-with-mass-job-losses",
+      "source_name": "Mediaweek",
+      "source_reliability": "secondary",
+      "evidence": "It confirmed all of the company's 196 employees, including a significant casual workforce, have lost their jobs.",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "woolworths-2026-06-corporate-offshoring",
+      "organisation": "Woolworths Group",
+      "title": "Woolworths consults on moving hundreds of corporate IT roles offshore",
+      "summary": "Woolworths began consulting corporate-office IT staff on Wednesday 10 June 2026 about moving roles offshore through expanded managed service partnerships, with HR and finance teams also involved; Information Age reports hundreds of roles are expected to go, but Woolworths would not say how many. Information Age notes the cuts follow a focus on AI-based digital tools, but neither Woolworths nor the report links the cuts to AI. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-06-10",
+      "effective_date": null,
+      "au_jobs_min": null,
+      "au_jobs_max": null,
+      "global_jobs": null,
+      "number_precision": "unknown",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "offshoring",
+        "cost reduction",
+        "efficiency",
+        "competition from international retailers"
+      ],
+      "change_status": "planned",
+      "scope": "national",
+      "industry": "Retail",
+      "occupations": [
+        "ICT professionals",
+        "Finance staff",
+        "Human resources staff"
+      ],
+      "source_url": "https://ia.acs.org.au/article/2026/woolworths-to-move-it-jobs-offshore.html",
+      "source_name": "Information Age (ACS)",
+      "source_reliability": "secondary",
+      "evidence": "We regularly review these to ensure we are accessing the best global capabilities and lowering our costs,",
       "review_status": "pending"
     }
   ]

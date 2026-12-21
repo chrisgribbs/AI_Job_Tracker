@@ -758,10 +758,18 @@ class AIWW_Admin {
 	/** Multi-model comparison (methodology section 6). */
 	private static function panel_box() {
 		$q = AIWW_Panel::questions();
-		echo '<h2>Multi-model comparison</h2><p>Puts the ' . count( $q['hypotheses'] ) . ' hypotheses and ' . count( $q['forecasts'] ) . ' forecast questions from <code>data/hypotheses.json</code> to one model from each provider below, with the same prompt and data. Answers are published on the Research page as model judgements, separately from statistical results. Cost cap per run: $' . esc_html( AIWW_Settings::get( 'panel_run_cap' ) ) . '; the daily and monthly budgets also apply. Schedule: ' . esc_html( 'monthly' === AIWW_Settings::get( 'panel_schedule' ) ? 'monthly, on the 1st (site time zone)' : 'manual only (set Monthly under Settings)' ) . '.</p>';
-		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>Provider</th><th>Model this run would use</th></tr></thead><tbody>';
-		foreach ( AIWW_Panel::pick_models() as $p => $m ) {
-			echo '<tr><td>' . esc_html( AIWW_Panel::PROVIDER_NAMES[ $p ] ?? $p ) . '</td><td>' . ( $m ? '<code>' . esc_html( $m ) . '</code>' : '<em>none available under the price ceiling</em>' ) . '</td></tr>';
+		echo '<h2>Multi-model comparison</h2><p>Puts the ' . count( $q['hypotheses'] ) . ' hypotheses and ' . count( $q['forecasts'] ) . ' forecast questions from <code>data/hypotheses.json</code> to one model from each provider below, with the same prompt and data. Answers are published on the Research page as model judgements, separately from statistical results. Cost cap per run: $' . esc_html( AIWW_Settings::get( 'panel_run_cap' ) ) . '; models are asked cheapest first, and the monthly AI budget also applies. Schedule: ' . esc_html( 'monthly' === AIWW_Settings::get( 'panel_schedule' ) ? 'monthly, on the 1st (site time zone)' : 'manual only (set Monthly under Settings)' ) . '.</p>';
+		$pick = AIWW_Panel::pick_models();
+		$cost = AIWW_Panel::expected_costs( $pick );
+		$sum  = array_sum( array_filter( $cost ) );
+		$cap  = (float) AIWW_Settings::get( 'panel_run_cap' );
+		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>Provider</th><th>Model this run would use</th><th>Expected cost (USD)</th></tr></thead><tbody>';
+		foreach ( $pick as $p => $m ) {
+			echo '<tr><td>' . esc_html( AIWW_Panel::PROVIDER_NAMES[ $p ] ?? $p ) . '</td><td>' . ( $m ? '<code>' . esc_html( $m ) . '</code>' : '<em>none available under the price ceiling</em>' ) . '</td><td>' . ( null === $cost[ $p ] ? '&mdash;' : esc_html( number_format( $cost[ $p ], 2 ) ) ) . '</td></tr>';
+		}
+		echo '</tbody></table>';
+		if ( $cap > 0 && $sum > $cap ) {
+			echo '<div class="notice notice-warning inline"><p>The models above are expected to cost about $' . esc_html( number_format( $sum, 2 ) ) . ' a run, more than the $' . esc_html( number_format( $cap, 2 ) ) . ' cost cap, so the most expensive would be skipped. Raise the cap under Settings, Multi-model comparison.</p></div>';
 		}
 		$st = AIWW_Panel::status();
 		if ( ! $st['running'] ) {
@@ -1063,12 +1071,35 @@ class AIWW_Admin {
 		$text( 'panel_providers', 'Providers', 'Comma-separated OpenRouter provider names, one model each: <code>deepseek, anthropic, openai, qwen, mistralai</code>.', 'large-text' );
 		$area( 'panel_models', 'Pinned models', 'Optional. One OpenRouter model id per line, e.g. <code>anthropic/claude-sonnet-4.5</code>, to use instead of the automatic choice for that provider.' );
 		$text( 'panel_max_price', 'Price ceiling (USD per M tokens)', 'Input plus output price. The automatic choice is the newest flagship model under this ceiling.', 'small-text', 'number' );
-		$text( 'panel_run_cap', 'Cost cap per run (USD)', 'Later models in a run are skipped once this is reached.', 'small-text', 'number' );
+		$text( 'panel_run_cap', 'Cost cap per run (USD)', 'Models are asked cheapest first, and a model is skipped only if its expected cost no longer fits in what is left. Five flagship models cost about $0.75 a run. The monthly AI budget also applies; the daily budget does not.', 'small-text', 'number' );
 		echo '<tr><th>Schedule</th><td><select name="s[panel_schedule]">';
 		foreach ( array( 'off' => 'Manual only', 'monthly' => 'Monthly, on the 1st' ) as $k => $l ) {
 			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['panel_schedule'], $k, false ) . '>' . esc_html( $l ) . '</option>';
 		}
 		echo '</select></td></tr>';
+		echo '</table><h2>Employer tools</h2><table class="form-table">';
+		$text( 'employer_brand', 'Product name', 'Shown on the For employers section, kept separate from the research tracker\'s name.' );
+		echo '<tr><th>Workforce analysis access</th><td><select name="s[employer_access]">';
+		foreach ( array( 'free' => 'Free for everyone (preview)', 'members' => 'Members with an active plan' ) as $k => $l ) {
+			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['employer_access'], $k, false ) . '>' . esc_html( $l ) . '</option>';
+		}
+		echo '</select><p class="description">The quick role check is always free. With "Members", the workforce analysis needs a WordPress account whose <code>aiww_employer_until</code> date has not passed (set it with <code>AIWW_Employer::grant()</code> from a payment webhook, or by hand), and shows the plans and checkout link to everyone else.</p></td></tr>';
+		$check( 'employer_show_pricing', 'Show plans', 'Show the plans below on the For employers section.' );
+		$area( 'employer_plans', 'Plans', 'One per line: <code>Name | price | what is included</code>.' );
+		$text( 'employer_checkout_url', 'Checkout link', 'A payment page, such as a Stripe Payment Link. Used only when access is set to Members.', 'large-text', 'url' );
+		$text( 'employer_contact_url', 'Pilot or briefing link', 'Optional. A contact or booking page; adds a "Get in touch" panel.', 'large-text', 'url' );
+		$text( 'employer_contact_text', 'Pilot or briefing text', '', 'large-text' );
+		$t = AIWW_Planner_Accounts::totals();
+		$check( 'planner_accounts', 'Planner accounts', 'Let people save plans to an account and open them on another device. They sign in on the planner page with a code sent to their email. Their accounts are WordPress users with the role WorkWatch member and no access to wp-admin.' );
+		$check( 'planner_signup', 'New planner accounts', 'Let new people create an account. Untick to keep saving open only to people who already have one. This does not change the site\'s own Membership setting.' );
+		echo '<tr><th>Members</th><td><a href="' . esc_url( admin_url( 'users.php?role=' . AIWW_Planner_Accounts::ROLE ) ) . '">' . esc_html( sprintf( _n( '%s member', '%s members', $t['members'], 'ai-workwatch' ), number_format_i18n( $t['members'] ) ) ) . '</a>, ' . esc_html( sprintf( _n( '%s saved plan', '%s saved plans', $t['plans'], 'ai-workwatch' ), number_format_i18n( $t['plans'] ) ) ) . '. See their organisations and ban, unban or delete them on the Users screen.</td></tr>';
+		$check( 'planner_chat', 'Planner question helper', 'Let people ask an AI about the question they are on in the guided planner, or describe their workplace and have it suggest answers. It helps only with the planner. Needs OpenRouter; without it, people still see the built-in explanations.' );
+		$text( 'planner_chat_daily_budget', 'Helper daily spend cap (USD)', 'Across everyone, separate from the AI engine\'s budget. Spent today: US$' . number_format( AIWW_OpenRouter::spend( gmdate( 'Y-m-d 00:00:00' ), 'planner_chat' ), 3 ) . '. The day resets at 10am Brisbane time.', 'small-text', 'number' );
+		$text( 'planner_chat_per_day', 'Helper questions per visitor a day', 'Counted by connection, using a salted hash kept for a day.', 'small-text', 'number' );
+		$check( 'planner_pay', 'Planner pay check', 'Let people have an AI look up award and advertised pay for their roles with a web search. Role titles and type of work are sent. Results are kept for a month, so a common role is paid for once.' );
+		$text( 'planner_pay_daily_budget', 'Pay check daily spend cap (USD)', 'Its own pot. A new role costs about 1.5 US cents for its two searches, by our estimate. Spent today: US$' . number_format( AIWW_OpenRouter::spend( gmdate( 'Y-m-d 00:00:00' ), 'planner_pay' ), 3 ) . '.', 'small-text', 'number' );
+		$text( 'planner_pay_per_day', 'Pay checks per visitor a day', 'Roles, not searches.', 'small-text', 'number' );
+		$text( 'planner_chat_model', 'Helper model', 'OpenRouter model id. Blank: <code>' . AIWW_Planner_Chat::DEFAULT_MODEL . '</code>.' );
 		echo '</table><h2>ABS series</h2><table class="form-table">';
 		$area( 'abs_series', 'Series', 'Leave blank to use the built-in headline series: employed persons, unemployment rate, participation rate and job vacancies. To add others, one per line: <code>Label|DATAFLOW_ID|KEY|unit</code> (find IDs on the Data sources tab).' );
 		echo '</table>';
@@ -1082,13 +1113,13 @@ class AIWW_Admin {
 		$def = AIWW_Settings::defaults();
 		$out = array();
 		foreach ( $def as $k => $d ) {
-			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email' ), true ) ) {
+			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email', 'employer_show_pricing', 'planner_chat', 'planner_pay', 'planner_accounts', 'planner_signup' ), true ) ) {
 				$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 			} elseif ( ! array_key_exists( $k, $in ) ) {
 				continue;
 			} elseif ( is_int( $d ) || is_float( $d ) ) {
 				$out[ $k ] = max( 0, 0 + ( is_numeric( $in[ $k ] ) ? $in[ $k ] : $d ) );
-			} elseif ( in_array( $k, array( 'rss_sources', 'news_domains', 'abs_series', 'source_panel', 'org_aliases', 'panel_models' ), true ) ) {
+			} elseif ( in_array( $k, array( 'rss_sources', 'news_domains', 'abs_series', 'source_panel', 'org_aliases', 'panel_models', 'employer_plans' ), true ) ) {
 				$out[ $k ] = sanitize_textarea_field( $in[ $k ] );
 			} else {
 				$out[ $k ] = sanitize_text_field( $in[ $k ] );
@@ -1105,6 +1136,17 @@ class AIWW_Admin {
 		}
 		if ( isset( $out['full_update_time'] ) && ! preg_match( '/^([01]?\d|2[0-3]):[0-5]\d$/', $out['full_update_time'] ) ) {
 			$out['full_update_time'] = '06:00';
+		}
+		if ( isset( $out['employer_access'] ) && ! in_array( $out['employer_access'], array( 'free', 'members' ), true ) ) {
+			$out['employer_access'] = 'free';
+		}
+		foreach ( array( 'employer_checkout_url', 'employer_contact_url' ) as $k ) {
+			if ( isset( $out[ $k ] ) ) {
+				$out[ $k ] = esc_url_raw( $out[ $k ] );
+			}
+		}
+		if ( isset( $out['planner_chat_model'] ) && ! preg_match( AIWW_Planner_Chat::MODEL_RE, $out['planner_chat_model'] ) ) {
+			$out['planner_chat_model'] = '';
 		}
 		if ( isset( $out['accent_color'] ) && ! sanitize_hex_color( $out['accent_color'] ) ) {
 			$out['accent_color'] = $def['accent_color'];

@@ -71,6 +71,11 @@ class AIWW_SEO {
 				'h1'    => __( 'Which Australian occupations are most exposed to AI?', 'ai-workwatch' ),
 				'desc'  => __( 'Search every Australian occupation by AI automation and augmentation exposure, from Jobs and Skills Australia research, beside ABS employment figures.', 'ai-workwatch' ),
 			),
+			'employers'   => array(
+				'title' => __( 'AI workforce planning for employers: role exposure check', 'ai-workwatch' ),
+				'h1'    => __( 'How will AI change the roles in your workforce?', 'ai-workwatch' ),
+				'desc'  => __( 'Check your job titles or whole workforce against official Australian AI exposure data, with plain-English implications and the research behind them. Free.', 'ai-workwatch' ),
+			),
 			'careers'     => array(
 				'title' => __( 'Careers and AI in Australia: what to study and how to adapt', 'ai-workwatch' ),
 				'h1'    => __( 'Making good decisions about work, study and AI', 'ai-workwatch' ),

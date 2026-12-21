@@ -101,5 +101,35 @@ foreach ( $reg['events'] as $r ) {
 }
 ok( ! $bad, 'events.json: global-only and "up to" figures are coded as such' . ( $bad ? ': ' . implode( ', ', $bad ) : '' ) );
 
+// Rendering the events list must not raise PHP warnings (live site, 21 December 2026:
+// "Undefined variable $known" on every event row).
+if ( ! class_exists( 'AIWW_DB' ) ) {
+	class AIWW_DB { public static function t( $n ) { return 'wp_aiww_' . $n; } }
+}
+if ( ! defined( 'ARRAY_A' ) ) { define( 'ARRAY_A', 'ARRAY_A' ); }
+function wp_parse_args( $a, $d ) { return array_merge( $d, (array) $a ); }
+function shortcode_atts( $d, $a ) { return array_merge( $d, array_intersect_key( (array) $a, $d ) ); }
+function date_i18n( $f, $t ) { return date( $f, $t ); }
+$base = array( 'review_status' => 'verified', 'category' => 'jobs_eliminated', 'scope' => 'NSW', 'title' => 'T', 'organisation' => 'O',
+	'change_status' => 'occurred', 'attribution' => array_values( AIWW_Events::COUNTED_ATTRIBUTION )[0], 'ai_role' => 'primary',
+	'effective_date' => '2026-01-01', 'announcement_date' => '2026-01-01', 'other_reasons' => '', 'followup_outcome' => '',
+	'source_url' => '', 'source_name' => '', 'event_key' => 'k', 'global_jobs' => null );
+$GLOBALS['wpdb'] = new class( array(
+	array_merge( $base, array( 'au_jobs_min' => 120, 'au_jobs_max' => 120, 'number_precision' => 'exact' ) ),
+	array_merge( $base, array( 'au_jobs_min' => null, 'au_jobs_max' => null, 'number_precision' => 'unknown' ) ),
+) ) {
+	public $prefix = 'wp_';
+	public function __construct( public array $rows ) {}
+	public function prepare( $sql, $vals ) { return $sql; }
+	public function get_results( $sql, $mode = null ) { return $this->rows; }
+	public function esc_like( $s ) { return $s; }
+};
+$warn = array();
+set_error_handler( static function ( $no, $msg ) use ( &$warn ) { $warn[] = $msg; return true; } );
+$html = AIWW_Public::events( array( 'wrap' => 0 ) );
+restore_error_handler();
+ok( ! $warn, 'events list renders without PHP warnings' . ( $warn ? ': ' . implode( '; ', array_unique( $warn ) ) : '' ) );
+ok( 1 === substr_count( $html, 'aiww-ev-num is-unknown' ) && 1 === substr_count( $html, 'aiww-ev-num"' ), 'events list marks only the unreported number as unknown' );
+
 echo $fails ? "$fails failed\n" : "All passed\n";
 exit( $fails ? 1 : 0 );

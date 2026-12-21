@@ -35,7 +35,7 @@ class WP_Error { public $m; function __construct( $c, $m = '' ) { $this->m = $m;
 class WPDB { public $q = 0; function prepare( $q, ...$a ) { return $q; } function get_results() { return array(); } function get_var() { return null; } function query( $s ) { $this->q++; return true; } }
 $wpdb = new WPDB();
 class AIWW_DB { static function t( $n ) { return 'wp_aiww_' . $n; } }
-class AIWW_Settings { static $s = array( 'panel_providers' => 'deepseek, anthropic, openai, qwen, mistralai', 'panel_models' => "anthropic/claude-pinned", 'panel_max_price' => 30 ); static function get( $k ) { return self::$s[ $k ] ?? ''; } }
+class AIWW_Settings { const OPTION = 'aiww_settings'; static $s = array( 'panel_providers' => 'deepseek, anthropic, openai, qwen, mistralai', 'panel_models' => "anthropic/claude-pinned", 'panel_max_price' => 30 ); static function get( $k ) { return self::$s[ $k ] ?? ''; } static function defaults() { return array( 'panel_run_cap' => 1.5 ); } }
 class AIWW_Feed { public static function save( $k, array $v ) { update_option( $k, $v ); } public static function fetch_json( $p ) { return json_decode( file_get_contents( __DIR__ . '/../' . $p ), true ); } public static function fetch_raw( $p ) { return file_get_contents( __DIR__ . '/../' . $p ); } }
 class AIWW_Router {
 	static function provider( $id ) { return strtok( (string) $id, '/' ); }
@@ -118,6 +118,41 @@ ok( 'deepseek/deepseek-v4' === $pick['deepseek'], 'newest model of the same tier
 ok( 'anthropic/claude-pinned' === $pick['anthropic'], 'a pinned model is used' );
 ok( 'openai/gpt-6' === $pick['openai'], 'flagship over mini, within the price ceiling' );
 ok( '' === $pick['qwen'] && 'mistralai/mistral-large-3' === $pick['mistralai'], 'free variants are skipped; a provider with no model is left blank' );
+
+// Cost cap: cheapest first, a model is skipped only when its expected cost no longer fits.
+$prices = array(
+	array( 'id' => 'deepseek/d', 'in' => 0.5, 'out' => 2 ),
+	array( 'id' => 'anthropic/c', 'in' => 5, 'out' => 25 ),
+	array( 'id' => 'openai/g', 'in' => 5, 'out' => 20 ),
+	array( 'id' => 'qwen/q', 'in' => 1.2, 'out' => 6 ),
+);
+$est = AIWW_Panel::estimate_cost( 'anthropic/c', 132000, $prices );
+ok( near( $est, 44000 * 5 / 1e6 + 4000 * 25 / 1e6 ) && null === AIWW_Panel::estimate_cost( 'x/unknown', 132000, $prices ), 'expected cost: prompt in plus a full answer out at listed prices; unknown model gives none' );
+$set = array( 'deepseek' => 'deepseek/d', 'anthropic' => 'anthropic/c', 'openai' => 'openai/g', 'qwen' => 'qwen/q', 'mistralai' => 'mistralai/unpriced' );
+$e   = array();
+foreach ( $set as $p => $m ) { $e[ $p ] = AIWW_Panel::estimate_cost( $m, 132000, $prices ); }
+ok( array( 'deepseek', 'qwen', 'openai', 'anthropic', 'mistralai' ) === array_keys( AIWW_Panel::ask_order( $set, $e ) ), 'models are asked cheapest first, unpriced last' );
+ok( '' === AIWW_Panel::cap_skip( 0, 9, 1 ), 'a cap of 0 means no cap' );
+ok( '' === AIWW_Panel::cap_skip( 1.5, 0.58, 0.32 ), 'the run that skipped Qwen and Mistral at $0.58 now asks them' );
+ok( false !== strpos( AIWW_Panel::cap_skip( 0.5, 0.3, 0.32 ), 'needs about $0.32' ) && '' === AIWW_Panel::cap_skip( 0.5, 0.3, 0.05 ), 'an expensive model that no longer fits is skipped, a cheaper one after it is still asked' );
+ok( false !== strpos( AIWW_Panel::cap_skip( 0.5, 0.5, null ), 'whole $0.50' ), 'a used-up cap skips even an unpriced model, and says what the cap is' );
+// Simulate the run loop with the old $0.50 cap: the cheap ones answer, the expensive one is skipped, then stop.
+$spent = 0; $asked = array();
+foreach ( AIWW_Panel::ask_order( $set, $e ) as $p => $m ) {
+	if ( '' === AIWW_Panel::cap_skip( 0.5, $spent, $e[ $p ] ) ) { $asked[] = $p; $spent += $e[ $p ] ?? 0.1; }
+}
+ok( array( 'deepseek', 'qwen', 'openai', 'mistralai' ) === $asked && $spent <= 0.5 + 0.1, 'with a low cap, Claude no longer fits and is skipped, but the model after it is still asked' );
+// The old $0.50 default is raised once; a cap the admin chose is kept.
+$OPT['aiww_settings'] = array( 'panel_run_cap' => '0.5', 'brand_name' => 'x' );
+AIWW_Panel::raise_old_cap();
+ok( 1.5 === $OPT['aiww_settings']['panel_run_cap'] && 'x' === $OPT['aiww_settings']['brand_name'], 'a cap still at the old $0.50 default becomes $1.50' );
+$OPT['aiww_settings']['panel_run_cap'] = '0.5';
+AIWW_Panel::raise_old_cap();
+ok( '0.5' === $OPT['aiww_settings']['panel_run_cap'], 'the raise happens once: a later choice of $0.50 is kept' );
+unset( $OPT['aiww_panel_cap_raised'] );
+$OPT['aiww_settings']['panel_run_cap'] = '3';
+AIWW_Panel::raise_old_cap();
+ok( '3' === $OPT['aiww_settings']['panel_run_cap'], 'a cap the admin set is kept' );
 
 // Schema and prompt.
 $sc = AIWW_Panel::schema();

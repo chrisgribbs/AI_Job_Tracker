@@ -1,0 +1,382 @@
+{
+ "note": "Rigorous studies linked to occupations for the employer tools. Only peer-reviewed papers, randomised trials, administrative-data studies and official reports; no news. Each 'applies' entry is an ANZSCO v1.3 code prefix, or * for economy-wide studies. Summaries written with AI assistance and checked against the source pages in December 2026.",
+ "checked": "2026-12-21",
+ "studies": [
+  {
+   "id": "peng-2023",
+   "title": "The Impact of AI on Developer Productivity: Evidence from GitHub Copilot",
+   "authors": "Sida Peng, Eirini Kalliamvakou, Peter Cihon, Mert Demirer",
+   "year": "2023",
+   "venue": "arXiv working paper (Microsoft Research)",
+   "evidence": "working_paper",
+   "design": "Controlled experiment",
+   "url": "https://arxiv.org/abs/2302.06590",
+   "finding": "Developers given an AI pair programmer finished a set programming task (building a web server in JavaScript) 55.8% faster than a control group.",
+   "limits": "One short, well-defined task in a lab setting; says nothing about quality over time, team work or employment.",
+   "applies": [
+    "2612",
+    "2613"
+   ]
+  },
+  {
+   "id": "cui-2025",
+   "title": "The Effects of Generative AI on High-Skilled Work: Evidence from Three Field Experiments with Software Developers",
+   "authors": "Zheyuan (Kevin) Cui, Mert Demirer, Sonia Jaffe, Leon Musolff, Sida Peng, Tobias Salz",
+   "year": "2025",
+   "venue": "Management Science",
+   "evidence": "peer_reviewed",
+   "design": "Randomised field experiments in three companies",
+   "url": "https://pubsonline.informs.org/doi/10.1287/mnsc.2025.00535",
+   "finding": "Across randomised trials at Microsoft, Accenture and a Fortune 100 manufacturer, access to an AI coding assistant raised completed tasks by about 26%. Recent hires and junior developers gained 27% to 39%; senior developers gained 8% to 13%.",
+   "limits": "Output is counted as tasks, pull requests and builds, not business value; the firms chose to adopt the tool.",
+   "applies": [
+    "2612",
+    "2613",
+    "2632"
+   ]
+  },
+  {
+   "id": "metr-2025",
+   "title": "Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity",
+   "authors": "Joel Becker, Nate Rush, Elizabeth Barnes, David Rein (METR)",
+   "year": "2025",
+   "venue": "arXiv working paper",
+   "evidence": "working_paper",
+   "design": "Randomised controlled trial (246 tasks)",
+   "url": "https://arxiv.org/abs/2507.09089",
+   "finding": "16 experienced developers working in large codebases they knew well took 19% longer when AI tools were allowed, although they expected a 24% speed-up and afterwards believed they had been 20% faster.",
+   "limits": "Small sample of expert developers on mature projects; tools improve quickly. It shows gains are not automatic for experienced staff.",
+   "applies": [
+    "2612",
+    "2613"
+   ]
+  },
+  {
+   "id": "brynjolfsson-li-raymond-2025",
+   "title": "Generative AI at Work",
+   "authors": "Erik Brynjolfsson, Danielle Li, Lindsey Raymond",
+   "year": "2025",
+   "venue": "Quarterly Journal of Economics 140(2)",
+   "evidence": "peer_reviewed",
+   "design": "Staggered roll-out to 5,172 support agents",
+   "url": "https://doi.org/10.1093/qje/qjae044",
+   "finding": "A generative AI assistant raised customer-support resolutions per hour by about 15%, and by about 36% for the least experienced agents, with little gain for the most experienced. Customer sentiment improved and staff turnover fell.",
+   "limits": "One firm's support centre; it measures productivity, not how many staff the firm employs.",
+   "applies": [
+    "5411",
+    "5412",
+    "5421",
+    "1492",
+    "3131"
+   ]
+  },
+  {
+   "id": "noy-zhang-2023",
+   "title": "Experimental evidence on the productivity effects of generative artificial intelligence",
+   "authors": "Shakked Noy, Whitney Zhang",
+   "year": "2023",
+   "venue": "Science 381",
+   "evidence": "peer_reviewed",
+   "design": "Pre-registered randomised experiment (444 professionals)",
+   "url": "https://doi.org/10.1126/science.adh2586",
+   "finding": "On realistic writing tasks for marketers, grant writers, consultants, data analysts, HR professionals and managers, ChatGPT cut time taken by about 37% and raised graded quality; weaker writers gained most. Time moved from drafting to editing.",
+   "limits": "Short, self-contained tasks, which probably overstate gains in real jobs.",
+   "applies": [
+    "2124",
+    "2122",
+    "2251",
+    "2253",
+    "2231",
+    "2247",
+    "2249",
+    "2244",
+    "1311",
+    "1323"
+   ]
+  },
+  {
+   "id": "dellacqua-2026",
+   "title": "Navigating the Jagged Technological Frontier: Field Experimental Evidence of the Effects of AI on Knowledge Worker Productivity and Quality",
+   "authors": "Fabrizio Dell'Acqua, Edward McFowland III, Ethan Mollick and others",
+   "year": "2026",
+   "venue": "Organization Science 37(2)",
+   "evidence": "peer_reviewed",
+   "design": "Pre-registered randomised experiment (758 BCG consultants)",
+   "url": "https://doi.org/10.1287/orsc.2025.21838",
+   "finding": "On tasks AI handles well, consultants using GPT-4 completed 12.2% more tasks, 25.1% faster, at higher quality. On a task outside AI's capability they were 19 percentage points less likely to reach the right answer.",
+   "limits": "One firm and designed tasks. Its lesson for employers: AI helps on some tasks and harms others, so roles need task-level review rather than blanket adoption.",
+   "applies": [
+    "2247",
+    "2249",
+    "2244",
+    "1324",
+    "2243",
+    "2211"
+   ]
+  },
+  {
+   "id": "hui-2024",
+   "title": "The Short-Term Effects of Generative Artificial Intelligence on Employment: Evidence from an Online Labor Market",
+   "authors": "Xiang Hui, Oren Reshef, Luofeng Zhou",
+   "year": "2024",
+   "venue": "Organization Science",
+   "evidence": "peer_reviewed",
+   "design": "Difference-in-differences, 92,547 freelancers",
+   "url": "https://pubsonline.informs.org/doi/10.1287/orsc.2023.18441",
+   "finding": "After ChatGPT's release, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much.",
+   "limits": "One freelance platform and the short run; employees in firms may be affected differently.",
+   "applies": [
+    "2124",
+    "2122",
+    "2251",
+    "2253",
+    "2324",
+    "2114",
+    "2113",
+    "2724"
+   ]
+  },
+  {
+   "id": "demirci-2025",
+   "title": "Who Is AI Replacing? The Impact of Generative AI on Online Freelancing Platforms",
+   "authors": "Ozge Demirci, Jonas Hannane, Xinrong Zhu",
+   "year": "2025",
+   "venue": "Management Science 71(10)",
+   "evidence": "peer_reviewed",
+   "design": "Difference-in-differences on job posts",
+   "url": "https://pubsonline.informs.org/doi/10.1287/mnsc.2024.05420",
+   "finding": "About eight months after ChatGPT, posts for automation-prone writing and coding work fell 21% relative to manual-skill work, and image-generation tools cut image-creation posts by 17%. The posts that remained were more complex and paid more.",
+   "limits": "One platform; posts measure demand for freelance work, not employment.",
+   "applies": [
+    "2124",
+    "2122",
+    "2251",
+    "2324",
+    "2612",
+    "2613",
+    "2113"
+   ]
+  },
+  {
+   "id": "choi-law-2024",
+   "title": "Lawyering in the Age of Artificial Intelligence",
+   "authors": "Jonathan H. Choi, Amy B. Monahan, Daniel Schwarcz",
+   "year": "2024",
+   "venue": "Minnesota Law Review 109",
+   "evidence": "peer_reviewed",
+   "design": "Randomised controlled trial (59 law students, four legal tasks)",
+   "url": "https://scholarship.law.umn.edu/minnlrev/vol109/iss1/3",
+   "finding": "GPT-4 made legal drafting 12% to 32% faster depending on the task (complaint, contract, employee handbook, client memo), while quality gains were small and statistically clear only for contract drafting.",
+   "limits": "Law students rather than practising lawyers, and an earlier model.",
+   "applies": [
+    "2711",
+    "2712",
+    "2713",
+    "5991",
+    "5992"
+   ]
+  },
+  {
+   "id": "goh-2024",
+   "title": "Large Language Model Influence on Diagnostic Reasoning: A Randomized Clinical Trial",
+   "authors": "Ethan Goh, Robert Gallo, Jason Hom and others",
+   "year": "2024",
+   "venue": "JAMA Network Open 7(10)",
+   "evidence": "peer_reviewed",
+   "design": "Randomised clinical trial (50 physicians)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11519755/",
+   "finding": "Giving physicians GPT-4 did not significantly improve their diagnostic reasoning (76% against 74%), although the model alone scored higher (92%). Access to a tool is not the same as getting value from it.",
+   "limits": "Clinical vignettes, not real patients; small sample.",
+   "applies": [
+    "2531",
+    "2532",
+    "2533",
+    "2534",
+    "2535",
+    "2539"
+   ]
+  },
+  {
+   "id": "scribes-2025",
+   "title": "Ambient AI Scribes in Clinical Practice: A Randomized Trial",
+   "authors": "Pragmatic trial of two ambient scribe products",
+   "year": "2025",
+   "venue": "NEJM AI 2(12)",
+   "evidence": "peer_reviewed",
+   "design": "Pragmatic three-arm randomised trial (238 physicians, 14 specialties)",
+   "url": "https://pubmed.ncbi.nlm.nih.gov/41497288/",
+   "finding": "One AI scribe cut time spent writing notes by 9.5%; the other showed no significant change. Measures of burnout and well-being improved for both, which the authors say needs confirming. Occasional clinically significant inaccuracies were found.",
+   "limits": "Two months, outpatient care; scribes were used in about a third of visits.",
+   "applies": [
+    "2531",
+    "2532",
+    "2533",
+    "2534",
+    "2535",
+    "2539",
+    "2544",
+    "2543"
+   ]
+  },
+  {
+   "id": "wang-tutor-2024",
+   "title": "Tutor CoPilot: A Human-AI Approach for Scaling Real-Time Expertise",
+   "authors": "Rose E. Wang, Ana T. Ribeiro, Carly D. Robinson, Susanna Loeb, Dora Demszky",
+   "year": "2024",
+   "venue": "arXiv working paper (Stanford)",
+   "evidence": "working_paper",
+   "design": "Pre-registered randomised trial (900 tutors, 1,800 students)",
+   "url": "https://arxiv.org/abs/2410.03017",
+   "finding": "Students whose tutors had an AI assistant were 4 percentage points more likely to master topics, and 9 points more likely for lower-rated tutors. Tutors used better teaching strategies, at a cost of about US$20 per tutor a year.",
+   "limits": "Online maths tutoring in the US; not classroom teaching.",
+   "applies": [
+    "2412",
+    "2413",
+    "2414",
+    "2415",
+    "2492",
+    "4221"
+   ]
+  },
+  {
+   "id": "eef-2024",
+   "title": "ChatGPT in lesson preparation: a Teacher Choices trial",
+   "authors": "National Foundation for Educational Research for the Education Endowment Foundation",
+   "year": "2024",
+   "venue": "Independent evaluation report (England)",
+   "evidence": "report",
+   "design": "Randomised controlled trial (259 teachers, 68 schools)",
+   "url": "https://educationendowmentfoundation.org.uk/projects-and-evaluation/projects/choices-in-edtech-using-generative-ai-chatgpt-for-ks3-science-lesson-preparation-2024-teacher-choices-trial",
+   "finding": "Secondary science teachers given ChatGPT and a guide spent about 31% less time planning lessons (56 against 82 minutes a week), with no noticeable difference in the quality of materials.",
+   "limits": "Lesson planning only, in one subject; the quality check used a limited sample.",
+   "applies": [
+    "2412",
+    "2413",
+    "2414",
+    "2415"
+   ]
+  },
+  {
+   "id": "choi-xie-2025",
+   "title": "Human + AI in Accounting: Early Evidence from the Field",
+   "authors": "Jung Ho Choi, Chloe Xie",
+   "year": "2025",
+   "venue": "Working paper (Stanford GSB and MIT Sloan)",
+   "evidence": "working_paper",
+   "design": "Administrative data from 79 firms plus a survey of 277 accountants",
+   "url": "https://mitsloan.mit.edu/ideas-made-to-matter/how-generative-ai-can-make-accountants-more-productive",
+   "finding": "Accountants using AI shifted about 8.5% of their time from routine data entry to higher-value work, produced more detailed ledgers and closed the books 7.5 days faster each month. 62% worried about errors in AI-generated reporting.",
+   "limits": "Firms chose to adopt the software, so users may differ from non-users.",
+   "applies": [
+    "2211",
+    "2212",
+    "5511",
+    "5512",
+    "5513"
+   ]
+  },
+  {
+   "id": "humlum-2025",
+   "title": "Large Language Models, Small Labor Market Effects",
+   "authors": "Anders Humlum, Emilie Vestergaard",
+   "year": "2025",
+   "venue": "NBER / Becker Friedman Institute working paper",
+   "evidence": "working_paper",
+   "design": "Surveys of about 25,000 workers in 7,000 workplaces linked to Danish payroll records",
+   "url": "https://bfi.uchicago.edu/working-paper/large-language-models-small-labor-market-effects/",
+   "finding": "In 11 exposed occupations (accountants, customer support, financial advisers, HR, IT support, journalists, legal professionals, marketing, office clerks, software developers and teachers), chatbot adoption had no measurable effect on earnings or hours two years on, ruling out effects above 2%. Users saved about 3% of their working time on average, and tasks were reorganised.",
+   "limits": "Denmark, 2023 to 2024; newer tools may have larger effects.",
+   "applies": [
+    "2211",
+    "5411",
+    "2223",
+    "2231",
+    "3131",
+    "2124",
+    "2711",
+    "2712",
+    "2713",
+    "2251",
+    "5311",
+    "2613",
+    "2412",
+    "2414"
+   ]
+  },
+  {
+   "id": "canaries-2026",
+   "title": "Canaries in the Coal Mine? Six Facts about the Recent Employment Effects of Artificial Intelligence",
+   "authors": "Erik Brynjolfsson, Bharat Chandar, Ruyu Chen (Stanford Digital Economy Lab)",
+   "year": "2026",
+   "venue": "Working paper, updated August 2026",
+   "evidence": "working_paper",
+   "design": "US payroll records (ADP), millions of workers",
+   "url": "https://digitaleconomy.stanford.edu/publication/canaries-in-the-coal-mine/",
+   "finding": "Employment of 22 to 25-year-olds in the most AI-exposed US occupations was about 19% below its expected level by mid-2026, mainly through less hiring, with no comparable gap for experienced workers. Declines were concentrated where AI substitutes for tasks; where it assists, employment was flat or rising.",
+   "limits": "Descriptive rather than causal; some trends began before generative AI.",
+   "applies": [
+    "*"
+   ]
+  },
+  {
+   "id": "kauhanen-2025",
+   "title": "Assessing early labour market effects of generative AI: evidence from population data",
+   "authors": "Antti Kauhanen, Petri Rouvinen",
+   "year": "2025",
+   "venue": "Applied Economics Letters",
+   "evidence": "peer_reviewed",
+   "design": "Finnish population register data, exposure comparison",
+   "url": "https://www.etla.fi/en/publications/academic-publications/assessing-early-labour-market-effects-of-generative-ai-evidence-from-population-data/",
+   "finding": "No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT.",
+   "limits": "Short run; exposure measures what AI could do, not whether it is used.",
+   "applies": [
+    "*"
+   ]
+  },
+  {
+   "id": "rba-2026",
+   "title": "Monitoring Early Effects of AI on the Labour Market",
+   "authors": "Reserve Bank of Australia (RBA Insight 2026-09)",
+   "year": "2026",
+   "venue": "RBA Insight",
+   "evidence": "report",
+   "design": "Australian occupations grouped by JSA exposure, compared with November 2022",
+   "url": "https://rba.gov.au/publications/insights/australian-economy/2026/monitoring-early-effects-of-ai-on-the-labour-market.html",
+   "finding": "Little evidence so far of material AI disruption in Australia. Job ads fell most in the most exposed occupations, and employment and hours grew more weakly there; hours for 15 to 24-year-olds fell in the two most exposed groups.",
+   "limits": "Descriptive, not causal; the 2022 starting point was an unusually tight labour market.",
+   "applies": [
+    "*"
+   ]
+  },
+  {
+   "id": "eloundou-2024",
+   "title": "GPTs are GPTs: Labor market impact potential of LLMs",
+   "authors": "Tyna Eloundou, Sam Manning, Pamela Mishkin, Daniel Rock",
+   "year": "2024",
+   "venue": "Science 384",
+   "evidence": "peer_reviewed",
+   "design": "Task-level exposure ratings (people and GPT-4)",
+   "url": "https://doi.org/10.1126/science.adj0998",
+   "finding": "About 80% of US workers have at least 10% of their tasks exposed to large language models, and 19% have at least half. Exposure rises with wages and education, the reverse of earlier automation waves.",
+   "limits": "Measures what the technology could do, not adoption or job losses; the authors make no prediction about timing.",
+   "applies": [
+    "*"
+   ]
+  },
+  {
+   "id": "jsa-2025",
+   "title": "Our Gen AI Transition: Implications for Work and Skills",
+   "authors": "Jobs and Skills Australia",
+   "year": "2025",
+   "venue": "Australian Government report",
+   "evidence": "report",
+   "design": "Task-level exposure analysis of Australian occupations (source of the scores used here)",
+   "url": "https://www.jobsandskills.gov.au/publications/generative-ai-capacity-study-report",
+   "finding": "In JSA's scores, 349 of 357 Australian occupations are more exposed to augmentation (AI assisting the worker) than to automation, and JSA concludes generative AI is more likely to augment than to automate Australian work, changing the tasks within jobs.",
+   "limits": "Scores measure potential with current technology; adoption, cost and regulation decide what actually happens.",
+   "applies": [
+    "*"
+   ]
+  }
+ ]
+}

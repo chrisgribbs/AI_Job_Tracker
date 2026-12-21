@@ -44,13 +44,48 @@ class AIWW_Icons {
 		'up' => '<path d="M200,112H56l72-72Z" class="aiww-i-d"/><path d="M205.66,106.34l-72-72a8,8,0,0,0-11.32,0l-72,72A8,8,0,0,0,56,120h64v96a8,8,0,0,0,16,0V120h64a8,8,0,0,0,5.66-13.66ZM75.31,104,128,51.31,180.69,104Z"/>', // arrow-up
 		'down' => '<path d="M200,144l-72,72L56,144Z" class="aiww-i-d"/><path d="M207.39,140.94A8,8,0,0,0,200,136H136V40a8,8,0,0,0-16,0v96H56a8,8,0,0,0-5.66,13.66l72,72a8,8,0,0,0,11.32,0l72-72A8,8,0,0,0,207.39,140.94ZM128,204.69,75.31,152H180.69Z"/>', // arrow-down
 		'glossary' => '<path d="M232,56V200H160a32,32,0,0,0-32,32V88a32,32,0,0,1,32-32Z" class="aiww-i-d"/><path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64ZM160,88h40a8,8,0,0,1,0,16H160a8,8,0,0,1,0-16Zm48,40a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,128Zm0,32a8,8,0,0,1-8,8H160a8,8,0,0,1,0-16h40A8,8,0,0,1,208,160Z"/>', // book-open-text
+		'menu' => '<path d="M216,64V192H40V64Z" class="aiww-i-d"/><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"/>', // list
 	);
 
 	/** Inline SVG for an icon, or '' if unknown. Decorative: hidden from screen readers. */
 	public static function svg( $name, $class = '' ) {
+		$name = 'employers' === $name ? 'employer' : $name;
 		if ( ! isset( self::PATHS[ $name ] ) ) {
 			return '';
 		}
 		return '<svg class="aiww-i' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false">' . self::PATHS[ $name ] . '</svg>';
+	}
+
+	/**
+	 * Plain line icons for WorkWatch Pro (the employer tools): one stroke
+	 * weight, no fills, no duotone, drawn for this plugin on a 24-unit grid.
+	 * Kept apart from the tracker's set so the two products look different.
+	 */
+	const LINES = array(
+		'search'      => '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+		'users'       => '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M15.5 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/>',
+		'growth'      => '<path d="M3 20h18"/><path d="M4 15l5-5 4 4 7-7"/><path d="M15 7h5v5"/>',
+		'employer'    => '<path d="M4 21V4.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1V21"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M2.5 21h19"/><path d="M8 7.5h3M8 11.5h3M8 15.5h3"/>',
+		'exposure'    => '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l3.5-4.5"/><circle cx="12" cy="17" r="1"/>',
+		'briefings'   => '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 12h6M9 16h6"/>',
+		'industry'    => '<path d="M3 21h18"/><path d="M4 21V11l5 3v-3l5 3V5h5v16"/>',
+		'info'        => '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+		'methodology' => '<path d="M5 5.5A2.5 2.5 0 0 1 7.5 3H19v15H7.5A2.5 2.5 0 0 0 5 20.5z"/><path d="M5 20.5A2.5 2.5 0 0 0 7.5 23"/><path d="M9 8h6M9 12h6"/>',
+		'occupation'  => '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5.5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1V7"/><path d="M3 13h18"/>',
+		'overview'    => '<rect x="3.5" y="3.5" width="7" height="7" rx="1"/><rect x="13.5" y="3.5" width="7" height="7" rx="1"/><rect x="3.5" y="13.5" width="7" height="7" rx="1"/><rect x="13.5" y="13.5" width="7" height="7" rx="1"/>',
+		'research'    => '<path d="M12 6.5v13.5"/><path d="M12 6.5C10 5 7 4.5 3.5 5v14c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/>',
+		'arrow'       => '<path d="M5 12h14"/><path d="M13 6l6 6-6 6"/>',
+		'back'        => '<path d="M19 12H5"/><path d="M11 6l-6 6 6 6"/>',
+		'check'       => '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+		'table'       => '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9.5h18M3 14.5h18M9 4v16"/>',
+	);
+
+	/** A WorkWatch Pro line icon; falls back to the tracker icon if there is no line version. */
+	public static function line( $name, $class = '' ) {
+		$name = 'employers' === $name ? 'employer' : $name;
+		if ( ! isset( self::LINES[ $name ] ) ) {
+			return self::svg( $name, $class );
+		}
+		return '<svg class="aiww-li' . ( $class ? ' ' . esc_attr( $class ) : '' ) . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . self::LINES[ $name ] . '</svg>';
 	}
 }
