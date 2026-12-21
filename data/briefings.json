@@ -1,6 +1,16 @@
 {
   "briefings": [
     {
+      "date": "2026-12-22",
+      "title": "Ferrari Formalwear collapses; Woolworths offshoring round added",
+      "body": "<p>Ferrari Formalwear's administrators, Worrells, were appointed on 15 December and ceased trading at all stores with immediate effect. Mediaweek reports the administrator confirmed all 196 employees, including a significant casual workforce, have lost their jobs. The administrators cited rising operating costs, low consumer confidence and reduced discretionary spending.</p><p>The tracker also adds a round it had missed: on 10 June Woolworths began consulting corporate IT staff about moving roles offshore through managed service partners. Information Age reports hundreds of roles are expected to go; Woolworths did not give a number and said it was lowering costs. Neither employer linked the cuts to AI; both are logged as comparison rounds.</p>",
+      "sources": [
+        "https://www.mediaweek.com.au/iconic-bridal-and-formal-wear-shop-collapses-with-mass-job-losses",
+        "https://worrells.net.au/resources/press-releases/ferrari-formalwear-ceases-trading",
+        "https://ia.acs.org.au/article/2026/woolworths-to-move-it-jobs-offshore.html"
+      ]
+    },
+    {
       "date": "2026-12-21",
       "title": "David Jones closes four more stores; RPM Automotive cuts staff",
       "body": "<p>David Jones' receivers confirmed on 17 December that four more stores will close (Adelaide Central Plaza, Indooroopilly, Carindale and Southland), bringing closures to 23 of 38 stores. No number was given for the further job losses. AAP also reported that almost 1,700 staff in the first round of closures have been given notice, with 30 December as their last day. RPM Automotive Group said on 11 December it had reduced headcount across its business units in a cost restructure, without giving a number. Neither employer linked the cuts to AI; both are logged as comparison rounds.</p><p>The research panel adds Deloitte Access Economics' December employment forecasts, which project slower growth in 86 occupations it classes as AI-disrupted and faster growth in 43 it classes as AI-enhanced. These are forecasts, not counted job losses.</p>",
