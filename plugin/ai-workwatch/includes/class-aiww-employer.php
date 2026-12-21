@@ -854,29 +854,96 @@ class AIWW_Employer {
 		return $l ? $h . implode( ' · ', $l ) . '</p>' : '';
 	}
 
+	/**
+	 * The WorkWatch Pro tools, in the order they are offered. Each has a
+	 * label, a one-line description for the tool menu, and the features it
+	 * includes, so tools that live inside another (readiness in the planner,
+	 * the AI cross-check under the workforce report) can still be found.
+	 */
+	public static function tools() {
+		$t = array(
+			'quick'     => array(
+				'label'    => __( 'Quick role check', 'ai-workwatch' ),
+				'desc'     => __( 'Up to five job titles, free', 'ai-workwatch' ),
+				'icon'     => 'search',
+				'includes' => array(),
+			),
+			'workforce' => array(
+				'label'    => __( 'Whole-workforce analysis', 'ai-workwatch' ),
+				'desc'     => __( 'Paste or upload your role list for a full report', 'ai-workwatch' ),
+				'icon'     => 'table',
+				'includes' => array(),
+			),
+			'planner'   => array(
+				'label'    => __( 'Workforce planner', 'ai-workwatch' ),
+				'desc'     => __( 'Capacity scenarios for your roles and tasks', 'ai-workwatch' ),
+				'icon'     => 'growth',
+				'includes' => array(),
+			),
+		);
+		if ( class_exists( 'AIWW_CrossCheck' ) && 'off' !== AIWW_Settings::get( 'crosscheck_access' ) ) {
+			// Offered under a finished report, so there is no page of its own to link to.
+			$t['workforce']['includes'][] = array( 'label' => __( 'Optional AI cross-check of the report', 'ai-workwatch' ), 'anchor' => '' );
+		}
+		if ( class_exists( 'AIWW_Planner' ) && method_exists( 'AIWW_Planner', 'readiness' ) ) {
+			$t['planner']['includes'][] = array( 'label' => __( 'AI readiness assessment', 'ai-workwatch' ), 'anchor' => 'aiww-step-ready' );
+		}
+		return $t;
+	}
+
+	/** The tool being shown: from ?aiww_tab, or the workforce analysis when a role list was just sent. */
+	public static function tab() {
+		$tab = isset( $_GET['aiww_tab'] ) && is_string( $_GET['aiww_tab'] ) && in_array( $_GET['aiww_tab'], array( 'workforce', 'planner' ), true ) ? (string) $_GET['aiww_tab'] : 'quick'; // phpcs:ignore WordPress.Security.NonceVerification
+		if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['aiww_roster_go'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			$tab = 'workforce';
+		}
+		return $tab;
+	}
+
+	/** URL of one of the tools. */
+	public static function tool_url( $tab = 'quick' ) {
+		$base = AIWW_App::url( 'employers' );
+		return 'quick' === $tab ? $base : add_query_arg( 'aiww_tab', $tab, $base );
+	}
+
+	/** The WorkWatch Pro tool menu: a labelled navigation landmark, current tool marked. */
+	public static function tools_nav( $tab ) {
+		$h = '<nav class="aiww-pro-nav" aria-label="' . esc_attr( sprintf( __( '%s tools', 'ai-workwatch' ), self::brand() ) ) . '"><ul class="aiww-pro-tools">';
+		foreach ( self::tools() as $k => $t ) {
+			$h .= '<li><a class="aiww-pro-tool" href="' . esc_url( self::tool_url( $k ) ) . '"' . ( $k === $tab ? ' aria-current="page"' : '' ) . '>'
+				. '<span class="aiww-pro-ic">' . AIWW_Icons::svg( $t['icon'] ) . '</span>'
+				. '<span class="aiww-pro-txt"><strong>' . esc_html( $t['label'] ) . '</strong><small>' . esc_html( $t['desc'] ) . '</small></span></a>';
+			// Features inside a tool get their own line, linked straight to them where they have a place on the page.
+			foreach ( $t['includes'] as $inc ) {
+				$h .= '<p class="aiww-pro-inc">' . esc_html__( 'Includes', 'ai-workwatch' ) . ': ' . ( $inc['anchor']
+					? '<a href="' . esc_url( self::tool_url( $k ) ) . '#' . esc_attr( $inc['anchor'] ) . '">' . esc_html( $inc['label'] ) . '</a>'
+					: esc_html( $inc['label'] ) ) . '</p>';
+			}
+			$h .= '</li>';
+		}
+		$h .= '</ul><p class="aiww-pro-more"><a href="#aiww-emp-method">' . esc_html__( 'How the tools work', 'ai-workwatch' ) . '</a>'
+			. ( self::show_pricing() ? ' <span aria-hidden="true">·</span> <a href="#aiww-emp-pricing">' . esc_html__( 'Plans', 'ai-workwatch' ) . '</a>' : '' )
+			. ' <span aria-hidden="true">·</span> <a href="' . esc_url( AIWW_App::url() ) . '">' . esc_html__( 'Back to the research tracker', 'ai-workwatch' ) . '</a></p></nav>';
+		return $h;
+	}
+
 	/** The "For employers" section. */
 	public static function view() {
 		if ( ! self::occupations() ) {
 			return '<div class="aiww-panel"><p class="aiww-empty">' . esc_html__( 'The occupation data has not loaded yet. Sync the feed in WorkWatch › Data sources.', 'ai-workwatch' ) . '</p></div>';
 		}
 		$ads  = self::ads();
-		$base = AIWW_App::url( 'employers' );
-		$tab  = isset( $_GET['aiww_tab'] ) && in_array( $_GET['aiww_tab'], array( 'workforce', 'planner' ), true ) ? (string) $_GET['aiww_tab'] : 'quick'; // phpcs:ignore WordPress.Security.NonceVerification
+		$tab  = self::tab();
 		$post = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['aiww_roster_go'] ); // phpcs:ignore WordPress.Security.NonceVerification
-		if ( $post ) {
-			$tab = 'workforce';
-		}
-		$h  = self::pro_band();
-		$h .= '<div class="aiww-chips aiww-emp-tabs">'
-			. '<a href="' . esc_url( $base ) . '"' . ( 'quick' === $tab ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'Quick role check', 'ai-workwatch' ) . '</a>'
-			. '<a href="' . esc_url( add_query_arg( 'aiww_tab', 'workforce', $base ) ) . '"' . ( 'workforce' === $tab ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'Whole-workforce analysis', 'ai-workwatch' ) . '</a>'
-			. '<a href="' . esc_url( add_query_arg( 'aiww_tab', 'planner', $base ) ) . '"' . ( 'planner' === $tab ? ' aria-current="page"' : '' ) . '>' . esc_html__( 'Workforce planner', 'ai-workwatch' ) . '</a>'
-			. '<a href="#aiww-emp-method">' . esc_html__( 'How it works', 'ai-workwatch' ) . '</a></div>';
+		$h    = self::pro_band();
+		$h   .= self::tools_nav( $tab );
+		$h   .= '<div class="aiww-pro-body" id="aiww-pro-tool">';
 		if ( 'planner' === $tab ) {
 			$h .= AIWW_Planner::view();
 		} else {
 			$h .= 'workforce' === $tab ? self::view_workforce( $post, $ads ) : self::view_quick( $ads );
 		}
+		$h .= '</div>';
 		$h .= self::cta_panel();
 		$h .= self::method_panel();
 		$h .= self::pricing_panel();
@@ -1195,6 +1262,11 @@ class AIWW_Employer {
 		return $h . '</p></section>' . self::pricing_panel( true );
 	}
 
+	/** Whether the plans panel is on the page. */
+	private static function show_pricing() {
+		return AIWW_Settings::get( 'employer_show_pricing' ) && self::plans();
+	}
+
 	private static function pricing_panel( $force = false ) {
 		if ( ! $force && ! AIWW_Settings::get( 'employer_show_pricing' ) ) {
 			return '';
@@ -1203,7 +1275,7 @@ class AIWW_Employer {
 		if ( ! $plans ) {
 			return '';
 		}
-		$h = '<section class="aiww-panel aiww-emp-plans"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'employer' ) . esc_html__( 'Plans', 'ai-workwatch' ) . '</h3></div><div class="aiww-emp-plan-grid">';
+		$h = '<section id="aiww-emp-pricing" class="aiww-panel aiww-emp-plans"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'employer' ) . esc_html__( 'Plans', 'ai-workwatch' ) . '</h3></div><div class="aiww-emp-plan-grid">';
 		foreach ( $plans as $p ) {
 			$h .= '<div class="aiww-emp-plan"><h4>' . esc_html( $p['name'] ) . '</h4><p class="aiww-num">' . esc_html( $p['price'] ) . '</p><p>' . esc_html( $p['text'] ) . '</p></div>';
 		}

@@ -2,6 +2,14 @@
 
 The **For employers** section of the tracker (`/ai-jobs-tracker/employers/`) is a workforce planning tool built on the tracker's open data. It is branded separately (Settings → Employer tools → Product name, default *WorkWatch Pro*) and does not change the research tracker, its method, its pre-registration or its open data.
 
+## Finding the tools
+
+WorkWatch Pro is kept visibly apart from the research tracker. It is reached from its own button in the masthead (and the WorkWatch Pro group in the phone Menu, the footer and the Help guide), not from the tracker's section bar, and it has its own colour. On every employer page:
+
+- a **tool menu** (a labelled navigation landmark) lists the quick role check, the whole-workforce analysis and the workforce planner, with the open one marked as the current page, and names what each includes: the AI readiness assessment (linked straight to that planner step) and the optional AI cross-check (offered under a finished workforce report);
+- the **breadcrumb** reads site / tracker / WorkWatch Pro / tool;
+- links lead back to the research tracker and to how the tools work.
+
 ## What it does
 
 | Part | What the employer gets |

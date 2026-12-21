@@ -243,7 +243,7 @@
 			b.addEventListener('click', function () {
 				state.mode = b.getAttribute('data-mode');
 				state.sel = null;
-				root.querySelectorAll('.aiww-seg button').forEach(function (x) { x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+				root.querySelectorAll('.aiww-seg button').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
 				render();
 			});
 		});
