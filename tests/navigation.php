@@ -30,6 +30,7 @@ class AIWW_Settings { static function get( $k ) { global $SET; return $SET[ $k ]
 class AIWW_Public { static function period( $p ) { return (string) $p; } static function briefing() { return '<p>briefings</p>'; } static function methodology() { return '<p>method</p>'; } }
 require AIWW_DIR . 'includes/class-aiww-icons.php';
 require AIWW_DIR . 'includes/class-aiww-app.php';
+require AIWW_DIR . 'includes/class-aiww-evidence.php';
 require AIWW_DIR . 'includes/class-aiww-employer.php';
 $OPT['aiww_occupations'] = json_decode( file_get_contents( __DIR__ . '/../data/occupations.json' ), true );
 

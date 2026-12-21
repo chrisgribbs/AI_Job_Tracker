@@ -30,6 +30,14 @@ WorkWatch Pro is kept visibly apart from the research tracker. It is reached fro
 - **No predictions.** Nothing says a job will be lost. Exposure is described as what the technology could do; job ads as demand across the whole economy.
 - **No AI in the figures.** All figures are computed in PHP from the data above. The optional AI cross-check (below) only writes and checks commentary, and code checks every number it writes.
 
+## Link to the research (v0.27.0)
+
+`includes/class-aiww-evidence.php` ties the employer tools to the tracker's evidence.
+
+- **Our own tests.** H1, H2, H4, H5 and H8 are read from the synced `data/hypotheses.json`, each with a planning meaning for every verdict. They appear in the role check, the workforce analysis, the planner's results and report, and the cross-check's facts. When a verdict changes, the wording changes with it. H3 is left out because its two halves cannot be told apart in this data; H6 is the method check. A Supported result for H1 to H5 is held back while H6 has not come out Rejected, as the test plan requires.
+- **Measured benchmarks.** `benchmarks` in `role-evidence.json` holds time saved (about 3% of working time, Denmark) and output gains in company field trials (15% customer support, 26% software developers). The planner shows a plan's total time saving beside them, says when it is higher, and gives the hours at the measured rate. It is a comparison only and never changes a result.
+- **Known gap.** The starting levels are still uncalibrated examples: with no other changes "Just starting" saves about 0.8% of working time, "Trying it out" about 5% and "Well under way" about 15%. No study in the library measures take-up, or time saved on automated work after checking.
+
 ## Workforce planner
 
 **Guided interview (v0.22.0).** People meet the planner as an interview (`assets/aiww-interview.js`), over the same state, model and report as before. All wording, levels and example teams are in `data/planner-interview.json`.

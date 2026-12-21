@@ -116,6 +116,16 @@
 			if (!finite(y, 1) || !finite(start, 1) || !finite(years, 1)) { return null; }
 			if (y < start) { return 0; }
 			return Math.min(1, (y - start + 1) / years);
+		},
+		/*
+		 * A plan's time savings against what studies have measured. gross and demand are
+		 * FTE, gains the output gains (%) in use, bench from AIWW_Evidence::benchmarks().
+		 * A comparison only: it never changes a result.
+		 */
+		benchmark: function (gross, demand, gains, bench) {
+			if (!bench || !bench.time || !finite(gross, 0) || !finite(demand, 0) || demand === 0) { return null; }
+			var pct = 100 * gross / demand, top = Math.max.apply(null, [0].concat((bench.gain || []).map(function (g) { return g.pct; }))), gain = Math.max.apply(null, [0].concat(gains));
+			return { pct: pct, measured: bench.time.pct, times: pct / bench.time.pct, above: pct > bench.time.pct + 1e-9, atMeasured: demand * bench.time.pct / 100, gain: gain, gainTop: top, gainAbove: top > 0 && gain > top };
 		}
 	};
 	if (typeof module !== 'undefined' && module.exports) { module.exports = engine; return; }
@@ -361,6 +371,21 @@
 			return { r: r, i: i, c: c, err: err, why: why };
 		});
 		return { rows: rows, t: t };
+	}
+
+	/* How the plan compares with measured results, as text parts shared by the results and the report. */
+	function benchmark(m) {
+		var gains = m.rows.filter(function (x) { return x.c && x.c.augCapacity > 0; }).map(function (x) { return x.i.raw.augGain; }).filter(isNum);
+		return engine.benchmark(m.t.gross, m.t.demand, gains, boot.bench);
+	}
+	function benchmarkHtml(m) {
+		var b = benchmark(m), T = boot.bench && boot.bench.time;
+		if (!b) { return ''; }
+		var link = function (s, text) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(text) + '</a>'; };
+		var h = '<p>With these answers, AI saves <strong>' + num(b.pct, 1) + '% of all working time</strong> once it\'s fully in place. ' + link(T, 'A study of ' + T.where) + ' measured about <strong>' + num(b.measured, 0) + '%</strong> for people using AI chatbots.</p>'
+			+ '<p>' + (b.above ? 'This plan is ' + (b.times < 1.5 ? 'a little above that' : 'about ' + num(b.times, b.times < 10 ? 1 : 0) + ' times that') + '. Newer tools may do better, but treat it as a stretch target and time a few real tasks before you rely on it. ' : 'This plan is within what has been measured. ') + 'At the measured rate, your team would save about <strong>' + hours(b.atMeasured) + ' hours a week</strong>.</p>';
+		if (b.gainAbove) { h += '<p>Your figure for how much more people get done with AI (' + num(b.gain, 0) + '%) is above the averages measured inside real companies: ' + boot.bench.gain.map(function (g) { return link(g, num(g.pct, 0) + '% for ' + g.where); }).join(' and ') + '.</p>'; }
+		return h + '<p class="aiww-note">No study in our library measures how much of a workplace will take AI up, or the time saved on fully automated work after checking. Those figures are estimates.</p>';
 	}
 
 	/* Readiness, with answers stored as 0..4, 'u' (not known / need advice) or absent. */
@@ -837,6 +862,7 @@
 		if (t.unmodelled_fte > 0) { h += '<p class="aiww-stale"><strong>Partial result.</strong> ' + num(t.modelled_fte, 1) + ' of ' + num(t.baseline, 1) + ' FTE is modelled. The other ' + num(t.unmodelled_fte, 1) + ' FTE is unmodelled, not zero: see the reasons below.</p>'; }
 		if (R.reviewRequired.length) { h += '<p class="aiww-plan-gate-note"><strong>Not implementation-ready.</strong> ' + R.reviewRequired.length + ' critical readiness item' + (R.reviewRequired.length > 1 ? 's are' : ' is') + ' unknown or weak (' + R.reviewRequired.join(', ') + '). These figures show exploratory potential only, until those are resolved.</p>'; }
 		if (m.rows.some(function (x) { return x.c && x.c.demand > 0 && x.c.grossReleased / x.c.demand >= 0.9; })) { h += '<p class="aiww-stale">At least one row releases 90% or more of its workload. This is an extreme hypothetical, not a recommendation; check those assumptions.</p>'; }
+		if (t.gross > 0) { h += '<h4>Against the evidence</h4>' + benchmarkHtml(m); }
 		if (t.value && t.costFte) { h += '<p>Potential capacity value (net released FTE × your cost per FTE): <strong>' + money(t.value) + ' a year</strong> at full adoption, for ' + num(100 * t.costFte / (t.modelled_fte || 1), 0) + '% of modelled FTE. This is not a cash saving; see the costs and ROI step for how it could be realised.</p>'; }
 		var maxD = 0;
 		m.rows.forEach(function (x) { if (x.c) { maxD = Math.max(maxD, x.c.demand, x.r.fte, x.c.projected); } });
@@ -1199,9 +1225,10 @@
 		S.roles.forEach(function (r) { if (r.code && OCC[r.code] && r.status === 'confirmed') { by[r.code] = (by[r.code] || 0) + (r.fte || 0); } });
 		var occ = Object.keys(by).map(function (c) { return OCC[c]; }).sort(function (a, b) { return b.a - a.a; });
 		var shown = occ.length > 15 ? occ.slice().sort(function (a, b) { return by[b.c] - by[a.c]; }).slice(0, 15).sort(function (a, b) { return b.a - a.a; }) : occ;
-		h += repSec(2, 'Occupational AI exposure (research context)', occ.length ? fig('Automation and augmentation exposure by occupation', 'JSA score from 0 to 1, most automation-exposed first' + (shown.length < occ.length ? '. The 15 occupations with the most FTE; the table lists all ' + occ.length : ''), exposureChart(shown), figKey([['Automation', RC.teal, 'd'], ['Augmentation', RC.blue, 'd']]))
+		h += repSec(2, 'Occupational AI exposure (research context)', (occ.length ? fig('Automation and augmentation exposure by occupation', 'JSA score from 0 to 1, most automation-exposed first' + (shown.length < occ.length ? '. The 15 occupations with the most FTE; the table lists all ' + occ.length : ''), exposureChart(shown), figKey([['Automation', RC.teal, 'd'], ['Augmentation', RC.blue, 'd']]))
 			+ repTable(['Occupation', '#FTE', '#JSA automation', '#JSA augmentation', '#Skill change', '#Entry-level ads'], occ.map(function (o) { return [esc(o.n) + ' ' + o.c, num(by[o.c], 1), num(o.a, 2), num(o.u, 2), o.k === null ? 'Unknown' : num(o.k, 1), o.e === null ? 'Unknown' : num(o.e, 0) + '%']; }))
-			+ rNote('JSA scores (0 to 1) are contextual measures of potential task exposure for the occupation. They are not shares of time saved, adoption, redundancy probabilities or revenue uplift, and were not used to set any assumption here.') : '<p>No occupation has been confirmed yet.</p>');
+			+ rNote('JSA scores (0 to 1) are contextual measures of potential task exposure for the occupation. They are not shares of time saved, adoption, redundancy probabilities or revenue uplift, and were not used to set any assumption here.') : '<p>No occupation has been confirmed yet.</p>')
+			+ (boot.tests && boot.tests.length ? '<h3>What our own Australian tests show so far</h3>' + repTable(['Question', 'Result', 'What it means for this plan'], boot.tests.map(function (x) { return [esc(x.ask) + ' ' + RS + esc(x.id) + '</span>', '<strong>' + esc(x.label) + '</strong>', esc(x.means)]; })) + rNote('From the WorkWatch research tracker. Inconclusive means the data cannot yet tell a small effect from none, not that there is no effect.') : ''));
 
 		// 3. Systems.
 		h += repSec(3, 'Systems and integration readiness', S.systems.length ? repTable(['<span class="r-w36">System</span>', 'Data held and AI use now', 'Integration evidence', 'Constraint', 'Opportunity', 'Next action'], S.systems.map(function (s) {
@@ -1234,6 +1261,7 @@
 		if (Y && modelled) { charts += fig('Hours released a week, by year', 'Your assumptions', hoursChart(Y.rows)); }
 		h += repSec(6, 'Capacity scenarios', (modelled ? '<div class="r-flow">' + step(t.unmodelled_fte ? 'FTE now (modelled)' : 'FTE now', num(t.modelled_fte, 1)) + step('Without AI', num(t.demand, 2)) + step('Automation', '−' + num(t.auto, 2), 'op') + step('Augmentation', '−' + num(t.aug, 2), 'op') + step('New work', '+' + num(t.newWork, 2), 'op') + step('With AI', num(t.projected, 2), 'end') + '</div>' : '')
 			+ (charts ? '<div class="r-two">' + charts + '</div>' : '')
+			+ (modelled && t.gross > 0 ? '<h3>Against the evidence</h3>' + benchmarkHtml(m) : '')
 			+ '<h3>By role (FTE)</h3>' + repTable(['Role', 'Department', '#Now', '#Without AI', '#Automation', '#Augmentation', '#New work', '#With AI'], m.rows.map(function (x) {
 				var c = x.c, a = ['<strong>' + esc(x.r.title) + '</strong>' + (c ? '' : '<small>Unmodelled: ' + esc(x.err || x.why.join(', ')) + '</small>'), esc(x.r.dept || 'Unassigned'), num(x.r.fte, 1)];
 				return a.concat(c ? [num(c.demand, 2), num(c.autoCapacity, 2), num(c.augCapacity, 2), num(c.newDemand, 2), num(c.projected, 2)] : ['–', '–', '–', '–', '–']);
@@ -1582,7 +1610,7 @@
 	if (typeof window.aiwwInterview === 'function' && boot.interview && boot.interview.questions) {
 		interview = window.aiwwInterview({
 			root: root, boot: boot, iv: boot.interview, engine: engine, ui: ui, OCC: OCC,
-			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, readiness: readinessState, roadmap: roadmap, depts: depts, own: own, estimated: estimated,
+			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, benchmarkHtml: benchmarkHtml, readiness: readinessState, roadmap: roadmap, depts: depts, own: own, estimated: estimated,
 			mapper: mapper, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, sample: sample, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
 			esc: esc, num: num, hours: hours, isNum: isNum, parseNum: parseNum, money: money, weekHours: WEEK_HOURS,
 			FIELDS: FIELDS, QUESTIONS: QUESTIONS, DOMAINS: DOMAINS, EVIDENCE: EVIDENCE, CAPS: CAPS, CAP_EVIDENCE: CAP_EVIDENCE, SYS_CATS: SYS_CATS, SENS: SENS, AIUSE: AIUSE, INTEG: INTEG, FIN: FIN

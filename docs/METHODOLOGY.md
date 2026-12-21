@@ -1,6 +1,6 @@
 # AI WorkWatch methodology
 
-Current version: **2.5 (December 2026)**. It updates the project brief (sections 8, 9, 17, 18 and 22) to meet published research standards. Version 2.4 added the changes made after a review of 20 peer-reviewed papers ([LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)); version 2.5 adds the changes made after an outside methodology review (PREREGISTRATION.md section 13). The coding rules are in [CODEBOOK.md](CODEBOOK.md).
+Current version: **2.6 (December 2026)**. It updates the project brief (sections 8, 9, 17, 18 and 22) to meet published research standards. Version 2.4 added the changes made after a review of 20 peer-reviewed papers ([LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)); version 2.5 adds the changes made after an outside methodology review (PREREGISTRATION.md section 13). The coding rules are in [CODEBOOK.md](CODEBOOK.md).
 
 ## 0. AI assistance, and how the research is done
 

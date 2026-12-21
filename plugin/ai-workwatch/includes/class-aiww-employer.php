@@ -74,6 +74,11 @@ class AIWW_Employer {
 		return self::$evidence;
 	}
 
+	/** Measured results a plan's figures are compared with, from the same file (see AIWW_Evidence::benchmarks()). */
+	public static function benchmark_data() {
+		return (array) ( self::json( 'role-evidence.json' )['benchmarks'] ?? array() );
+	}
+
 	/** Test hook: use these instead of the files and the stored option. */
 	public static function set_data( $occ = null, $titles = null, $evidence = null ) {
 		self::$occ      = $occ;
@@ -367,7 +372,7 @@ class AIWW_Employer {
 		$out = array();
 		if ( 'redesign' === $p ) {
 			$out[] = __( 'Map the role\'s tasks and pilot AI on the ones it handles well, measuring time and quality, before changing headcount. Experiments find large gains inside AI\'s capability and worse results outside it.', 'ai-workwatch' );
-			$out[] = __( 'When someone leaves, review the role before backfilling it like for like. Studies of job ads find hiring for exposed work slows before employment falls.', 'ai-workwatch' );
+			$out[] = trim( __( 'When someone leaves, review the role before backfilling it like for like. In US payroll data and online freelance work, hiring for exposed work slowed first.', 'ai-workwatch' ) . ' ' . AIWW_Evidence::line( 'H4' ) );
 			$out[] = __( 'Plan reskilling and redeployment paths for people whose task mix shrinks, towards review, client and judgement work.', 'ai-workwatch' );
 		} elseif ( 'augment' === $p ) {
 			$out[] = __( 'Budget for tools and training rather than fewer people: in trials, assisted workers did more and better work, and less experienced staff often gained most.', 'ai-workwatch' );
@@ -379,7 +384,7 @@ class AIWW_Employer {
 		}
 		if ( null !== $o['entry'] && $o['entry'] >= self::ENTRY_HEAVY && $o['auto'] >= self::HIGH ) {
 			/* translators: %s: share of job ads that are entry level */
-			$out[] = sprintf( __( 'Protect your junior pipeline: %s of job ads for this occupation are entry level, and US payroll data suggests early-career hiring in exposed jobs fell first. Keep a way in for new starters so you still have experienced people later.', 'ai-workwatch' ), round( $o['entry'] ) . '%' );
+			$out[] = trim( sprintf( __( 'Protect your junior pipeline: %s of job ads for this occupation are entry level, and US payroll data suggests early-career hiring in exposed jobs fell first. Keep a way in for new starters so you still have experienced people later.', 'ai-workwatch' ), round( $o['entry'] ) . '%' ) . ' ' . AIWW_Evidence::line( 'H2' ) );
 		}
 		if ( null !== $o['skills'] && $o['skills'] >= self::FAST_SKILLS ) {
 			/* translators: %s: JSA rate of skill change */
@@ -1005,6 +1010,9 @@ class AIWW_Employer {
 		if ( ! empty( $ev['checked'] ) ) {
 			$out[] = sprintf( __( 'Research library checked %s', 'ai-workwatch' ), wp_date( 'j M Y', strtotime( $ev['checked'] ) ) );
 		}
+		if ( '' !== AIWW_Evidence::updated() ) {
+			$out[] = sprintf( __( 'Our own hypothesis tests: latest result %s', 'ai-workwatch' ), wp_date( 'j M Y', strtotime( AIWW_Evidence::updated() ) ) );
+		}
 		return $out;
 	}
 
@@ -1249,7 +1257,7 @@ class AIWW_Employer {
 			}
 			$research .= self::wide_research() . '</section>';
 		}
-		return $h . ( $read ? self::print_quick( $read, $miss ) : '' ) . $cards . $cc . $research . '</div>';
+		return $h . ( $read ? self::print_quick( $read, $miss ) : '' ) . $cards . $cc . ( $read ? AIWW_Evidence::panel() : '' ) . $research . '</div>';
 	}
 
 	private static function examples( $base ) {
@@ -1389,7 +1397,7 @@ class AIWW_Employer {
 		};
 		$h .= '<div class="aiww-grid aiww-grid-2">';
 		$h .= $list( __( 'Roles to redesign first', 'ai-workwatch' ), __( 'Most people in work where AI could take on a meaningful share of tasks. Review these roles\' tasks, pilot AI where it works well and plan redeployment before backfilling.', 'ai-workwatch' ), $a['redesign'], 'exposure' );
-		$h .= $list( __( 'Protect the junior pipeline', 'ai-workwatch' ), __( 'Exposed roles that usually hire many new starters. Early-career hiring is where exposed occupations first showed a slowdown in US payroll data, so keep entry paths open.', 'ai-workwatch' ), $a['junior'], 'growth' );
+		$h .= $list( __( 'Protect the junior pipeline', 'ai-workwatch' ), trim( __( 'Exposed roles that usually hire many new starters. Early-career hiring is where exposed occupations first showed a slowdown in US payroll data, so keep entry paths open.', 'ai-workwatch' ) . ' ' . AIWW_Evidence::line( 'H2' ) ), $a['junior'], 'growth' );
 		$h .= $list( __( 'Training priorities', 'ai-workwatch' ), __( 'Roles in occupations whose skills have changed fastest (top quarter of occupations, JSA 2012 to 2024).', 'ai-workwatch' ), $a['training'], 'tip' );
 		if ( $ads ) {
 			$h .= $list( __( 'Where national hiring has cooled', 'ai-workwatch' ), sprintf( __( 'Roles whose occupation\'s online job ads fell 10%% or more from %1$s to %2$s. Job ads are a leading sign of demand across the whole economy, not evidence that AI caused the fall, and not a measure of employment.', 'ai-workwatch' ), self::period( $ads['base'] ), self::period( $ads['latest'] ) ), $a['cooling'], 'down' );
@@ -1448,7 +1456,8 @@ class AIWW_Employer {
 			$h .= '</ul><p class="aiww-note">' . esc_html__( 'Unmatched roles are left out of the averages rather than guessed. Add an "anzsco" column with the four-digit code to include them.', 'ai-workwatch' ) . '</p></section>';
 		}
 
-		// Research covering this workforce.
+		// What the tracker's own tests say, then the research covering this workforce.
+		$h .= AIWW_Evidence::panel();
 		$ws = self::workforce_studies( $a['occupations'] );
 		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'research' ) . esc_html__( 'Research that applies to your workforce', 'ai-workwatch' ) . '</h3></div>'
 			. '<p>' . esc_html__( 'Randomised trials, administrative-data studies and official reports that cover occupations in your list, ordered by how many of your people they cover. News reports and surveys of opinion are not used.', 'ai-workwatch' ) . '</p>';
@@ -1530,6 +1539,7 @@ class AIWW_Employer {
 			. '<div><dt>' . esc_html__( 'Augmentation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From the same study: how much of the work AI could help a person do faster or better, on the same scale.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Redesign, Augment, Human-centred', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Our grouping of the two scores: Redesign when automation exposure is 0.5 or more; Augment when automation is lower but augmentation is 0.5 or more; Human-centred when both are below 0.5. It is a planning aid, not a JSA category.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'What exposure is not', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Exposure measures what the technology could do, not what employers will do, and not the chance of losing a job. Studies using national payroll data in Denmark, Finland, the US and Australia find little effect on total employment so far, with clearer effects on hiring of young workers, freelancers and task content.', 'ai-workwatch' ) . '</dd></div>'
+			. '<div><dt>' . esc_html__( 'Link to our own research', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'The results pages read the verdicts of the tracker\'s own hypothesis tests directly, so when a verdict changes, the advice here changes with it. While a test is inconclusive the tools say so and do not treat its estimate as an effect. The planner also compares a plan\'s time savings with what studies have measured in real workplaces.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Which research is used', 'ai-workwatch' ) . '</dt><dd>' . esc_html( sprintf( __( '%d studies: randomised trials, studies of payroll or job-ad records, and official Australian reports, each labelled peer-reviewed, working paper or report, with its limits. No news articles, vendor claims or opinion surveys. Summaries are written with AI assistance and checked against the original; follow the links before relying on them.', 'ai-workwatch' ), $n ) ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Workplace law', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'The tools do not give legal or industrial relations advice and include no consultation templates. Any change to roles, duties, hours or headcount is subject to the Fair Work Act, modern awards and enterprise agreements, including consultation about major workplace change, and to work health and safety law. Employers need their own Fair Work or employment-law advice.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Your data', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Nothing you enter is saved or sent to any other service, and no AI model calculates anything. Results are calculated on this site from the published data each time. The optional AI cross-check of the workforce report sends only summary figures and official occupation names, and only when you start it; code checks every number it writes against the report.', 'ai-workwatch' ) . '</dd></div>'

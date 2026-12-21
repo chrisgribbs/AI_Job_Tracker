@@ -136,7 +136,7 @@
     "date": "2026-12-20",
     "commit": "c6655ca",
     "url": "https://github.com/chrisgribbs/ai_job_tracker/commit/c6655ca",
-    "note": "The hypotheses, tests and verdict rules were fixed in a public, dated commit before the tests were run. This is an informal date-stamp, not a formal registration. The occupation data had already been shown as descriptive trends, so the hypotheses were not written blind to it. H8, a secondary test of whether the gap widens with AI capability, was added and fixed on 21 December 2026 in commit fa3d2b1, before it was run (PREREGISTRATION.md section 14)."
+    "note": "The hypotheses, tests and verdict rules were fixed in a public, dated commit before the tests were run. This is an informal date-stamp, not a formal registration. The occupation data had already been shown as descriptive trends, so the hypotheses were not written blind to it. H8, a secondary test of whether the gap widens with AI capability, was added and fixed on 21 December 2026 in commit fa3d2b1, before it was run (PREREGISTRATION.md section 14). H7 is not in the table because it is descriptive only (how exposed the occupations named in counted events are) and waits until 30 events have been counted."
   },
   "backtest": {
     "date": "2026-12-21",

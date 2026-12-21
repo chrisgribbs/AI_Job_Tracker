@@ -30,6 +30,7 @@ function wp_enqueue_script( $h ) { global $ENQ; $ENQ[] = $h; }
 function rest_url( $p ) { return '/wp-json/' . $p; } function home_url() { return 'https://example.org'; } function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $k ) ); }
 require AIWW_DIR . 'includes/class-aiww-icons.php';
+require AIWW_DIR . 'includes/class-aiww-evidence.php';
 require AIWW_DIR . 'includes/class-aiww-employer.php';
 require AIWW_DIR . 'includes/class-aiww-planner.php';
 require AIWW_DIR . 'includes/class-aiww-planner-chat.php';
@@ -271,4 +272,10 @@ $good = array( 'found' => true, 'low' => 28.5, 'high' => 28.5, 'per' => 'hour', 
 ok( 56300 === $A::pay_reply( 'award', $good, $src )['low'], 'an hourly award rate becomes a full-time year in code' );
 ok( null === $A::pay_reply( 'award', array( 'low' => 30, 'high' => 30 ) + $good, $src ) && null === $A::pay_reply( 'award', $good, array() ) && null === $A::pay_reply( 'market', $good, $src ) && null === $A::pay_reply( 'award', array( 'per' => 'week' ) + $good, $src ), 'a figure not on a returned page, from the wrong kind of site or out of range is dropped' );
 ok( ! $A::allowed( 'award', 'https://fairwork.gov.au.evil.com/' ) && ! $A::allowed( 'award', 'http://fairwork.gov.au/' ) && $A::allowed( 'award', 'https://calculate.fairwork.gov.au/' ), 'only the listed sites count as sources' );
+if ( $node ) {
+	$code = 'const e=require(' . escapeshellarg( realpath( AIWW_DIR . 'assets/aiww-planner.js' ) ) . '),b=' . json_encode( AIWW_Evidence::benchmarks() ) . ';console.log(JSON.stringify([e.benchmark(1.5,10,[40,10],b),e.benchmark(0.3,10,[26],b),e.benchmark(1,0,[],b),e.benchmark(1,10,[],null)]))';
+	$J = json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( str_replace( "'", '"', $code ) ) ), true );
+	ok( near( 15, $J[0]['pct'] ) && near( 5, $J[0]['times'] ) && $J[0]['above'] && near( 0.3, $J[0]['atMeasured'] ) && $J[0]['gainAbove'], 'a plan above the measured savings is flagged, with the measured equivalent' );
+	ok( ! $J[1]['above'] && ! $J[1]['gainAbove'] && null === $J[2] && null === $J[3], 'a plan at the measured level is not flagged; no comparison without demand or data' );
+}
 exit( $f ? 1 : 0 );

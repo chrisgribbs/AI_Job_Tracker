@@ -1,6 +1,26 @@
 {
  "note": "Rigorous studies linked to occupations for the employer tools. Only peer-reviewed papers, randomised trials, administrative-data studies and official reports; no news. Each 'applies' entry is an ANZSCO v1.3 code prefix, or * for economy-wide studies. Summaries written with AI assistance and checked against the source pages in December 2026.",
  "checked": "2026-12-21",
+ "benchmarks": {
+  "note": "Measured results the planner compares a plan with. Each figure appears in the finding of the study named. time_saved: share of all working time saved by people using the tools. output_gain: average gain in field trials inside real companies, not lab tasks.",
+  "time_saved": {
+   "pct": 3,
+   "study": "humlum-2025",
+   "where": "about 25,000 workers in 11 exposed occupations in Denmark, 2023 to 2024"
+  },
+  "output_gain": [
+   {
+    "pct": 15,
+    "study": "brynjolfsson-li-raymond-2025",
+    "where": "customer support staff"
+   },
+   {
+    "pct": 26,
+    "study": "cui-2025",
+    "where": "software developers"
+   }
+  ]
+ },
  "studies": [
   {
    "id": "peng-2023",

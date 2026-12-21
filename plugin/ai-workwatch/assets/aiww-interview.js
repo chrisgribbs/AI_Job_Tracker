@@ -223,7 +223,9 @@
 					return 'That\'s about ' + num(P.weekHours * n / 100, 0) + ' hours of each full-time week.' + (k === 'augShare' && share > 60 ? ' With the routine work, AI would touch ' + num(share, 0) + '% of the week. Does that sound right?' : '');
 				case 'autoSaving': return (n >= 70 ? 'That\'s ambitious. I\'d time a few real tasks before relying on it.' : 'Thanks.') + freed();
 				case 'autoAdopt': case 'augAdopt': return (n >= 80 ? 'That needs training, and time to get used to it.' : 'Thanks.') + freed();
-				case 'augGain': return (n === 0 ? 'Good distinction. Better work still counts, but I won\'t turn it into time saved.' : 'Thanks.') + freed();
+				case 'augGain':
+					var gs = ((P.boot.bench || {}).gain || []), top = Math.max.apply(null, [0].concat(gs.map(function (g) { return g.pct; })));
+					return (n === 0 ? 'Good distinction. Better work still counts, but I won\'t turn it into time saved.' : (top && n > top ? 'That\'s above what studies inside real companies have measured on average: ' + gs.map(function (g) { return num(g.pct, 0) + '% for ' + esc(g.where); }).join(' and ') + '.' : 'Thanks.')) + freed();
 				case 'start': return n > s.horizon ? '<strong>That\'s after the end of your ' + s.horizon + '-year plan</strong>, so the results will show no time freed. You can choose earlier, or look further ahead.' : (n === 1 && P.readiness().reviewRequired.length ? 'That\'s soon. We\'ll check whether privacy and safety are ready for it.' : 'Thanks, that gives you time to prepare.');
 				case 'years': return isNum(s.ramp.start) && s.ramp.start + n - 1 > s.horizon ? 'So you\'d still be building up when your ' + s.horizon + '-year plan ends. I\'ll show how far you\'d have got by then.' : 'Good. I\'ll build it up evenly over that time.';
 				case 'horizon': return n === 1 ? 'A short view. Good for planning a trial.' : (n >= 4 ? 'That\'s a long way out for AI, so treat the later years as rough.' : '');
@@ -800,6 +802,8 @@
 			}
 			if (t.unmodelled_fte) { h += '<p class="aiww-iv-warn">' + num(t.unmodelled_fte, 1) + ' full-time equivalent is left out because some answers are missing or don\'t add up. It isn\'t counted as zero.</p>'; }
 			h += '</section>';
+			var bench = t.modelled_fte && t.gross > 0 ? P.benchmarkHtml(m) : '';
+			if (bench) { h += '<section class="aiww-iv-card is-wide aiww-iv-bench"><h4>Is that realistic?</h4>' + bench + '</section>'; }
 			if (t.modelled_fte) { h += roiCard(t, Y, yrs); }
 			h += readyCard(R);
 			if (R.reviewRequired.length) {
@@ -816,6 +820,9 @@
 			if (capE) { bits.push('skills for ' + capE + ' team' + (capE > 1 ? 's' : '')); }
 			h += '<section class="aiww-iv-card is-wide"><h4>How solid is this?</h4>' + (bits.length ? '<p>These are still estimates or suggestions, not your answers: ' + esc(bits.join(', ')) + '. Apart from pay, they\'re example values or AI suggestions, not measured averages.</p>' : (s.sample ? '<p>Every figure in this example is made up.</p>' : '<p>Every planning figure here is your own answer.</p>'));
 			if (!s.sample && (s.iv.path !== 'full' || !t.modelled_fte)) { h += '<p class="aiww-iv-lab">' + (s.iv.level ? 'See how it changes with a different starting point' : 'Fill the gaps with starting estimates') + '</p>' + chips('data-iv="relevel"', Object.keys(IV.levels).filter(function (k) { return !IV.levels[k].like; }).map(function (k) { return [k, IV.levels[k].label]; }), (IV.levels[s.iv.level] || {}).like || s.iv.level); }
+			if (P.boot.tests && P.boot.tests.length) {
+				h += '<details class="aiww-iv-more"><summary>What our own Australian research shows so far</summary><ul class="aiww-emp-list">' + P.boot.tests.map(function (x) { return '<li><strong>' + esc(x.ask) + '</strong> ' + esc(x.label) + '. ' + esc(x.means) + '</li>'; }).join('') + '</ul><p class="aiww-note"><a href="' + esc(P.boot.research) + '">See the figures and method</a></p></details>';
+			}
 			h += '<p class="aiww-iv-go"><button type="button" class="aiww-btn' + (bits.length ? '' : ' aiww-btn-quiet') + '" data-iv="deeper">' + (s.iv.path === 'full' ? 'Go back through the questions' : 'Answer the questions properly') + '</button><button type="button" class="aiww-btn aiww-btn-quiet" data-iv="go" data-to="people">Change my team</button><button type="button" class="aiww-btn aiww-btn-quiet" data-iv="form" data-to="results">See every number</button></p></section>';
 			h += '<section class="aiww-iv-card"><h4>Take it with you</h4>' + P.caveat(true) + '<label class="aiww-plan-ack"><input type="checkbox" data-a="ack"' + (ui.ack ? ' checked' : '') + '> I understand these are experimental, indicative scenarios based on my answers and estimates. They don\'t predict job losses, recommend staffing or guarantee savings, and staff changes need Fair Work advice and consultation.</label>'
 				+ '<p class="aiww-iv-go"><button type="button" class="aiww-btn" data-a="report"' + (ui.ack ? '' : ' disabled') + '>Create my report (PDF)</button><button type="button" class="aiww-btn aiww-btn-quiet" data-a="export-json">Save a copy of my plan</button><button type="button" class="aiww-btn aiww-btn-quiet" data-a="export-csv">Download the numbers (CSV)</button></p><p><button type="button" class="aiww-linkbtn" data-iv="go" data-to="home">Back to the start</button></p></section>';
