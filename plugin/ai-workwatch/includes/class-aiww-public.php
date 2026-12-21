@@ -386,6 +386,7 @@ class AIWW_Public {
 		$h .= '<ul class="aiww-events">';
 		foreach ( $rows as $e ) {
 			$num     = self::jobs_label( $e );
+			$known   = __( 'Number not reported', 'ai-workwatch' ) !== $num;
 			$row     = self::export_row( $e );
 			$is_cut  = in_array( $e['category'], array( 'jobs_eliminated', 'reductions_announced' ), true );
 			$counted = $row['counted'] && ! ( 'planned' === $e['change_status'] && 'reversed' === ( $e['followup_outcome'] ?? '' ) );
