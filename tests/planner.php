@@ -143,7 +143,7 @@ $_GET = array( 'aiww_tab' => 'planner' );
 $html = AIWW_Employer::view();
 ok( false !== strpos( $html, 'id="aiww-planner"' ) && in_array( 'aiww-planner', $ENQ, true ), 'planner tab renders its mount point and script' );
 ok( false !== strpos( $html, 'Experimental decision-support tool: indicative results only.' ) && false !== strpos( $html, 'Fair Work obligations apply' ) && false !== strpos( $html, 'stays in this browser' ), 'planner shows the brief\'s notice, the Fair Work note and the privacy note' );
-ok( 1 === substr_count( $html, 'aria-current="page">Workforce planner' ), 'planner tab is marked current' );
+ok( 1 === substr_count( $html, 'aria-current="page"' ) && preg_match( '#<a class="aiww-pro-tool" href="[^"]*aiww_tab=planner" aria-current="page">.*?<strong>Workforce planner</strong>#', $html ), 'planner tab is marked current' );
 preg_match( '#<script type="application/json" id="aiww-planner-data">(.*?)</script>#s', $html, $m );
 $boot = json_decode( $m[1] ?? '', true );
 ok( $boot && 'capacity-v2' === $boot['model'] && count( $boot['occ'] ) === count( $occ ) && isset( $boot['titles']['software developer'] ) && $boot['vintages'], 'boot data: model version, every occupation, titles and vintages' );
