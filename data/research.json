@@ -334,7 +334,8 @@
       "method": "Parliamentary inquiry; review of submissions and witness evidence",
       "finding": "The committee's view is that AI will primarily be used to support and augment existing jobs by automating or streamlining specific tasks, but that job losses from AI in the workplace are likely to have a disproportionate impact on vulnerable groups, including entry-level and apprenticeship pathways. It calls for consultation with workers before redundancies.",
       "limitations": "Draws on submissions rather than new data; the displacement figure it cites (ILO, 2.3% of jobs worldwide could be fully automated) is global and second-hand, and the survey figures it reports measure expectations, not job losses.",
-      "url": "https://www.aph.gov.au/Parliamentary_Business/Committees/Senate/Adopting_Artificial_Intelligence_AI/AdoptingAI/Report/Chapter_4_-_Impacts_of_AI_on_industry_business_and_workers"
+      "url": "https://www.aph.gov.au/Parliamentary_Business/Committees/Senate/Adopting_Artificial_Intelligence_AI/AdoptingAI/Report/Chapter_4_-_Impacts_of_AI_on_industry_business_and_workers",
+      "compare": "Agrees in part. Our tests find no clear employment effect yet (H1 inconclusive), which fits AI mainly changing tasks so far. On entry-level pathways, our checks on young workers (H2) and on job ads in occupations that hire many beginners (H2b, −4.5%) are both inconclusive, so we can neither confirm nor rule out the committee's concern."
     },
     {
       "title": "AI redundancy tracker",
@@ -346,7 +347,8 @@
       "method": "Each round coded by whether the employer or a union cited AI directly, named automation as one factor, or did not cite AI; only rounds with confirmed numbers are summed",
       "finding": "25 of 119 rounds cited AI: 9 cited AI directly (6 with confirmed numbers, 2,729 roles) and 16 named automation as one factor (9 with confirmed numbers, 4,266 roles).",
       "limitations": "A commercial careers site, not an official source. It counts union as well as employer attribution and sometimes global figures, so its totals are not comparable with this tracker's employer-only Australian count. Coverage starts in 2025.",
-      "url": "https://changingcareers.com.au/ai-redundancy-tracker"
+      "url": "https://changingcareers.com.au/ai-redundancy-tracker",
+      "compare": "Measures something broader than our counter. It counts union as well as employer attribution and sometimes global figures; we count only Australian jobs where the employer itself links the cut to AI, and list union-only or global figures without counting them. Its 25 of 119 rounds citing AI is therefore an upper reading beside our employer-only count."
     }
   ]
 }

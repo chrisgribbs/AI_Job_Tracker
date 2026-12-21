@@ -73,10 +73,11 @@ List every other reason the source states, in short plain words: cost reduction,
 
 - **Australian jobs only.** `au_jobs_min` and `au_jobs_max` hold Australian figures that the source states explicitly. A global or company-wide figure goes in `global_jobs`, and is never shared out to Australia by headcount or any other ratio.
 - **Ranges** ("between 300 and 400"): min 300, max 400. The counter uses the minimum.
-- **"Up to 400"**: min 400, max 400, precision `approximate`. Because "up to" is a ceiling, the follow-up check corrects the figure to what actually happened.
+- **"Up to 400"**: min empty, max 400, precision `upper_bound`. "Up to" is a ceiling, not a count, so the event is listed ("up to 400 Australian jobs") but never counted. The follow-up check records what actually happened. *(Changed 21 December 2026; it was min 400, max 400, `approximate`, which let a ceiling into the counted total.)*
 - **"Hundreds", "dozens"** with no figure: no number, precision `unknown`.
 - **FTE versus headcount**: record the figure as given, and say which in the summary.
-- **"More than 1,000"**: min 1000, max empty, precision `approximate`.
+- **"More than 1,000"** or "at least 1,000": min 1000, max empty, precision `lower_bound`. The counter may use the floor.
+- **Company-wide or multi-country cuts** with no stated Australian share: `global_jobs` holds the figure, the Australian numbers stay empty, and `scope` is `global`. Such an event is listed and never counted, and the Australian share is never estimated from headcount.
 - **Never estimate.** If no number is reported, the number stays empty and the event is listed but not counted.
 
 ## 7. Dates

@@ -53,12 +53,15 @@ class AIWW_Events {
 		'no_information' => 'No further information found',
 	);
 
-	const PRECISION   = array( 'exact', 'approximate', 'unknown' );
+	/** upper_bound: "up to N" (max only, never counted); lower_bound: "more than N" (min only). */
+	const PRECISION   = array( 'exact', 'approximate', 'upper_bound', 'lower_bound', 'unknown' );
 	const AI_ROLE     = array( 'primary', 'contributing', 'unconfirmed' );
 	const CHANGE      = array( 'occurred', 'planned' );
 	const RELIABILITY = array( 'official', 'primary', 'secondary', 'unverified' );
 	const REVIEW      = array( 'pending', 'verified', 'rejected', 'merged' );
-	const SCOPES      = array( '', 'national', 'NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT' );
+	/** global: a company-wide or multi-country cut whose Australian share is not stated. */
+	const SCOPES      = array( '', 'national', 'NSW', 'VIC', 'QLD', 'WA', 'SA', 'TAS', 'ACT', 'NT', 'global' );
+	const SCOPE_LABELS = array( 'national' => 'Australia-wide', 'global' => 'Company-wide or several countries, Australian share not stated' );
 
 	/** Fields that describe an event (used for hashing and revisions). */
 	const CONTENT_FIELDS = array(
@@ -134,6 +137,22 @@ class AIWW_Events {
 			$out['au_jobs_min'] = null;
 			$out['au_jobs_max'] = null;
 		} elseif ( null === $out['au_jobs_min'] ) {
+			$out['number_precision'] = 'unknown';
+		}
+		// Bounds and geography can never turn into a counted Australian figure:
+		// "up to N" keeps only its ceiling, "more than N" only its floor, and a
+		// global cut with no stated Australian share holds no Australian number.
+		if ( 'upper_bound' === $out['number_precision'] ) {
+			$out['au_jobs_max'] = $out['au_jobs_max'] ?? $out['au_jobs_min'];
+			$out['au_jobs_min'] = null;
+		} elseif ( 'lower_bound' === $out['number_precision'] ) {
+			$out['au_jobs_max'] = null;
+		}
+		if ( 'global' === $out['scope'] ) {
+			$out['au_jobs_min'] = null;
+			$out['au_jobs_max'] = null;
+		}
+		if ( null === $out['au_jobs_min'] && null === $out['au_jobs_max'] ) {
 			$out['number_precision'] = 'unknown';
 		}
 		return $out;
@@ -412,7 +431,8 @@ class AIWW_Events {
 			'inferred_total'       => $sum( "SELECT COALESCE(SUM(au_jobs_min),0) $ver AND attribution = 'reported_inference' AND $red AND $num" ),
 			'inferred_events'      => $sum( "SELECT COUNT(*) $ver AND attribution = 'reported_inference' AND $red" ),
 			'events_total'         => $sum( "SELECT COUNT(*) $ver" ),
-			'events_unknown_num'   => $sum( "SELECT COUNT(*) $base AND $red AND au_jobs_min IS NULL" ),
+			'events_unknown_num'   => $sum( "SELECT COUNT(*) $base AND $red AND au_jobs_min IS NULL AND au_jobs_max IS NULL" ),
+			'events_upper_only'    => $sum( "SELECT COUNT(*) $base AND $red AND au_jobs_min IS NULL AND au_jobs_max IS NOT NULL" ),
 			'rounds_total'         => $sum( "SELECT COUNT(*) $ver AND $rounds" ),
 			'rounds_ai_employer'   => $sum( "SELECT COUNT(*) $base AND $rounds" ),
 			'rounds_ai_reported'   => $sum( "SELECT COUNT(*) $ver AND $rounds AND attribution = 'reported_inference'" ),

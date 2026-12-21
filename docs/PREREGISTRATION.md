@@ -141,7 +141,7 @@ Run with `python -I analysis/hypotheses.py --write` on the files in `data/histor
 | H1 robustness, 43 sub-major groups | −3.0% | −6.9% to +0.9% | Inconclusive |
 | H2 young minus 35+, sub-major groups | +1.5% | −9.7% to +12.7% | Inconclusive |
 | H2b entry-level share x exposure, job ads (secondary) | −4.5% | −18.5% to +9.5% | Inconclusive |
-| H3 automation (both doses) | −7.1% | −13.2% to −0.9% | Supported on its own |
+| H3 automation (both doses) | −7.1% | −13.2% to −0.9% | Nominal 95% interval excludes zero; not significant after Holm correction (see section 13) |
 | H3 augmentation (both doses, two-sided) | +5.7% | +0.3% to +11.2% | Not within ±1% |
 | H3 overall | | | Inconclusive |
 | H4 job ads, unit groups | −7.3% | −19.0% to +4.3% | Inconclusive |
@@ -198,3 +198,43 @@ What this means:
 - No breakdown value is reported, because no usual interval excludes zero.
 
 **What is planned, not yet run:** synthetic difference-in-differences as a standard robustness check (as in Kauhanen and Rouvinen 2025 for Finland); a peer-reviewed second exposure index (Felten, Raj and Seamans 2021, or Eloundou et al. 2024) mapped to ANZSCO, alongside ILO 2025; and the full Rambachan and Roth estimator. The next test plan (OSCA data after February 2026) will be filed on a public registry before it is run.
+
+## 13. Amendment 3, after an outside methodology review (21 December 2026)
+
+An outside review of the method, read critically rather than adopted whole, raised points about what the tests can detect, the break date, and whether the site's figures agree. This amendment records what was checked and added. It is a dated deviation, not a silent edit: the hypotheses, the verdict rules and every verdict in section 10 stand, and all stay Inconclusive. The only change to section 10 is wording: the H3 automation row said "Supported on its own", which read as a finding; it now says the nominal interval excludes zero but the result does not survive the Holm correction (adjusted p = 0.13).
+
+Run with `python -I analysis/amendment3.py --out analysis/results/amendment3-v1.json` (999 draws, seed 20261220); results in [`analysis/results/amendment3-v1.json`](../analysis/results/amendment3-v1.json).
+
+**1. Reproduction.** H1, H4 and H5 were re-run from the repository's code and data. Estimates and 95% intervals match section 10 exactly.
+
+**2. Break timing.** EQ08 maps each quarter to its mid-quarter month, so 2022 Q4, the first "post" quarter, is the November 2022 survey, collected before ChatGPT's public release on 30 November 2022 (job ads for 2022 Q4 average October to December). A sensitivity run starts the break at 2023 Q1, the first quarter wholly after release. Section 4's break stays the main specification.
+
+| Test | Break 2022 Q4 (fixed) | Break 2023 Q1 (sensitivity) |
+| --- | --- | --- |
+| H1 employment | −3.7% (−8.4% to +1.0%) | −3.8% (−8.3% to +0.8%) |
+| H4 job ads | −7.3% (−19.0% to +4.3%) | −7.3% (−18.8% to +4.2%) |
+| H5 hours per worker | +0.7% (−0.5% to +1.8%) | +0.7% (−0.4% to +1.8%) |
+
+The break date does not drive any result.
+
+**3. What the tests can detect.** The minimum detectable effect (80% power, 5% two-sided) is 2.8 times each estimate's cluster-robust standard error:
+
+| Test | Standard error | Minimum detectable effect | Smallest effect worth detecting |
+| --- | --- | --- | --- |
+| H1 employment, unit groups | 2.3 points | 6.5% per SD | 1% |
+| H1 employment, sub-major groups | 2.0 points | 5.7% per SD | 1% |
+| H2 young minus 35+ | 5.3 points | 14.9% per SD | 2% |
+| H3 automation (both doses) | 3.0 points | 8.3% per SD | 1% |
+| H4 job ads | 5.2 points | 14.6% per SD | 1% |
+| H5 hours per worker | 0.6 points | 1.7% per SD | 0.5% |
+
+This matches section 7's simulations and states their consequence directly: with this data an effect would have to be several times the smallest effect worth detecting before the tests could reliably find it. Inconclusive results are therefore expected while effects are small, and are not evidence of no effect.
+
+**4. The H6 gate cannot be passed at this noise.** Section 5 makes H1 to H5 credible only if H6 is Rejected, which needs H6's 90% interval inside ±1%. The fake-break interval is ±2.8% wide (±6.0% for the low-exposure group), so H6 could not have come out Rejected even with an estimate of exactly zero. The gate stays as fixed. What it means is stated plainly: "not credible" follows from the noise, not only from a pre-AI "effect". The event-study comparison in section 12 (most of the H1 gap opened before ChatGPT) is the more informative read of credibility, and the public findings now lead with it, with the fixed pooled estimate beside it.
+
+**5. One job-ads figure, not two.** The Overview and the Research page computed the job-ad change for "the most and least exposed fifth" in two ways (equal numbers of occupations with summed ads, against fifths of 2022 ad volume with averaged log changes), giving 37.6% against 20.6% on one and 42.7% against 27.5% on the other. Both now use one definition: fifths that each hold a fifth of 2021 employment, the weights of section 2, from one function (`AIWW_Trends::fifths()`), and the Research sentence quotes the Overview's own figures. The descriptive exposure gradient is also weighted by 2021 employment rather than base-period size. These are descriptive figures, not tests, so no verdict is affected.
+
+**6. Public wording.** While no formal test is Supported, the headline says there is no clear AI effect, whatever the descriptive intervals show; the unweighted descriptive run no longer shapes it. Job-ad figures are shown with the post-COVID boom (job ads peaked in 2022) and the fake-date spread from section 11. A label that called February 2022 the month ChatGPT launched is corrected.
+
+**Not adopted from the review.** A formal governance structure, a full scoping review, a 25-item issue tracker, a labelled test set for the AI model panel and the ANZSCO-to-OSCA concordance work were judged out of proportion for a one-person project whose main employment series ended in February 2026. They are recorded here as considered and deferred.
+

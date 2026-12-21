@@ -44,13 +44,13 @@ The example above shows the shape only. It is not a real event.
 |---|---|
 | `event_key` | Stable unique id. Keep it the same when revising an event. |
 | `category` | `jobs_eliminated`, `reductions_announced`, `jobs_created`, `recruitment_expansion`, `recruitment_slowdown`, `transformation`, `work_redesign`, `adoption_unquantified`, `restructuring_mixed`, `reductions_not_ai` (comparison round, never counted), `unrelated` |
-| `number_precision` | `exact`, `approximate`, `unknown` (with `unknown`, numbers are discarded) |
+| `number_precision` | `exact`, `approximate`, `upper_bound` ("up to N": `au_jobs_max` only, never counted), `lower_bound` ("more than N": `au_jobs_min` only), `unknown` (with `unknown`, numbers are discarded) |
 | `ai_role` | `primary`, `contributing`, `unconfirmed` (only the first two count) |
 | `attribution` | Who links it to AI: `employer_stated`, `employer_mentioned` (only these two count), `reported_inference` (journalist, union or analyst only; shown separately), `unconfirmed` |
 | `other_reasons` | Every other reason the source states, as a list of short phrases |
 | `followup_outcome` | Optional, for planned cuts: `proceeded`, `reduced`, `reversed`, `no_information` |
 | `change_status` | `occurred`, `planned` |
-| `scope` | `national`, `NSW`, `VIC`, `QLD`, `WA`, `SA`, `TAS`, `ACT`, `NT`, or empty |
+| `scope` | `national`, `NSW`, `VIC`, `QLD`, `WA`, `SA`, `TAS`, `ACT`, `NT`, `global` (company-wide or several countries, Australian share not stated; Australian numbers are discarded), or empty |
 | `source_reliability` | `official`, `primary`, `secondary`, `unverified` |
 | `review_status` | Ignored unless "Trust feed status" is on in Settings |
 

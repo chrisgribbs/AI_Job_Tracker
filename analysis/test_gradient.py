@@ -137,5 +137,20 @@ ok(rm["post_average"] < -0.02 and (rm["breakdown_M"] or 0) > 0, f"a clear plante
 n0, b0, V0 = rb.event_study_cov(g.prepare(panel0, EX))
 ok(not rb.relative_magnitudes(n0, b0, V0)["breakdown_M"], "with no effect the usual interval includes zero (no breakdown value)")
 
+# Holm step-down (H1 to H5 family): textbook example, adjusted p-values are
+# monotone and capped at 1.
+import hypotheses as hy_holm  # noqa: E402
+hp = hy_holm.holm({"a": 0.01, "b": 0.04, "c": 0.03, "d": 0.005})
+ok(all(abs(hp[k] - v) < 1e-12 for k, v in {"d": 0.02, "a": 0.03, "c": 0.06, "b": 0.06}.items()),
+   "Holm adjusted p-values match the textbook step-down")
+ok(hy_holm.holm({"a": 0.6, "b": 0.9})["b"] == 1.0, "Holm caps adjusted p-values at 1")
+
+# Amendment 3: minimum detectable effect and whether H6 can ever come out Rejected.
+import amendment3 as a3  # noqa: E402
+m = a3.mde_table({"H6": {"fake_break": {"se": 0.017, "ci95": [-0.008, 0.062], "ci90": [-0.0008, 0.0548], "sesoi": 0.01}},
+                  "H1": {"main": {"se": 0.0232, "ci95": [-0.084, 0.010], "sesoi": 0.01}}})
+ok(abs(m["H1.main"]["mde80"] - 2.8 * 0.0232) < 1e-5, "minimum detectable effect is 2.8 standard errors")
+ok(m["H6.fake_break"]["can_be_rejected"] is False, "a 90% interval wider than +/- SESOI cannot give Rejected")
+
 print(f"{fails} failed" if fails else "All passed")
 sys.exit(1 if fails else 0)

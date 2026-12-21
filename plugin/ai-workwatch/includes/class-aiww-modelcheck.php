@@ -347,7 +347,13 @@ class AIWW_ModelCheck {
 			);
 		}
 
-		// Skill: Brier against a coin toss (0.25), interval score against the statistical baseline.
+		// Skill: Brier against the base rate (a forecaster who always gives the
+		// share of verdicts that came out Supported; no skill score while that
+		// share is 0 or 1, because then the base rate is never wrong), interval
+		// score against the statistical baseline.
+		$sup   = count( array_filter( $results, static function ( $v ) { return 'supported' === $v; } ) );
+		$rate  = $results ? $sup / count( $results ) : null;
+		$bref  = null === $rate ? null : $rate * ( 1 - $rate );
 		$base = array();
 		foreach ( $q['forecasts'] as $f ) {
 			if ( isset( $actuals[ $f['id'] ] ) ) {
@@ -357,7 +363,7 @@ class AIWW_ModelCheck {
 		$bmean = $base ? array_sum( $base ) / count( $base ) : null;
 		foreach ( self::accuracy( $runs, $results, $actuals ) as $p => $s ) {
 			$out['skill'][ $p ] = array(
-				'brier_skill' => null === $s['brier'] ? null : 1 - $s['brier'] / 0.25,
+				'brier_skill' => null === $s['brier'] || ! $bref ? null : 1 - $s['brier'] / $bref,
 				'range_skill' => null === $s['iscore'] || ! $bmean ? null : 1 - $s['iscore'] / $bmean,
 				'scored'      => $s['scored'] + $s['ranges'],
 			);
@@ -522,14 +528,14 @@ class AIWW_ModelCheck {
 			}
 			$h .= '<p>' . esc_html( sprintf( __( 'Not yet: accuracy can only be scored against real results. Hypotheses are scored once the statistical tests have run, and forecasts once the ABS publishes the figure for the target month (first: %s). Until then, agreement and stability above are the only checks, and agreement is not accuracy: models trained on similar text can agree and all be wrong.', 'ai-workwatch' ), $first ? $first : '–' ) ) . '</p>';
 		} else {
-			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Model', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Brier score (lower is better; 0.25 is a coin toss)', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Forecast ranges that held', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Interval score (lower is better)', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Skill vs coin toss', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Skill vs statistical baseline', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Model', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Brier score (lower is better)', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Forecast ranges that held', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Interval score (lower is better)', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Skill vs coin toss', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Skill vs statistical baseline', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
 			foreach ( $ac as $p => $s ) {
 				$sk = $ev['skill'][ $p ] ?? array( 'brier_skill' => null, 'range_skill' => null );
 				$h .= '<tr><td>' . $nm( $p ) . '</td><td>' . ( null === $s['brier'] ? '–' : esc_html( number_format( $s['brier'], 3 ) . ' (' . $s['scored'] . ')' ) ) . '</td><td>' . ( null === $s['hit'] ? '–' : esc_html( self::pc( $s['hit'] ) . ' (' . $s['ranges'] . ')' ) ) . '</td><td>' . ( null === $s['iscore'] ? '–' : esc_html( number_format( $s['iscore'], 2 ) ) ) . '</td><td>' . ( null === $sk['brier_skill'] ? '–' : esc_html( sprintf( '%+.0f%%', 100 * $sk['brier_skill'] ) ) ) . '</td><td>' . ( null === $sk['range_skill'] ? '–' : esc_html( sprintf( '%+.0f%%', 100 * $sk['range_skill'] ) ) ) . '</td></tr>';
 			}
 			$h .= '</tbody></table>';
 		}
-		$h .= '<p class="aiww-note">' . esc_html__( 'How these are measured: verdict agreement is the share of model pairs giving the same verdict; Krippendorff\'s alpha (nominal) corrects that for chance, with 0.8 or more counted as strong and under 0.667 as not reliable. Brier score is the squared gap between a model\'s chance and the result (0 or 1). Interval score (Gneiting and Raftery 2007, 80% level) penalises both wide ranges and misses. Skill above 0% means better than the comparison: a coin toss for hypotheses, the code-computed statistical range for forecasts. Intervals: alpha by bootstrap over judgements (500 draws, seeded); repeat agreement by the Wilson method. The model that departs most is found by recomputing alpha with each model left out.', 'ai-workwatch' ) . '</p>';
+		$h .= '<p class="aiww-note">' . esc_html__( 'How these are measured: verdict agreement is the share of model pairs giving the same verdict; Krippendorff\'s alpha (nominal) corrects that for chance, with 0.8 or more counted as strong and under 0.667 as not reliable. Brier score is the squared gap between a model\'s chance that a hypothesis is Supported and the result (1 if Supported, 0 if Rejected or Inconclusive), so every verdict is scored. Interval score (Gneiting and Raftery 2007, 80% level) penalises both wide ranges and misses. Skill above 0% means better than the comparison: for hypotheses, always giving the share of verdicts that came out Supported (no skill score while none or all were); for forecasts, the code-computed statistical range. With few verdicts, all from one test run, these scores are early and not evidence of forecasting skill. Intervals: alpha by bootstrap over judgements (500 draws, seeded); repeat agreement by the Wilson method. The model that departs most is found by recomputing alpha with each model left out.', 'ai-workwatch' ) . '</p>';
 		return $h . '</section>';
 	}
 }

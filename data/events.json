@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-21T04:40:00+10:00",
+  "generated": "2026-12-21T18:30:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -84,7 +84,7 @@
       "attribution": "reported_inference",
       "other_reasons": [],
       "change_status": "planned",
-      "scope": "national",
+      "scope": "global",
       "industry": "Software",
       "occupations": [
         "Software developers",
@@ -307,7 +307,7 @@
       "occupations": [
         "Software developers"
       ],
-      "scope": "national",
+      "scope": "global",
       "source_reliability": "primary",
       "review_status": "pending",
       "change_status": "planned",
@@ -336,7 +336,7 @@
         "changing customer expectations"
       ],
       "occupations": [],
-      "scope": "VIC",
+      "scope": "global",
       "source_reliability": "secondary",
       "review_status": "pending",
       "change_status": "planned",
@@ -421,7 +421,7 @@
         "non-financial risk"
       ],
       "occupations": [],
-      "scope": "national",
+      "scope": "global",
       "source_reliability": "primary",
       "review_status": "pending",
       "change_status": "planned",
@@ -440,10 +440,10 @@
     },
     {
       "global_jobs": null,
-      "au_jobs_min": 2500,
+      "au_jobs_min": null,
       "au_jobs_max": 2500,
       "effective_date": null,
-      "number_precision": "approximate",
+      "number_precision": "upper_bound",
       "other_reasons": [
         "simplifying operations",
         "cost reduction"
@@ -532,7 +532,7 @@
         "merging teams"
       ],
       "occupations": [],
-      "scope": "NSW",
+      "scope": "global",
       "source_reliability": "secondary",
       "review_status": "pending",
       "change_status": "planned",
@@ -560,7 +560,7 @@
         "shareholder returns"
       ],
       "occupations": [],
-      "scope": "WA",
+      "scope": "global",
       "source_reliability": "secondary",
       "review_status": "pending",
       "change_status": "planned",
@@ -736,7 +736,7 @@
         "using more technology"
       ],
       "change_status": "occurred",
-      "scope": "national",
+      "scope": "global",
       "industry": "Online employment marketplace",
       "occupations": [],
       "source_url": "https://www.abc.net.au/news/2026-12-02/asx-markets-business-live-news/107449496",
@@ -1112,7 +1112,7 @@
         "customers need less help"
       ],
       "change_status": "occurred",
-      "scope": "national",
+      "scope": "global",
       "industry": "Software",
       "occupations": [
         "Customer support staff"
@@ -1198,7 +1198,7 @@
         "evolving technical content writing function"
       ],
       "change_status": "occurred",
-      "scope": "national",
+      "scope": "global",
       "industry": "Software",
       "occupations": [
         "Technical writers"
@@ -1217,10 +1217,10 @@
       "category": "reductions_announced",
       "announcement_date": "2025-01-22",
       "effective_date": "",
-      "au_jobs_min": 9,
+      "au_jobs_min": null,
       "au_jobs_max": 9,
       "global_jobs": null,
-      "number_precision": "approximate",
+      "number_precision": "upper_bound",
       "ai_role": "unconfirmed",
       "attribution": "reported_inference",
       "other_reasons": [],
@@ -1257,7 +1257,7 @@
         "changing customer needs"
       ],
       "change_status": "planned",
-      "scope": "national",
+      "scope": "global",
       "industry": "Telecommunications",
       "occupations": [
         "Telstra Enterprise staff"
