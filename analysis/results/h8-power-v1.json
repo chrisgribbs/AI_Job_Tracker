@@ -1,0 +1,120 @@
+{
+ "date": "2026-12-21",
+ "note": "Simulated before H8 was run (PREREGISTRATION.md section 14.4). Panels from gradient.simulate_panel on the 357 real JSA exposure scores, AR(1) noise rho 0.5, to 2026 Q1, effect on the real capability path. Power: 100 runs per cell, 199 draws, verdict shares from the section 5 rule. Horse race: 40 runs per cell, 199 draws, share of runs whose 95% interval lies below zero; 'cap' plants a per-doubling capability effect, 'time' a steady effect per SD per year since the break.",
+ "power_main_term": {
+  "sigma 0.05, effect -0.0025": {
+   "Supported": 0.47,
+   "Rejected": 0.06,
+   "Inconclusive": 0.47,
+   "mean_beta": -0.002492564568066029
+  },
+  "sigma 0.05, effect -0.005": {
+   "Supported": 1.0,
+   "Rejected": 0.0,
+   "Inconclusive": 0.0,
+   "mean_beta": -0.004992564568066033
+  },
+  "sigma 0.05, effect -0.01": {
+   "Supported": 1.0,
+   "Rejected": 0.0,
+   "Inconclusive": 0.0,
+   "mean_beta": -0.009992564568066043
+  },
+  "sigma 0.05, effect 0.0": {
+   "Supported": 0.0,
+   "Rejected": 0.98,
+   "Inconclusive": 0.02,
+   "mean_beta": 7.43543193397507e-06
+  },
+  "sigma 0.11, effect -0.0025": {
+   "Supported": 0.45,
+   "Rejected": 0.05,
+   "Inconclusive": 0.5,
+   "mean_beta": -0.0024836420497452573
+  },
+  "sigma 0.11, effect -0.005": {
+   "Supported": 0.97,
+   "Rejected": 0.0,
+   "Inconclusive": 0.03,
+   "mean_beta": -0.004983642049745261
+  },
+  "sigma 0.11, effect -0.01": {
+   "Supported": 1.0,
+   "Rejected": 0.0,
+   "Inconclusive": 0.0,
+   "mean_beta": -0.009983642049745271
+  },
+  "sigma 0.11, effect 0.0": {
+   "Supported": 0.04,
+   "Rejected": 0.26,
+   "Inconclusive": 0.7,
+   "mean_beta": 1.6357950254747647e-05
+  },
+  "sigma 0.13, effect -0.0025": {
+   "Supported": 0.37,
+   "Rejected": 0.03,
+   "Inconclusive": 0.6,
+   "mean_beta": -0.0024806678769716695
+  },
+  "sigma 0.13, effect -0.005": {
+   "Supported": 0.88,
+   "Rejected": 0.0,
+   "Inconclusive": 0.12,
+   "mean_beta": -0.004980667876971673
+  },
+  "sigma 0.13, effect -0.01": {
+   "Supported": 1.0,
+   "Rejected": 0.0,
+   "Inconclusive": 0.0,
+   "mean_beta": -0.009980667876971683
+  },
+  "sigma 0.13, effect 0.0": {
+   "Supported": 0.07,
+   "Rejected": 0.07,
+   "Inconclusive": 0.86,
+   "mean_beta": 1.933212302833521e-05
+  }
+ },
+ "horse_race": {
+  "cap -0.005 sigma 0.05": {
+   "main_ER_excludes0": 1.0,
+   "horse_ER_excludes0": 0.9,
+   "horse_ET_excludes0": 0.0
+  },
+  "cap -0.005 sigma 0.11": {
+   "main_ER_excludes0": 1.0,
+   "horse_ER_excludes0": 0.325,
+   "horse_ET_excludes0": 0.0
+  },
+  "cap -0.01 sigma 0.05": {
+   "main_ER_excludes0": 1.0,
+   "horse_ER_excludes0": 1.0,
+   "horse_ET_excludes0": 0.0
+  },
+  "cap -0.01 sigma 0.11": {
+   "main_ER_excludes0": 1.0,
+   "horse_ER_excludes0": 0.85,
+   "horse_ET_excludes0": 0.0
+  },
+  "time -0.01 sigma 0.05": {
+   "main_ER_excludes0": 1.0,
+   "horse_ER_excludes0": 0.025,
+   "horse_ET_excludes0": 0.475
+  },
+  "time -0.01 sigma 0.11": {
+   "main_ER_excludes0": 0.825,
+   "horse_ER_excludes0": 0.025,
+   "horse_ET_excludes0": 0.125
+  },
+  "time -0.02 sigma 0.05": {
+   "main_ER_excludes0": 1.0,
+   "horse_ER_excludes0": 0.025,
+   "horse_ET_excludes0": 0.975
+  },
+  "time -0.02 sigma 0.11": {
+   "main_ER_excludes0": 1.0,
+   "horse_ER_excludes0": 0.025,
+   "horse_ET_excludes0": 0.35
+  }
+ }
+}
