@@ -24,7 +24,10 @@ function wp_generate_password( $n ) { return substr( str_repeat( 'abc123xyz', 4 
 function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); }
 class WP_Error { public $c; public $m; public $d; function __construct( $c, $m, $d = null ) { $this->c = $c; $this->m = $m; $this->d = $d; } function get_error_message() { return $this->m; } function get_error_data() { return $this->d; } function get_error_code() { return $this->c; } }
 class AIWW_Settings { static function get( $k ) { global $SET; return $SET[ $k ] ?? null; } }
-class AIWW_App { static function url( $v = 'overview' ) { return '/ai-jobs-tracker/' . $v . '/'; } }
+class AIWW_App { const QUERY_VAR = 'aiww_view'; static function url( $v = 'overview', $a = array() ) { return '/ai-jobs-tracker/' . $v . '/'; } }
+function esc_textarea( $s ) { return htmlspecialchars( (string) $s ); } function esc_attr__( $s ) { return htmlspecialchars( $s, ENT_QUOTES ); } function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); }
+function add_query_arg( $a, $b = null ) { if ( ! is_array( $a ) ) { $a = array( $a => $b ); $b = func_get_args()[2] ?? ''; } return $b . ( strpos( $b, '?' ) === false ? '?' : '&' ) . http_build_query( $a ); }
+function wp_login_url( $r ) { return '/wp-login.php'; } function is_user_logged_in() { return false; }
 class AIWW_OpenRouter { static function connected() { global $CONNECTED; return $CONNECTED; } }
 require AIWW_DIR . 'includes/class-aiww-icons.php';
 require AIWW_DIR . 'includes/class-aiww-employer.php';
@@ -172,4 +175,20 @@ ok( false !== strpos( $html, 'data-sig="' . AIWW_CrossCheck::sign( json_encode( 
 $CAN = true; $html = AIWW_CrossCheck::panel( $facts ); ok( false === strpos( $html, 'name="first_name"' ) && false !== strpos( $html, 'aiww-cc-go' ), 'admins skip the sign-up' ); $CAN = false;
 $CONNECTED = false; ok( false !== strpos( AIWW_CrossCheck::panel( $facts ), 'not set up' ), 'says when OpenRouter is not connected' ); $CONNECTED = true;
 $SET['crosscheck_access'] = 'off'; ok( '' === AIWW_CrossCheck::panel( $facts ), 'off hides the panel' ); $SET['crosscheck_access'] = 'everyone';
+
+// Quick role check.
+$rf  = AIWW_CrossCheck::facts_from_roles( array( '2613', '5511', '2613', '9999' ), 1, $ads );
+$rfj = json_encode( $rf );
+ok( 2 === substr_count( $rfj, '"group":"occupation"' ) && false !== strpos( $rfj, 'ANZSCO 2613' ) && '2' === $rf[0]['value'] && '1' === $rf[1]['value'], 'role-check facts: each matched occupation once, unknown codes dropped, unmatched counted' );
+ok( (bool) array_filter( $rf, static function ( $x ) { return 'research' === $x['group'] && false !== strpos( $x['value'], 'Covers Software' ); } ) && false !== strpos( $rfj, 'What JSA exposure measures' ), 'role-check facts carry the research for those occupations and the definitions' );
+$_SERVER['REQUEST_METHOD'] = 'GET'; $_SERVER['REMOTE_ADDR'] = '203.0.113.9';
+$_GET = array( 'aiww_roles' => "Chief vibes officer of software\nPayroll officer\nZorblax wrangler" );
+$html = AIWW_Employer::view();
+ok( false !== strpos( $html, 'class="aiww-panel aiww-cc"' ) && false !== strpos( $html, 'Every figure on the role cards above' ), 'the quick role check offers the four-AI cross-check under its results' );
+preg_match( '/data-facts="([^"]*)"/', $html, $mm );
+$sent = html_entity_decode( $mm[1] ?? '', ENT_QUOTES );
+ok( '' !== $sent && false === stripos( $sent, 'vibes' ) && false === stripos( $sent, 'Zorblax' ) && false === stripos( $sent, 'Payroll officer' ), 'typed job titles never reach the facts sent to the models' );
+$_GET = array( 'aiww_roles' => 'Zorblax wrangler' );
+ok( false === strpos( AIWW_Employer::view(), 'class="aiww-panel aiww-cc"' ), 'no cross-check when nothing matched' );
+$_GET = array();
 exit( $f ? 1 : 0 );
