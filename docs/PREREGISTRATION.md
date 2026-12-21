@@ -319,3 +319,31 @@ So the main term alone cannot tell capability from a steady trend: it picks up a
 ### 14.7 How the ECI check is built (deviation recorded 21 December 2026, before the ECI check was run)
 
 Item 8 of 14.5 fixed the ECI ramp as points "since 2022 Q4". Epoch's model file (`https://epoch.ai/data/eci_scores.csv`, CC BY, downloaded 21 December 2026, stored as `data/history/epoch_eci.csv`) has no model released before February 2023, so ECI has no value at 2022 Q4. The ECI ramp is therefore counted from the start of 2023 Q2, the first quarter with an ECI frontier (GPT-4, March 2023): ECI frontier points above that value, per 10 points, zero before. This leaves the GPT-3.5 to GPT-4 jump out of the ECI ramp (the step term still covers the break), so the ECI check measures only capability growth after GPT-4. Everything else is as 14.3 and 14.4. Because ECI is measured to December 2026, the check is also run on job ads to 2026 Q4 without holding the frontier. This construction was committed before the ECI check was run; the METR results had already been computed when it was written.
+
+### 14.8 Results (run 21 December 2026)
+
+Run with `python -I analysis/h8.py run` and `python -I analysis/h8.py eci` on the plan as committed in `fa3d2b1` and `bcd7045`, 999 draws, seed 20261220; every estimate is in [`analysis/results/h8-v1.json`](../analysis/results/h8-v1.json). Effects are per SD of automation exposure per doubling of the frontier METR time horizon, which went from about 30 seconds (GPT-3.5) at the start of 2022 Q4 to about 6 hours (GPT-5.2) at the start of 2026 Q1: 9.4 doublings.
+
+| Test | Capability term `beta_c` | 95% interval | With a time trend beside it (S2) | Step term | Minimum detectable `beta_c` | Verdict |
+|---|---|---|---|---|---|---|
+| H8a job ads | +0.06% | −0.84% to +0.96% | −0.14% (−0.79% to +0.52%) | −7.8% (−17.2% to +1.7%) | 1.2% | Inconclusive |
+| H8b employment | −0.26% | −0.92% to +0.40% | −0.22% (−1.29% to +0.85%) | −2.5% (−8.5% to +3.5%) | 0.9% | Inconclusive |
+
+Holm-adjusted p-values: H8a 0.91, H8b 0.87. Neither is Rejected: neither 90% interval lies inside ±0.25%.
+
+Checks (section 14.5):
+
+- **Placebo spread.** With the real capability path placed at pre-AI fake breaks, job ads gave −1.6% to +1.3% per doubling and employment −1.2% to +0.8%. Both real estimates sit well inside.
+- **Shuffle test.** One-sided p 0.53 (job ads) and 0.20 (employment).
+- **Ramp without the step term.** Job ads −1.0% (−2.8% to +0.7%); employment −0.6% (−1.3% to +0.1%). Without the step term, the ramp absorbs the one-off gap at the break, which is why the step stays in the main model.
+- **Lags of 1 to 4 quarters.** Job ads +0.0% to +0.3%; employment −0.2% to −0.3%. No lag changes the picture.
+- **METR v1.0-only series.** Job ads −0.0%, employment −0.3%.
+- **Job ads to 2026 Q4, frontier held.** +0.1% (−0.8% to +1.0%).
+- **Epoch Capabilities Index (14.7), per 10 points since GPT-4.** Employment −0.7% (−2.2% to +0.8%); job ads +0.6% (−1.4% to +2.6%); job ads to 2026 Q4 +0.4% (−1.3% to +2.1%). With a time trend beside it, the job-ads ECI term turns positive and its interval excludes zero (+4.2%, +1.8% to +6.6%): the opposite of the hypothesis, and with two near-collinear ramps it is read as an artefact, not a finding.
+
+What this means:
+
+- **The job-ads gap did not widen as capability grew.** Exposed occupations' ads sit about 8% per SD below their path after the break (not significant, as in H4), but that gap appeared in one step and has not grown with the nine doublings of capability since. Across 9.4 doublings, the upper end of the interval allows at most about 0.8% per doubling, so a gap widening by much more than 8% per SD in step with capability is unlikely. The same holds on the ECI and on job ads to 2026 Q4.
+- **Employment points the expected way but cannot be distinguished from zero.** The estimate is −0.26% per doubling, right at the smallest effect worth detecting, with an interval from −0.9% to +0.4%. The time-trend check and ECI give the same sign. This is worth watching as data after February 2026 arrive, but it is not a finding.
+- **Capability has outrun measurable labour-market change.** The capability frontier grew about 650-fold over the period; neither outcome tracks it. That fits the literature (Anthropic 2026, no rise in unemployment for exposed US workers) and the view that adoption, not capability, is the binding step. It does not show that capability will not matter: H8 cannot see effects smaller than about 1% per doubling, and it measures only what happened to February 2026 (employment) and November 2026 (job ads).
+- **Limits (14.6) apply in full.** One national capability series cannot be separated from other forces that grew in the same shape.
