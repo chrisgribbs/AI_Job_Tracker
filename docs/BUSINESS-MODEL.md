@@ -6,7 +6,7 @@ Recorded 21 December 2026 from Chris's decisions. Prices are in Australian dolla
 
 - **A product, not a subscription.** Customers pay once for a product they receive and keep.
 - **It improves as the research improves.** Every report is stamped with its method version (the planner's model version, `capacity-v1`, plus data vintages), so a buyer can re-run it when the method or data is updated and see what changed.
-- **Product sales, not facilitation.** Revenue comes from self-serve products. Workshops and consulting are not part of the model.
+- **Mainly product sales.** Most revenue should come from the self-serve A$750 product. Consultancy is an optional add-on for clients who ask for it, not the focus.
 - **Market:** small and medium businesses and not-for-profits (NGOs). Most of them already use AI informally and have no strategy for it, so the readiness assessment is central to the product.
 
 ## Offer
@@ -16,12 +16,13 @@ Recorded 21 December 2026 from Chris's decisions. Prices are in Australian dolla
 | Free tools (lead engine) | Free | The open research tracker, the quick role check (up to five roles), the workforce planner to try scenarios, and one AI cross-check |
 | Workforce Diagnostic | A$750 one-off | The whole-workforce diagnostic and readiness report for the organisation, stamped with its method version, with **free re-runs for 12 months** as the research and method improve |
 | Refresh edition | Price to be set | After 12 months, an updated diagnostic on the latest data and method, for past buyers |
+| Consultancy add-on (optional) | A$7,000 | A$2,000 pre-work (pre-conversations, preparation, reviewing the diagnostic), A$3,000 for a day on site at a A$3,000 day rate, and A$2,000 follow-up |
 
 The free tier stays free and separate. The research tracker's method and open data do not depend on sales.
 
 ## Target
 
-A$200,000 a year at A$750 is about **267 sales a year**, roughly **5 a week** (before payment fees and GST). Refresh-edition sales from past buyers add to this from the second year.
+A$200,000 a year at A$750 is about **267 sales a year**, roughly **5 a week** (before payment fees and GST). Refresh-edition sales from past buyers add to this from the second year. Each optional consultancy (A$7,000) is worth about nine product sales, so a few a year add to the target without becoming the main business.
 
 What it takes to get there, as a working plan:
 

@@ -762,3 +762,5 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-plan-lv{font-family:var(--aiww-mono);font-size:.72rem;color:var(--aiww-muted);min-width:1ch}
 .aiww-plan-rdhow summary{cursor:pointer;font-weight:600;padding:6px 0}
 .aiww-plan-ready-res{border-left:3px solid var(--aiww-accent);padding:6px 12px;background:color-mix(in srgb,var(--aiww-accent) 8%,transparent);border-radius:6px}
+.aiww-plan-samp{display:inline-flex;gap:6px;align-items:center}
+.aiww-plan-samp select{font:inherit;font-size:.85rem;padding:7px 9px;border-radius:8px;border:1px solid var(--aiww-line);background:var(--aiww-bg,transparent);color:var(--aiww-fg)}

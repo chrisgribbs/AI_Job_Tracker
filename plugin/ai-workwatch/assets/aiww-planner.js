@@ -109,7 +109,11 @@
 	/* ------------------------------ Helpers ------------------------------ */
 	function esc(s) { return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 	function num(v, d) { if (v === null || v === undefined || !isFinite(v)) { return '–'; } return Number(v).toLocaleString('en-AU', { minimumFractionDigits: d === undefined ? 1 : d, maximumFractionDigits: d === undefined ? 1 : d }); }
-	function signed(v, d) { return (v > 0 ? '+' : '') + num(v, d); }
+	function signed(v, d) { var p = Math.pow(10, d === undefined ? 1 : d); if (Math.round(Math.abs(v) * p) === 0) { return num(0, d); } return (v > 0 ? '+' : '') + num(v, d); }
+	/* Full-time hours: 38 a week under the National Employment Standards. Small teams read capacity better in hours. */
+	var WEEK_HOURS = 38;
+	function hours(fte) { return num(fte * WEEK_HOURS, 0); }
+	function fteText(v) { return num(v, Math.abs(v) < 1 ? 2 : 1); }
 	function pct(v) { return v === null || v === undefined ? 'not set' : num(v, v % 1 ? 1 : 0) + '%'; }
 	function money(v) { return 'A$' + Math.round(v).toLocaleString('en-AU'); }
 	function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -231,13 +235,13 @@
 
 	function workforce() {
 		var h = '';
-		if (S.sample) { h += '<p class="aiww-stale"><strong>Sample workforce.</strong> The roles, FTE and assumptions are fictional and illustrative. They are not research estimates or Australian averages.</p>'; }
+		if (S.sample) { h += '<p class="aiww-stale"><strong>Fictional sample.</strong> The organisation, roles, FTE, costs, assumptions and readiness answers are fictional and illustrative. They are not research estimates or Australian averages.</p>'; }
 		if (ui.msg) { h += '<p class="aiww-plan-msg" role="status">' + esc(ui.msg) + '</p>'; }
 		h += '<div class="aiww-plan-bar">'
 			+ '<label>Organisation name (optional) <input type="text" data-k="org" value="' + esc(S.org) + '" maxlength="120"></label>'
 			+ '<label>Baseline date <input type="date" data-k="baseline_date" value="' + esc(S.baseline_date) + '"></label></div>';
 		h += '<div class="aiww-plan-actions">'
-			+ '<button type="button" class="aiww-btn" data-a="sample">Load a sample workforce</button>'
+			+ '<span class="aiww-plan-samp"><select data-a="sample-kind" aria-label="Sample organisation">' + Object.keys(SAMPLES).map(function (k) { return '<option value="' + k + '"' + (ui.sampleKind === k ? ' selected' : '') + '>' + esc(SAMPLES[k].label) + '</option>'; }).join('') + '</select><button type="button" class="aiww-btn" data-a="sample">Load sample</button></span>'
 			+ (localStorage.getItem('aiww-planner-import') ? '<button type="button" class="aiww-btn" data-a="import-analysis">Bring in my workforce analysis</button>' : '')
 			+ '<label class="aiww-btn aiww-plan-file">Import CSV<input type="file" accept=".csv,text/csv,text/plain" data-a="csv" hidden></label>'
 			+ '<a class="aiww-btn" download="workforce-template.csv" href="data:text/csv;charset=utf-8,' + encodeURIComponent('role,department,fte,headcount,anzsco_code,annual_cost_per_fte\nCustomer service officer,Service centre,12.5,14,5411,\nAccountant,Finance,3,3,,\n') + '">CSV template</a>'
@@ -417,7 +421,7 @@
 		h += '<div class="aiww-emp-tiles">'
 			+ tile(num(t.baseline, 1), 'Baseline FTE (all rows)')
 			+ tile(num(t.demand, 1), (partial ? 'Modelled rows: ' : '') + 'demand without AI, ' + S.horizon + ' yr')
-			+ tile(num(t.released, 1), 'Capacity potentially released (FTE)')
+			+ tile(fteText(t.released), 'Capacity potentially released (FTE), about ' + hours(t.released) + ' hours a week')
 			+ tile(num(t.post, 1), 'Capacity needed with AI (FTE)')
 			+ tile(signed(t.post - t.modelled_fte, 1), 'Change against modelled baseline')
 			+ '</div>';
@@ -504,7 +508,7 @@
 		var rr = readyRange();
 		if (!rr.ok || !t.released) { return forReport ? '<p>Organisational readiness was ' + (rr.R.answered ? 'only partly assessed' : 'not assessed') + ', so no readiness range is applied.</p>' : ''; }
 		var a = engine.adjust(t.released, rr.low, rr.high), c = t.cost ? engine.adjust(t.cost, rr.low, rr.high) : null;
-		return '<p class="aiww-plan-ready-res"><strong>Readiness-adjusted:</strong> at ' + (rr.R.level ? esc(rr.R.level.label).toLowerCase() + ' readiness' : 'your range') + ', about <strong>' + num(a.low, 1) + ' to ' + num(a.high, 1) + ' FTE</strong> of the ' + num(t.released, 1) + ' FTE modelled is likely to be realised within ' + S.horizon + ' years (' + num(rr.low, 0) + '–' + num(rr.high, 0) + '%' + (rr.custom ? ', your range' : ', default for the level') + ')' + (c ? ', an employment-cost equivalent of ' + money(c.low) + ' to ' + money(c.high) + ' a year' : '') + '. The rest depends on raising readiness first.</p>';
+		return '<p class="aiww-plan-ready-res"><strong>Readiness-adjusted:</strong> at ' + (rr.R.level ? esc(rr.R.level.label).toLowerCase() + ' readiness' : 'your range') + ', about <strong>' + fteText(a.low) + ' to ' + fteText(a.high) + ' FTE (' + hours(a.low) + ' to ' + hours(a.high) + ' hours a week)</strong> of the ' + fteText(t.released) + ' FTE modelled is likely to be realised within ' + S.horizon + ' years (' + num(rr.low, 0) + '–' + num(rr.high, 0) + '%' + (rr.custom ? ', your range' : ', default for the level') + ')' + (c ? ', an employment-cost equivalent of ' + money(c.low) + ' to ' + money(c.high) + ' a year' : '') + '. The rest depends on raising readiness first.</p>';
 	}
 
 	function reportControls() {
@@ -525,7 +529,7 @@
 		h += '<h3>1. Summary</h3><ul>'
 			+ '<li>Baseline: ' + num(t.baseline, 1) + ' FTE in ' + S.roles.length + ' roles across ' + depts().length + ' departments.</li>'
 			+ '<li>Modelled: ' + num(t.modelled_fte, 1) + ' FTE (' + num(100 * t.modelled_fte / (t.baseline || 1), 0) + '%).' + (t.unmodelled_fte ? ' ' + num(t.unmodelled_fte, 1) + ' FTE is unmodelled and is not counted as zero.' : '') + '</li>'
-			+ '<li>For the modelled rows, demand without AI at the horizon is ' + num(t.demand, 1) + ' FTE; under the stated assumptions ' + num(t.released, 1) + ' FTE of that capacity is potentially released, leaving ' + num(t.post, 1) + ' FTE (' + signed(t.post - t.modelled_fte, 1) + ' against today).</li>'
+			+ '<li>For the modelled rows, demand without AI at the horizon is ' + num(t.demand, 1) + ' FTE; under the stated assumptions ' + fteText(t.released) + ' FTE (about ' + hours(t.released) + ' hours a week) of that capacity is potentially released, leaving ' + num(t.post, 1) + ' FTE (' + signed(t.post - t.modelled_fte, 1) + ' against today).</li>'
 			+ (t.cost ? '<li>Gross employment-cost equivalent of released capacity: ' + money(t.cost) + ' a year, for ' + num(100 * t.costFte / (t.modelled_fte || 1), 0) + '% of modelled FTE. Not a cash saving.</li>' : '')
 			+ '</ul>';
 		var th = function (cols) { return '<table class="aiww-table"><thead><tr>' + cols.map(function (c, k) { return '<th' + (k >= cols.numFrom ? ' class="num"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>'; };
@@ -650,17 +654,45 @@
 		if (rr.ok && m.t.released) { var ad = engine.adjust(m.t.released, rr.low, rr.high); lines.push(''); lines.push(['Readiness-adjusted released FTE (low)', ad.low].map(cell).join(',')); lines.push(['Readiness-adjusted released FTE (high)', ad.high].map(cell).join(',')); lines.push(['Readiness index', rr.R.index, rr.R.level ? rr.R.level.label : 'incomplete', 'realisation ' + rr.low + '-' + rr.high + '%'].map(cell).join(',')); }
 		download('workforce-scenario.csv', 'text/csv', '\ufeff' + lines.join('\n'));
 	}
-	function sample() {
+	/* Fictional sample organisations. Every role, figure, cost and readiness answer is illustrative. */
+	var SAMPLES = {
+		ngo: {
+			label: 'Small community NGO (7 staff)', org: 'Sample: small community NGO (fictional)',
+			defaults: { growth: 5, eligible: 25, adoption: 40, saving: 50 }, depts: { Programs: { eligible: 15 } },
+			ready: { policy: 0, use: 1, literacy: 1, commit: 1, data: 1, risk: 1, people: 1 },
+			roles: [['Executive officer', 'Management', '1342', 1, 1, 115000], ['Community support worker', 'Programs', '4117', 2.4, 3, 82000], ['Youth worker', 'Programs', '2726', 0.8, 1, 82000], ['Fundraising and communications officer', 'Fundraising', '2253', 0.6, 1, 88000], ['Administration and finance officer', 'Office', '5311', 0.8, 1, 76000]]
+		},
+		mower: {
+			label: 'Mower sales and service business', org: 'Sample: mower sales and service shop (fictional)',
+			defaults: { growth: 5, eligible: 20, adoption: 40, saving: 50 }, depts: { Workshop: { eligible: 10 }, Office: { eligible: 45 } },
+			ready: { policy: 0, use: 1, literacy: 1, commit: 2, data: 1, risk: 0, people: 2 },
+			roles: [['Owner-manager', 'Management', '1421', 1, 1, 120000], ['Sales assistant', 'Sales', '6211', 1.6, 2, 68000], ['Small engine mechanic', 'Workshop', '3212', 3, 3, 85000], ['Parts interpreter', 'Sales', '6213', 1, 1, 72000], ['Bookkeeper', 'Office', '5512', 0.4, 1, 78000], ['Delivery driver', 'Workshop', '7321', 0.6, 1, 65000]]
+		},
+		fashion: {
+			label: 'Clothing shop', org: 'Sample: independent clothing shop (fictional)',
+			defaults: { growth: 0, eligible: 20, adoption: 50, saving: 50 }, depts: { Online: { eligible: 50 } },
+			ready: { policy: 1, use: 2, literacy: 1, commit: 2, data: 2, risk: 1, people: 2 },
+			roles: [['Store manager', 'Store', '1421', 1, 1, 90000], ['Retail sales assistant', 'Store', '6211', 3.5, 6, 62000], ['Visual merchandiser', 'Store', '6395', 0.5, 1, 66000], ['Online store and social media coordinator', 'Online', '2251', 0.8, 1, 78000], ['Storeperson', 'Store', '7411', 0.5, 1, 62000], ['Bookkeeper', 'Office', '5512', 0.3, 1, 78000]]
+		},
+		community: {
+			label: 'Community services organisation (90 FTE)', org: 'Sample: community services organisation (fictional)',
+			defaults: { growth: 10, eligible: 30, adoption: 50, saving: 60 }, depts: { 'Client services': { eligible: 20 } },
+			ready: { policy: 1, use: 1, literacy: 1, commit: 2, data: 2, risk: 2, people: 2 },
+			roles: [['Case manager', 'Client services', '2725', 18], ['Disability support worker', 'Client services', '4231', 42], ['Counsellor', 'Client services', '2721', 6], ['Intake officer', 'Client services', '5411', 5], ['Accounts officer', 'Finance', '5511', 3], ['Accountant', 'Finance', '2211', 2], ['Payroll officer', 'Finance', '5513', 1.6], ['HR advisor', 'People and culture', '2231', 2], ['Administration officer', 'Operations', '5311', 6.5], ['Communications officer', 'Operations', '2253', 1.5], ['Rostering coordinator', 'Operations', '5111', 2]]
+		}
+	};
+	function sample(kind) {
+		var d = SAMPLES[kind] || SAMPLES.ngo;
 		S = blank();
-		S.org = 'Sample community services organisation';
+		S.org = d.org;
 		S.sample = true;
-		S.defaults = { growth: 10, eligible: 30, adoption: 50, saving: 60 };
-		[['Case manager', 'Client services', '2725', 18], ['Disability support worker', 'Client services', '4231', 42], ['Counsellor', 'Client services', '2721', 6], ['Intake officer', 'Client services', '5411', 5], ['Accounts officer', 'Finance', '5511', 3], ['Accountant', 'Finance', '2211', 2], ['Payroll officer', 'Finance', '5513', 1.6], ['HR advisor', 'People and culture', '2231', 2], ['Administration officer', 'Operations', '5311', 6.5], ['Communications officer', 'Operations', '2253', 1.5], ['Rostering coordinator', 'Operations', '5111', 2]].forEach(function (x) {
-			S.roles.push({ id: 'r' + (S.seq++), title: x[0], dept: x[1], code: x[2], status: 'confirmed', fte: x[3], hc: null, cost: null, ov: {} });
+		S.defaults = Object.assign({}, d.defaults);
+		S.depts = JSON.parse(JSON.stringify(d.depts));
+		d.roles.forEach(function (x) {
+			S.roles.push({ id: 'r' + (S.seq++), title: x[0], dept: x[1], code: x[2], status: 'confirmed', fte: x[3], hc: isNum(x[4]) ? x[4] : null, cost: isNum(x[5]) ? x[5] : null, ov: {} });
 		});
-		S.depts['Client services'] = { eligible: 20 };
-		S.ready.answers = { policy: 1, use: 1, literacy: 1, commit: 2, data: 2, risk: 2, people: 2 };
-		ui.msg = 'Sample loaded. All values are fictional and illustrative.';
+		S.ready.answers = Object.assign({}, d.ready);
+		ui.msg = d.label + ' sample loaded. Everything in it is fictional and illustrative, including costs and readiness answers.';
 	}
 
 	/* ------------------------------ Events ------------------------------ */
@@ -670,7 +702,7 @@
 		var openRow = ui.open ? rowById(ui.open) : null;
 		ui.msg = '';
 		switch (a) {
-			case 'sample': if (S.roles.length && !window.confirm('Replace your current workforce with the sample?')) { return; } sample(); break;
+			case 'sample': if (S.roles.length && !window.confirm('Replace your current workforce with the sample?')) { return; } sample(ui.sampleKind || 'ngo'); break;
 			case 'clear': if (!window.confirm('Remove your workforce and assumptions from this browser?')) { return; } S = blank(); localStorage.removeItem('aiww-planner-import'); ui.scope = 'org'; break;
 			case 'import-analysis':
 				try { JSON.parse(localStorage.getItem('aiww-planner-import')).forEach(function (x) { S.roles.push({ id: 'r' + (S.seq++), title: x.role, dept: x.team || '', code: x.code && OCC[x.code] ? x.code : null, status: x.code && OCC[x.code] ? 'suggested' : 'unmapped', fte: isNum(x.count) ? x.count : null, fteCheck: true, hc: null, cost: null, ov: {} }); }); S.sample = false; ui.msg = 'Workforce analysis brought in. Confirm the occupations and check the FTE figures.'; } catch (e) { ui.msg = 'Could not read the workforce analysis.'; }
@@ -748,6 +780,7 @@
 		}
 		if (t.hasAttribute('data-rd')) { S.ready.answers[t.getAttribute('data-rd')] = Number(t.value); render(); return; }
 		if (t.hasAttribute('data-rr')) { var rv = parseNum(t.value); S.ready[t.getAttribute('data-rr')] = isNum(rv) ? Math.max(0, Math.min(100, rv)) : null; render(); return; }
+		if (t.getAttribute('data-a') === 'sample-kind') { ui.sampleKind = t.value; return; }
 		if (t.getAttribute('data-a') === 'ack') { ui.ack = t.checked; render(); return; }
 		if (t.getAttribute('data-a') === 'scope') { ui.scope = t.value; render(); return; }
 		if (k) { S[k] = k === 'horizon' ? Number(t.value) : t.value.slice(0, 120); render(); return; }
