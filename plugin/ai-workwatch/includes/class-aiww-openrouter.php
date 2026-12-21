@@ -326,7 +326,7 @@ class AIWW_OpenRouter {
 	 * $on_retry, if given, is called with a short message before a retry, so the
 	 * caller can show what is happening (the admin progress bar).
 	 */
-	public static function ask_model( $model, $system, $user, array $schema, $purpose, $prompt_version, $max_tokens = 1500, $on_retry = null ) {
+	public static function ask_model( $model, $system, $user, array $schema, $purpose, $prompt_version, $max_tokens = 1500, $on_retry = null, array $extra = array() ) {
 		if ( ! self::connected() ) {
 			return new WP_Error( 'aiww_or', 'OpenRouter is not connected.' );
 		}
@@ -340,11 +340,12 @@ class AIWW_OpenRouter {
 				$params = (array) $m['params'];
 			}
 		}
-		$body = self::model_request( $model, $system, $user, $schema, $purpose, $max_tokens, $params );
+		$body = self::model_request( $model, $system, $user, $schema, $purpose, $max_tokens, $params, $extra );
 		$res  = self::post_model( $body, $prompt_version );
 		if ( is_wp_error( $res ) && false !== stripos( $res->get_error_message(), 'No endpoints found' ) ) {
 			// The model rejects a setting (often temperature on reasoning models): try once with only what every model takes.
-			unset( $body['temperature'], $body['seed'], $body['provider'] );
+			unset( $body['temperature'], $body['seed'] );
+			$body = self::relax_provider( $body );
 			$res = self::post_model( $body, $prompt_version );
 		}
 		if ( is_wp_error( $res ) && isset( $body['reasoning'] ) && self::retry_without_reasoning( $res->get_error_message() ) ) {
@@ -355,7 +356,7 @@ class AIWW_OpenRouter {
 			$cost                = (float) ( $res->get_error_data()['cost'] ?? 0 );
 			$body['reasoning']   = array( 'enabled' => false );
 			$body['max_tokens']  = (int) $max_tokens;
-			unset( $body['provider'] );
+			$body                = self::relax_provider( $body );
 			$res = self::post_model( $body, $prompt_version );
 			if ( ! is_wp_error( $res ) ) {
 				$res['cost'] += $cost;
@@ -370,8 +371,10 @@ class AIWW_OpenRouter {
 	 * are left out (reasoning models refuse temperature), and reasoning models get
 	 * low effort and room for their reasoning so the answer is not cut off.
 	 * $params is the model's supported parameter list, or null when unknown.
+	 * $extra: 'provider' (added routing rules) and 'no_reasoning' (answer straight
+	 * away, for models that allow it).
 	 */
-	public static function model_request( $model, $system, $user, array $schema, $purpose, $max_tokens, $params = null ) {
+	public static function model_request( $model, $system, $user, array $schema, $purpose, $max_tokens, $params = null, array $extra = array() ) {
 		$has  = static function ( $p ) use ( $params ) {
 			return null === $params || in_array( $p, $params, true );
 		};
@@ -389,17 +392,27 @@ class AIWW_OpenRouter {
 			'provider'        => array( 'require_parameters' => true ),
 			'usage'           => array( 'include' => true ),
 		);
+		$body['provider'] += (array) ( $extra['provider'] ?? array() );
 		if ( $has( 'temperature' ) ) {
 			$body['temperature'] = 0;
 		}
 		if ( null !== $params && in_array( 'seed', $params, true ) ) {
 			$body['seed'] = 1;
 		}
-		if ( null !== $params && in_array( 'reasoning', $params, true ) ) {
+		if ( ! empty( $extra['no_reasoning'] ) ) {
+			$body['reasoning'] = array( 'enabled' => false );
+		} elseif ( null !== $params && in_array( 'reasoning', $params, true ) ) {
 			$body['reasoning']  = array( 'effort' => 'low', 'exclude' => true );
 			$body['max_tokens'] = (int) $max_tokens + 16000; // Billed only for tokens used; a model that needs more is retried without reasoning.
 		}
 		return $body;
+	}
+
+	/** Drops routing rules for a second try, except the privacy one, which always holds. */
+	public static function relax_provider( array $body ) {
+		$keep = array_intersect_key( (array) ( $body['provider'] ?? array() ), array( 'data_collection' => 1 ) );
+		unset( $body['provider'] );
+		return $keep ? $body + array( 'provider' => $keep ) : $body;
 	}
 
 	/** JSON object from a model's reply, allowing for code fences or text around it. */

@@ -17,7 +17,7 @@ class AIWW_Planner_Chat {
 
 	const PURPOSE        = 'planner_chat';
 	const PROMPT_VERSION = 'planner-chat-v1';
-	const DEFAULT_MODEL  = 'anthropic/claude-haiku-5.5';
+	const DEFAULT_MODEL  = 'deepseek/deepseek-v4.1-flash-1214';
 	const MODEL_RE       = '#^[a-z0-9._-]+/[a-z0-9._:-]+$#i';
 	const MAX_MESSAGE    = 600;  // Characters in one question.
 	const MAX_TURNS      = 6;    // Earlier messages sent along for context.
@@ -43,6 +43,20 @@ class AIWW_Planner_Chat {
 	public static function model() {
 		$m = trim( (string) AIWW_Settings::get( 'planner_chat_model' ) );
 		return preg_match( self::MODEL_RE, $m ) ? $m : self::DEFAULT_MODEL;
+	}
+
+	/**
+	 * How requests are routed. Messages go only to providers that do not collect
+	 * them. The default model answers without extended reasoning (it is a short
+	 * chat) and is asked first at providers under a price ceiling (USD per million tokens).
+	 */
+	public static function routing( $model ) {
+		$x = array( 'provider' => array( 'data_collection' => 'deny' ) );
+		if ( self::DEFAULT_MODEL === $model ) {
+			$x['provider']['max_price'] = array( 'prompt' => 0.08, 'completion' => 0.35 );
+			$x['no_reasoning']          = true;
+		}
+		return $x;
 	}
 
 	/** The answers the helper may point to for a question: value => label. Empty for amounts and percentages. */
@@ -195,7 +209,7 @@ class AIWW_Planner_Chat {
 			return new WP_Error( 'aiww_chat', __( 'You\'ve reached today\'s limit of questions. You can still finish the planner, and "Not sure" is always a fine answer.', 'ai-workwatch' ), array( 'status' => 429 ) );
 		}
 		list( $sys, $usr ) = self::prompt( $qid, self::clean( $text, self::MAX_MESSAGE ), self::history( $req->get_param( 'history' ) ), self::context( (array) $req->get_param( 'about' ) ) );
-		$res = AIWW_OpenRouter::ask_model( self::model(), $sys, $usr, self::schema(), self::PURPOSE, self::PROMPT_VERSION, 500 );
+		$res = AIWW_OpenRouter::ask_model( self::model(), $sys, $usr, self::schema(), self::PURPOSE, self::PROMPT_VERSION, 500, null, self::routing( self::model() ) );
 		if ( is_wp_error( $res ) ) {
 			return new WP_Error( 'aiww_chat', __( 'The helper could not answer just now. Please try again in a moment.', 'ai-workwatch' ), array( 'status' => 502 ) );
 		}

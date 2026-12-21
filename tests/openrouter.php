@@ -23,6 +23,10 @@ ok( 0 === $b['temperature'] && 1 === $b['seed'] && ! isset( $b['reasoning'] ) &&
 $b = AIWW_OpenRouter::model_request( 'x/y', 's', 'u', $schema, 'model_panel', 2500, null );
 ok( 0 === $b['temperature'] && ! isset( $b['seed'] ), 'unknown parameters: temperature 0, with a retry without it if refused' );
 
+$b = AIWW_OpenRouter::model_request( 'x/y', 's', 'u', $schema, 'planner_chat', 500, array( 'reasoning' ), array( 'no_reasoning' => true, 'provider' => array( 'data_collection' => 'deny', 'max_price' => array( 'prompt' => 1 ) ) ) );
+ok( array( 'enabled' => false ) === $b['reasoning'] && 500 === $b['max_tokens'] && true === $b['provider']['require_parameters'] && 'deny' === $b['provider']['data_collection'], 'a call can switch reasoning off and add routing rules' );
+ok( array( 'data_collection' => 'deny' ) === AIWW_OpenRouter::relax_provider( $b )['provider'] && ! isset( AIWW_OpenRouter::relax_provider( array( 'provider' => array( 'require_parameters' => true ) ) )['provider'] ), 'a second try keeps the privacy rule and drops the rest' );
+
 ok( array( 'a' => 1 ) === AIWW_OpenRouter::parse_json_text( '{"a":1}' ), 'plain JSON is read' );
 ok( array( 'a' => 1 ) === AIWW_OpenRouter::parse_json_text( "```json\n{\"a\":1}\n```" ), 'JSON in a code fence is read' );
 ok( array( 'a' => array( 'b' => 2 ) ) === AIWW_OpenRouter::parse_json_text( 'Here it is: {"a":{"b":2}} Thanks.' ), 'JSON with text around it is read' );
