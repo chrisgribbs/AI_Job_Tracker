@@ -9,7 +9,11 @@
  * (assets/aiww-planner.js) and is kept only in that browser; nothing is
  * sent to this site except requests for the public JSA task lists.
  *
- * The capacity model is the deterministic one in the planner brief:
+ * Model capacity-v2 follows the AI Readiness and Transformation addendum:
+ * automation and augmentation are separate (role_capacity), readiness is a
+ * five-domain diagnostic with critical gates that never scales capacity
+ * (readiness), and money is a separate scenario (financial). The earlier
+ * single-share model below (capacity) is kept as capacity-v1 for comparison:
  *   D = F × (1 + g)          future demand without AI
  *   r = e × a × s            share of demand released
  *   C = D × r                capacity released
@@ -29,7 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class AIWW_Planner {
 
-	const MODEL_VERSION = 'capacity-v1';
+	const MODEL_VERSION = 'capacity-v2';
 	const TASKS_FILE    = 'role-tasks.json';
 
 	private static $tasks = null;
@@ -157,6 +161,136 @@ class AIWW_Planner {
 		return $t;
 	}
 
+	/* ------------------- Readiness and transformation (capacity-v2) ------------------- */
+
+	const DOMAINS  = array( 'S', 'W', 'G', 'P', 'L' );
+	const CRITICAL = array( 'S4', 'G2', 'G3', 'G4', 'G5' );
+
+	/**
+	 * Five-domain readiness (addendum s.4). $responses maps S1..L5 to 0..4,
+	 * or null / absent for unknown (never zero). A domain is scored with 4 of
+	 * 5 answers; the overall index needs every domain and every critical item.
+	 * Returns array( 'error' => ... ) on an invalid response.
+	 */
+	public static function readiness( array $responses ) {
+		$domains = array();
+		$unknown = array();
+		foreach ( self::DOMAINS as $d ) {
+			$vals = array();
+			for ( $i = 1; $i <= 5; $i++ ) {
+				$q = $d . $i;
+				$v = $responses[ $q ] ?? null;
+				if ( null === $v ) {
+					$unknown[] = $q;
+					continue;
+				}
+				if ( ! is_int( $v ) || $v < 0 || $v > 4 ) {
+					return array( 'error' => 'Invalid response: ' . $q );
+				}
+				$vals[] = $v;
+			}
+			$n             = count( $vals );
+			$domains[ $d ] = array( 'answered' => $n, 'total' => 5, 'coverage' => $n / 5, 'score' => $n >= 4 ? array_sum( $vals ) * 25 / $n : null, 'partial' => $n < 5 );
+		}
+		$review = array();
+		foreach ( self::CRITICAL as $q ) {
+			if ( ! isset( $responses[ $q ] ) || $responses[ $q ] <= 1 ) {
+				$review[] = $q;
+			}
+		}
+		$all  = ! in_array( null, array_column( $domains, 'score' ), true );
+		$crit = true;
+		foreach ( self::CRITICAL as $q ) {
+			$crit = $crit && isset( $responses[ $q ] );
+		}
+		return array(
+			'domains'          => $domains,
+			'overall'          => $all && $crit ? array_sum( array_column( $domains, 'score' ) ) / count( self::DOMAINS ) : null,
+			'provisional'      => true,
+			'unknown'          => $unknown,
+			'reviewRequired'   => $review,
+			'coverage'         => ( 25 - count( $unknown ) ) / 25,
+			'useCaseApproval'  => 'requires review',
+		);
+	}
+
+	private static function finite( $n, $min, $max = INF ) {
+		return ( is_int( $n ) || is_float( $n ) ) && is_finite( (float) $n ) && $n >= $min && $n <= $max;
+	}
+
+	/**
+	 * One role (addendum s.7). automation: list of share/adoption/netSaving;
+	 * augmentation: list of share/adoption/outputGain; proportions. Null
+	 * inventories leave the role unmodelled. Returns array( 'error' => ... ) on bad input.
+	 */
+	public static function role_capacity( $fte, $growth, $automation, $augmentation, $new_demand = 0 ) {
+		if ( ! self::finite( $fte, 0 ) || ! self::finite( $growth, -1 ) || ! self::finite( $new_demand, 0 ) ) {
+			return array( 'error' => 'Invalid FTE, growth or additional work' );
+		}
+		if ( null === $automation || null === $augmentation ) {
+			return null;
+		}
+		$share = 0.0;
+		$auto  = 0.0;
+		$aug   = 0.0;
+		foreach ( $automation as $t ) {
+			if ( ! self::finite( $t['share'] ?? null, 0, 1 ) || ! self::finite( $t['adoption'] ?? null, 0, 1 ) || ! self::finite( $t['netSaving'] ?? null, 0, 1 ) ) {
+				return array( 'error' => 'Invalid automation input' );
+			}
+			$share += $t['share'];
+			$auto  += $t['share'] * $t['adoption'] * $t['netSaving'];
+		}
+		foreach ( $augmentation as $t ) {
+			if ( ! self::finite( $t['share'] ?? null, 0, 1 ) || ! self::finite( $t['adoption'] ?? null, 0, 1 ) || ! self::finite( $t['outputGain'] ?? null, 0 ) ) {
+				return array( 'error' => 'Invalid augmentation input' );
+			}
+			$share += $t['share'];
+			$aug   += $t['share'] * $t['adoption'] * $t['outputGain'] / ( 1 + $t['outputGain'] );
+		}
+		if ( $share > 1 + 1e-10 ) {
+			return array( 'error' => 'Automation and augmentation shares overlap or exceed 100%' );
+		}
+		$d    = $fte * ( 1 + $growth );
+		$a    = $d * $auto;
+		$u    = $d * $aug;
+		$proj = $d - $a - $u + $new_demand;
+		return array( 'fte' => $fte, 'demand' => $d, 'autoCapacity' => $a, 'augCapacity' => $u, 'grossReleased' => $a + $u, 'newDemand' => $new_demand, 'projected' => $proj, 'netReleased' => $d - $proj, 'assignedShare' => $share );
+	}
+
+	/** One year's money (addendum s.8). Any input null: unavailable. ROI only when costs are above zero. */
+	public static function financial( $cash, $avoided, $margin, $other, $cost ) {
+		foreach ( array( $cash, $avoided, $margin, $other, $cost ) as $v ) {
+			if ( null === $v ) {
+				return null;
+			}
+		}
+		if ( ! self::finite( $cash, 0 ) || ! self::finite( $avoided, 0 ) || ! self::finite( $other, 0 ) || ! self::finite( $margin, -INF ) || ! self::finite( $cost, 0 ) ) {
+			return array( 'error' => 'Invalid monetary input' );
+		}
+		$total = $cash + $avoided + $margin + $other;
+		$net   = $total - $cost;
+		return array( 'totalBenefit' => $total, 'cost' => $cost, 'net' => $net, 'roiPct' => $cost > 0 ? 100 * $net / $cost : null );
+	}
+
+	/** Share of full adoption in year $y: none before the start year, then a linear ramp. */
+	public static function ramp( $y, $start, $years ) {
+		if ( $y < $start ) {
+			return 0.0;
+		}
+		return min( 1.0, ( $y - $start + 1 ) / $years );
+	}
+
+	/**
+	 * The addendum's mandatory caveat (s.12), for use beside any readiness
+	 * score, scenario or financial figure. Shared with the other employer tools.
+	 */
+	public static function caveat( $short = false ) {
+		$t = $short
+			? __( 'Experimental and indicative only: scenarios under your assumptions, not forecasts, certifications or guaranteed savings.', 'ai-workwatch' )
+			: __( 'Experimental decision-support tool: indicative results only. WorkWatch assesses potential AI opportunities, organisational readiness and conditional workforce outcomes using published research, your information and stated assumptions. The readiness diagnostic is not a validated forecast, certification or percentage of benefits achievable. Actual outcomes depend on your systems, data, workforce capability, task mix, business demand, service obligations, governance and implementation. AI exposure does not establish actual automation, productivity, job losses or savings. Validate assumptions with measured workplace evidence and relevant expert advice before making significant workforce, financial or technology decisions.', 'ai-workwatch' );
+		return '<p class="aiww-plan-caveat" role="note"><strong>' . esc_html( $t ) . '</strong></p>';
+	}
+
 	/* ------------------------------ Page ------------------------------ */
 
 	/** Data the planner needs in the page: public occupation data only. */
@@ -194,8 +328,7 @@ class AIWW_Planner {
 	public static function view() {
 		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array(), AIWW_VERSION, true );
 		$json = wp_json_encode( self::boot_data(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
-		$h    = '<section class="aiww-panel aiww-plan-notice" role="note"><p><strong>' . esc_html__( 'Experimental workforce scenario tool: indicative results only.', 'ai-workwatch' ) . '</strong> '
-			. esc_html__( 'This tool models potential workforce capacity under the assumptions you provide. It is not a prediction of future job losses, a recommendation to reduce staff, or a guarantee of productivity or financial savings. Occupational AI exposure describes potential task exposure, not actual automation, adoption or redundancy. Results depend on your organisation\'s roles, job design, workload, technology, implementation, workforce skills, service obligations and human oversight. Validate assumptions with task-level measurement and professional judgement before making workforce decisions.', 'ai-workwatch' ) . '</p>'
+		$h    = '<section class="aiww-panel aiww-plan-notice" role="note">' . self::caveat()
 			. AIWW_Employer::fair_work()
 			. '<p class="aiww-note">' . esc_html__( 'Everything you enter stays in this browser. It is not sent to this site or anyone else; only the public JSA task lists are fetched. Use Export to keep a copy, and Clear to remove it from this browser.', 'ai-workwatch' ) . '</p></section>';
 		$h   .= '<div id="aiww-planner" class="aiww-planner" data-boot="aiww-planner-data"><p class="aiww-empty">' . esc_html__( 'The workforce planner needs JavaScript. The quick role check and workforce analysis work without it.', 'ai-workwatch' ) . '</p></div>';

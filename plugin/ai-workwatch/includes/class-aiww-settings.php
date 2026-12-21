@@ -70,10 +70,10 @@ class AIWW_Settings {
 			'employer_brand'        => 'WorkWatch Pro',
 			'employer_access'       => 'free', // free | members.
 			'employer_show_pricing' => 0,
-			'employer_plans'        => "Quick role check | Free | Up to five roles at a time, with what each may mean and the research behind it\nSelf-serve diagnostic | A$490–990 one-off | Whole-workforce analysis from an anonymised role list, with a printable board-ready report\nWorkWatch Pro | A$199–399 a month | Quarterly data updates, saved workforce snapshots and sector briefings (in development)\nExecutive advisory | From A$5,000 | A facilitated board or executive workshop built on your diagnostic",
+			'employer_plans'        => "Free tools | Free | The research tracker, the quick role check for up to five roles, and the workforce planner to try scenarios\nWorkforce Diagnostic | A$750 one-off | Whole-workforce diagnostic and readiness report for your organisation, stamped with its method version, with free re-runs for 12 months as the research and method improve\nRefresh edition | After 12 months | An updated diagnostic on the latest data and method, for past buyers (price to be set)\nConsultancy add-on | A$7,000 | Optional: pre-work and pre-conversations, a day on site, and follow-up, built on your diagnostic",
 			'employer_checkout_url' => '',
 			'employer_contact_url'  => '',
-			'employer_contact_text' => 'Talk to us about a facilitated briefing for your leadership team, or join the pilot group shaping WorkWatch Pro.',
+			'employer_contact_text' => 'Join the pilot group shaping WorkWatch Pro, or ask a question about the Workforce Diagnostic.',
 		);
 	}
 
