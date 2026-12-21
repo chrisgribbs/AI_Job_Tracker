@@ -48,6 +48,7 @@ class AIWW_Icons {
 
 	/** Inline SVG for an icon, or '' if unknown. Decorative: hidden from screen readers. */
 	public static function svg( $name, $class = '' ) {
+		$name = 'employers' === $name ? 'employer' : $name;
 		if ( ! isset( self::PATHS[ $name ] ) ) {
 			return '';
 		}

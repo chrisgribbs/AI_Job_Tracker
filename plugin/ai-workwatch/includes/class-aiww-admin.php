@@ -1069,6 +1069,18 @@ class AIWW_Admin {
 			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['panel_schedule'], $k, false ) . '>' . esc_html( $l ) . '</option>';
 		}
 		echo '</select></td></tr>';
+		echo '</table><h2>Employer tools</h2><table class="form-table">';
+		$text( 'employer_brand', 'Product name', 'Shown on the For employers section, kept separate from the research tracker\'s name.' );
+		echo '<tr><th>Workforce analysis access</th><td><select name="s[employer_access]">';
+		foreach ( array( 'free' => 'Free for everyone (preview)', 'members' => 'Members with an active plan' ) as $k => $l ) {
+			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['employer_access'], $k, false ) . '>' . esc_html( $l ) . '</option>';
+		}
+		echo '</select><p class="description">The quick role check is always free. With "Members", the workforce analysis needs a WordPress account whose <code>aiww_employer_until</code> date has not passed (set it with <code>AIWW_Employer::grant()</code> from a payment webhook, or by hand), and shows the plans and checkout link to everyone else.</p></td></tr>';
+		$check( 'employer_show_pricing', 'Show plans', 'Show the plans below on the For employers section.' );
+		$area( 'employer_plans', 'Plans', 'One per line: <code>Name | price | what is included</code>.' );
+		$text( 'employer_checkout_url', 'Checkout link', 'A payment page, such as a Stripe Payment Link. Used only when access is set to Members.', 'large-text', 'url' );
+		$text( 'employer_contact_url', 'Pilot or briefing link', 'Optional. A contact or booking page; adds a "Get in touch" panel.', 'large-text', 'url' );
+		$text( 'employer_contact_text', 'Pilot or briefing text', '', 'large-text' );
 		echo '</table><h2>ABS series</h2><table class="form-table">';
 		$area( 'abs_series', 'Series', 'Leave blank to use the built-in headline series: employed persons, unemployment rate, participation rate and job vacancies. To add others, one per line: <code>Label|DATAFLOW_ID|KEY|unit</code> (find IDs on the Data sources tab).' );
 		echo '</table>';
@@ -1082,13 +1094,13 @@ class AIWW_Admin {
 		$def = AIWW_Settings::defaults();
 		$out = array();
 		foreach ( $def as $k => $d ) {
-			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email' ), true ) ) {
+			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email', 'employer_show_pricing' ), true ) ) {
 				$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 			} elseif ( ! array_key_exists( $k, $in ) ) {
 				continue;
 			} elseif ( is_int( $d ) || is_float( $d ) ) {
 				$out[ $k ] = max( 0, 0 + ( is_numeric( $in[ $k ] ) ? $in[ $k ] : $d ) );
-			} elseif ( in_array( $k, array( 'rss_sources', 'news_domains', 'abs_series', 'source_panel', 'org_aliases', 'panel_models' ), true ) ) {
+			} elseif ( in_array( $k, array( 'rss_sources', 'news_domains', 'abs_series', 'source_panel', 'org_aliases', 'panel_models', 'employer_plans' ), true ) ) {
 				$out[ $k ] = sanitize_textarea_field( $in[ $k ] );
 			} else {
 				$out[ $k ] = sanitize_text_field( $in[ $k ] );
@@ -1105,6 +1117,14 @@ class AIWW_Admin {
 		}
 		if ( isset( $out['full_update_time'] ) && ! preg_match( '/^([01]?\d|2[0-3]):[0-5]\d$/', $out['full_update_time'] ) ) {
 			$out['full_update_time'] = '06:00';
+		}
+		if ( isset( $out['employer_access'] ) && ! in_array( $out['employer_access'], array( 'free', 'members' ), true ) ) {
+			$out['employer_access'] = 'free';
+		}
+		foreach ( array( 'employer_checkout_url', 'employer_contact_url' ) as $k ) {
+			if ( isset( $out[ $k ] ) ) {
+				$out[ $k ] = esc_url_raw( $out[ $k ] );
+			}
 		}
 		if ( isset( $out['accent_color'] ) && ! sanitize_hex_color( $out['accent_color'] ) ) {
 			$out['accent_color'] = $def['accent_color'];
