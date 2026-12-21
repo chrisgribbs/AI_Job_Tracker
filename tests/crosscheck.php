@@ -202,6 +202,8 @@ $_SERVER['REQUEST_METHOD'] = 'GET'; $_SERVER['REMOTE_ADDR'] = '203.0.113.9';
 $_GET = array( 'aiww_roles' => "Chief vibes officer of software\nPayroll officer\nZorblax wrangler" );
 $html = AIWW_Employer::view();
 ok( false !== strpos( $html, 'class="aiww-panel aiww-cc"' ) && false !== strpos( $html, 'Every figure on the role cards above' ), 'the quick role check offers the four-AI cross-check under its results' );
+$pc = strpos( $html, 'class="aiww-panel aiww-cc"' ); $pr = strpos( $html, 'The research behind this reading' ); $pcard = strpos( $html, 'aiww-emp-card' );
+ok( false !== $pr && $pcard < $pc && $pc < $pr && 1 === substr_count( $html, 'Economy-wide evidence' ), 'order: role cards, then the cross-checked commentary, then the research, last' );
 preg_match( '/data-facts="([^"]*)"/', $html, $mm );
 $sent = html_entity_decode( $mm[1] ?? '', ENT_QUOTES );
 ok( '' !== $sent && false === stripos( $sent, 'vibes' ) && false === stripos( $sent, 'Zorblax' ) && false === stripos( $sent, 'Payroll officer' ), 'typed job titles never reach the facts sent to the models' );

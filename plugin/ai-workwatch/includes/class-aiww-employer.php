@@ -782,7 +782,7 @@ class AIWW_Employer {
 	}
 
 	/** One role's full reading: scores in plain words, what it may mean, and the research. */
-	public static function role_card( $entered, array $m, $ads = null, $alt_url = null ) {
+	public static function role_card( $entered, array $m, $ads = null, $alt_url = null, $research = true ) {
 		$occ = self::occupations();
 		$h   = '<article class="aiww-emp-card">';
 		$h  .= '<header><span class="aiww-lbl">' . esc_html__( 'You entered', 'ai-workwatch' ) . '</span> <strong class="aiww-emp-entered">' . esc_html( $entered ) . '</strong></header>';
@@ -820,8 +820,16 @@ class AIWW_Employer {
 			$h .= '<li>' . esc_html( $i ) . '</li>';
 		}
 		$h .= '</ul>' . self::fair_work() . '</section>';
-		$st = self::studies_for( $o['code'] );
-		$h .= '<section><h4>' . esc_html__( 'Research on this kind of work', 'ai-workwatch' ) . '</h4>';
+		return $h . ( $research ? self::role_research( $o['code'] ) : '' ) . '</article>';
+	}
+
+	/**
+	 * The research on one occupation, as a section. With $wide false the
+	 * economy-wide studies are left out (the quick check lists them once).
+	 */
+	public static function role_research( $code, $wide = true, $title = '' ) {
+		$st = self::studies_for( $code );
+		$h  = '<section><h4>' . esc_html( '' !== $title ? $title : __( 'Research on this kind of work', 'ai-workwatch' ) ) . '</h4>';
 		if ( $st['role'] ) {
 			$h .= '<ul class="aiww-emp-studies">';
 			foreach ( $st['role'] as $s ) {
@@ -831,12 +839,20 @@ class AIWW_Employer {
 		} else {
 			$h .= '<p class="aiww-note">' . esc_html__( 'No randomised trial or administrative-data study has yet looked at this occupation on its own. The economy-wide studies below apply.', 'ai-workwatch' ) . '</p>';
 		}
-		$h .= '<details class="aiww-emp-wide"><summary>' . esc_html( sprintf( __( 'Economy-wide evidence (%d studies)', 'ai-workwatch' ), count( $st['wide'] ) ) ) . '</summary><ul class="aiww-emp-studies">';
-		foreach ( $st['wide'] as $s ) {
+		if ( $wide ) {
+			$h .= self::wide_research();
+		}
+		return $h . '</section>';
+	}
+
+	/** Economy-wide studies, folded. */
+	public static function wide_research() {
+		$wide = self::studies_for( '0000' )['wide'];
+		$h    = '<details class="aiww-emp-wide"><summary>' . esc_html( sprintf( __( 'Economy-wide evidence (%d studies)', 'ai-workwatch' ), count( $wide ) ) ) . '</summary><ul class="aiww-emp-studies">';
+		foreach ( $wide as $s ) {
 			$h .= self::study( $s );
 		}
-		$h .= '</ul></details></section>';
-		return $h . '</article>';
+		return $h . '</ul></details>';
 	}
 
 	private static function alternatives( $entered, array $alts, $alt_url ) {
@@ -1041,9 +1057,10 @@ class AIWW_Employer {
 		$codes = array();
 		$miss  = 0;
 		$cards = '';
+		$cc_on = class_exists( 'AIWW_CrossCheck' ) && 'off' !== AIWW_Settings::get( 'crosscheck_access' );
 		foreach ( $roles as $r ) {
 			$m      = self::match( $r, 1 === count( $roles ) ? $force : '' );
-			$cards .= self::role_card( $r, $m, $ads, $alt );
+			$cards .= self::role_card( $r, $m, $ads, $alt, ! $cc_on );
 			if ( '' === $m['code'] ) {
 				++$miss;
 			} else {
@@ -1055,8 +1072,17 @@ class AIWW_Employer {
 		if ( '' !== $cc && count( $codes ) > 1 ) {
 			$h .= AIWW_CrossCheck::jump();
 		}
-		// One role: the cross-check follows its card straight away. Several: the cards, then the cross-check, with a link at the top.
-		return $h . $cards . $cc . '</div>';
+		// Order: the role cards, then the cross-checked commentary, then the research behind them, which supports the reading and comes last.
+		$research = '';
+		if ( $cc_on && $codes ) {
+			$occ      = self::occupations();
+			$research = '<section class="aiww-panel aiww-emp-research"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'research' ) . esc_html__( 'The research behind this reading', 'ai-workwatch' ) . '</h3></div>';
+			foreach ( array_values( array_unique( $codes ) ) as $c ) {
+				$research .= self::role_research( $c, false, sprintf( __( 'Research on %s', 'ai-workwatch' ), $occ[ $c ]['name'] ) );
+			}
+			$research .= self::wide_research() . '</section>';
+		}
+		return $h . $cards . $cc . $research . '</div>';
 	}
 
 	private static function examples( $base ) {

@@ -760,14 +760,16 @@
 		this.now.innerHTML = '';
 		this.now.appendChild(el('strong', null, 'All four passes are done.'));
 		var h4 = this.doc.querySelector('h4');
-		if (h4) { h4.textContent = 'The commentary, final version'; }
+		if (h4) { h4.textContent = 'Tracked changes: what the final pass changed'; }
+		var dn = this.doc.querySelector('.aiww-note');
+		if (dn) { dn.textContent = 'The clean final commentary is at the top of this section. This is the record of the last revision, with every change marked; the table below compares the first draft with the final.'; }
 		this.btn.textContent = 'Cross-check complete';
 		if (!f) { return; }
 		this.note('Final commentary: ' + plural(f.claims.length, 'claim', 'claims') + ' published, ' + plural(f.blocked.length, 'claim', 'claims') + ' blocked by the code check.', f.blocked.length ? 'bad' : 'ok');
 		var r = this.result;
 		r.innerHTML = '';
 		var head = el('div', 'aiww-cc-resulthead');
-		head.appendChild(el('h4', null, 'Cross-checked commentary'));
+		head.appendChild(el('h4', null, 'Commentary (final, cross-checked)'));
 		var badge = el('span', 'aiww-cc-badge');
 		badge.textContent = 'AI-drafted, AI-checked twice, AI-finalised · ' + plural(f.issues, 'issue', 'issues') + ' raised · ' + plural(f.checked, 'number', 'numbers') + ' traced by code · not reviewed by a person';
 		head.appendChild(badge);
@@ -782,8 +784,7 @@
 			trail.appendChild(x);
 		});
 		r.appendChild(trail);
-		if (this.meta.note) { r.appendChild(el('p', 'aiww-cc-consensus', this.meta.note)); }
-		r.appendChild(this.claimList(f.claims, null, null));
+		r.appendChild(this.cleanList(f.claims));
 		if (f.summary) {
 			var p = el('p', 'aiww-cc-summary');
 			p.appendChild(el('strong', null, 'How far to rely on this: '));
@@ -805,8 +806,10 @@
 			b.appendChild(ol);
 			r.appendChild(b);
 		}
-		r.appendChild(this.beforeAfter());
-		r.appendChild(this.appendix(f.claims));
+		// The record of how it was checked stays below the clean result.
+		this.details.parentNode.insertBefore(this.beforeAfter(), this.details);
+		this.details.parentNode.insertBefore(this.appendix(f.claims), this.details);
+		if (this.meta.note) { r.appendChild(el('p', 'aiww-cc-consensus', this.meta.note)); }
 		if (this.meta.caveat) {
 			var cv = el('p', 'aiww-cc-caveat');
 			var cut = this.meta.caveat.indexOf('. ') + 1;
@@ -833,7 +836,35 @@
 			a.remove();
 		});
 		r.appendChild(dl);
+		// The clean result goes to the top of the panel; everything that follows is the record of how it was checked.
+		var headEl = this.root.querySelector('.aiww-panel-head');
+		headEl.parentNode.insertBefore(r, headEl.nextSibling);
+		// The intro, caveat and note above the passes are now in the result: hide the copies.
+		Array.prototype.forEach.call(this.root.children, function (n) {
+			if (n !== r && n !== headEl && n.tagName === 'P' && !n.classList.contains('aiww-cc-gowrap') && !n.classList.contains('aiww-note')) { n.hidden = true; }
+		});
+		var rec = el('h4', 'aiww-cc-recordhead', 'How this commentary was checked: the full record');
+		r.parentNode.insertBefore(rec, r.nextSibling);
 		r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	};
+
+	/* The final commentary as plain text: no change marks, no check labels; figure ids kept small for tracing. */
+	CrossCheck.prototype.cleanList = function (claims) {
+		var self = this, groups = [['finding', 'What the figures show'], ['implication', 'What it may mean'], ['caveat', 'Keep in mind']];
+		var wrap = el('div', 'aiww-cc-clean');
+		groups.forEach(function (g) {
+			var cs = claims.filter(function (c) { return (c.kind || 'finding') === g[0]; });
+			if (!cs.length) { return; }
+			wrap.appendChild(el('h5', null, g[1]));
+			var ul = el('ul');
+			cs.forEach(function (c) {
+				var li = el('li', null, c.text + ' ');
+				li.appendChild(self.chips(c.sources));
+				ul.appendChild(li);
+			});
+			wrap.appendChild(ul);
+		});
+		return wrap;
 	};
 
 	/* Every figure the final claims cite, with its id, so each claim can be traced in print too. */
