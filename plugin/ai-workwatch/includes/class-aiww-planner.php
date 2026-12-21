@@ -336,6 +336,8 @@ class AIWW_Planner {
 			'interview' => self::interview(),
 			'pay'       => self::pay(),
 			'chat'      => class_exists( 'AIWW_Planner_Chat' ) && AIWW_Planner_Chat::available() ? rest_url( 'aiww/v1/planner/ask' ) : '',
+			'fill'      => class_exists( 'AIWW_Planner_Assist' ) && AIWW_Planner_Chat::available() ? rest_url( 'aiww/v1/planner/fill' ) : '',
+			'payCheck'  => class_exists( 'AIWW_Planner_Assist' ) && AIWW_Planner_Assist::pay_available() ? rest_url( 'aiww/v1/planner/pay' ) : '',
 		);
 	}
 
@@ -366,7 +368,7 @@ class AIWW_Planner {
 		$json = wp_json_encode( self::boot_data(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
 		$h    = '<details class="aiww-panel aiww-plan-notice"><summary><span><strong>' . esc_html__( 'Experimental and indicative only.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Your answers stay in this browser. Read the limits, Fair Work and privacy notes', 'ai-workwatch' ) . '</span></summary>' . self::caveat()
 			. AIWW_Employer::fair_work()
-			. '<p class="aiww-note">' . esc_html__( 'Your organisation, roles, figures and answers stay in this browser and are not sent to this site or anyone else. The one exception is the question helper: when you send it a message, that message, the question you are on and your answers about type of work, size and AI level go to an AI model through OpenRouter. Use Export to keep a copy, and Clear to remove everything from this browser.', 'ai-workwatch' ) . '</p></details>';
+			. '<p class="aiww-note">' . esc_html__( 'Your organisation, roles, figures and answers stay in this browser and are not sent to this site or anyone else, except when you use an AI helper. When you ask a question or have it fill something in, what you wrote, the question you are on and your answers about type of work, size and AI level go to an AI model through OpenRouter. When you check pay, your role titles and type of work go to an AI web search, and what it finds is kept on this site for a month without anything about you. Use Export to keep a copy, and Clear to remove everything from this browser.', 'ai-workwatch' ) . '</p></details>';
 		$h   .= '<div id="aiww-planner" class="aiww-planner" data-boot="aiww-planner-data"><p class="aiww-empty">' . esc_html__( 'The workforce planner needs JavaScript. The quick role check and workforce analysis work without it.', 'ai-workwatch' ) . '</p></div>';
 		$h   .= '<script type="application/json" id="aiww-planner-data">' . $json . '</script>';
 		return $h;

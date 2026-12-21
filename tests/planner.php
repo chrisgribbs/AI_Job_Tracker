@@ -27,12 +27,13 @@ class AIWW_Public { static function period( $p ) { return (string) $p; } }
 $ENQ = array();
 function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); }
 function wp_enqueue_script( $h ) { global $ENQ; $ENQ[] = $h; }
-function rest_url( $p ) { return '/wp-json/' . $p; } function home_url() { return 'https://example.org'; } function wp_parse_url( $u, $c ) { return parse_url( $u, $c ); }
+function rest_url( $p ) { return '/wp-json/' . $p; } function home_url() { return 'https://example.org'; } function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $k ) ); }
 require AIWW_DIR . 'includes/class-aiww-icons.php';
 require AIWW_DIR . 'includes/class-aiww-employer.php';
 require AIWW_DIR . 'includes/class-aiww-planner.php';
 require AIWW_DIR . 'includes/class-aiww-planner-chat.php';
+require AIWW_DIR . 'includes/class-aiww-planner-assist.php';
 class WP_Error { public $m; public $d; function __construct( $c, $m, $d = null ) { $this->m = $m; $this->d = $d; } function get_error_message() { return $this->m; } }
 function is_wp_error( $x ) { return $x instanceof WP_Error; }
 class Resp { public $data; function __construct( $d ) { $this->data = $d; } function header() {} } function rest_ensure_response( $d ) { return new Resp( $d ); }
@@ -191,7 +192,7 @@ if ( $node ) {
 	ok( 7 === $J['a']['defaults']['growth'] && ! isset( $J['a']['iv']['est']['growth'] ) && 50 === $J['a']['defaults']['autoAdopt'] && 1 === $J['a']['iv']['est']['autoAdopt'], 'one tick fills the blanks and never the answers already given' );
 	ok( 4 === $J['a']['ready']['answers']['S1'] && 'u' === $J['a']['ready']['answers']['G2'] && 1 === $J['a']['ready']['answers']['S4'] && 'assumed' === $J['a']['ready']['evidence']['S4'] && ! isset( $J['a']['ready']['evidence']['S1'] ), 'estimated ratings are marked as estimates; "not sure" stays unknown' );
 	ok( 80 === $J['b']['defaults']['autoAdopt'] && 3 === $J['b']['defaults']['growth'] - 4 && 2 === $J['b']['ready']['answers']['S4'] && 3 === $J['b']['cap']['depts']['Office']['v']['digital'], 'a different level replaces only the estimates' );
-	ok( array( 'level', 'team', 'people', 'check', 'results' ) === $J['quick'] && in_array( 'system:s1', $J['full'], true ) && in_array( 'cap:Office', $J['full'], true ) && in_array( 'autoSaving', $J['full'], true ), 'quick path is four short steps; the full one follows the systems and teams' );
+	ok( array( 'level', 'team', 'people', 'change', 'check', 'results' ) === $J['quick'] && in_array( 'system:s1', $J['full'], true ) && in_array( 'cap:Office', $J['full'], true ) && in_array( 'autoSaving', $J['full'], true ), 'quick path is five short steps; the full one follows the systems and teams' );
 	$code = 'const c=require(' . escapeshellarg( realpath( AIWW_DIR . 'assets/aiww-interview.js' ) ) . '),iv=require(' . escapeshellarg( realpath( AIWW_DIR . 'data/planner-interview.json' ) ) . ');'
 		. 'const S={seq:1,iv:{},profile:{sector:"",size:""},depts:{Office:{growth:1},Old:{growth:2}},roles:[{id:"x"}],cap:{depts:{Old:{v:{}}}}};'
 		. 'c.useTeam(S,iv,"cafe");const a=JSON.parse(JSON.stringify(S));S.profile.size="micro";c.useTeam(S,iv,"hotel");console.log(JSON.stringify({a,b:S}))';
@@ -233,4 +234,30 @@ ok( 429 === $ask( array( 'q' => 'S1', 'text' => 'Hi' ) )->d['status'], 'stops at
 AIWW_OpenRouter::$budget = true;
 $ask( array( 'q' => 'S1', 'text' => 'Hi' ) ); $ask( array( 'q' => 'S1', 'text' => 'Hi' ) );
 ok( 429 === $ask( array( 'q' => 'S1', 'text' => 'Hi' ) )->d['status'], 'stops at the daily limit per visitor' );
+
+// AI help with the detailed answers.
+$A = 'AIWW_Planner_Assist';
+$got = $A::fill_reply( 'change', array( 'items' => array( array( 'id' => 'autoShare', 'value' => '20', 'why' => 'You said so' ), array( 'id' => 'autoShare2', 'value' => '20' ), array( 'id' => 'growth', 'value' => '37' ), 'junk' ) ), 'x' );
+ok( 1 === count( $got ) && 'autoShare' === $got[0]['id'], 'suggested answers must be ones the question lists' );
+$got = $A::fill_reply( 'costs', array( 'items' => array( array( 'id' => 'setup', 'value' => '2500' ), array( 'id' => 'tool', 'value' => '45' ), array( 'id' => 'train', 'value' => '12' ), array( 'id' => 'oneOff', 'value' => '45' ) ) ), 'Quoted $2.5k, then $45 a month each' );
+ok( array( 'setup', 'tool' ) === array_column( $got, 'id' ), 'amounts must be numbers the person wrote, for a field on that step' );
+$got = $A::fill_reply( 'people', array( 'items' => array( array( 'title' => ' Cook ', 'team' => 'Kitchen', 'fte' => 1.5, 'casual' => true ), array( 'title' => 'Chef', 'fte' => -1 ), array( 'fte' => 1 ) ) ), 'x' );
+ok( 1 === count( $got ) && 'Cook' === $got[0]['title'] && true === $got[0]['casual'], 'roles need a title and a sensible number' );
+ok( 1 === substr_count( $A::fill_prompt( 'check', 'a </person> b', array() )[1], '</person>' ), 'a description cannot close its own tag' );
+ok( 25 === count( $A::choices( 'check' ) ) && 10 === count( $A::choices( 'change' ) ), 'it covers all 25 readiness questions and 10 planning questions' );
+if ( $node ) {
+	$code = 'const c=require("' . AIWW_DIR . 'assets/aiww-interview.js"),iv=JSON.parse(require("fs").readFileSync("' . AIWW_DIR . 'data/planner-interview.json"));'
+		. 'const S={roles:[],horizon:3,iv:{est:{}},defaults:{growth:5},ramp:{},ready:{answers:{G2:3},evidence:{}},cap:{depts:{}}};c.applyLevel(S,iv,"trying",[],["S1","G2"],["G2"],[]);'
+		. 'const r=c.suggest(S,iv,[{id:"growth",value:"20"},{id:"autoShare",value:"20",why:"w"},{id:"S1",value:"0"},{id:"G2",value:"4"}]);c.applyLevel(S,iv,"underway",[],["S1","G2"],["G2"],[]);console.log(JSON.stringify({r,S}))';
+	$T = json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( $code ) ), true );
+	ok( array( 'n' => 2, 'kept' => 2 ) === $T['r'] && 5 === $T['S']['defaults']['growth'] && 3 === $T['S']['ready']['answers']['G2'], 'suggestions never replace an answer the person gave' );
+	ok( 20 === $T['S']['defaults']['autoShare'] && 0 === $T['S']['ready']['answers']['S1'] && 'assumed' === $T['S']['ready']['evidence']['S1'] && 80 === $T['S']['defaults']['autoAdopt'], 'changing the level keeps suggestions, which still count as unconfirmed' );
+}
+
+// Pay check.
+$src  = array( array( 'url' => 'https://www.fairwork.gov.au/x', 'content' => 'Level 4 $1,083.00 a week, $28.50 an hour' ) );
+$good = array( 'found' => true, 'low' => 28.5, 'high' => 28.5, 'per' => 'hour', 'name' => 'Award', 'source_url' => 'https://www.fairwork.gov.au/x' );
+ok( 56300 === $A::pay_reply( 'award', $good, $src )['low'], 'an hourly award rate becomes a full-time year in code' );
+ok( null === $A::pay_reply( 'award', array( 'low' => 30, 'high' => 30 ) + $good, $src ) && null === $A::pay_reply( 'award', $good, array() ) && null === $A::pay_reply( 'market', $good, $src ) && null === $A::pay_reply( 'award', array( 'per' => 'week' ) + $good, $src ), 'a figure not on a returned page, from the wrong kind of site or out of range is dropped' );
+ok( ! $A::allowed( 'award', 'https://fairwork.gov.au.evil.com/' ) && ! $A::allowed( 'award', 'http://fairwork.gov.au/' ) && $A::allowed( 'award', 'https://calculate.fairwork.gov.au/' ), 'only the listed sites count as sources' );
 exit( $f ? 1 : 0 );
