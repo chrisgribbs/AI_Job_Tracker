@@ -66,7 +66,7 @@ Scores that mean nothing give an "effect" as large as the real one about one tim
 3. **Job ads are the weak point.** Pre-AI swings in job ads are as large as the post-AI gap, and the bootstrap's 5% false-alarm rate does not hold for them on real pre-AI data (1 false Supported and 2 significant intervals in 5 fake dates).
 4. **Early readings mislead.** S1 reversed sign within 18 months.
 
-Suggested for the next version of the plan (to be fixed in advance before any new test is run, not applied to the current results): report every job-ad estimate against the placebo spread above as well as the bootstrap interval; add the shuffled-exposure p-value beside the bootstrap one; and publish no verdict on less than two years of post-break data.
+Adopted on 21 December 2026 as rules for every test from now on ([PREREGISTRATION.md section 11](PREREGISTRATION.md#11-rules-added-after-the-back-test-21-december-2026)): report every job-ad estimate against the placebo spread above as well as the bootstrap interval, and call it Supported only if it lies outside that spread; add the shuffled-exposure p-value beside the bootstrap one; and publish no verdict on less than two years of post-break data. They are not applied retrospectively, and they would change no current verdict. A short summary is on the site's Research page (`backtest` in `data/hypotheses.json`).
 
 ## Limits
 

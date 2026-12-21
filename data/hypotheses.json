@@ -124,5 +124,23 @@
     "commit": "c6655ca",
     "url": "https://github.com/chrisgribbs/ai_job_tracker/commit/c6655ca",
     "note": "The hypotheses, tests and verdict rules were fixed in a public, dated commit before the tests were run. This is an informal date-stamp, not a formal registration. The occupation data had already been shown as descriptive trends, so the hypotheses were not written blind to it."
+  },
+  "backtest": {
+    "date": "2026-12-21",
+    "title": "Hindsight check since 2022",
+    "summary": "We re-ran the method as it would have looked at each half-year since ChatGPT (November 2022), pointed it at fake AI arrival dates before AI existed, and gave occupations each other's exposure scores at random. This was a check on the method, done after the tests; it did not shape the hypotheses.",
+    "findings": [
+      "It never overclaimed: at no point since ChatGPT would it have reported an AI effect, and its estimates settled within about a year (employment about −3% to −4% per step up in exposure, job ads about −7% to −8%).",
+      "Early readings mislead: after six months JSA's expected losers looked 5% behind its expected gainers; by 2026 the gap had reversed to +1.7%.",
+      "Job ads are the weak point: at fake dates before AI, the same test found job-ad gaps from −13% to +11%, and one fake date (2015) would have been a false 'Supported'. The real −7.3% sits inside that range.",
+      "With exposure scores shuffled at random, an effect as large as the real one turned up about 1 time in 7, so the real estimates lean the expected way but are not unusual."
+    ],
+    "rules": [
+      "Job ads: a job-ad result is reported against the spread of pre-AI placebo estimates as well as its bootstrap interval, and is called Supported only if it also lies outside that spread.",
+      "Shuffle test: every main estimate is published with a shuffled-exposure p-value (500 within-group shuffles) beside the bootstrap one.",
+      "Two-year minimum: no verdict is published on less than two years of data after the break."
+    ],
+    "rules_note": "Rules added on 21 December 2026 after the back-test, for every test run from now on. Applied to the current results they change nothing: every verdict stays as published.",
+    "url": "https://github.com/chrisgribbs/ai_job_tracker/blob/main/docs/BACKTEST.md"
   }
 }

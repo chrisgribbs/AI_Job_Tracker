@@ -235,6 +235,8 @@ $OPT[ AIWW_Panel::RUNS_OPT ] = array( false, 'x', $legacy[0] );
 ok( 1 === count( AIWW_Panel::runs() ), 'only complete runs are listed' );
 $OPT[ AIWW_Panel::RUNS_OPT ] = $legacy;
 $plan = AIWW_Panel::plan();
+ok( false !== strpos( $plan, 'Hindsight check since 2022' ) && false !== strpos( $plan, 'Rules added for every test from now on:' ) && 3 === substr_count( $plan, '<li>Job ads:' ) + substr_count( $plan, '<li>Shuffle test:' ) + substr_count( $plan, '<li>Two-year minimum:' ) && false !== strpos( $plan, 'docs/BACKTEST.md' ), 'the research plan shows the hindsight check, its findings and the three added rules' );
+ok( null === AIWW_Panel::clean( array( 'backtest' => array( 'date' => '2026-12-21' ) ) )['backtest'] && '' === AIWW_Panel::clean( array( 'backtest' => array( 'date' => '2026-12-21', 'summary' => 'x', 'url' => 'javascript:alert(1)', 'rules' => array( array( 'bad' ), '<b>r</b>' ) ) ) )['backtest']['url'] && array( 'r' ) === AIWW_Panel::clean( array( 'backtest' => array( 'date' => '2026-12-21', 'summary' => 'x', 'rules' => array( array( 'bad' ), '<b>r</b>' ) ) ) )['backtest']['rules'], 'a back-test without a summary, a bad link or a non-text rule is dropped' );
 ok( false !== strpos( AIWW_Panel::hlabel( array( 'id' => 'H1', 'statement' => 'Old stored copy' ) ), 'data-tip="Old stored copy"' ), 'a hypothesis saved before plain-English text existed falls back to its statement, without warnings' );
 ok( false !== strpos( $plan, 'class="aiww-hlabel"' ) && false !== strpos( $plan, 'data-tip="Are jobs that AI could do more of growing more slowly' ) && false !== strpos( $plan, 'In plain words:' ), 'each hypothesis label explains itself in plain words on hover' );
 // Main report, built from the computed trends.
