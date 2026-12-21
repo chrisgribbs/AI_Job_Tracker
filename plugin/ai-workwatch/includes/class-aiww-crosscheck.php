@@ -212,23 +212,8 @@ class AIWW_CrossCheck {
 			if ( ++$i > 12 || ! isset( $occ[ $code ] ) ) {
 				break;
 			}
-			$o    = $occ[ $code ];
-			$p    = AIWW_Employer::pattern( $o );
-			$bits = array(
-				$num( $n ) . ' people (' . $pc( $m ? $n / $m : 0 ) . ' of matched headcount)',
-				'automation ' . number_format( $o['auto'], 2 ) . ' (' . $o['auto_band'] . ')',
-				'augmentation ' . number_format( $o['aug'], 2 ) . ' (' . $o['aug_band'] . ')',
-				'pattern ' . $pt[ $p ]['label'],
-			);
-			if ( null !== $o['skills'] ) {
-				$bits[] = 'rate of skill change ' . number_format( $o['skills'], 1 );
-			}
-			if ( null !== $o['entry'] ) {
-				$bits[] = 'entry-level share of job ads ' . $num( $o['entry'] ) . '%';
-			}
-			$chg = $ads['change'][ $code ] ?? null;
-			$bits[] = null !== $chg ? 'online job ads ' . ( $chg >= 0 ? '+' : '' ) . round( 100 * $chg ) . '% from ' . self::period( $ads['base'] ?? '' ) . ' to ' . self::period( $ads['latest'] ?? '' ) : 'online job ads: no trend data';
-			$add( 'occupation', $o['name'] . ' (ANZSCO ' . $code . ')', implode( '; ', $bits ) );
+			$o = $occ[ $code ];
+			$add( 'occupation', $o['name'] . ' (ANZSCO ' . $code . ')', implode( '; ', array_merge( array( $num( $n ) . ' people (' . $pc( $m ? $n / $m : 0 ) . ' of matched headcount)' ), self::occupation_bits( $o, $ads ) ) ) );
 		}
 		// The research library entries that cover the workforce.
 		foreach ( array_slice( AIWW_Employer::workforce_studies( $a['occupations'] ), 0, 6 ) as $w ) {
@@ -238,7 +223,65 @@ class AIWW_CrossCheck {
 		foreach ( array_slice( AIWW_Employer::studies_for( '0000' )['wide'], 0, 3 ) as $s ) {
 			$add( 'research', '[' . $s['id'] . '] ' . $s['title'] . ' (' . $s['year'] . ', economy-wide, ' . str_replace( '_', ' ', (string) $s['evidence'] ) . ')', 'Finding: ' . $s['finding'] . ' Limits: ' . $s['limits'] );
 		}
-		// Definitions the commentary must respect.
+		self::common_facts( $add, $ads );
+		return array_slice( $out, 0, self::MAX_FACTS );
+	}
+
+	/** What the JSA data says about one occupation, as text with every figure computed here. */
+	private static function occupation_bits( array $o, $ads ) {
+		$pt   = AIWW_Employer::patterns();
+		$bits = array(
+			'automation ' . number_format( $o['auto'], 2 ) . ' (' . $o['auto_band'] . ')',
+			'augmentation ' . number_format( $o['aug'], 2 ) . ' (' . $o['aug_band'] . ')',
+			'pattern ' . $pt[ AIWW_Employer::pattern( $o ) ]['label'],
+		);
+		$bits[] = null !== $o['skills'] ? 'rate of skill change ' . number_format( $o['skills'], 1 ) . ( $o['skills'] >= AIWW_Employer::FAST_SKILLS ? ' (fast: top quarter of occupations)' : '' ) : 'rate of skill change: not available';
+		$bits[] = null !== $o['entry'] ? 'entry-level share of job ads ' . number_format( $o['entry'], fmod( $o['entry'], 1.0 ) ? 1 : 0 ) . '%' . ( $o['entry'] >= AIWW_Employer::ENTRY_HEAVY ? ' (entry-heavy: top quarter)' : '' ) : 'entry-level share of job ads: not available';
+		$chg    = $ads['change'][ $o['code'] ] ?? null;
+		$bits[] = null !== $chg ? 'online job ads ' . ( $chg >= 0 ? '+' : '' ) . round( 100 * $chg ) . '% from ' . self::period( $ads['base'] ?? '' ) . ' to ' . self::period( $ads['latest'] ?? '' ) : 'online job ads: no trend data';
+		return $bits;
+	}
+
+	/**
+	 * Figures from the quick role check: each matched occupation with its
+	 * JSA scores, and the research that covers it. Only official ANZSCO
+	 * names and codes; the titles the visitor typed are never included.
+	 * $codes: the matched ANZSCO codes, in the order shown; $unmatched: how
+	 * many entered titles matched nothing.
+	 */
+	public static function facts_from_roles( array $codes, $unmatched = 0, $ads = null ) {
+		$occ   = AIWW_Employer::occupations();
+		$codes = array_values( array_unique( array_filter( array_map( 'strval', $codes ), static function ( $c ) use ( $occ ) {
+			return isset( $occ[ $c ] );
+		} ) ) );
+		$out = array();
+		$add = static function ( $group, $label, $value ) use ( &$out ) {
+			$out[] = array( 'id' => 'F' . ( count( $out ) + 1 ), 'group' => $group, 'label' => $label, 'value' => (string) $value );
+		};
+		$add( 'roles', 'Occupations in this role check', (string) count( $codes ) );
+		$add( 'roles', 'Entered roles that matched no occupation (left out of every figure below)', (string) (int) $unmatched );
+		foreach ( $codes as $code ) {
+			$add( 'occupation', $occ[ $code ]['name'] . ' (ANZSCO ' . $code . ')', implode( '; ', self::occupation_bits( $occ[ $code ], $ads ) ) );
+		}
+		$seen = array();
+		foreach ( $codes as $code ) {
+			foreach ( array_slice( AIWW_Employer::studies_for( $code )['role'], 0, 3 ) as $s ) {
+				if ( isset( $seen[ $s['id'] ] ) || count( $seen ) >= 8 ) {
+					continue;
+				}
+				$seen[ $s['id'] ] = true;
+				$add( 'research', '[' . $s['id'] . '] ' . $s['title'] . ' (' . $s['year'] . ', ' . str_replace( '_', ' ', (string) $s['evidence'] ) . ', ' . $s['design'] . ')', 'Covers ' . $occ[ $code ]['name'] . '. Finding: ' . $s['finding'] . ' Limits: ' . $s['limits'] );
+			}
+		}
+		foreach ( array_slice( AIWW_Employer::studies_for( '0000' )['wide'], 0, 3 ) as $s ) {
+			$add( 'research', '[' . $s['id'] . '] ' . $s['title'] . ' (' . $s['year'] . ', economy-wide, ' . str_replace( '_', ' ', (string) $s['evidence'] ) . ')', 'Finding: ' . $s['finding'] . ' Limits: ' . $s['limits'] );
+		}
+		self::common_facts( $add, $ads );
+		return array_slice( $out, 0, self::MAX_FACTS );
+	}
+
+	/** Definitions and data vintages every packet carries. */
+	private static function common_facts( callable $add, $ads ) {
 		$add( 'definitions', 'What JSA exposure measures', 'The share of an occupation\'s tasks that generative AI could potentially automate or augment with current technology. It is potential, not adoption, and not a probability of job loss.' );
 		$add( 'definitions', 'JSA exposure bands', '0.7 and above High; 0.5 to 0.7 Medium; 0.25 to 0.5 Low; below 0.25 Very low' );
 		$add( 'definitions', 'Planning patterns (a WorkWatch planning aid, not a JSA category)', 'Redesign: automation 0.5 or more. Augment: automation below 0.5 and augmentation 0.5 or more. Human-centred: both below 0.5.' );
@@ -246,7 +289,6 @@ class AIWW_CrossCheck {
 		foreach ( AIWW_Employer::vintages( $ads ) as $v ) {
 			$add( 'sources', 'Data vintage', $v );
 		}
-		return array_slice( $out, 0, self::MAX_FACTS );
 	}
 
 	private static function period( $p ) {
@@ -418,7 +460,7 @@ class AIWW_CrossCheck {
 		$dims          = array_keys( self::dimensions() );
 		if ( 'draft' === $st['role'] ) {
 			$sys = 'You are pass 1 of 4 in a cross-checked workforce report. Write commentary on an employer\'s AI exposure analysis for its leadership. Three other models will check your work against the facts, and code will check every number, so be exact.' . "\n\n" . self::RULES;
-			$usr = $facts . "\n\nWrite 6 to 10 claims: the main findings, what they may mean for workforce planning, and the caveats a board must hear. Include at least one caveat that exposure is potential, not a prediction of job losses.";
+			$usr = $facts . "\n\nWrite 4 to 10 claims: the main findings, what they may mean for workforce planning, and the caveats a leadership team must hear. Include at least one caveat that exposure is potential, not a prediction of job losses.";
 			return array( $sys, $usr, array(
 				'type'                 => 'object',
 				'additionalProperties' => false,
@@ -1206,7 +1248,7 @@ class AIWW_CrossCheck {
 	 * laid out before anything runs, a start button, and the facts packet
 	 * (signed) for the page script. $facts from facts_from_workforce().
 	 */
-	public static function panel( array $facts ) {
+	public static function panel( array $facts, $kind = 'workforce' ) {
 		if ( ! class_exists( 'AIWW_OpenRouter' ) || 'off' === AIWW_Settings::get( 'crosscheck_access' ) ) {
 			return '';
 		}
@@ -1229,7 +1271,8 @@ class AIWW_CrossCheck {
 		$h  = '<section class="aiww-panel aiww-cc" id="aiww-cc" data-admin="' . ( current_user_can( 'manage_options' ) ? '1' : '0' ) . '" data-facts="' . esc_attr( $json ) . '" data-sig="' . esc_attr( self::sign( $json ) ) . '" data-meta="' . esc_attr( wp_json_encode( $meta ) ) . '"'
 			. ' data-api="' . esc_url( function_exists( 'rest_url' ) ? rest_url( 'aiww/v1/crosscheck/' ) : '/wp-json/aiww/v1/crosscheck/' ) . '" data-nonce="' . esc_attr( function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '' ) . '">';
 		$h .= '<div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'research' ) . esc_html__( 'AI-written commentary, cross-checked', 'ai-workwatch' ) . '</h3></div>';
-		$h .= '<p>' . esc_html__( 'Every figure above is computed in code. This adds a plain-English commentary, written by one AI and checked by two others, then finalised, with code checking every number after each pass. You can watch each pass as it works and see exactly what it checked and what it changed.', 'ai-workwatch' ) . '</p>';
+		$h .= 'roles' === $kind ? '<p>' . esc_html__( 'Every figure on the role cards above is computed in code. This adds a plain-English reading of these roles, written by one AI and checked by two others, then finalised, with code checking every number after each pass. You can watch each pass as it works and see exactly what it checked and what it changed.', 'ai-workwatch' ) . '</p>' : '';
+		$h .= 'roles' === $kind ? '' : '<p>' . esc_html__( 'Every figure above is computed in code. This adds a plain-English commentary, written by one AI and checked by two others, then finalised, with code checking every number after each pass. You can watch each pass as it works and see exactly what it checked and what it changed.', 'ai-workwatch' ) . '</p>';
 		$cv = self::caveat();
 		$at = strpos( $cv, '. ' );
 		$h .= ( class_exists( 'AIWW_Planner' ) && method_exists( 'AIWW_Planner', 'caveat' ) ) ? AIWW_Planner::caveat() : '<p class="aiww-cc-caveat"><strong>' . esc_html( false !== $at ? substr( $cv, 0, $at + 1 ) : $cv ) . '</strong>' . esc_html( false !== $at ? substr( $cv, $at + 1 ) : '' ) . '</p>';
@@ -1257,7 +1300,10 @@ class AIWW_CrossCheck {
 			$h .= '<p class="aiww-cc-gowrap"' . ( current_user_can( 'manage_options' ) ? '' : ' hidden' ) . '><button type="button" class="aiww-btn aiww-cc-go">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Run the cross-check', 'ai-workwatch' ) . '</button> <span class="aiww-cc-hello"></span></p>';
 			$h .= '<noscript><p class="aiww-note">' . esc_html__( 'The cross-check needs JavaScript.', 'ai-workwatch' ) . '</p></noscript>';
 		}
-		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'What is sent:', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Only when you press the button, the summary figures above, the official ANZSCO names of your largest occupations and the research summaries go to Anthropic, OpenAI and Google through OpenRouter. Your own role titles, team names and anything else you entered are never sent. The run is kept for an hour so this page can follow it, then discarded. Agreement between models is not proof: the figures in the report, not the commentary, are the record.', 'ai-workwatch' ) . '</p>';
+		$sent = 'roles' === $kind
+			? __( 'Only when you press the button, the official ANZSCO names and JSA figures of the matched occupations and the research summaries go to Anthropic, OpenAI and Google through OpenRouter. The job titles you typed are never sent. The run is kept for an hour so this page can follow it, then discarded. Agreement between models is not proof: the figures on the role cards, not the commentary, are the record.', 'ai-workwatch' )
+			: '';
+		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'What is sent:', 'ai-workwatch' ) . '</strong> ' . ( '' !== $sent ? esc_html( $sent ) : esc_html__( 'Only when you press the button, the summary figures above, the official ANZSCO names of your largest occupations and the research summaries go to Anthropic, OpenAI and Google through OpenRouter. Your own role titles, team names and anything else you entered are never sent. The run is kept for an hour so this page can follow it, then discarded. Agreement between models is not proof: the figures in the report, not the commentary, are the record.', 'ai-workwatch' ) ) . '</p>';
 		return $h . '</section>';
 	}
 }

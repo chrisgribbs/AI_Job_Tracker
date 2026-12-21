@@ -1023,7 +1023,7 @@ class AIWW_Employer {
 		$h .= '<label for="aiww-roles">' . esc_html__( 'Job titles as you use them, one per line or separated by commas', 'ai-workwatch' ) . '</label>'
 			. '<textarea id="aiww-roles" name="aiww_roles" rows="3" class="aiww-search" placeholder="' . esc_attr__( "Software developer\nPayroll officer\nCustomer service team leader", 'ai-workwatch' ) . '">' . esc_textarea( $force ? '' : $raw ) . '</textarea>'
 			. '<button type="submit" class="aiww-btn">' . AIWW_Icons::line( 'search' ) . esc_html__( 'Check roles', 'ai-workwatch' ) . '</button></form>';
-		$h .= '<p class="aiww-note">' . esc_html__( 'Free. Nothing you type is saved. Titles are matched to Australian occupations (ANZSCO) and read against the Jobs and Skills Australia AI exposure data and peer-reviewed research.', 'ai-workwatch' ) . '</p></section>';
+		$h .= '<p class="aiww-note">' . esc_html__( 'Free. Nothing you type is saved. Titles are matched to Australian occupations (ANZSCO) and read against the Jobs and Skills Australia AI exposure data and peer-reviewed research. Under the results you can have an AI write up the reading and watch it checked in three more passes, step by step.', 'ai-workwatch' ) . '</p></section>';
 		if ( ! $roles ) {
 			return $h . self::examples( $base );
 		}
@@ -1036,9 +1036,21 @@ class AIWW_Employer {
 		$alt = static function ( $title, $code ) use ( $base ) {
 			return add_query_arg( array( 'aiww_roles' => rawurlencode( $title ), 'aiww_code' => $code ), $base ) . '#aiww-emp-results';
 		};
-		$h .= '<div id="aiww-emp-results" class="aiww-emp-results">';
+		$h    .= '<div id="aiww-emp-results" class="aiww-emp-results">';
+		$codes = array();
+		$miss  = 0;
 		foreach ( $roles as $r ) {
-			$h .= self::role_card( $r, self::match( $r, 1 === count( $roles ) ? $force : '' ), $ads, $alt );
+			$m  = self::match( $r, 1 === count( $roles ) ? $force : '' );
+			$h .= self::role_card( $r, $m, $ads, $alt );
+			if ( '' === $m['code'] ) {
+				++$miss;
+			} else {
+				$codes[] = $m['code'];
+			}
+		}
+		// Optional AI-written reading of these roles, cross-checked by four models; sends only official occupation data, and only when asked.
+		if ( $codes && class_exists( 'AIWW_CrossCheck' ) ) {
+			$h .= AIWW_CrossCheck::panel( AIWW_CrossCheck::facts_from_roles( $codes, $miss, $ads ), 'roles' );
 		}
 		return $h . '</div>';
 	}
