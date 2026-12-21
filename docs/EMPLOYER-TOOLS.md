@@ -7,7 +7,8 @@ The **For employers** section of the tracker (`/ai-jobs-tracker/employers/`) is 
 | Part | What the employer gets |
 |---|---|
 | **Quick role check** | Up to five job titles at a time. Each is matched to an ANZSCO v1.3 unit group and shown with its JSA automation and augmentation exposure in plain English, a planning pattern (Redesign, Augment or Human-centred), rate of skill change, entry-level share of job ads, change in online job ads (once IVI history is loaded), what it may mean for hiring, training and job design, and the research that covers that kind of work. |
-| **Whole-workforce analysis** | Paste or upload a CSV of roles (role, headcount, team, optional ANZSCO code). Headcount-weighted exposure, the split by pattern with a sensitivity range, roles to redesign first, the junior pipeline, training priorities, roles where national hiring has cooled, the most resilient roles, a table by team and by role, unmatched roles, the research that covers the workforce, role-by-role detail, CSV download and a print or save-as-PDF layout. |
+| **Whole-workforce analysis** | Paste or upload a CSV of roles (role, headcount, team, optional ANZSCO code). Headcount-weighted exposure, the split by pattern with a sensitivity range, roles to redesign first, the junior pipeline, training priorities, roles where national hiring has cooled, the most resilient roles, a table by team and by role, unmatched roles, the research that covers the workforce, role-by-role detail, CSV download and a print or save-as-PDF layout. A link hands the roles to the planner. |
+| **Workforce planner** | An in-browser scenario tool built to the Workforce Planner Implementation Brief. Build the workforce (roles, departments, FTE, optional headcount and cost; CSV import with suggested occupations to confirm; a fictional sample), review composition and coverage, set assumptions for the organisation, a department or a single role, see capacity with and without AI by role and department, compare example scenarios, and create a printable report or export JSON and CSV. Roles can be built from JSA's official ANZSCO tasks (custom roles). |
 
 ## Method
 
@@ -19,11 +20,25 @@ The **For employers** section of the tracker (`/ai-jobs-tracker/employers/`) is 
 - **No predictions.** Nothing says a job will be lost. Exposure is described as what the technology could do; job ads as demand across the whole economy.
 - **No AI at run time.** All figures are computed in PHP from the data above.
 
+## Workforce planner
+
+**Model (version `capacity-v1`).** For each row: demand without AI D = FTE × (1 + g); share released r = e × a × s; capacity released C = D × r; capacity needed with AI P = D − C; change = P − FTE. g is workload growth over the horizon (or per year, compounded as (1 + g)^years − 1), e the share of work time eligible for AI assistance, a adoption across that eligible work, s net time saving after checking and rework. Totals are sums of rows, never an averaged rate. A row with any input missing is unmodelled and reported, not counted as zero; invalid inputs (negative FTE, growth below −100%, percentages outside 0 to 100, non-numbers) are rejected. A row releasing 90% or more is flagged as an extreme hypothetical. `AIWW_Planner::capacity()` (PHP) is the reference; `assets/aiww-planner.js` must give the same results, and `tests/planner.php` checks both against the brief's fixtures.
+
+**Assumptions.** Nothing is pre-filled: every value is "not set" until the user chooses it. A role's own value wins over its department's, which wins over the organisation default. Conservative (25% adoption, 40% saving), Moderate (50/60) and Accelerated (80/70) are labelled uncalibrated examples for sensitivity testing. **Exposure scores never fill in e, a or s.**
+
+**Custom roles from tasks.** `data/role-tasks.json` holds JSA's task-level automation and augmentation scores and JSA's (GPT-4 generated) reasons for all 357 occupations, 3,036 ANZSCO v1.3 tasks, from the Generative AI Capacity Study bespoke tables. The averages reproduce every JSA occupation score. For a role, the user ticks the tasks it does, enters time shares, marks the AI-eligible ones and can add tasks from up to three other occupations; the eligible share is then the time share of eligible tasks, with unclassified time treated as not eligible and shown. The ticked tasks' mean exposure is shown as context only. Tasks are served from the public REST route `GET /wp-json/aiww/v1/tasks/{code}`. Free-form worker attributes are not scored, because there is no evidence base to score them.
+
+**Report.** Needs an acknowledgement first. It includes the summary, scenario comparison, results by role and department, the assumptions register with provenance, occupation context, method, sources and model version, the brief's limitations statement and the Fair Work note. The JSON export holds the exact inputs, model version and data vintages so a report can be reproduced.
+
+**Not done from the brief:** a gold-standard evaluation of title-to-occupation mapping, user pilots, accounts and saved scenarios on the server, and payments.
+
 ## Workplace law
 
 The tools are general planning information, not legal or employment advice, and include no Fair Work or IR templates. Every role card, the workforce report and the method panel say that any change to roles, duties, hours or headcount is subject to the Fair Work Act 2009, modern awards and enterprise agreements, including consultation about major workplace change, and to WHS law, and that employers should get their own Fair Work advice.
 
 ## Privacy
+
+The workforce planner runs entirely in the browser. Its workforce, assumptions and task breakdowns are kept in that browser's local storage and are never sent to the site; only the public task lists are fetched. Clear removes them. It asks for roles and FTE, never names or details of individual staff, and nothing ranks or targets individual employees.
 
 Only the role, headcount, team and code columns are read; every other column (names, emails, salaries) is dropped and listed as ignored. The list is analysed in the same request and is not saved, logged or sent anywhere. A per-visitor daily limit stores only a salted hash of the IP address for one day.
 
@@ -46,7 +61,7 @@ Everything is free while Settings → Employer tools → Workforce analysis acce
 | Ranges, source vintages and caveats | Done: sensitivity range, data-vintage line, caveats on every figure |
 | No PII, ephemeral processing | Done (processed in the request, not stored) |
 | AI disclosure | Done in the method panel |
-| Module 2, scenario simulator | Not built |
+| Module 2, scenario simulator | Done as the workforce planner (brief's capacity model, browser-only, report and exports) |
 | Module 3, IR, Fair Work and psychosocial pack | Out of scope by decision (21 December 2026). The tools give no legal or IR advice and no templates; every role card and workforce report says that changes to roles, duties, hours or headcount are subject to the Fair Work Act, modern awards, enterprise agreements (including consultation about major workplace change) and WHS law, and that employers need their own Fair Work advice |
 | Module 4, quarterly sector briefings | Not built |
 | Saved snapshots and accounts | Not built; the access gate is ready for them |
