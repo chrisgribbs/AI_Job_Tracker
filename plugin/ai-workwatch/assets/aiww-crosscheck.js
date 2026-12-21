@@ -18,6 +18,43 @@
 		return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (x) { return (x < 10 ? '0' : '') + x; }).join(':');
 	}
 
+	/* Word-level difference between two texts, as [type, text] runs: '=' same, '-' removed, '+' added. */
+	function wordDiff(a, b) {
+		var x = String(a || '').split(/(\s+)/), y = String(b || '').split(/(\s+)/);
+		var n = x.length, m = y.length, i, j, L = [];
+		for (i = 0; i <= n; i++) { L.push(new Array(m + 1).fill(0)); }
+		for (i = n - 1; i >= 0; i--) { for (j = m - 1; j >= 0; j--) { L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]); } }
+		var out = [];
+		function push(t, w) { if (out.length && out[out.length - 1][0] === t) { out[out.length - 1][1] += w; } else { out.push([t, w]); } }
+		i = 0; j = 0;
+		while (i < n && j < m) {
+			if (x[i] === y[j]) { push('=', x[i]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) { push('-', x[i]); i++; } else { push('+', y[j]); j++; }
+		}
+		while (i < n) { push('-', x[i++]); }
+		while (j < m) { push('+', y[j++]); }
+		// Read as phrases, not alternating words: a change interrupted only by spaces or short words is one change.
+		var merged = [], k = 0;
+		while (k < out.length) {
+			if (out[k][0] === '=') { merged.push(out[k]); k++; continue; }
+			var del = '', ins = '';
+			while (k < out.length) {
+				var r = out[k];
+				if (r[0] === '-') { del += r[1]; } else if (r[0] === '+') { ins += r[1]; } else if (k + 1 < out.length && r[1].replace(/\s+/g, ' ').split(' ').filter(Boolean).length <= 2 && r[1].length <= 14) { del += r[1]; ins += r[1]; } else { break; }
+				k++;
+			}
+			if (del) { merged.push(['-', del]); }
+			if (ins) { merged.push(['+', ins]); }
+		}
+		return merged;
+	}
+	function diffNode(a, b) {
+		var p = el('p', 'aiww-cc-diff');
+		wordDiff(a, b).forEach(function (r) {
+			p.appendChild(r[0] === '=' ? document.createTextNode(r[1]) : el(r[0] === '-' ? 'del' : 'ins', null, r[1]));
+		});
+		return p;
+	}
+
 	var VERDICT = {
 		supported: 'Supported', wrong_number: 'Wrong number', unsupported: 'Not supported',
 		overreach: 'Overreach', underreach: 'Underreach', unstated_assumption: 'Unstated assumption',
@@ -113,6 +150,15 @@
 		this.bar.appendChild(this.barFill);
 		this.live.appendChild(this.bar);
 
+		// The commentary as it stands: the first draft appears as soon as it is written, then each pass revises it here.
+		this.doc = el('div', 'aiww-cc-doc');
+		this.doc.appendChild(el('h4', null, 'The commentary, as it stands'));
+		this.doc.appendChild(el('p', 'aiww-note', 'Claude\'s first draft appears here as soon as it is written. Each later pass revises it in place, and every change is marked.'));
+		this.docBody = el('div');
+		this.docBody.appendChild(el('p', 'aiww-cc-wait', 'Waiting for the first draft…'));
+		this.doc.appendChild(this.docBody);
+		this.live.appendChild(this.doc);
+
 		// Check matrix: six checks by four passes, AI and code results in each cell.
 		var wrap = el('div', 'aiww-cc-matrix-wrap');
 		var t = el('table', 'aiww-cc-matrix');
@@ -149,7 +195,11 @@
 		});
 		t.appendChild(tb);
 		wrap.appendChild(t);
-		wrap.appendChild(el('p', 'aiww-note', 'Each cell shows what the AI pass raised and what the code check found after it. Green: nothing found. Amber: the AI raised issues to fix. Red: the code check failed a claim.'));
+		wrap.appendChild(el('p', 'aiww-note', 'Tap or hover over any cell to see exactly what was found and what happened to it. Green: nothing found. Amber: something was found and sent on to be fixed (or code fixed a citation itself). Red: a claim still failed the code check at the end and was blocked.'));
+		this.cellInfo = el('div', 'aiww-cc-cellinfo');
+		this.cellInfo.setAttribute('aria-live', 'polite');
+		this.cellInfo.hidden = true;
+		wrap.appendChild(this.cellInfo);
 		this.live.appendChild(wrap);
 
 		// Now-working card and activity log side by side.
@@ -165,6 +215,15 @@
 
 		this.details = el('div', 'aiww-cc-details');
 		this.live.appendChild(this.details);
+		// Every check made, by AI or code, in one list.
+		this.full = el('details', 'aiww-cc-fulllog');
+		this.full.appendChild(el('summary', null, 'Every check made, in one list'));
+		this.fullTable = el('table', 'aiww-table');
+		var fh = el('tr');
+		['Pass', 'Checked by', 'Claim', 'Check', 'What was found', 'What happened'].forEach(function (h) { fh.appendChild(el('th', null, h)); });
+		this.fullTable.appendChild(fh);
+		this.full.appendChild(this.fullTable);
+		this.live.appendChild(this.full);
 		this.result = el('div', 'aiww-cc-result');
 		this.live.appendChild(this.result);
 	};
@@ -303,19 +362,31 @@
 			(c.issues || []).forEach(function (i) { aiByDim[i.dimension] = (aiByDim[i.dimension] || 0) + 1; });
 		});
 		var reviewed = !!out.checks;
+		var last = k === this.order[this.order.length - 1];
+		var fixed = v.claims.reduce(function (n, c) { return n + ((c.repairs || []).length ? 1 : 0); }, 0);
 		Object.keys(this.meta.dims).forEach(function (d) {
 			var cell = self.cells[d][k], ai = aiByDim[d], code = v.dims[d] || 0;
 			var applies = s.checks.indexOf(d) >= 0;
+			var rep = d === 'numbers' ? fixed : 0;
 			cell.innerHTML = '';
 			if (!applies && !code) {
 				cell.setAttribute('data-state', 'na');
 				cell.textContent = '—';
+				cell.title = self.meta.dims[d].label + ': not part of the drafting pass; the checkers do this.';
 				return;
 			}
-			cell.setAttribute('data-state', code ? 'bad' : (ai ? 'warn' : 'ok'));
+			cell.setAttribute('data-state', code && last ? 'bad' : (ai || code || rep ? 'warn' : 'ok'));
 			if (reviewed) { cell.appendChild(el('span', null, 'AI ' + (ai ? ai + ' found' : '✓'))); }
-			cell.appendChild(el('span', null, 'Code ' + (code ? code + ' failed' : '✓')));
+			cell.appendChild(el('span', null, 'Code ' + (code ? (last ? code + ' blocked' : code + ' flagged') : (rep ? rep + ' fixed' : '✓'))));
+			cell.setAttribute('role', 'button');
+			cell.tabIndex = 0;
+			cell.title = self.cellSummary(d, k);
+			var open = function () { self.showCell(d, k); };
+			cell.onclick = open;
+			cell.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
 		});
+		this.renderDoc(k);
+		this.logChecks(k);
 
 		var issues = (out.checks || []).reduce(function (n, c) { return n + (c.issues || []).length; }, 0);
 		var summary = plural(out.claims.length, 'claim', 'claims');
@@ -334,12 +405,213 @@
 				self.note(st.vendor + ' tested an assumption in ' + a.claim_id + ': "' + a.assumption + '" → ' + (ASSUMPTION[a.status] || a.status) + '.', a.status === 'supported' ? null : 'warn');
 			});
 		}
-		this.note('Code check after pass ' + s.n + ': ' + plural(v.numbers, 'number', 'numbers') + ' traced to the report, ' + v.passed + ' of ' + (v.passed + v.failed) + ' claims passed' + (v.caveat ? ', job-loss caveat present.' : ', no job-loss caveat yet.'), v.failed || !v.caveat ? 'bad' : 'ok');
+		this.note('Code check after pass ' + s.n + ': ' + plural(v.numbers, 'number', 'numbers') + ' traced to the report, ' + v.passed + ' of ' + (v.passed + v.failed) + ' claims passed' + (v.caveat ? ', job-loss caveat present.' : ', no job-loss caveat yet.'), (v.failed || !v.caveat) ? (last ? 'bad' : 'warn') : 'ok');
 		v.claims.forEach(function (c) {
-			c.issues.forEach(function (i) { self.note('Code · ' + c.id + ': ' + i.note, 'bad'); });
+			c.issues.forEach(function (i) { self.note('Code · ' + c.id + ': ' + i.note + (last ? ' Blocked.' : ' Sent to the next pass to fix.'), last ? 'bad' : 'warn'); });
+			(c.repairs || []).forEach(function (r) { self.note('Code · ' + c.id + ': ' + r); });
 		});
 		this.details.appendChild(this.stageDetail(k, st));
 		this.progress();
+	};
+
+	/* ---------- What happened, cell by cell ---------- */
+
+	CrossCheck.prototype.idx = function (k) { return this.order.indexOf(k); };
+	CrossCheck.prototype.out = function (k) { var s = this.run && this.run.stages[k]; return s && s.status === 'done' ? s.output : null; };
+	CrossCheck.prototype.claimIn = function (k, id) {
+		var o = this.out(k);
+		return o ? (o.claims || []).filter(function (c) { return c.id === id; })[0] || null : null;
+	};
+	CrossCheck.prototype.vendorOf = function (k) { return this.meta.stages[k].vendor + ' (pass ' + this.meta.stages[k].n + ')'; };
+
+	/* What became of a claim that the code check flagged after pass k. */
+	CrossCheck.prototype.codeOutcome = function (k, id) {
+		var i = this.idx(k);
+		if (i === this.order.length - 1) { return 'Blocked: left out of the final commentary.'; }
+		for (var j = i + 1; j < this.order.length; j++) {
+			var kk = this.order[j], st = this.run.stages[kk];
+			if (st.status !== 'done') { return 'Sent to ' + this.vendorOf(kk) + ' to fix.'; }
+			var c = this.claimIn(kk, id);
+			if (!c) { return 'Removed by ' + this.vendorOf(kk) + '.'; }
+			var v = (st.verify.claims || []).filter(function (x) { return x.id === id; })[0];
+			if (v && v.ok) { return 'Fixed by ' + this.vendorOf(kk) + '; passed the code check after it.'; }
+		}
+		return 'Still failing at the end: blocked from the final commentary.';
+	};
+
+	/* What a reviewer did with a claim it raised an issue about: compare the claim it was given with its revision. */
+	CrossCheck.prototype.aiOutcome = function (k, id) {
+		var before = (this.latestClaims(k) || []).filter(function (c) { return c.id === id; })[0];
+		var after = this.claimIn(k, id);
+		if (!after) { return 'Removed by ' + this.vendorOf(k) + '.'; }
+		if (before && before.text !== after.text) { return 'Rewritten by ' + this.vendorOf(k) + ' in the same pass.'; }
+		return 'Kept as it was; passed on for the next pass to weigh.';
+	};
+
+	CrossCheck.prototype.cellItems = function (d, k) {
+		var self = this, st = this.run.stages[k], out = st.output, items = [];
+		(out.checks || []).forEach(function (c) {
+			(c.issues || []).forEach(function (i) {
+				if (i.dimension === d) { items.push({ by: st.vendor, claim: c.claim_id, found: i.note, then: self.aiOutcome(k, c.claim_id), reviewed: true }); }
+			});
+		});
+		(st.verify.claims || []).forEach(function (c) {
+			c.issues.forEach(function (i) {
+				if (i.dimension === d) { items.push({ by: 'Code', claim: c.id, found: i.note, then: self.codeOutcome(k, c.id) }); }
+			});
+			if (d === 'numbers') {
+				(c.repairs || []).forEach(function (r) { items.push({ by: 'Code', claim: c.id, found: r, then: 'Fixed by code: the figure exists, so only the citation was wrong.' }); });
+			}
+		});
+		if (d === 'caveats' && !st.verify.caveat) {
+			items.push({ by: 'Code', claim: '—', found: 'No claim says that exposure is potential, not a prediction of job losses.', then: this.idx(k) === this.order.length - 1 ? 'Shown with the fixed caveat on the page instead.' : 'Sent to the next pass to add.' });
+		}
+		return items;
+	};
+
+	CrossCheck.prototype.cellSummary = function (d, k) {
+		var items = this.cellItems(d, k), dim = this.meta.dims[d], s = this.meta.stages[k];
+		var head = dim.label + ', pass ' + s.n + ' (' + s.vendor + '): ';
+		if (!items.length) { return head + 'checked, nothing found. ' + dim.text; }
+		return head + items.map(function (x) { return x.by + ' on ' + x.claim + ': ' + x.found + ' → ' + x.then; }).join(' | ');
+	};
+
+	CrossCheck.prototype.showCell = function (d, k) {
+		var self = this, items = this.cellItems(d, k), dim = this.meta.dims[d], s = this.meta.stages[k], box = this.cellInfo;
+		Object.keys(this.cells).forEach(function (dd) { self.order.forEach(function (kk) { self.cells[dd][kk].classList.remove('is-open'); }); });
+		this.cells[d][k].classList.add('is-open');
+		box.innerHTML = '';
+		box.hidden = false;
+		var head = el('div', 'aiww-cc-cellhead');
+		head.appendChild(el('strong', null, dim.label + ' · pass ' + s.n + ', ' + s.vendor));
+		var x = el('button', 'aiww-linkbtn', 'Close');
+		x.type = 'button';
+		x.onclick = function () { box.hidden = true; self.cells[d][k].classList.remove('is-open'); };
+		head.appendChild(x);
+		box.appendChild(head);
+		box.appendChild(el('p', 'aiww-note', 'What this check looks for: ' + dim.text));
+		if (!items.length) {
+			box.appendChild(el('p', null, this.out(k).checks ? s.vendor + ' and the code check found nothing here.' : 'The code check found nothing here in ' + s.vendor + '\'s draft.'));
+			return;
+		}
+		var ol = el('ol', 'aiww-cc-cellitems');
+		items.forEach(function (it) {
+			var li = el('li');
+			var top = el('div', 'aiww-cc-claimtop');
+			top.appendChild(el('span', 'aiww-tag', it.by));
+			top.appendChild(el('span', 'aiww-cc-id', it.claim));
+			li.appendChild(top);
+			var given = (self.latestClaims(k) || []).filter(function (z) { return z.id === it.claim; })[0];
+			var now = self.claimIn(k, it.claim);
+			var c = it.reviewed ? given || now : now || given;
+			if (c) { li.appendChild(el('p', 'aiww-cc-quote', (it.reviewed ? 'Claim as ' + s.vendor + ' received it: ' : '') + c.text)); }
+			if (it.reviewed && given && now && given.text !== now.text) {
+				var nr = el('div', 'aiww-cc-nowreads');
+				nr.appendChild(el('strong', null, 'Now reads (changes marked): '));
+				nr.appendChild(diffNode(given.text, now.text));
+				li.appendChild(nr);
+			}
+			var f = el('p'); f.appendChild(el('strong', null, 'Found: ')); f.appendChild(document.createTextNode(it.found)); li.appendChild(f);
+			var t = el('p'); t.appendChild(el('strong', null, 'What happened: ')); t.appendChild(document.createTextNode(it.then)); li.appendChild(t);
+			ol.appendChild(li);
+		});
+		box.appendChild(ol);
+	};
+
+	/* Add this pass's checks to the full list, and refresh the outcomes of earlier ones. */
+	CrossCheck.prototype.logChecks = function (upto) {
+		var self = this, t = this.fullTable;
+		while (t.rows.length > 1) { t.deleteRow(1); }
+		this.order.forEach(function (k) {
+			if (!self.out(k)) { return; }
+			Object.keys(self.meta.dims).forEach(function (d) {
+				self.cellItems(d, k).forEach(function (it) {
+					var tr = el('tr');
+					[String(self.meta.stages[k].n), it.by === 'Code' ? 'Code' : it.by, it.claim, self.meta.dims[d].label, it.found, it.then].forEach(function (v) { tr.appendChild(el('td', null, v)); });
+					t.appendChild(tr);
+				});
+			});
+		});
+		this.full.querySelector('summary').textContent = 'Every check made, in one list (' + plural(t.rows.length - 1, 'finding', 'findings') + ' so far)';
+	};
+
+	/* The commentary as it stands after pass k, with what this pass changed. */
+	CrossCheck.prototype.renderDoc = function (k) {
+		var self = this, s = this.meta.stages[k], now = this.out(k).claims, prev = this.idx(k) ? this.latestClaims(k) : null;
+		var v = this.run.stages[k].verify, last = this.idx(k) === this.order.length - 1;
+		var byV = {};
+		(v.claims || []).forEach(function (c) { byV[c.id] = c; });
+		this.docBody.innerHTML = '';
+		var ver = el('p', 'aiww-cc-version');
+		ver.appendChild(el('span', 'aiww-cc-dot aiww-cc-v-' + s.vendor.toLowerCase(), String(s.n)));
+		ver.appendChild(document.createTextNode(' ' + (prev ? 'After pass ' + s.n + ': ' + s.vendor + ', ' + s.title.toLowerCase() : 'First draft by ' + s.vendor)));
+		this.docBody.appendChild(ver);
+		var counts = { New: 0, Rewritten: 0, Unchanged: 0 }, gone = [];
+		var ol = el('ol', 'aiww-cc-claims');
+		var before = {};
+		(prev || []).forEach(function (c) { before[c.id] = c; });
+		now.forEach(function (c) {
+			var b = before[c.id], change = !prev ? '' : (!b ? 'New' : (b.text !== c.text ? 'Rewritten' : 'Unchanged'));
+			if (change) { counts[change]++; }
+			var li = el('li', 'aiww-cc-claim aiww-cc-k-' + c.kind + (change ? ' is-' + change.toLowerCase() : ''));
+			var top = el('div', 'aiww-cc-claimtop');
+			top.appendChild(el('span', 'aiww-cc-id', c.id));
+			top.appendChild(el('span', 'aiww-tag', KIND[c.kind] || c.kind));
+			if (change) { top.appendChild(el('span', 'aiww-cc-change aiww-cc-change-' + change.toLowerCase(), change === 'New' ? 'Added by ' + s.vendor : (change === 'Rewritten' ? 'Rewritten by ' + s.vendor : 'Unchanged'))); }
+			var vr = byV[c.id];
+			if (vr) {
+				top.appendChild(el('span', 'aiww-cc-code ' + (vr.ok ? 'is-ok' : (last ? 'is-bad' : 'is-warn')), vr.ok ? 'Code check passed' : (last ? 'Blocked by code' : 'Flagged by code: sent on to fix')));
+			}
+			li.appendChild(top);
+			li.appendChild(change === 'Rewritten' ? diffNode(b.text, c.text) : el('p', null, c.text));
+			li.appendChild(self.chips(c.sources));
+			ol.appendChild(li);
+		});
+		(prev || []).forEach(function (c) {
+			if (!now.some(function (x) { return x.id === c.id; })) {
+				gone.push(c);
+				var li = el('li', 'aiww-cc-claim is-removed');
+				var top = el('div', 'aiww-cc-claimtop');
+				top.appendChild(el('span', 'aiww-cc-id', c.id));
+				top.appendChild(el('span', 'aiww-cc-change aiww-cc-change-removed', 'Removed by ' + s.vendor));
+				li.appendChild(top);
+				li.appendChild(el('p', null, c.text));
+				ol.appendChild(li);
+			}
+		});
+		if (prev) {
+			this.docBody.appendChild(el('p', 'aiww-cc-changes', s.vendor + ' changed ' + plural(counts.Rewritten, 'claim', 'claims') + ', added ' + counts.New + ', removed ' + gone.length + ' and left ' + counts.Unchanged + ' unchanged. Deleted words are struck through; new words are highlighted.'));
+		}
+		this.docBody.appendChild(ol);
+	};
+
+	/* Before and after: the first draft against the final commentary, claim by claim. */
+	CrossCheck.prototype.beforeAfter = function () {
+		var self = this, first = this.out(this.order[0]).claims, fin = this.out(this.order[this.order.length - 1]).claims;
+		var f = this.run.final, blocked = {};
+		(f.blocked || []).forEach(function (c) { blocked[c.id] = true; });
+		var d = el('details', 'aiww-cc-ba');
+		d.open = true;
+		d.appendChild(el('summary', null, 'Before and after: the first draft against the final commentary'));
+		var t = el('table', 'aiww-table aiww-cc-batable');
+		var hr = el('tr');
+		['Claim', 'First draft (' + this.meta.stages[this.order[0]].vendor + ')', 'Final, with the changes marked', 'Result'].forEach(function (h) { hr.appendChild(el('th', null, h)); });
+		t.appendChild(hr);
+		var ids = [];
+		first.concat(fin).forEach(function (c) { if (ids.indexOf(c.id) < 0) { ids.push(c.id); } });
+		ids.forEach(function (id) {
+			var a = first.filter(function (c) { return c.id === id; })[0], b = fin.filter(function (c) { return c.id === id; })[0];
+			var tr = el('tr');
+			tr.appendChild(el('td', 'aiww-cc-id', id));
+			tr.appendChild(el('td', null, a ? a.text : '(not in the draft)'));
+			var td = el('td');
+			if (b && a) { td.appendChild(diffNode(a.text, b.text)); } else { td.textContent = b ? b.text : '(removed)'; }
+			tr.appendChild(td);
+			tr.appendChild(el('td', null, !b ? 'Removed' : (blocked[id] ? 'Blocked by code' : (!a ? 'Added' : (a.text === b.text ? 'Kept as drafted' : 'Revised')))));
+			t.appendChild(tr);
+		});
+		d.appendChild(t);
+		return d;
 	};
 
 	/* ---------- Rendering claims and passes ---------- */
@@ -372,7 +644,7 @@
 				top.appendChild(el('span', 'aiww-cc-change aiww-cc-change-' + change.toLowerCase(), change));
 			}
 			var vr = byVerify[c.id];
-			if (vr) { top.appendChild(el('span', 'aiww-cc-code ' + (vr.ok ? 'is-ok' : 'is-bad'), vr.ok ? 'Code check passed' : 'Code check failed')); }
+			if (vr) { top.appendChild(el('span', 'aiww-cc-code ' + (vr.ok ? 'is-ok' : 'is-bad'), vr.ok ? 'Code check passed' : 'Flagged by code')); }
 			li.appendChild(top);
 			li.appendChild(el('p', null, c.text));
 			li.appendChild(self.chips(c.sources));
@@ -487,6 +759,8 @@
 		var self = this, f = this.run.final;
 		this.now.innerHTML = '';
 		this.now.appendChild(el('strong', null, 'All four passes are done.'));
+		var h4 = this.doc.querySelector('h4');
+		if (h4) { h4.textContent = 'The commentary, final version'; }
 		this.btn.textContent = 'Cross-check complete';
 		if (!f) { return; }
 		this.note('Final commentary: ' + plural(f.claims.length, 'claim', 'claims') + ' published, ' + plural(f.blocked.length, 'claim', 'claims') + ' blocked by the code check.', f.blocked.length ? 'bad' : 'ok');
@@ -531,6 +805,7 @@
 			b.appendChild(ol);
 			r.appendChild(b);
 		}
+		r.appendChild(this.beforeAfter());
 		r.appendChild(this.appendix(f.claims));
 		if (this.meta.caveat) {
 			var cv = el('p', 'aiww-cc-caveat');

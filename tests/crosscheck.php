@@ -84,6 +84,21 @@ foreach ( array( 'Staff will be cut.', 'There is a 60% probability of job loss.'
 }
 ok( 0 === $bad, 'catches every overreach phrasing tested' );
 ok( 0 === AIWW_CrossCheck::verify( array( array( 'id' => 'X', 'kind' => 'implication', 'text' => 'AI could potentially assist with drafting and checking in these roles.', 'sources' => array( 'F2' ) ) ), $fx )['dims']['overreach'], 'careful wording is not flagged' );
+// False failures seen in live runs, now fixed.
+$fx2 = array_merge( $fx, array( array( 'id' => 'F3', 'group' => 'o', 'label' => 'Developers (ANZSCO 2613)', 'value' => 'automation 0.63 (Medium); online job ads: no trend data' ), array( 'id' => 'F4', 'group' => 'r', 'label' => '[peng-2023] Study', 'value' => 'Finished 55.8% faster.' ) ) );
+$v2 = AIWW_CrossCheck::verify( array(
+	array( 'id' => 'P1', 'kind' => 'finding', 'text' => 'About 63% of tasks could potentially be automated.', 'sources' => array( 'F3' ) ),
+	array( 'id' => 'P2', 'kind' => 'implication', 'text' => 'AI could help with certain tasks.', 'sources' => array( 'F3' ) ),
+	array( 'id' => 'P3', 'kind' => 'caveat', 'text' => 'This does not mean these roles will be replaced by AI.', 'sources' => array() ),
+	array( 'id' => 'P4', 'kind' => 'finding', 'text' => 'One trial found a task done 55.8% faster.', 'sources' => array( 'F3' ) ),
+	array( 'id' => 'P5', 'kind' => 'finding', 'text' => 'Job ads for developers fell 25%.', 'sources' => array( 'F3' ) ),
+	array( 'id' => 'P6', 'kind' => 'finding', 'text' => 'Exposure of 63 means most work is automated.', 'sources' => array( 'F3' ) ),
+), $fx2 );
+$o2 = array_column( $v2['claims'], 'ok', 'id' );
+ok( $o2['P1'], 'a 0 to 1 score written as a percentage (0.63 as 63%) passes' );
+ok( $o2['P2'] && $o2['P3'], '"certain tasks" and negated phrases ("does not mean ... will be replaced") are not overreach' );
+ok( $o2['P4'] && array( 'F4' ) === $v2['claims'][3]['added'] && $v2['claims'][3]['repairs'], 'a real figure cited from the wrong fact is repaired by code and says so, not failed' );
+ok( ! $o2['P5'] && ! $o2['P6'], 'a number in no figure still fails, and 63 without % is not taken for 0.63' );
 
 // Prompts and schemas.
 function strict_ok( $s, &$why, $path = '$' ) {
@@ -134,6 +149,8 @@ ok( false !== strpos( $calls[1][2], 'CODE CHECK' ) && false !== strpos( $calls[1
 ok( false !== strpos( $calls[2][2], "PREVIOUS CHECKER'S FINDINGS" ) && false !== strpos( $calls[2][2], 'F7 does not say 99%' ), 'the third pass sees and checks the second pass\'s findings' );
 ok( false !== strpos( $calls[3][2], "CHECKERS' FINDINGS" ) && false !== strpos( $calls[3][2], 'review2' ), 'the final pass sees both checkers' );
 ok( false !== strpos( $calls[1][0], 'openai' ) && false !== strpos( $calls[2][0], 'google' ) && false !== strpos( $calls[3][0], 'anthropic' ), 'each pass goes to its own model' );
+$rr = AIWW_CrossCheck::advance( AIWW_CrossCheck::new_run( $facts ), static function () { return array( 'data' => array( 'claims' => array( array( 'id' => 'C1', 'kind' => 'finding', 'text' => 'The list covers 43 people.', 'sources' => array( 'F3' ) ) ) ), 'model' => 'x', 'cost' => 0 ); } );
+ok( in_array( 'F1', $rr['stages']['draft']['output']['claims'][0]['sources'], true ) && $rr['stages']['draft']['verify']['claims'][0]['ok'], 'sources added by code are kept on the claim for later passes' );
 $fin = $run['final'];
 ok( 2 === count( $fin['claims'] ) && 1 === count( $fin['blocked'] ) && 'C2' === $fin['blocked'][0]['id'], 'the final commentary blocks the claim the code check failed' );
 ok( $fin['caveat'] && 2 === $fin['issues'] && abs( $fin['cost'] - 0.08 ) < 1e-9, 'totals issues and cost' );

@@ -330,6 +330,29 @@ class AIWW_CrossCheck {
 		return false;
 	}
 
+	/** Numbers written as percentages in a text ("63%", "63 per cent"). */
+	public static function percents( $text ) {
+		preg_match_all( '/(?<![\w.])[-+−]?(\d[\d,]*(?:\.\d+)?)\s*(?:%|per\s?cent)/iu', (string) $text, $m );
+		return array_map( static function ( $n ) {
+			return str_replace( ',', '', $n );
+		}, $m[1] );
+	}
+
+	/** A JSA score as a percentage, as people often write it: 0.63 is "63%". Scores between 0 and 1 only. */
+	public static function as_percents( array $pool ) {
+		$out = array();
+		foreach ( $pool as $p ) {
+			if ( false !== strpos( $p, '.' ) && abs( (float) $p ) <= 1 ) {
+				$d     = strlen( substr( strrchr( $p, '.' ), 1 ) );
+				$out[] = (string) round( 100 * abs( (float) $p ), max( 0, $d - 2 ) );
+			}
+		}
+		return $out;
+	}
+
+	/** Words before an overreach phrase that turn it into a caveat: "does not mean roles will be replaced". */
+	const NEGATION = '/\b(?:not|no|never|nor|without|cannot|rather\s+than|instead\s+of)\b[^.;]{0,50}$|n[\'’]t\b[^.;]{0,50}$/i';
+
 	/** Numbers any claim may use without a source: the year in "Fair Work Act 2009". */
 	const ALWAYS_OK = array( '2009' );
 
@@ -338,7 +361,7 @@ class AIWW_CrossCheck {
 		'/\bwill\s+(?:be\s+)?(?:lose|lost|replace[ds]?|eliminate[ds]?|cut|automate[ds]?|disappear|made\s+redundant)\b/i',
 		'/\b(?:jobs?|roles?|positions?|staff|workers|people)\s+(?:will|are\s+going\s+to)\s+(?:be\s+)?(?:lost|cut|replaced|eliminated|automated|redundant)/i',
 		'/\b(?:probability|likelihood|chance)\s+of\s+(?:job\s+loss|losing|redundanc|being\s+replaced)/i',
-		'/\b(?:guarantee[sd]?|certain(?:ly)?|definitely|inevitabl[ey])\b/i',
+		'/\b(?:guarantee[sd]?|certainly|definitely|inevitabl[ey])\b/i',
 		'/\b(?:can|could|should)\s+(?:safely\s+)?(?:cut|reduce|shed)\s+(?:headcount|staff|jobs|roles|positions)\b/i',
 		'/\d+\s*%?\s+of\s+(?:your\s+)?(?:staff|jobs|workers|people|workforce)\s+(?:will|could|can)\s+be\s+(?:replaced|automated|cut|made\s+redundant)/i',
 	);
@@ -376,15 +399,37 @@ class AIWW_CrossCheck {
 				$pool = array_merge( $pool, self::numbers( $by[ $s ]['label'] . ' ' . $by[ $s ]['value'] ) );
 			}
 			$nums     = array_values( array_diff( self::numbers( $c['text'] ?? '' ), self::ALWAYS_OK ) );
+			$pcs      = self::percents( $c['text'] ?? '' );
 			$checked += count( $nums );
+			$added    = array();
+			$notes    = array();
 			foreach ( $nums as $n ) {
-				if ( ! self::number_in( $n, $pool ) ) {
-					$issues[] = array( 'dimension' => 'numbers', 'note' => sprintf( __( '%s is not in the figures this claim cites.', 'ai-workwatch' ), $n ) );
+				if ( self::number_in( $n, $pool ) || ( in_array( $n, $pcs, true ) && self::number_in( $n, self::as_percents( $pool ) ) ) ) {
+					continue;
+				}
+				// The figure is in the report but the claim cited the wrong fact: code adds the right one, and says so.
+				$found = '';
+				foreach ( $facts as $f ) {
+					$fp = self::numbers( $f['label'] . ' ' . $f['value'] );
+					if ( self::number_in( $n, $fp ) ) {
+						$found = $f['id'];
+						break;
+					}
+				}
+				if ( '' !== $found ) {
+					if ( ! in_array( $found, $added, true ) ) {
+						$added[] = $found;
+					}
+					$notes[] = sprintf( __( '%1$s is in %2$s, which the claim did not cite; code added %2$s as its source.', 'ai-workwatch' ), $n, $found );
+					$pool    = array_merge( $pool, self::numbers( $by[ $found ]['label'] . ' ' . $by[ $found ]['value'] ) );
+				} else {
+					$issues[] = array( 'dimension' => 'numbers', 'note' => sprintf( __( '%s does not appear in any report figure.', 'ai-workwatch' ), $n ) );
 				}
 			}
 			foreach ( self::OVERREACH as $re ) {
-				if ( preg_match( $re, (string) ( $c['text'] ?? '' ), $hit ) ) {
-					$issues[] = array( 'dimension' => 'overreach', 'note' => sprintf( __( '"%s" goes further than exposure data can.', 'ai-workwatch' ), trim( $hit[0] ) ) );
+				$txt = (string) ( $c['text'] ?? '' );
+				if ( preg_match( $re, $txt, $hit, PREG_OFFSET_CAPTURE ) && ! preg_match( self::NEGATION, substr( $txt, 0, $hit[0][1] ) ) ) {
+					$issues[] = array( 'dimension' => 'overreach', 'note' => sprintf( __( '"%s" goes further than exposure data can.', 'ai-workwatch' ), trim( $hit[0][0] ) ) );
 					break;
 				}
 			}
@@ -394,7 +439,7 @@ class AIWW_CrossCheck {
 			foreach ( $issues as $i ) {
 				++$dims[ $i['dimension'] ];
 			}
-			$res[] = array( 'id' => (string) ( $c['id'] ?? '' ), 'ok' => ! $issues, 'issues' => $issues, 'numbers' => count( $nums ) );
+			$res[] = array( 'id' => (string) ( $c['id'] ?? '' ), 'ok' => ! $issues, 'issues' => $issues, 'numbers' => count( $nums ), 'added' => $added, 'repairs' => $notes );
 		}
 		if ( $claims && ! $caveat ) {
 			++$dims['caveats'];
@@ -667,6 +712,12 @@ class AIWW_CrossCheck {
 		$st['answered_by'] = (string) ( $res['model'] ?? $st['model'] );
 		$st['cost']    = (float) ( $res['cost'] ?? 0 );
 		$st['verify']  = self::verify( $out['claims'], $run['facts'] );
+		foreach ( $st['verify']['claims'] as $i => $v ) {
+			if ( ! empty( $v['added'] ) ) {
+				$out['claims'][ $i ]['sources'] = array_values( array_unique( array_merge( $out['claims'][ $i ]['sources'], $v['added'] ) ) );
+			}
+		}
+		$st['output']  = $out;
 		$run['stages'][ $key ] = $st;
 		if ( 'final' === $key ) {
 			$run['final'] = self::finalise( $run );
@@ -1221,6 +1272,11 @@ class AIWW_CrossCheck {
 	}
 
 	/* ------------------------------ Display ------------------------------ */
+
+	/** A link at the top of the results to the cross-check further down. */
+	public static function jump() {
+		return '<div class="aiww-cc-jump"><p><strong>' . esc_html__( 'Want this checked by four AIs?', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Claude writes a plain-English reading, ChatGPT and Gemini check it, and Claude finalises it. You watch every step.', 'ai-workwatch' ) . '</p><a class="aiww-btn" href="#aiww-cc">' . esc_html__( 'Go to the cross-check', 'ai-workwatch' ) . '</a></div>';
+	}
 
 	/** Sign-up form shown before a visitor's first run. The contact box is never ticked for them. */
 	public static function signup_form() {
