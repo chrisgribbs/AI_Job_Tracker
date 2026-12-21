@@ -1,0 +1,1384 @@
+anzsco,anzsco_title,osca,osca_title,partial
+111111,Chief Executive or Managing Director,121131,Chief Executive or Managing Director,False
+111211,Corporate General Manager,121231,Corporate General Manager,False
+111212,Defence Force Senior Officer,121232,Defence Force Senior Officer,False
+111212,Defence Force Senior Officer,149231,Commissioned Defence Force Officer,True
+111311,Local Government Legislator,121331,Local Government Legislator,False
+111312,Member of Parliament,121332,Member of Parliament,False
+111399,Legislators nec,121399,Legislators nec,False
+121111,Aquaculture Farmer,151331,Aquaculture Farmer,False
+121111,Aquaculture Farmer,343131,Aquaculture Supervisor,True
+121211,Cotton Grower,151131,Cotton Grower,False
+121211,Cotton Grower,343136,Senior Broadacre Crop Farm Worker,True
+121212,Flower Grower,151231,Flower Grower,False
+121212,Flower Grower,343134,Horticultural Supervisor or Specialist,True
+121213,Fruit or Nut Grower,151232,Fruit Grower,True
+121213,Fruit or Nut Grower,151233,Nut Grower,False
+121213,Fruit or Nut Grower,343134,Horticultural Supervisor or Specialist,True
+121214,"Grain, Oilseed or Pasture Grower  / Field Crop Grower",151132,"Grain, Oilseed, Pulse or Pasture Grower",False
+121214,"Grain, Oilseed or Pasture Grower  / Field Crop Grower",343136,Senior Broadacre Crop Farm Worker,True
+121215,Grape Grower,151232,Fruit Grower,True
+121215,Grape Grower,151237,Wine Grape Grower,False
+121215,Grape Grower,343137,Vineyard Supervisor,True
+121216,Mixed Crop Farmer,151299,Horticultural Crop Growers nec,True
+121216,Mixed Crop Farmer,151399,Mixed Production and Aquaculture Farmers nec,True
+121217,Sugar Cane Grower,151133,Sugar Cane Grower,False
+121217,Sugar Cane Grower,343136,Senior Broadacre Crop Farm Worker,True
+121218,Turf Grower,151235,Turf Grower,False
+121218,Turf Grower,343134,Horticultural Supervisor or Specialist,True
+121221,Vegetable Grower (Aus) / Market Gardener (NZ),151236,Vegetable Grower,False
+121221,Vegetable Grower (Aus) / Market Gardener (NZ),343134,Horticultural Supervisor or Specialist,True
+121299,Crop Farmers nec,151199,Broadacre Crop Growers nec,False
+121299,Crop Farmers nec,151234,Production Nursery Grower,False
+121299,Crop Farmers nec,151299,Horticultural Crop Growers nec,True
+121299,Crop Farmers nec,343199,"Senior Aquaculture, Crop and Forestry Workers nec",True
+121311,Apiarist,152931,Apiarist,False
+121312,Beef Cattle Farmer,152131,Beef Cattle Farmer,False
+121312,Beef Cattle Farmer,343231,Senior Beef Cattle Station Worker,True
+121313,Dairy Cattle Farmer,152231,Dairy Cattle Farmer,False
+121313,Dairy Cattle Farmer,343233,Senior Dairy Cattle Farm Worker,True
+121314,Deer Farmer,152999,Livestock Farmers nec,True
+121315,Goat Farmer,152932,Goat Farmer,False
+121316,Horse Breeder,152933,Horse Breeder,False
+121316,Horse Breeder,343234,Senior Horse Stable or Stud Worker,True
+121317,Mixed Livestock Farmer,152331,Mixed Cattle and Sheep Farmer,False
+121317,Mixed Livestock Farmer,152999,Livestock Farmers nec,True
+121317,Mixed Livestock Farmer,343232,Senior Cattle and Sheep Farm Worker,True
+121318,Pig Farmer,152934,Pig Farmer,False
+121318,Pig Farmer,343235,Senior Piggery Stockperson,True
+121321,Poultry Farmer,152935,Poultry Farmer,False
+121321,Poultry Farmer,343299,Senior Livestock Farm Workers nec,True
+121322,Sheep Farmer,152431,Sheep Farmer,False
+121322,Sheep Farmer,343236,Senior Sheep Farm Worker,True
+121399,Livestock Farmers nec,152999,Livestock Farmers nec,True
+121411,Mixed Crop and Livestock Farmer,151332,Broadacre Crop and Livestock Farmer,False
+121411,Mixed Crop and Livestock Farmer,151399,Mixed Production and Aquaculture Farmers nec,True
+121411,Mixed Crop and Livestock Farmer,343135,Senior Broadacre Crop and Livestock Farm Worker,True
+131112,Sales and Marketing Manager,112132,Business Development Manager,False
+131112,Sales and Marketing Manager,112133,Sales and Marketing Manager,False
+131113,Advertising Manager,112131,Advertising Manager,False
+131114,Public Relations Manager,112231,Communications Manager (Public Relations),False
+132111,Corporate Services Manager,111131,Corporate Services Manager,False
+132211,Finance Manager,111231,Finance Manager,False
+132311,Human Resource Manager,111331,Human Resources Manager,False
+132311,Human Resource Manager,111633,Work Health and Safety Manager,False
+132411,Policy and Planning Manager,111431,Policy and Planning Manager,False
+132511,Research and Development Manager,111531,Research and Development Manager,False
+133111,Construction Project Manager,131131,Construction Project Manager,False
+133112,Project Builder,131331,Project Builder,False
+133211,Engineering Manager,131231,Engineering Manager,False
+133311,Importer or Exporter,133131,Importer or Exporter,False
+133312,Wholesaler,133132,Wholesaler,False
+133411,Manufacturer,132131,Manufacturer,False
+133511,Production Manager (Forestry),132231,Forest Manager,False
+133512,Production Manager (Manufacturing),132232,Production Manager (Manufacturing),True
+133513,Production Manager (Mining),132233,Production Manager (Mining),False
+133611,Supply and Distribution Manager,133331,Supply and Distribution Manager,False
+133612,Procurement Manager,133231,Procurement Manager,False
+134111,Child Care Centre Manager,141231,Children's Education and Care Service Director,True
+134211,Medical Administrator / Medical Superintendent,141333,Medical Administrator,False
+134212,Nursing Clinical Director,141331,Aged Care Manager,True
+134212,Nursing Clinical Director,141332,Director of Nursing / Midwifery,False
+134213,Primary Health Organisation Manager,141399,Health and Welfare Service Managers nec,True
+134214,Welfare Centre Manager,141335,Welfare Centre Manager,False
+134299,Health and Welfare Services Managers nec,141331,Aged Care Manager,True
+134299,Health and Welfare Services Managers nec,141334,Paramedic Manager,False
+134299,Health and Welfare Services Managers nec,141399,Health and Welfare Service Managers nec,True
+134311,School Principal,141131,Assistant School Principal,False
+134311,School Principal,141132,School Principal,False
+134411,Faculty Head,141431,Faculty Manager,False
+134412,Regional Education Manager,141432,Regional Education Manager,False
+134499,Education Managers nec,141499,Education Managers nec,False
+135111,Chief Information Officer,113131,Chief Information Officer,False
+135111,Chief Information Officer,113132,Chief Information Security Officer,False
+135112,ICT Project Manager,113232,ICT Project Manager,False
+135199,ICT Managers nec,113231,ICT Operations Manager,False
+135199,ICT Managers nec,113233,ICT Service Delivery Manager,False
+135199,ICT Managers nec,113299,ICT Managers nec,False
+139111,Commissioned Defence Force Officer,149231,Commissioned Defence Force Officer,True
+139112,Commissioned Fire Officer,149232,Commissioned Fire Officer,False
+139113,Commissioned Police Officer,149233,Commissioned Police Officer,False
+139211,Senior Non-commissioned Defence Force Member,149431,Senior Non-commissioned Defence Force Member,False
+139911,Arts Administrator or Manager,149131,Arts Administrator or Manager,False
+139912,Environmental Manager,149331,Environmental Manager,False
+139913,Laboratory Manager,149333,Laboratory Manager,False
+139914,Quality Assurance Manager,111631,Quality Assurance Manager,False
+139914,Quality Assurance Manager,111632,Regulatory Affairs Manager,False
+139915,Sports Administrator,149133,Sports Administrator,False
+139999,Specialist Managers nec,131931,Surveying Manager,False
+139999,Specialist Managers nec,131999,Construction and Engineering Managers nec,False
+139999,Specialist Managers nec,149199,"Arts, Culture and Sports Administrators nec",False
+139999,Specialist Managers nec,149332,Exploration Manager,False
+139999,Specialist Managers nec,149399,Scientific and Environmental Managers nec,False
+139999,Specialist Managers nec,149931,Airport Manager,False
+139999,Specialist Managers nec,149932,Correctional Facility Manager,False
+139999,Specialist Managers nec,149933,Emergency Management Officer,False
+139999,Specialist Managers nec,149999,Specialist Managers nec,False
+139999,Specialist Managers nec,172934,Security Manager (Non-ICT),False
+141111,Cafe or Restaurant Manager,161231,Cafe or Restaurant Manager,True
+141111,Cafe or Restaurant Manager,161232,Catering Manager,False
+141211,Caravan Park and Camping Ground Manager,161931,Caravan Park and Camping Ground Manager,False
+141311,Hotel or Motel Manager,161431,Hotel or Motel Manager,False
+141411,Licensed Club Manager,161531,Licensed Club Manager,True
+141911,Bed and Breakfast Operator,161932,Hosted Accommodation Operator,False
+141912,Retirement Village Manager,172933,Retirement Village Manager,False
+141999,Accommodation and Hospitality Managers nec,161999,"Hospitality, Tourism and Venue Managers nec",True
+142111,Retail Manager (General),161231,Cafe or Restaurant Manager,True
+142111,Retail Manager (General),162131,Retail Manager (General),False
+142112,Antique Dealer,162132,Antique Dealer,False
+142113,Betting Agency Manager,161332,Betting Agency Manager,False
+142114,Hair or Beauty Salon Manager,172431,Hair or Beauty Salon Manager,False
+142115,Post Office Manager,162133,Post Office Manager,False
+142116,Travel Agency Manager,161933,Travel Agency Manager,False
+149111,Amusement Centre Manager,161331,Amusement Centre Manager,False
+149112,Fitness Centre Manager,161334,Fitness Centre Manager,False
+149113,Sports Centre Manager,161335,Sports Centre Manager,False
+149211,Call or Contact Centre Manager,172131,Call or Contact Centre Manager,False
+149212,Customer Service Manager,172132,Customer Service Manager,False
+149311,Conference and Event Organiser,172231,Event Manager,False
+149411,Fleet Manager,172531,Fleet Manager,False
+149412,Railway Station Manager,172532,Railway Station Manager,False
+149413,Transport Company Manager,172533,Transport Company Manager,False
+149911,Boarding Kennel or Cattery Operator,172931,Boarding Kennel or Cattery Operator,False
+149912,Cinema or Theatre Manager,161333,Cinema or Theatre Manager,False
+149913,Facilities Manager,172331,Facilities Manager,False
+149914,Financial Institution Branch Manager,171131,Financial Institution Manager,False
+149915,Equipment Hire Manager,172932,Equipment Hire Manager,False
+149999,"Hospitality, Retail and Service Managers nec",132232,Production Manager (Manufacturing),True
+149999,"Hospitality, Retail and Service Managers nec",161399,"Entertainment, Fitness and Sports Venue Managers nec",False
+149999,"Hospitality, Retail and Service Managers nec",161999,"Hospitality, Tourism and Venue Managers nec",True
+149999,"Hospitality, Retail and Service Managers nec",172499,"Hair, Body and Beauty Service Managers nec",False
+149999,"Hospitality, Retail and Service Managers nec",172999,Service Managers nec,False
+211111,Actor,231131,Actor,False
+211112,Dancer or Choreographer,231134,Dancer or Choreographer,False
+211113,Entertainer or Variety Artist,231132,Circus Performer or Trainer,True
+211113,Entertainer or Variety Artist,231135,Entertainer or Variety Performer,False
+211199,"Actors, Dancers and Other Entertainers nec",231132,Circus Performer or Trainer,True
+211199,"Actors, Dancers and Other Entertainers nec",231133,Content Creator (Social Media),False
+211199,"Actors, Dancers and Other Entertainers nec",231199,"Actors, Dancers and Other Entertainers nec",False
+211199,"Actors, Dancers and Other Entertainers nec",231699,Music Professionals nec,True
+211211,Composer,231631,Composer,False
+211212,Music Director,231632,Music Director,False
+211213,Musician (Instrumental),231633,Musician (Instrumental),False
+211214,Singer,231634,Singer,False
+211299,Music Professionals nec,231699,Music Professionals nec,True
+211311,Photographer,391331,Photographer,False
+211411,Painter (Visual Arts),231731,Painter (Visual Arts),False
+211412,Potter or Ceramic Artist,231732,Potter or Ceramic Artist,False
+211413,Sculptor,231733,Sculptor,False
+211499,Visual Arts and Crafts Professionals nec,231799,Visual Arts and Crafts Professionals nec,False
+212111,Artistic Director,231431,Artistic Director,False
+212112,Media Producer (excluding Video),221131,Advertising Specialist,True
+212112,Media Producer (excluding Video),231435,Production Manager (Screen or Live Performance),True
+212112,Media Producer (excluding Video),231531,Audio Producer,True
+212112,Media Producer (excluding Video),231532,Live Performance Producer,False
+212112,Media Producer (excluding Video),231533,Screen Producer,True
+212113,Radio Presenter,231699,Music Professionals nec,True
+212113,Radio Presenter,231932,Media Presenter,True
+212114,Television Presenter,231932,Media Presenter,True
+212211,Author,231231,Author,False
+212212,Book or Script Editor,231232,Book or Script Editor,False
+212311,"Art Director (Film, Television or Stage)",231437,Screen or Live Performance Designer,True
+212312,"Director (Film, Television, Radio or Stage)",231432,Audio or Live Performance Director,True
+212312,"Director (Film, Television, Radio or Stage)",231436,Screen Director,False
+212313,Director of Photography,231433,Cinematographer,False
+212314,Film and Video Editor,231434,Film and Video Editor,False
+212315,Program Director (Television or Radio),231531,Audio Producer,True
+212315,Program Director (Television or Radio),231533,Screen Producer,True
+212316,Stage Manager,231435,Production Manager (Screen or Live Performance),True
+212317,Technical Director,231438,Technical Director,True
+212318,Video Producer,231533,Screen Producer,True
+212399,"Film, Television, Radio and Stage Directors nec",231432,Audio or Live Performance Director,True
+212399,"Film, Television, Radio and Stage Directors nec",231438,Technical Director,True
+212399,"Film, Television, Radio and Stage Directors nec",231499,Media Directors and Designers nec,False
+212411,Copywriter,231331,Copywriter,False
+212412,Newspaper or Periodical Editor,231333,Print or Digital Content Editor,True
+212413,Print Journalist,231332,Journalist,True
+212414,Radio Journalist,231332,Journalist,True
+212415,Technical Writer,231334,Technical Writer,False
+212416,Television Journalist,231332,Journalist,True
+212499,Journalists and Other Writers nec,231332,Journalist,True
+212499,Journalists and Other Writers nec,231399,Journalists and Other Writers nec,False
+221111,Accountant (General),211131,Accountant (General),False
+221111,Accountant (General),211133,Forensic Accountant,False
+221112,Management Accountant,211134,Management Accountant,False
+221113,Taxation Accountant,211135,Taxation Accountant,False
+221211,Company Secretary,223931,Company Secretary,False
+221212,Corporate Treasurer,211132,Corporate Treasurer,False
+221213,External Auditor,211231,External Auditor,False
+221214,Internal Auditor,211232,Internal Auditor,False
+222111,Commodities Trader,531332,Commodities Trader,False
+222112,Finance Broker,531333,Finance Broker,False
+222113,Insurance Broker,531334,Insurance Broker,False
+222199,Financial Brokers nec,531399,Financial and Insurance Brokers nec,False
+222211,Financial Market Dealer,212231,Financial Market Dealer,True
+222212,Futures Trader,212231,Financial Market Dealer,True
+222213,Stockbroking Dealer,212232,Stockbroker,False
+222213,Stockbroking Dealer,212331,Capital Markets Specialist,False
+222299,Financial Dealers nec,212332,Investment Analyst,False
+222299,Financial Dealers nec,212931,Credit Risk Manager,False
+222299,Financial Dealers nec,212999,Financial Services and Investment Specialists nec,False
+222311,Financial Investment Adviser,212131,Financial Adviser,False
+222312,Financial Investment Manager,212333,Investment Manager,False
+223111,Human Resource Adviser,222131,Human Resources Adviser,False
+223112,Recruitment Consultant,222231,Recruitment Consultant,False
+223112,Recruitment Consultant,411431,Employment Consultant,True
+223113,Workplace Relations Adviser,222132,Workplace Relations Adviser,False
+223113,Workplace Relations Adviser,599941,Union Organiser,False
+223211,ICT Trainer,222431,Training and Development Professional,True
+223311,Training and Development Professional,222431,Training and Development Professional,True
+224111,Actuary,223131,Actuary,False
+224112,Mathematician,223132,Mathematician,False
+224113,Statistician,223133,Statistician,False
+224113,Statistician,223231,Data Analyst,False
+224113,Statistician,223234,Data Scientist,False
+224211,Archivist,232332,Archivist,False
+224212,Gallery or Museum Curator,232334,Gallery or Museum Curator,False
+224213,Health Information Manager,223933,Health Information Manager,False
+224214,Records Manager,223935,Records or Information Manager,False
+224311,Economist,232333,Economist,True
+224411,Intelligence Officer,223331,Intelligence Analyst,False
+224412,Policy Analyst,223332,Policy Analyst,False
+224511,Land Economist,131431,Property Developer,False
+224511,Land Economist,223531,Asset Manager (Property),False
+224511,Land Economist,232333,Economist,True
+224512,Valuer,223532,Valuer,False
+224611,Librarian,149132,Library Services Manager,False
+224611,Librarian,232131,Librarian,False
+224711,Management Consultant,223432,Management Consultant,False
+224711,Management Consultant,223434,Supply Chain Analyst,False
+224712,Organisation and Methods Analyst,223433,Organisation and Methods Analyst,False
+224911,Electorate Officer,221331,Electorate Officer,False
+224912,Liaison Officer,221332,Liaison Officer,False
+224913,Migration Agent / Immigration Consultant,281236,Migration Agent,False
+224914,Patents Examiner,223934,Patents Examiner,False
+224999,Information and Organisation Professionals nec,223932,Cost Controller,False
+224999,Information and Organisation Professionals nec,223999,Information and Organisation Professionals nec,False
+225111,Advertising Specialist,221131,Advertising Specialist,True
+225112,Market Research Analyst,221532,Digital Marketing Analyst,False
+225112,Market Research Analyst,221533,Market Research Analyst,False
+225113,Marketing Specialist,221531,Content Creator (Marketing),False
+225113,Marketing Specialist,221534,Marketing Specialist,False
+225211,ICT Account Manager,221631,ICT Account Manager,False
+225212,ICT Business Development Manager,221431,ICT Business Development Manager,False
+225213,ICT Sales Representative,221632,ICT Sales Representative,False
+225311,Public Relations Professional,221231,Communications Officer (Public Relations),False
+225411,Sales Representative (Industrial Products),221633,Sales Representative (Industrial Products),False
+225412,Sales Representative (Medical and Pharmaceutical Products),221634,Sales Representative (Medical and Pharmaceutical Products),False
+225499,Technical Sales Representatives nec,221699,Technical Sales Representatives nec,False
+225499,Technical Sales Representatives nec,244133,Agronomist,True
+231111,Aeroplane Pilot,299131,Aeroplane Pilot,False
+231112,Air Traffic Controller,299132,Air Traffic Controller,False
+231113,Flying Instructor,299133,Flight Instructor,False
+231114,Helicopter Pilot,299134,Helicopter Pilot,False
+231199,Air Transport Professionals nec,299199,Air Transport Professionals nec,False
+231211,Master Fisher,313434,Master Fisher,False
+231212,Ship's Engineer,313431,Marine Engineer,False
+231213,Ship's Master,313432,Marine Pilot,False
+231213,Ship's Master,313435,Ship's Master,False
+231214,Ship's Officer,313436,Ship's Officer,False
+231215,Marine Surveyor,313433,Marine Surveyor,False
+231299,Marine Transport Professionals nec,313499,"Marine Transport Masters, Officers and Technicians nec",False
+232111,Architect,241131,Architect,False
+232112,Landscape Architect,241132,Landscape Architect,False
+232112,Landscape Architect,241133,Urban Designer,True
+232112,Landscape Architect,312134,Landscape Designer,False
+232212,Surveyor,241232,Engineering Surveyor,False
+232212,Surveyor,241234,Land Surveyor,False
+232212,Surveyor,241235,Mine Surveyor,False
+232212,Surveyor,241299,Geospatial Information Professionals and Surveyors nec,False
+232213,Cartographer,241231,Cartographer,False
+232214,Other Spatial Scientist,241233,Geospatial Specialist,False
+232311,Fashion Designer,231437,Screen or Live Performance Designer,True
+232311,Fashion Designer,242231,Fashion Designer,False
+232312,Industrial Designer,242232,Industrial Designer,False
+232312,Industrial Designer,242234,Textile Designer,False
+232313,Jewellery Designer,242233,Jewellery Designer,False
+232411,Graphic Designer,242331,Animator or Visual Effects Artist,True
+232411,Graphic Designer,242332,Graphic Designer,False
+232412,Illustrator,242331,Animator or Visual Effects Artist,True
+232412,Illustrator,242333,Illustrator,False
+232413,Multimedia Designer,242131,Multimedia Designer,True
+232413,Multimedia Designer,242331,Animator or Visual Effects Artist,True
+232413,Multimedia Designer,259331,Education Adviser,True
+232413,Multimedia Designer,273131,Digital Game Developer,True
+232414,Web Designer,242133,Web Designer,False
+232511,Interior Designer,242431,Interior Designer,False
+232611,Urban and Regional Planner,241133,Urban Designer,True
+232611,Urban and Regional Planner,241331,Urban and Regional Planner,False
+233111,Chemical Engineer,243131,Chemical Engineer,False
+233112,Materials Engineer,243133,Materials Engineer,True
+233211,Civil Engineer,243231,Civil Engineer,True
+233211,Civil Engineer,243236,Water Engineer,False
+233212,Geotechnical Engineer,243232,Geotechnical Engineer,False
+233213,Quantity Surveyor,241932,Quantity Surveyor,False
+233214,Structural Engineer,243234,Structural Engineer,False
+233215,Transport Engineer,243231,Civil Engineer,True
+233215,Transport Engineer,243233,Rail Engineer,False
+233215,Transport Engineer,243235,Transport Engineer,False
+233311,Electrical Engineer,243331,Electrical Engineer,False
+233311,Electrical Engineer,243332,Rail Signalling Engineer,False
+233411,Electronics Engineer,243431,Electronics Engineer,False
+233511,Industrial Engineer,243531,Industrial Engineer,False
+233512,Mechanical Engineer,243532,Mechanical Engineer,False
+233513,Production or Plant Engineer,243533,Production or Plant Engineer,False
+233611,Mining Engineer (excluding Petroleum),243631,Mining Engineer (excluding Petroleum),False
+233612,Petroleum Engineer,243632,Petroleum Engineer,False
+233911,Aeronautical Engineer,243932,Aerospace Engineer,False
+233912,Agricultural Engineer,243999,Engineering Professionals nec,True
+233913,Biomedical Engineer,243933,Biomedical Engineer,False
+233914,Engineering Technologist,243934,Engineering Technologist,False
+233915,Environmental Engineer,243935,Environmental Engineer,False
+233916,Naval Architect / Marine Designer,243938,Naval Architect,False
+233999,Engineering Professionals nec,243133,Materials Engineer,True
+233999,Engineering Professionals nec,243931,Acoustic Engineer,False
+233999,Engineering Professionals nec,243936,Fire Safety Engineer,False
+233999,Engineering Professionals nec,243937,Mechatronics Engineer,False
+233999,Engineering Professionals nec,243999,Engineering Professionals nec,True
+234111,Agricultural Consultant,244131,Agricultural Consultant,False
+234112,Agricultural Scientist,244132,Agricultural Research Scientist,False
+234112,Agricultural Scientist,244133,Agronomist,True
+234112,Agricultural Scientist,244134,Aquaculture or Fisheries Scientist,True
+234113,Forester / Forest Scientist,244135,Forester,False
+234211,Chemist,244231,Chemist,True
+234212,Food Technologist,244232,Food Technologist,False
+234213,Wine Maker,244233,Winemaker,False
+234311,Conservation Officer,244332,Conservation Officer,True
+234312,Environmental Consultant,244332,Conservation Officer,True
+234312,Environmental Consultant,244431,Environmental Consultant,False
+234313,Environmental Research Scientist,244333,Ecologist,False
+234313,Environmental Research Scientist,244432,Environmental Research Scientist,False
+234314,Park Ranger,244331,Aboriginal and Torres Strait Islander Land and Sea Ranger,False
+234314,Park Ranger,244334,Park Ranger,False
+234399,Environmental Scientists nec,244499,Environmental Consultants and Scientists nec,False
+234411,Geologist,244531,Geologist,False
+234412,Geophysicist,244532,Geophysicist,False
+234413,Hydrogeologist,244533,Hydrologist,False
+234511,Life Scientist (General),244699,Life Scientists nec,True
+234513,Biochemist,244699,Life Scientists nec,True
+234514,Biotechnologist,244631,Biotechnologist,False
+234515,Botanist,244632,Botanist,False
+234516,Marine Biologist,244134,Aquaculture or Fisheries Scientist,True
+234516,Marine Biologist,244634,Marine Biologist,False
+234517,Microbiologist,244635,Microbiologist,False
+234518,Zoologist,244133,Agronomist,True
+234518,Zoologist,244633,Entomologist,False
+234518,Zoologist,244636,Zoologist,False
+234599,Life Scientists nec,244699,Life Scientists nec,True
+234599,Life Scientists nec,263934,Neurophysiology Scientist,False
+234611,Medical Laboratory Scientist,244731,Medical Laboratory Scientist,False
+234711,Veterinarian,269531,Veterinarian,False
+234911,Conservator,244931,Conservator,False
+234912,Metallurgist,243132,Extractive Metallurgist,False
+234912,Metallurgist,243133,Materials Engineer,True
+234913,Meteorologist,244932,Meteorologist,False
+234914,Physicist,244732,Medical Physicist,False
+234914,Physicist,244933,Physicist,False
+234915,Exercise Physiologist,262231,Exercise Physiologist,False
+234915,Exercise Physiologist,262232,Exercise and Sports Scientist,False
+234999,Natural and Physical Science Professionals nec,244999,Natural and Physical Science Professionals nec,False
+234999,Natural and Physical Science Professionals nec,263936,Respiratory or Sleep Scientist,False
+241111,Early Childhood (Pre-primary School) Teacher,141231,Children's Education and Care Service Director,True
+241111,Early Childhood (Pre-primary School) Teacher,251131,Early Childhood (Pre-primary School) Teacher,True
+241112,Kaiako Kohanga Reo (Māori Language Nest Teacher),251131,Early Childhood (Pre-primary School) Teacher,True
+241211,Kaiako Kura Kaupapa Māori (Māori-medium Primary School Teacher),251231,Primary School Teacher,True
+241211,Kaiako Kura Kaupapa Māori (Māori-medium Primary School Teacher),251931,Teacher Librarian,True
+241212,Pouako Kura Kaupapa Māori (Māori-medium Primary School Senior Teacher),251231,Primary School Teacher,True
+241212,Pouako Kura Kaupapa Māori (Māori-medium Primary School Senior Teacher),251931,Teacher Librarian,True
+241213,Primary School Teacher,251231,Primary School Teacher,True
+241213,Primary School Teacher,251931,Teacher Librarian,True
+241311,Middle School Teacher / Intermediate School Teacher,251331,Secondary School Teacher,True
+241411,Secondary School Teacher,251331,Secondary School Teacher,True
+241411,Secondary School Teacher,251931,Teacher Librarian,True
+241511,Special Needs Teacher,251431,Special Education Teacher,False
+241511,Special Needs Teacher,259999,Education Professionals nec,True
+241512,Teacher of the Hearing Impaired,251433,Teacher of the Deaf,False
+241513,Teacher of the Sight Impaired,251432,Specialist Teacher (Vision Impairment),False
+241599,Special Education Teachers nec,259999,Education Professionals nec,True
+242111,University Lecturer,252131,University Lecturer,False
+242112,University Tutor,252132,University Tutor,False
+242211,Vocational Education Teacher / Polytechnic Teacher,222431,Training and Development Professional,True
+242211,Vocational Education Teacher / Polytechnic Teacher,252231,Vocational Education Teacher,False
+242211,Vocational Education Teacher / Polytechnic Teacher,259931,Adult Literacy / Numeracy Teacher,False
+249111,Education Adviser,259331,Education Adviser,True
+249112,Education Reviewer,259332,Education Reviewer,False
+249211,Art Teacher (Private Tuition),259231,Art Teacher (Private Tuition),False
+249212,Dance Teacher (Private Tuition),259232,Dance Teacher (Private Tuition),False
+249213,Drama Teacher (Private Tuition),259233,Speech and Drama Teacher (Private Tuition),False
+249214,Music Teacher (Private Tuition),259431,Music Teacher (Private Tuition),False
+249299,Private Tutors and Teachers nec,259131,Academic Tutor (Private Tuition),False
+249299,Private Tutors and Teachers nec,259299,Arts and Personal Enrichment Teachers (Private Tuition) nec,False
+249299,Private Tutors and Teachers nec,259999,Education Professionals nec,True
+249311,Teacher of English to Speakers of Other Languages,259531,Teacher of English to Speakers of Other Languages,False
+251111,Dietitian,263231,Dietitian,False
+251112,Nutritionist,263232,Nutritionist,False
+251211,Medical Diagnostic Radiographer,263133,Radiographer,False
+251212,Medical Radiation Therapist,263132,Radiation Therapist,False
+251213,Nuclear Medicine Technologist,263131,Nuclear Medicine Technologist,False
+251214,Sonographer,263531,Sonographer,False
+251214,Sonographer,263932,Cardiac Physiologist,True
+251311,Environmental Health Officer,269331,Environmental Health Officer,False
+251312,Occupational Health and Safety Adviser,222331,Rehabilitation Consultant,True
+251312,Occupational Health and Safety Adviser,222332,Work Health and Safety Adviser,False
+251411,Optometrist,263331,Optometrist,False
+251412,Orthoptist,263935,Orthoptist,False
+251511,Hospital Pharmacist,263432,Hospital Pharmacist,False
+251512,Industrial Pharmacist,244231,Chemist,True
+251513,Retail Pharmacist,263431,Community Pharmacist,False
+251911,Health Promotion Officer,263933,Diabetes Educator,False
+251911,Health Promotion Officer,265131,Midwife,True
+251911,Health Promotion Officer,269332,Health Promotion Officer,False
+251912,Orthotist or Prosthetist,262931,Orthotist / Prosthetist,False
+251999,Health Diagnostic and Promotion Professionals nec,261999,"Allied Health Counselling, Psychology, Social Work and Creative Therapy Professionals nec",True
+251999,Health Diagnostic and Promotion Professionals nec,262999,Allied Health Physical and Sensory Therapy Professionals nec,False
+251999,Health Diagnostic and Promotion Professionals nec,263999,Allied Health Science Professionals nec,False
+251999,Health Diagnostic and Promotion Professionals nec,269999,Health Professionals nec,True
+252111,Chiropractor,262131,Chiropractor,False
+252112,Osteopath,262932,Osteopath,False
+252211,Acupuncturist,269931,Acupuncturist,False
+252212,Homoeopath,269999,Health Professionals nec,True
+252213,Naturopath,269933,Naturopath,False
+252214,Traditional Chinese Medicine Practitioner,269932,Chinese Medicine Practitioner,False
+252215,Traditional Māori Health Practitioner,269999,Health Professionals nec,True
+252299,Complementary Health Therapists nec,261931,Arts Therapist,True
+252299,Complementary Health Therapists nec,261933,Music Therapist,False
+252299,Complementary Health Therapists nec,261999,"Allied Health Counselling, Psychology, Social Work and Creative Therapy Professionals nec",True
+252299,Complementary Health Therapists nec,269999,Health Professionals nec,True
+252311,Dental Specialist,269231,Dental Specialist,False
+252312,Dentist,269232,Dentist,False
+252411,Occupational Therapist,262331,Occupational Therapist,False
+252511,Physiotherapist,262431,Physiotherapist,False
+252611,Podiatrist,262531,Podiatrist,False
+252711,Audiologist,263931,Audiologist,False
+252712,Speech Pathologist \ Speech Language Therapist,262631,Speech Pathologist,False
+253111,General Practitioner,264231,General Practitioner,False
+253112,Resident Medical Officer,264531,Resident Medical Officer,False
+253211,Anaesthetist,264131,Anaesthetist,False
+253311,Specialist Physician (General Medicine),264331,General Medicine Physician,False
+253312,Cardiologist,264332,Cardiologist,False
+253313,Clinical Haematologist,264336,Haematologist,True
+253314,Medical Oncologist,264338,Medical Oncologist,False
+253315,Endocrinologist,264333,Endocrinologist,True
+253316,Gastroenterologist,264334,Gastroenterologist,False
+253317,Intensive Care Specialist,264337,Intensive Care Specialist,True
+253318,Neurologist,264342,Neurologist,False
+253321,Paediatrician,264333,Endocrinologist,True
+253321,Paediatrician,264336,Haematologist,True
+253321,Paediatrician,264337,Intensive Care Specialist,True
+253321,Paediatrician,264343,Paediatrician,False
+253321,Paediatrician,264345,Respiratory Physician,True
+253322,Renal Medicine Specialist,264341,Nephrologist,False
+253323,Rheumatologist,264346,Rheumatologist,False
+253324,Thoracic Medicine Specialist,264345,Respiratory Physician,True
+253399,Specialist Physicians nec,264335,Geriatrician,False
+253399,Specialist Physicians nec,264344,Public Health Physician,False
+253399,Specialist Physicians nec,264345,Respiratory Physician,True
+253399,Specialist Physicians nec,264399,Physicians nec,False
+253411,Psychiatrist,264431,Psychiatrist,False
+253511,Surgeon (General),264631,General Surgeon,False
+253512,Cardiothoracic Surgeon,264632,Cardiothoracic Surgeon,False
+253513,Neurosurgeon,264633,Neurosurgeon,False
+253514,Orthopaedic Surgeon,264634,Orthopaedic Surgeon,False
+253515,Otorhinolaryngologist,264635,Otolaryngologist,False
+253516,Paediatric Surgeon,264636,Paediatric Surgeon,False
+253517,Plastic and Reconstructive Surgeon,264637,Plastic and Reconstructive Surgeon,False
+253518,Urologist,264638,Urologist,False
+253521,Vascular Surgeon,264641,Vascular Surgeon,False
+253911,Dermatologist,264931,Dermatologist,False
+253912,Emergency Medicine Specialist,264932,Emergency Medicine Specialist,False
+253913,Obstetrician and Gynaecologist,264933,Obstetrician and Gynaecologist,False
+253914,Ophthalmologist,264934,Ophthalmologist,False
+253915,Pathologist,264336,Haematologist,True
+253915,Pathologist,264935,Pathologist,False
+253917,Diagnostic and Interventional Radiologist,264937,Radiologist,True
+253918,Radiation Oncologist,264936,Radiation Oncologist,False
+253999,Medical Practitioners nec,264937,Radiologist,True
+253999,Medical Practitioners nec,264999,Medical Practitioners nec,False
+254111,Midwife,265131,Midwife,True
+254211,Nurse Educator,265231,Nurse Educator,False
+254212,Nurse Researcher,265232,Nurse Researcher,False
+254311,Nurse Manager,141331,Aged Care Manager,True
+254311,Nurse Manager,265331,Nursing / Midwifery Unit Manager,False
+254411,Nurse Practitioner,265431,Nurse Practitioner,False
+254412,Registered Nurse (Aged Care),265433,Registered Nurse (Aged Care),False
+254413,Registered Nurse (Child and Family Health),265435,Registered Nurse (Primary Health Care),True
+254414,Registered Nurse (Community Health),265435,Registered Nurse (Primary Health Care),True
+254415,Registered Nurse (Critical Care and Emergency),265432,Registered Nurse (Acute Care),True
+254416,Registered Nurse (Developmental Disability),265435,Registered Nurse (Primary Health Care),True
+254417,Registered Nurse (Disability and Rehabilitation),265432,Registered Nurse (Acute Care),True
+254417,Registered Nurse (Disability and Rehabilitation),265435,Registered Nurse (Primary Health Care),True
+254418,Registered Nurse (Medical),265432,Registered Nurse (Acute Care),True
+254421,Registered Nurse (Medical Practice),265435,Registered Nurse (Primary Health Care),True
+254422,Registered Nurse (Mental Health),265434,Registered Nurse (Mental Health),False
+254423,Registered Nurse (Perioperative),265432,Registered Nurse (Acute Care),True
+254424,Registered Nurse (Surgical),265432,Registered Nurse (Acute Care),True
+254425,Registered Nurse (Paediatrics),265432,Registered Nurse (Acute Care),True
+254499,Registered Nurses nec,265432,Registered Nurse (Acute Care),True
+254499,Registered Nurses nec,265435,Registered Nurse (Primary Health Care),True
+254499,Registered Nurses nec,265499,Registered Nurses nec,False
+261111,ICT Business Analyst,223431,Enterprise Architect,False
+261111,ICT Business Analyst,273231,Cloud Architect,False
+261111,ICT Business Analyst,273232,ICT Business Analyst,False
+261111,ICT Business Analyst,273233,Solution Architect,True
+261112,Systems Analyst,273233,Solution Architect,True
+261112,Systems Analyst,273234,Systems Analyst,False
+261211,Multimedia Specialist,242131,Multimedia Designer,True
+261211,Multimedia Specialist,273131,Digital Game Developer,True
+261211,Multimedia Specialist,273132,Web Developer,True
+261212,Web Developer,273132,Web Developer,True
+261212,Web Developer,273333,Software Engineer,True
+261311,Analyst Programmer,273333,Software Engineer,True
+261312,Developer Programmer,273333,Software Engineer,True
+261313,Software Engineer,223232,Data Architect,False
+261313,Software Engineer,223233,Data Engineer,False
+261313,Software Engineer,271135,Cyber Security Engineer,False
+261313,Software Engineer,273233,Solution Architect,True
+261313,Software Engineer,273331,Cloud Engineer,False
+261313,Software Engineer,273332,DevOps Engineer,False
+261313,Software Engineer,273333,Software Engineer,True
+261314,Software Tester,271137,Penetration Tester,False
+261314,Software Tester,272233,ICT Test Analyst,True
+261399,Software and Applications Programmers nec,273333,Software Engineer,True
+262111,Database Administrator,271231,Database Administrator,False
+262112,ICT Security Specialist,271131,Cyber Governance Risk and Compliance Specialist,False
+262112,ICT Security Specialist,271132,Cyber Security Advice and Assessment Specialist,False
+262112,ICT Security Specialist,271133,Cyber Security Analyst,False
+262112,ICT Security Specialist,271134,Cyber Security Architect,False
+262112,ICT Security Specialist,271136,Cyber Security Operations Coordinator,False
+262113,Systems Administrator,271232,Systems Administrator,False
+263111,Computer Network and Systems Engineer,272131,ICT Network and Systems Engineer,True
+263112,Network Administrator,272132,Network Administrator,False
+263113,Network Analyst,272131,ICT Network and Systems Engineer,True
+263113,Network Analyst,272133,Network Architect,False
+263211,ICT Quality Assurance Engineer,272231,ICT Quality Assurance Engineer,False
+263212,ICT Support Engineer,272232,ICT Support Engineer,False
+263213,ICT Systems Test Engineer,272233,ICT Test Analyst,True
+263299,ICT Support and Test Engineers nec,242132,UI / UX Designer,False
+263299,ICT Support and Test Engineers nec,272233,ICT Test Analyst,True
+263311,Telecommunications Engineer,272331,Telecommunications Engineer,True
+263312,Telecommunications Network Engineer,272331,Telecommunications Engineer,True
+271111,Barrister,281131,Barrister,False
+271111,Barrister,281237,Police Prosecutor,False
+271211,Judge,281233,Judge,False
+271212,Magistrate,281235,Magistrate,False
+271213,Tribunal Member,281238,Tribunal Member,False
+271214,Intellectual Property Lawyer,281232,Intellectual Property Lawyer,False
+271299,Judicial and Other Legal Professionals nec,281231,Family Dispute Resolution Practitioner,False
+271299,Judicial and Other Legal Professionals nec,281299,Judicial and Other Legal Professionals nec,False
+271311,Solicitor,281331,Solicitor,False
+272111,Careers Counsellor,259932,Careers Adviser,False
+272112,Drug and Alcohol Counsellor,261132,Alcohol and Other Drugs Counsellor,False
+272113,Family and Marriage Counsellor,261133,Family and Relationship Counsellor,False
+272114,Rehabilitation Counsellor,222331,Rehabilitation Consultant,True
+272114,Rehabilitation Counsellor,261135,Rehabilitation Counsellor,False
+272115,Student Counsellor,261136,School Counsellor,False
+272199,Counsellors nec,259933,Student Services Adviser,False
+272199,Counsellors nec,261131,Counsellor (General),False
+272199,Counsellors nec,261999,"Allied Health Counselling, Psychology, Social Work and Creative Therapy Professionals nec",True
+272211,Minister of Religion,232231,Religious Leader,False
+272311,Clinical Psychologist,261231,Psychologist,True
+272312,Educational Psychologist,261231,Psychologist,True
+272313,Organisational Psychologist,261231,Psychologist,True
+272314,Psychotherapist,261134,Psychotherapist,False
+272314,Psychotherapist,261931,Arts Therapist,True
+272314,Psychotherapist,261932,Behaviour Support Practitioner,False
+272399,Psychologists nec,261231,Psychologist,True
+272411,Historian,232336,Historian,False
+272412,Interpreter,411531,Interpreter,False
+272413,Translator,411532,Translator,False
+272414,Archaeologist,232331,Archaeologist,False
+272499,Social Professionals nec,232335,Heritage Consultant,False
+272499,Social Professionals nec,232399,Social Science and Related Professionals nec,False
+272511,Social Worker,261331,Social Worker,False
+272611,Community Arts Worker,231931,Community Arts Worker,False
+272612,Recreation Officer / Recreation Coordinator,411931,Recreation Officer,False
+272613,Welfare Worker,411131,Child Protection Practitioner,False
+272613,Welfare Worker,411132,Family Violence Practitioner,False
+272613,Welfare Worker,411633,Financial Counsellor (Community),False
+272613,Welfare Worker,411636,Welfare Worker,False
+272613,Welfare Worker,441331,Mental Health Worker,False
+311111,Agricultural Technician,311131,Agricultural and Agritech Technician,False
+311111,Agricultural Technician,311132,Animal Husbandry Technician,False
+311111,Agricultural Technician,311133,Aquaculture or Fisheries Technician,False
+311111,Agricultural Technician,311136,Irrigation Designer,False
+311211,Anaesthetic Technician,311231,Anaesthetic Technician,False
+311212,Cardiac Technician,263932,Cardiac Physiologist,True
+311213,Medical Laboratory Technician,311233,Medical Laboratory Technician,False
+311214,Operating Theatre Technician,311234,Operating Theatre Technician,False
+311215,Pharmacy Technician,311331,Community Pharmacy Technician,False
+311215,Pharmacy Technician,311332,Hospital Pharmacy Technician,False
+311216,Pathology Collector / Phlebotomist,311431,Phlebotomist,False
+311299,Medical Technicians nec,311235,Respiratory Technician,False
+311299,Medical Technicians nec,311299,Medical and Dental Technicians nec,False
+311299,Medical Technicians nec,441933,Audiometrist,False
+311311,Fisheries Officer,311135,Fisheries Officer,False
+311312,Meat Inspector,311137,Meat Inspector,False
+311313,Quarantine Officer,311134,Biosecurity Officer,False
+311399,Primary Products Inspectors nec,311138,Primary Products Quality Assurance Officer,False
+311399,Primary Products Inspectors nec,311199,Agricultural Technicians and Inspection Officers nec,False
+311411,Chemistry Technician,311531,Chemical Technician,False
+311412,Earth Science Technician,311532,Earth Science Technician,True
+311413,Life Science Technician,269532,Veterinary Technologist,False
+311413,Life Science Technician,311535,Life Science Technician,False
+311414,School Laboratory Technician,311536,School Laboratory Technician,False
+311415,Hydrographer,311534,Hydrographer,False
+311499,Science Technicians nec,311599,Science Technicians nec,False
+312111,Architectural Draftsperson,312132,Building Designer,False
+312112,Building Associate,312431,Civil Construction Leading Hand,True
+312112,Building Associate,312432,Construction Site Supervisor,False
+312113,Building Inspector,241931,Building Surveyor,False
+312113,Building Inspector,312231,Building Inspector,False
+312114,Construction Estimator,312331,Construction Estimator,False
+312115,Plumbing Inspector,312233,Plumbing Inspector,False
+312116,Surveying or Spatial Science Technician,311533,Geospatial Technician,False
+312116,Surveying or Spatial Science Technician,312135,Surveying Technician,False
+312199,"Architectural, Building and Surveying Technicians nec",312133,Detailer Drafter,False
+312199,"Architectural, Building and Surveying Technicians nec",312199,Building and Landscape Designers and Technicians nec,False
+312199,"Architectural, Building and Surveying Technicians nec",312232,Energy Assessor,False
+312211,Civil Engineering Draftsperson,313131,Civil Engineering Draftsperson,False
+312212,Civil Engineering Technician,313132,Civil Engineering Technician,False
+312311,Electrical Engineering Draftsperson,313231,Electrical Engineering Draftsperson,False
+312312,Electrical Engineering Technician,313232,Electrical Engineering Technician,False
+312411,Electronic Engineering Draftsperson,313937,Other Draftsperson,True
+312412,Electronic Engineering Technician,313932,Electronic Engineering Technician,False
+312511,Mechanical Engineering Draftsperson,313933,Mechanical Engineering Draftsperson,False
+312512,Mechanical Engineering Technician,313934,Mechanical Engineering Technician,False
+312611,Safety Inspector,312234,Safety Inspector,False
+312911,Maintenance Planner,313331,Maintenance Planner,False
+312912,Metallurgical or Materials Technician,313935,Metallurgical or Materials Technician,False
+312912,Metallurgical or Materials Technician,313936,Non-destructive Testing Technician,False
+312913,Mine Deputy,313531,Mining Supervisor,False
+312999,Building and Engineering Technicians nec,312131,Architectural Technician,False
+312999,Building and Engineering Technicians nec,313931,Biomedical Technician,False
+312999,Building and Engineering Technicians nec,313937,Other Draftsperson,True
+312999,Building and Engineering Technicians nec,313999,Engineering Technicians nec,False
+313111,Hardware Technician,314131,ICT Hardware Technician,False
+313112,ICT Customer Support Officer,314231,ICT Customer Support Officer,False
+313113,Web Administrator,314136,Web Administrator,False
+313199,ICT Support Technicians nec,314199,ICT and Telecommunications Technicians nec,False
+313211,Radiocommunications Technician,314132,Radiocommunications Technician,False
+313212,Telecommunications Field Engineer,314133,Telecommunications Field Engineer,False
+313213,Telecommunications Network Planner,314134,Telecommunications Network Designer,False
+313214,Telecommunications Technical Officer or Technologist,314135,Telecommunications Technical Officer or Technologist,False
+321111,Automotive Electrician,351231,Automotive Electrician,False
+321111,Automotive Electrician,351434,Electric Vehicle Technician,False
+321211,Motor Mechanic (General),351131,Automotive Technician (General),False
+321211,Motor Mechanic (General),351435,Marine Technician,True
+321212,Diesel Motor Mechanic,351433,Diesel Technician,False
+321212,Diesel Motor Mechanic,351435,Marine Technician,True
+321213,Motorcycle Mechanic,351436,Motorcycle Technician,False
+321214,Small Engine Mechanic,351435,Marine Technician,True
+321214,Small Engine Mechanic,351437,Small Engine Technician,False
+322111,Blacksmith,331931,Blacksmith,False
+322112,Electroplater,331932,Electroplater,False
+322113,Farrier,331933,Farrier,False
+322114,Metal Casting Trades Worker,331934,Metal Casting Trades Worker,False
+322115,Metal Polisher,331935,Metal Polisher,False
+322211,Sheetmetal Trades Worker,331936,Sheetmetal Worker,False
+322311,Metal Fabricator,331131,Metal Fabricator,False
+322312,Pressure Welder,331132,Pressure Welder,False
+322313,Welder (First Class) (Aus) / Welder (NZ),331133,Welder (First Class),False
+323111,Aircraft Maintenance Engineer (Avionics),332131,Aircraft Maintenance Technician (Avionics),False
+323111,Aircraft Maintenance Engineer (Avionics),332134,Licensed Aircraft Maintenance Engineer,True
+323112,Aircraft Maintenance Engineer (Mechanical),332132,Aircraft Maintenance Technician (Mechanical),False
+323112,Aircraft Maintenance Engineer (Mechanical),332134,Licensed Aircraft Maintenance Engineer,True
+323113,Aircraft Maintenance Engineer (Structures),332133,Aircraft Maintenance Technician (Structures),False
+323211,Fitter (General),332231,Fitter (General),False
+323212,Fitter and Turner,332232,Fitter and Turner,False
+323213,Fitter-Welder,332233,Fitter-Welder,False
+323214,Metal Machinist (First Class),332234,Metal Machinist (First Class),False
+323215,"Textile, Clothing and Footwear Mechanic",332299,Metal Fitters and Machinists nec,True
+323299,Metal Fitters and Machinists nec,332299,Metal Fitters and Machinists nec,True
+323299,Metal Fitters and Machinists nec,351431,Agricultural Mechanic,False
+323311,Engraver,332332,Engraver,False
+323312,Gunsmith,332333,Gunsmith,False
+323313,Locksmith,332334,Locksmith,False
+323314,Precision Instrument Maker and Repairer,332335,Precision Instrument Maker and Repairer,False
+323315,Saw Doctor,332336,Saw Technician,False
+323316,Watch and Clock Maker and Repairer,332338,Watch and Clock Maker and Repairer,False
+323411,Engineering Patternmaker,332331,Engineering Patternmaker,False
+323412,Toolmaker,332337,Toolmaker,False
+324111,Panelbeater,351331,Panelbeater,False
+324211,Vehicle Body Builder,351531,Vehicle Body Builder,False
+324212,Vehicle Trimmer,351532,Vehicle Trimmer,False
+324311,Vehicle Painter,351631,Vehicle Painter,False
+331111,Bricklayer,371131,Bricklayer,False
+331112,Stonemason,371132,Stonemason,False
+331211,Carpenter and Joiner,369931,Shopfitter,False
+331211,Carpenter and Joiner,372131,Carpenter and Joiner,False
+331212,Carpenter,372132,Carpenter,False
+331213,Joiner,372133,Joiner,False
+332111,Floor Finisher,361131,Floor Finisher,True
+332211,Painting Trades Worker,361231,Painter,False
+333111,Glazier,362131,Glazier,False
+333211,Fibrous Plasterer,362231,Plasterer (Wall and Ceiling),False
+333212,Solid Plasterer,362232,Renderer (Solid Plaster),False
+333311,Roof Tiler,362331,Roof Tiler,False
+333411,Wall and Floor Tiler,362431,Wall and Floor Tiler,False
+334111,Plumber (General),363131,Plumber (General),False
+334111,Plumber (General),363932,Fire Protection Plumber,False
+334112,Airconditioning and Mechanical Services Plumber,363933,Mechanical Services Plumber,False
+334113,Drainer / Drainlayer,363931,Drainer,False
+334114,Gasfitter,363231,Gasfitter,False
+334114,Gasfitter,399934,Gas Network Technician,False
+334115,Roof Plumber,363331,Roof Plumber,False
+341111,Electrician (General),381231,Electrician (General),True
+341111,Electrician (General),381232,Electrical Fitter,False
+341111,Electrician (General),381233,Industrial Electrician,False
+341112,Electrician (Special Class),381231,Electrician (General),True
+341113,Lift Mechanic,381234,Lift Mechanic,False
+342111,Airconditioning and Refrigeration Mechanic,382131,Air Conditioning and Refrigeration Technician,False
+342211,Electrical Linesworker / Electrical Line Mechanic,381131,Electrical Distribution Trades Worker,True
+342212,Technical Cable Jointer,381131,Electrical Distribution Trades Worker,True
+342311,Business Machine Mechanic,382234,Office Equipment Technician,False
+342312,Communications Operator,382231,Communications Operator,False
+342313,Electronic Equipment Trades Worker,382232,Electronic Equipment Trades Worker,False
+342314,Electronic Instrument Trades Worker (General),382233,Electronic Instrument Technician,True
+342315,Electronic Instrument Trades Worker (Special Class),382233,Electronic Instrument Technician,True
+342411,Cabler (Data and Telecommunications),382331,Cabler (Data and Telecommunications),False
+342412,Telecommunications Cable Jointer,382332,Telecommunications Cable Technician,False
+342413,Telecommunications Linesworker / Telecommunications Line Mechanic,382333,Telecommunications Linesworker,False
+342414,Telecommunications Technician,382334,Telecommunications Technician,False
+351111,Baker,322131,Baker,False
+351112,Pastrycook,322431,Pastrycook,False
+351211,Butcher or Smallgoods Maker,322231,Butcher or Smallgoods Maker,False
+351311,Chef,161631,Senior Chef,False
+351311,Chef,321131,Chef,False
+351411,Cook,322331,Cook,False
+361111,Dog Handler or Trainer,341131,Dog Handler or Trainer,False
+361112,Horse Trainer,341132,Horse Trainer,False
+361113,Pet Groomer,461433,Pet Groomer,False
+361114,Zookeeper,341134,Zookeeper,False
+361115,Kennel Hand,461432,Domestic Animal Attendant,True
+361199,Animal Attendants and Trainers nec,341199,Animal Trainers and Zookeepers nec,False
+361199,Animal Attendants and Trainers nec,461432,Domestic Animal Attendant,True
+361199,Animal Attendants and Trainers nec,461499,Domestic Animal Care Workers nec,False
+361211,Shearer,343331,Shearer,False
+361311,Veterinary Nurse,341231,Veterinary Nurse,False
+362111,Florist,342331,Florist,False
+362211,Gardener (General),342131,Gardener (General),False
+362212,Arborist,342231,Arborist,False
+362212,Arborist,342232,Tree Worker,False
+362213,Landscape Gardener,342431,Irrigation Technician,False
+362213,Landscape Gardener,342432,Landscape Gardener,False
+362311,Greenkeeper,342531,Sports Turf Manager,False
+362311,Greenkeeper,342532,Sports Turf Trades Worker,False
+362411,Nurseryperson,342931,Nurseryperson,False
+391111,Hairdresser,392131,Barber,False
+391111,Hairdresser,392132,Hairdresser,False
+392111,Print Finisher,391432,Print Finisher,True
+392112,Screen Printer,391434,Screen Printer,False
+392211,Graphic Pre-press Trades Worker,391431,Graphic Pre-press Operator,False
+392311,Printing Machinist,391433,Printing Machinist,True
+392312,Small Offset Printer,391433,Printing Machinist,True
+393111,Canvas Goods Fabricator,399432,Canvas Goods Fabricator,False
+393112,Leather Goods Maker,399435,Leather Goods Maker,False
+393113,Sail Maker,399436,Sail Maker,False
+393114,Shoemaker,399437,Shoemaker,False
+393211,Apparel Cutter,399431,Apparel Cutter,False
+393212,Clothing Patternmaker,399434,Garment Technician,True
+393213,Dressmaker or Tailor,399433,Dressmaker or Tailor,True
+393299,Clothing Trades Workers nec,399433,Dressmaker or Tailor,True
+393299,Clothing Trades Workers nec,399434,Garment Technician,True
+393311,Upholsterer,399438,Upholsterer,False
+394111,Cabinetmaker,369131,Cabinet Maker,False
+394111,Cabinetmaker,399532,Furniture Maker,False
+394211,Furniture Finisher,399531,Furniture Finisher,False
+394212,Picture Framer,399533,Picture Framer,False
+394213,Wood Machinist,399534,Wood Machinist,True
+394214,Wood Turner,399534,Wood Machinist,True
+394299,Wood Machinists and Other Wood Trades Workers nec,399599,Wood Machinists and Other Wood Trades Workers nec,False
+399111,Boat Builder and Repairer,399931,Boat Builder and Repairer,True
+399112,Shipwright,399938,Shipwright,False
+399211,Chemical Plant Operator,399131,Chemical Plant Operator,False
+399212,Gas or Petroleum Operator,399132,Gas or Petroleum Production Technician,False
+399213,Power Generation Plant Operator,399133,Power Generation Plant Operator,False
+399311,Gallery or Museum Technician,391131,Gallery or Museum Technician,False
+399312,Library Technician,391132,Library Technician,False
+399411,Jeweller,391932,Jeweller,False
+399511,Broadcast Transmitter Operator,391232,Broadcast Technician,False
+399512,"Camera Operator (Film, Television or Video)",391233,"Camera Operator (Film, Television or Video)",False
+399513,Light Technician,391234,Lighting Technician,False
+399514,Make Up Artist,461232,Make-up Artist,False
+399515,Musical Instrument Maker or Repairer,391933,Musical Instrument Maker or Repairer,False
+399516,Sound Technician,391231,Audio Engineer,False
+399517,Television Equipment Operator,391299,Performing Arts Technicians nec,True
+399599,Performing Arts Technicians nec,391299,Performing Arts Technicians nec,True
+399611,Signwriter,391531,Signwriter,False
+399911,Diver,399932,Diver,False
+399912,Interior Decorator,391931,Interior Decorator,False
+399913,Optical Dispenser / Dispensing Optician,442431,Optical Dispenser,False
+399914,Optical Mechanic,399935,Optical Mechanic,False
+399915,Photographer's Assistant,461936,Photographer's Assistant,False
+399916,Plastics Technician,399936,Plastics Technician,False
+399917,Wool Classer,343332,Wool Classer,False
+399918,Fire Protection Equipment Technician,399933,Fire Protection Equipment Technician,False
+399999,Technicians and Trades Workers nec,399931,Boat Builder and Repairer,True
+399999,Technicians and Trades Workers nec,399999,Technicians and Trades Workers nec,False
+411111,Ambulance Officer,269432,Paramedic,False
+411111,Ambulance Officer,442931,Patient Transport Officer,False
+411112,Intensive Care Ambulance Paramedic (Aus) / Ambulance Paramedic (NZ),269431,Critical Care Paramedic,False
+411211,Dental Hygienist,269131,Dental Hygienist,False
+411212,Dental Prosthetist,269132,Dental Prosthetist,False
+411213,Dental Technician,311232,Dental Technician,False
+411214,Dental Therapist,269133,Oral Health Therapist or Dental Therapist,False
+411311,Diversional Therapist,411331,Diversional Therapist,False
+411311,Diversional Therapist,411332,Lifestyle Coordinator,False
+411311,Diversional Therapist,411333,Lifestyle Officer,False
+411411,Enrolled Nurse,441131,Enrolled Nurse,True
+411412,Mothercraft Nurse,441131,Enrolled Nurse,True
+411511,Aboriginal and Torres Strait Islander Health Worker,441931,Aboriginal and Torres Strait Islander Health Practitioner,False
+411511,Aboriginal and Torres Strait Islander Health Worker,441932,Aboriginal and Torres Strait Islander Health Worker,False
+411512,Kaiāwhina (Hauora) (Māori Health Assistant),411232,Community Support Worker,True
+411611,Massage Therapist,441231,Massage Therapist,False
+411611,Massage Therapist,441232,Myotherapist,False
+411611,Massage Therapist,441233,Remedial Massage Therapist,False
+411711,Community Worker,411231,Community Development Officer,False
+411711,Community Worker,411232,Community Support Worker,True
+411711,Community Worker,411634,Housing Officer,False
+411711,Community Worker,411933,Volunteer Coordinator,False
+411711,Community Worker,421131,Aged Care Coordinator,False
+411711,Community Worker,431231,Family Day Care Coordinator,True
+411712,Disabilities Services Officer,411431,Employment Consultant,True
+411712,Disabilities Services Officer,422131,Disability Services Officer,False
+411713,Family Support Worker,411632,Family Support Worker,False
+411714,Parole or Probation Officer,411631,Community Corrections Officer,False
+411715,Residential Care Officer,411731,Residential Youth Worker,True
+411715,Residential Care Officer,422132,Residential Care Officer,False
+411716,Youth Worker,411732,Youth Justice Worker,False
+411716,Youth Worker,411733,Youth Worker,False
+421111,Child Care Worker,431131,Early Childhood Education Room Leader,False
+421111,Child Care Worker,431132,Early Childhood Educator,True
+421112,Family Day Care Worker,431231,Family Day Care Coordinator,True
+421112,Family Day Care Worker,431232,Family Day Care Educator,False
+421113,Nanny,431331,Nanny,False
+421114,Out of School Hours Care Worker,431431,Out of School Hours Care Educator,False
+422111,Aboriginal and Torres Strait Islander Education Worker,432931,Aboriginal and Torres Strait Islander Education Officer,False
+422112,Integration Aide,432131,Inclusion Support Assistant,False
+422113,Kaiāwhina Kohanga Reo (Māori Language Nest Assistant),432231,Teaching Assistant,True
+422114,Kaiāwhina Kura Kaupapa Māori (Māori-medium School Assistant),432231,Teaching Assistant,True
+422115,Preschool Aide,431132,Early Childhood Educator,True
+422116,Teachers' Aide,432231,Teaching Assistant,True
+423111,Aged or Disabled Carer,421132,Aged Care Team Leader,False
+423111,Aged or Disabled Carer,421231,Community Aged Care Support Worker,False
+423111,Aged or Disabled Carer,422231,Disability Support Worker,False
+423111,Aged or Disabled Carer,422232,Disability Team Leader,False
+423211,Dental Assistant,442331,Dental Assistant,False
+423311,Hospital Orderly,442532,Patient Services Assistant,False
+423312,Nursing Support Worker,442231,Assistant in Nursing,False
+423313,Personal Care Assistant,421331,Residential Aged Care Worker,False
+423313,Personal Care Assistant,442531,Patient Care Assistant,False
+423314,Therapy Aide,442131,Allied Health Assistant,False
+423411,Child or Youth Residential Care Assistant,411731,Residential Youth Worker,True
+423412,Hostel Parent,432932,Boarding Supervisor,False
+423413,Refuge Worker,411635,Refuge Worker,False
+431111,Bar Attendant,471131,Bar Attendant,False
+431111,Bar Attendant,471531,Bar Supervisor,False
+431112,Barista,471231,Barista,False
+431211,Cafe Worker,471331,Cafe Worker,False
+431211,Cafe Worker,471532,Cafe or Restaurant Supervisor,True
+431311,Gaming Worker,161531,Licensed Club Manager,True
+431311,Gaming Worker,471432,Gaming Dealer or Croupier,False
+431311,Gaming Worker,471534,Gaming Supervisor,False
+431411,Hotel Service Manager,161131,Accommodation Service Manager,False
+431411,Hotel Service Manager,471533,Front Office Supervisor (Accommodation),False
+431411,Hotel Service Manager,471535,Housekeeping Supervisor,False
+431511,Waiter,471532,Cafe or Restaurant Supervisor,True
+431511,Waiter,471631,Sommelier,False
+431511,Waiter,471632,Waiter,False
+431911,Bar Useful or Busser,471931,Bar Useful,False
+431912,Doorperson or Luggage Porter,471932,Doorperson or Porter,False
+431999,Hospitality Workers nec,471999,Hospitality Workers nec,False
+441111,Defence Force Member - Other Ranks,451131,Defence Force Member - Other Ranks,False
+441211,Emergency Service Worker,451231,Emergency Services Officer,False
+441212,Fire Fighter,451232,Firefighter,False
+441311,Detective,299231,Specialist Police Officer,True
+441312,Police Officer,299231,Specialist Police Officer,True
+441312,Police Officer,451331,General Duties Police Officer,False
+442111,Prison Officer,452131,Correctional Officer,False
+442211,"Alarm, Security or Surveillance Monitor",452231,"Alarm, Security or Surveillance Monitor",False
+442212,Armoured Car Escort,452232,Cash In Transit Officer,False
+442213,Crowd Controller,452233,Crowd Controller,False
+442214,Private Investigator,452234,Private Investigator,False
+442215,Retail Loss Prevention Officer,452236,Retail Loss Prevention Officer,False
+442216,Security Consultant,452237,Security Consultant,True
+442217,Security Officer,452235,Protective Services Officer,False
+442217,Security Officer,452238,Security Officer,False
+442217,Security Officer,452241,Security Screening Officer,False
+442299,Security Officers and Guards nec,452237,Security Consultant,True
+451111,Beauty Therapist,461131,Beauty Therapist,False
+451111,Beauty Therapist,461132,Dermal Therapist,False
+451211,Driving Instructor,461531,Driving Instructor,False
+451311,Funeral Director,461332,Funeral Director,False
+451399,Funeral Workers nec,461333,Funeral Worker,True
+451411,Gallery or Museum Guide,461631,Gallery or Museum Guide,False
+451412,Tour Guide,461632,Tour Guide,False
+451511,Natural Remedy Consultant,461935,Natural Remedy Consultant,False
+451512,Weight Loss Consultant,461941,Weight Loss Consultant,False
+451513,Herbalist (Western),269999,Health Professionals nec,True
+451611,Tourist Information Officer,461633,Tourist Information Officer,False
+451612,Travel Consultant,461831,Travel Consultant,False
+451711,Flight Attendant,461731,Flight Attendant,False
+451799,Travel Attendants nec,461799,Travel Attendants nec,False
+451811,Civil Celebrant,461331,Civil Celebrant,False
+451812,Hair or Beauty Salon Assistant,461934,Hair or Beauty Salon Assistant,False
+451813,Sex Worker or Escort,461938,Sex Worker or Escort,False
+451814,Body Artist,461231,Body Artist,False
+451815,First Aid Trainer,461933,First Aid Trainer,False
+451816,Religious Assistant,461937,Religious Assistant,False
+451899,Personal Service Workers nec,442999,Patient and Health Care Assistants nec,False
+451899,Personal Service Workers nec,461431,Dog Walker,False
+451899,Personal Service Workers nec,461999,Personal Service and Travel Workers nec,False
+452111,Fitness Instructor,462131,Fitness Instructor (General),False
+452111,Fitness Instructor,462231,Pilates Instructor,False
+452111,Fitness Instructor,462232,Yoga Teacher,False
+452211,Bungy Jump Master,462438,Outdoor Adventure Leader or Guide,True
+452212,Fishing Guide,462438,Outdoor Adventure Leader or Guide,True
+452213,Hunting Guide,462438,Outdoor Adventure Leader or Guide,True
+452214,Mountain or Glacier Guide,462438,Outdoor Adventure Leader or Guide,True
+452215,Outdoor Adventure Instructor,462438,Outdoor Adventure Leader or Guide,True
+452216,Trekking Guide,462438,Outdoor Adventure Leader or Guide,True
+452217,Whitewater Rafting Guide,462438,Outdoor Adventure Leader or Guide,True
+452299,Outdoor Adventure Guides nec,462438,Outdoor Adventure Leader or Guide,True
+452311,Diving Instructor (Open Water),462432,Diving Instructor (Open Water),False
+452312,Gymnastics Coach or Instructor,462434,Gymnastics Coach or Instructor,False
+452313,Horse Riding Coach or Instructor,462435,Horse Riding Coach or Instructor,False
+452314,Snowsport Instructor,462441,Snowsport Instructor,False
+452315,Swimming Coach or Instructor,462442,Swimming Instructor or Coach,False
+452316,Tennis Coach,462443,Tennis Coach,False
+452317,Other Sports Coach or Instructor,462431,Basketball Coach,False
+452317,Other Sports Coach or Instructor,462433,Football Coach,False
+452317,Other Sports Coach or Instructor,462436,Martial Arts Instructor,False
+452317,Other Sports Coach or Instructor,462437,Netball Coach,False
+452317,Other Sports Coach or Instructor,462499,Sports Coaches and Outdoor Adventure Guides nec,False
+452318,Dog and Horse Racing Official,462531,Dog and Horse Racing Official,False
+452321,Sports Development Officer,411932,Sports Development Officer,False
+452322,Sports Umpire,462532,Sports Umpire,False
+452323,Other Sports Official,462599,Sports Officials and Umpires nec,False
+452411,Footballer,462631,Footballer,False
+452412,Golfer,462632,Golfer,False
+452413,Jockey,462633,Jockey,False
+452414,Lifeguard,462331,Lifeguard,False
+452499,Sportspersons nec,462399,Sport and Recreation Safety Patrollers nec,False
+452499,Sportspersons nec,462699,Sportspersons nec,False
+511111,Contract Administrator,511131,Contract Administrator,False
+511112,Program or Project Administrator,511231,Program or Project Administrator,False
+512111,Office Manager,171231,Office Manager,False
+512211,Health Practice Manager,171331,Health Practice Manager,False
+512299,Practice Managers nec,171332,Legal Practice Manager,False
+512299,Practice Managers nec,171333,Veterinary Practice Manager,False
+512299,Practice Managers nec,171399,Practice Managers nec,False
+521111,Personal Assistant,522231,Executive Assistant,False
+521211,Secretary (General),522131,Secretary (General),False
+521212,Legal Secretary,521235,Legal Secretary,False
+531111,General Clerk,561131,General Clerk,False
+532111,Data Entry Operator,561231,Data Entry Operator,False
+532112,Machine Shorthand Reporter,561232,Machine Shorthand Reporter,False
+532113,Word Processing Operator,561233,Word Processing Operator,False
+541111,Call or Contact Centre Team Leader,551132,Call or Contact Centre Team Leader,False
+541112,Call or Contact Centre Operator,551131,Call or Contact Centre Operator,False
+541211,Information Officer,551231,Information Officer,False
+542111,Receptionist (General),553131,Receptionist (General),False
+542112,Admissions Clerk,552231,Ward Clerk,False
+542113,Hotel or Motel Receptionist,553231,Hotel or Motel Receptionist,False
+542114,Medical Receptionist,552131,Medical Receptionist,False
+551111,Accounts Clerk,541131,Accounts Clerk,False
+551112,Cost Clerk,541231,Estimator,False
+551211,Bookkeeper,542131,Bookkeeper,False
+551311,Payroll Clerk,171232,Payroll Manager,False
+551311,Payroll Clerk,541331,Payroll Officer,False
+552111,Bank Worker,531131,Bank Officer,False
+552211,Credit or Loans Officer (Aus) / Finance Clerk (NZ),531231,Credit or Loans Officer,False
+552311,Bookmaker,549132,Bookmaker,False
+552312,Insurance Consultant,531431,Insurance Consultant,False
+552313,Money Market Clerk,531931,Investment Administrator,False
+552313,Money Market Clerk,531932,Paraplanner,False
+552314,Statistical Clerk,599999,Clerical and Administrative Workers nec,True
+561111,Betting Agency Counter Clerk,549131,Betting Clerk,True
+561112,Bookmaker's Clerk,549131,Betting Clerk,True
+561113,Telephone Betting Clerk,549131,Betting Clerk,True
+561199,Betting Clerks nec,549131,Betting Clerk,True
+561211,Courier,712231,Delivery Person,True
+561212,Postal Delivery Officer,712232,Postal Delivery Officer,True
+561311,Filing or Registry Clerk,599131,Filing or Registry Clerk,False
+561411,Mail Clerk,599331,Mail Clerk,False
+561412,Postal Sorting Officer,599332,Postal Sorting Officer,False
+561511,Survey Interviewer,599938,Survey Interviewer,False
+561611,Switchboard Operator,551232,Switchboard Operator,False
+561911,Classified Advertising Clerk,599999,Clerical and Administrative Workers nec,True
+561912,Meter Reader,591135,Meter Reader,False
+561913,Parking Inspector,591137,Parking Officer,False
+561999,Clerical and Office Support Workers nec,599999,Clerical and Administrative Workers nec,True
+591112,Production Clerk,571131,Logistics Officer,True
+591112,Production Clerk,571932,Production Coordinator (Logistics),False
+591113,Purchasing Officer,571331,Procurement Officer,False
+591113,Purchasing Officer,571332,Purchasing Officer,False
+591115,Stock Clerk,571431,Stock Clerk,False
+591116,Warehouse Administrator,571531,Warehouse Administrator,False
+591117,Order Clerk,571231,Order Clerk,False
+591211,Despatching and Receiving Clerk,571131,Logistics Officer,True
+591212,Import-Export Clerk,571931,Freight Forwarder,False
+591212,Import-Export Clerk,599932,Customs Broker,False
+599111,Conveyancer,521131,Conveyancer,False
+599112,Legal Executive,521234,Law Clerk,True
+599211,Clerk of Court,521231,Clerk of Court,False
+599212,Court Bailiff or Sheriff (Aus) / Court Collections Officer (NZ),521232,Court Bailiff or Sheriff,False
+599213,Court Orderly (Aus) / Court Registry Officer (NZ),521233,Court Orderly,False
+599214,Law Clerk,281234,Judge's Associate,False
+599214,Law Clerk,521234,Law Clerk,True
+599215,Trust Officer,521236,Trust Officer,False
+599311,Debt Collector,549133,Debt Collector,False
+599411,Human Resource Clerk,599231,Human Resources Administration Assistant,False
+599411,Human Resource Clerk,599232,Rostering Officer,False
+599511,Customs Officer,451931,Border Enforcement Operations Officer,True
+599512,Immigration Officer,451931,Border Enforcement Operations Officer,True
+599512,Immigration Officer,591233,Visa and Citizenship Processing Officer,False
+599513,Motor Vehicle Licence Examiner,591136,Motor Vehicle Licence Examiner,False
+599514,Noxious Weeds and Pest Inspector,591134,"Invasive Pest, Weed and Disease Inspector",False
+599515,Social Security Assessor,591231,Social Security Assessor,False
+599516,Taxation Inspector,591232,Taxation Compliance Officer,False
+599517,Train Examiner,591999,Inspectors and Regulatory Officers nec,True
+599518,Transport Operations Inspector,591999,Inspectors and Regulatory Officers nec,True
+599521,Water Inspector,591141,Water Inspector,False
+599599,Inspectors and Regulatory Officers nec,591131,Aerodrome Reporting Officer,False
+599599,Inspectors and Regulatory Officers nec,591132,Council Ranger,False
+599599,Inspectors and Regulatory Officers nec,591133,Electrical Asset Inspector,False
+599599,Inspectors and Regulatory Officers nec,591138,Transport Revenue Officer,False
+599599,Inspectors and Regulatory Officers nec,591999,Inspectors and Regulatory Officers nec,True
+599611,Insurance Investigator,531531,Insurance Investigator,False
+599612,Insurance Loss Adjuster,531532,Insurance Loss Adjuster,False
+599613,Insurance Risk Surveyor,531533,Insurance Risk Surveyor,False
+599711,Library Assistant,599132,Library Assistant,False
+599912,"Production Assistant (Film, Television, Radio or Stage)",599934,"Production Assistant (Audio, Screen or Live Performance)",False
+599912,"Production Assistant (Film, Television, Radio or Stage)",599935,"Production Coordinator (Audio, Screen or Live Performance)",False
+599913,Proof Reader,231333,Print or Digital Content Editor,True
+599914,Radio Despatcher,599936,Radio Dispatcher,False
+599915,Clinical Coder,599931,Clinical Coder,False
+599916,Facilities Administrator,599933,Facilities Administrator,False
+599999,Clerical and Administrative Workers nec,599999,Clerical and Administrative Workers nec,True
+599999,Clerical and Administrative Workers nec,619131,Marketing Assistant,False
+611111,Auctioneer,622231,Auctioneer,False
+611112,Stock and Station Agent,622234,Stock and Station Agent,False
+611211,Insurance Agent,621131,Insurance Agent,False
+611311,Sales Representative (Building and Plumbing Supplies),621231,Sales Representative (Building and Plumbing Supplies),False
+611312,Sales Representative (Business Services),621232,Sales Representative (Business Services),False
+611313,Sales Representative (Motor Vehicle Parts and Accessories),621233,Sales Representative (Motor Vehicle Parts and Accessories),False
+611314,Sales Representative (Personal and Household Goods),621234,Sales Representative (Personal and Household Goods),False
+611399,Sales Representatives nec,621299,Sales Representatives nec,False
+612111,Business Broker,531331,Business Broker,False
+612112,Property Manager,599937,Strata Manager,False
+612112,Property Manager,622131,Property Manager,False
+612113,Real Estate Agency Principal / Real Estate Agency Licensee,171431,Real Estate Agency Principal,False
+612114,Real Estate Agent,622232,Real Estate Agent,False
+612115,Real Estate Representative,622233,Real Estate Representative,False
+621111,Sales Assistant (General),631131,Sales Assistant (General),False
+621211,ICT Sales Assistant,631331,ICT Sales Assistant,False
+621311,Motor Vehicle or Caravan Salesperson,631431,Motor Vehicle or Caravan Salesperson,False
+621312,Motor Vehicle Parts Interpreter / Automotive Parts Salesperson,631432,Motor Vehicle Parts Interpreter,False
+621411,Pharmacy Sales Assistant,631231,Community Pharmacy Sales Assistant,False
+621511,Retail Supervisor,471532,Cafe or Restaurant Supervisor,True
+621511,Retail Supervisor,631531,Retail Supervisor,False
+621611,Service Station Attendant,631631,Service Station Attendant,True
+621711,Cash Van Salesperson,631934,Street Vendor,True
+621712,Door-to-door Salesperson,631931,Door-to-door Salesperson,False
+621713,Street Vendor,631934,Street Vendor,True
+621911,Materials Recycler,631932,Materials Recycler,False
+621912,Rental Salesperson,631933,Rental Salesperson,False
+621999,Sales Assistants and Salespersons nec,631999,Sales Assistants and Salespersons nec,False
+631111,Checkout Operator,471431,Gaming Attendant,True
+631111,Checkout Operator,611131,Checkout Operator,True
+631111,Checkout Operator,631631,Service Station Attendant,True
+631112,Office Cashier,471431,Gaming Attendant,True
+631112,Office Cashier,599999,Clerical and Administrative Workers nec,True
+631112,Office Cashier,611131,Checkout Operator,True
+639111,Model,619132,Model,False
+639112,Sales Demonstrator,619133,Sales Demonstrator,False
+639211,Retail Buyer,619932,Merchandise Planner,False
+639211,Retail Buyer,619935,Retail Buyer,False
+639212,Wool Buyer,619999,Sales Support Workers nec,True
+639311,Telemarketer,619134,Telemarketer,False
+639411,Ticket Seller,461931,Airline Customer Support Worker,False
+639411,Ticket Seller,619931,Entertainment Venue Attendant,True
+639411,Ticket Seller,619934,Reservations Agent,False
+639411,Ticket Seller,899532,Railways Assistant,True
+639412,Transport Conductor,619999,Sales Support Workers nec,True
+639412,Transport Conductor,899531,Rail Guard or Conductor,True
+639511,Visual Merchandiser,461932,Fashion Stylist,False
+639511,Visual Merchandiser,619135,Visual Merchandiser,False
+639911,Other Sales Support Worker,619933,Personal Shopper,False
+639911,Other Sales Support Worker,619999,Sales Support Workers nec,True
+711111,Clay Products Machine Operator,731932,Clay Products Machine Operator,False
+711112,Concrete Products Machine Operator,731933,Concrete Products Machine Operator,False
+711113,Glass Production Machine Operator,731935,Glass Production Machine Operator,False
+711114,Stone Processing Machine Operator,731938,Stone Processing Machine Operator,False
+711199,"Clay, Concrete, Glass and Stone Processing Machine Operators nec",731999,Machine Operators nec,True
+711211,Industrial Spraypainter,731131,Industrial Spray Painter,False
+711311,Paper Products Machine Operator,731231,Paper and Pulp Production Operator,True
+711313,Sawmilling Operator,731232,Timber and Wood Production Operator,True
+711314,Other Wood Processing Machine Operator,731232,Timber and Wood Production Operator,True
+711411,Photographic Developer and Printer,731936,Photographic Print Processor,False
+711511,Plastic Cablemaking Machine Operator,731332,Plastics Production Machine Operator,True
+711512,Plastic Compounding and Reclamation Machine Operator,731332,Plastics Production Machine Operator,True
+711513,Plastics Fabricator or Welder,731331,Plastics Fabricator or Welder,False
+711514,Plastics Production Machine Operator (General),731332,Plastics Production Machine Operator,True
+711515,Reinforced Plastic and Composite Production Worker,731333,Reinforced Plastic and Composite Production Worker,False
+711516,Rubber Production Machine Operator,731334,Rubber Production Machine Operator,False
+711599,Plastics and Rubber Production Machine Operators nec,731399,Plastics and Rubber Production Machine Operators nec,False
+711611,Sewing Machinist,731431,Sewing Machinist,False
+711711,Footwear Production Machine Operator,731432,Textile or Footwear Production Machine Operator,True
+711712,Hide and Skin Processing Machine Operator,731432,Textile or Footwear Production Machine Operator,True
+711713,Knitting Machine Operator,731432,Textile or Footwear Production Machine Operator,True
+711714,Textile Dyeing and Finishing Machine Operator,731432,Textile or Footwear Production Machine Operator,True
+711715,Weaving Machine Operator,731432,Textile or Footwear Production Machine Operator,True
+711716,Yarn Carding and Spinning Machine Operator,731432,Textile or Footwear Production Machine Operator,True
+711799,Textile and Footwear Production Machine Operators nec,731432,Textile or Footwear Production Machine Operator,True
+711911,Chemical Production Machine Operator,731931,Chemical Production Machine Operator,False
+711912,Motion Picture Projectionist,731999,Machine Operators nec,True
+711913,Sand Blaster,731132,Sandblaster,False
+711914,Sterilisation Technician,731937,Sterilisation Technician,False
+711999,Machine Operators nec,731999,Machine Operators nec,True
+712111,"Crane, Hoist or Lift Operator",732131,"Crane, Hoist or Lift Operator",False
+712211,Driller,399231,Driller,False
+712212,Miner,732331,Miner,False
+712213,Shot Firer,732332,Shot Firer,False
+712311,Engineering Production Worker,732231,Engineering Production Worker,False
+712911,Boiler or Engine Operator,732931,Boiler or Engine Operator,False
+712912,Bulk Materials Handling Plant Operator,732932,Bulk Materials Handling Plant Operator,False
+712913,Cement Production Plant Operator,731934,Crushing Machine Operator,True
+712913,Cement Production Plant Operator,732999,Stationary Plant Operators nec,True
+712914,Concrete Batching Plant Operator,732933,Concrete Batching Plant Operator,False
+712915,Concrete Pump Operator,732934,Concrete Pump Operator,False
+712916,Paper and Pulp Mill Operator,731231,Paper and Pulp Production Operator,True
+712917,Railway Signal Operator,732935,Railway Signal Operator,False
+712917,Railway Signal Operator,741934,Railway Shunter,False
+712918,Train Controller,399937,Railway Network Controller,False
+712921,Waste Water or Water Plant Operator,732431,Wastewater or Water Plant Operator,False
+712922,Weighbridge Operator,732936,Weighbridge Operator,False
+712999,Stationary Plant Operators nec,731232,Timber and Wood Production Operator,True
+712999,Stationary Plant Operators nec,731934,Crushing Machine Operator,True
+712999,Stationary Plant Operators nec,732999,Stationary Plant Operators nec,True
+721111,Agricultural and Horticultural Mobile Plant Operator,741131,Agricultural and Horticultural Mobile Plant Operator,False
+721112,Logging Plant Operator,741132,Logging Plant Operator,True
+721211,Earthmoving Plant Operator (General),312431,Civil Construction Leading Hand,True
+721211,Earthmoving Plant Operator (General),741231,Earthmoving Plant Operator (General),False
+721212,Backhoe Operator,741232,Backhoe Operator,False
+721213,Bulldozer Operator,741233,Bulldozer Operator,False
+721214,Excavator Operator,741234,Excavator Operator,False
+721215,Grader Operator,741235,Grader Operator,False
+721216,Loader Operator,741236,Loader Operator,False
+721311,Forklift Driver,741331,Forklift Driver,False
+721911,Aircraft Baggage Handler and Airline Ground Crew,741931,Aircraft Baggage Handler and Ground Crew,False
+721912,Linemarker,741933,Linemarker,False
+721913,Paving Plant Operator,741999,Mobile Plant Operators nec,True
+721914,Railway Track Plant Operator,741935,Railway Track Plant Operator,False
+721915,Road Roller Operator,741936,Road Roller Operator,False
+721916,Streetsweeper Operator,741938,Streetsweeper Operator,False
+721999,Mobile Plant Operators nec,741237,Tunnel Constructor,False
+721999,Mobile Plant Operators nec,741937,Stevedore,True
+721999,Mobile Plant Operators nec,741999,Mobile Plant Operators nec,True
+731111,Chauffeur,711131,Chauffeur,False
+731112,Taxi Driver,711134,Taxi Driver,False
+731199,Automobile Drivers nec,461333,Funeral Worker,True
+731199,Automobile Drivers nec,711132,Oversize Load Pilot Escort,False
+731199,Automobile Drivers nec,711133,Rideshare Driver,False
+731199,Automobile Drivers nec,711199,Automobile Drivers nec,False
+731211,Bus Driver,711231,Bus Driver,False
+731212,Charter and Tour Bus Driver,711232,Charter and Tour Bus Driver,False
+731213,Passenger Coach Driver,711233,Passenger Coach Driver,False
+731311,Train Driver,711331,Freight Train Driver,False
+731311,Train Driver,711332,Passenger Train Driver,False
+731312,Tram Driver,711333,Tram Driver,False
+732111,Delivery Driver,712231,Delivery Person,True
+732111,Delivery Driver,712232,Postal Delivery Officer,True
+733111,Truck Driver (General),713131,Truck Driver (General),False
+733111,Truck Driver (General),713231,Articulated Truck Driver,False
+733112,Aircraft Refueller,741932,Aircraft Refueller,False
+733112,Aircraft Refueller,741999,Mobile Plant Operators nec,True
+733113,Furniture Removalist,712131,Furniture Removalist,False
+733114,Tanker Driver,713232,Tanker Truck Driver,False
+733115,Tow Truck Driver,713132,Tow Truck Driver,False
+741111,Storeperson,721131,Storeperson,False
+741111,Storeperson,721132,Warehouse Supervisor,False
+811111,Car Detailer,811531,Vehicle Detailer,False
+811211,Commercial Cleaner,811131,Commercial Cleaner,False
+811311,Domestic Cleaner,811231,Domestic Cleaner,False
+811411,Commercial Housekeeper,811431,Commercial Housekeeper,False
+811412,Domestic Housekeeper,811432,Domestic Housekeeper,False
+811511,Laundry Worker (General),811332,Laundry Worker,True
+811512,Drycleaner,811331,Drycleaner,False
+811513,Ironer or Presser,811332,Laundry Worker,True
+811611,Carpet Cleaner,811931,Carpet Cleaner,False
+811612,Window Cleaner,811933,Window Cleaner,False
+811699,Cleaners nec,811932,Roof Gutter Cleaner,False
+811699,Cleaners nec,811999,Cleaners and Laundry Workers nec,False
+811699,Cleaners nec,899937,Swimming Pool or Spa Technician,True
+821111,Builder's Labourer,821131,Asbestos Removalist,False
+821111,Builder's Labourer,821132,Builder's Labourer,False
+821111,Builder's Labourer,821134,Demolition Labourer,False
+821111,Builder's Labourer,821632,Pipe Layer,False
+821112,"Drainage, Sewerage and Stormwater Labourer",821631,"Drainage, Sewerage and Stormwater Labourer",False
+821113,Earthmoving Labourer,821135,Earthmoving Labourer,False
+821114,Plumber's Assistant,821633,Plumber's Assistant,False
+821211,Concreter,361131,Floor Finisher,True
+821211,Concreter,371231,Concreter,False
+821211,Concreter,821133,Concreter's Labourer,False
+821311,Fencer,821331,Fencer,False
+821411,Building Insulation Installer,369933,Waterproofer,False
+821411,Building Insulation Installer,821431,Building Insulation Installer,False
+821412,Home Improvement Installer,369932,Swimming Pool and Spa Builder,False
+821412,Home Improvement Installer,821432,Garage Door Installer,False
+821412,Home Improvement Installer,821433,Shed Builder,False
+821412,Home Improvement Installer,821434,Window Furnishing Installer,False
+821412,Home Improvement Installer,821499,Home Improvement and Insulation Installers nec,False
+821511,Paving and Surfacing Labourer,821531,Paving and Surfacing Labourer,False
+821611,Railway Track Worker,591999,Inspectors and Regulatory Officers nec,True
+821611,Railway Track Worker,821934,Rail Protection Officer,False
+821611,Railway Track Worker,821935,Railway Track Worker,False
+821711,Construction Rigger,821231,Construction Rigger,False
+821712,Scaffolder,821731,Scaffolder,False
+821713,Steel Fixer,821732,Steel Fixer,False
+821714,Structural Steel Erector,821733,Structural Steel Erector,False
+821911,Crane Chaser,821232,Dogger,False
+821912,Driller's Assistant,821931,Driller's Offsider,False
+821913,Lagger,821932,Lagger,False
+821914,Mining Support Worker,821933,Mining Support Worker,False
+821915,Surveyor's Assistant,311532,Earth Science Technician,True
+821915,Surveyor's Assistant,821936,Surveyor's Assistant,False
+831111,Baking Factory Worker,831131,Baking Factory Worker,False
+831112,Brewery Worker,831132,Brewery Worker,False
+831113,Confectionery Maker,831134,Confectionery Maker,False
+831114,Dairy Products Maker,831135,Dairy Products Factory Worker,True
+831115,Fruit and Vegetable Factory Worker,831136,Fruit and Vegetable Factory Worker,False
+831116,Grain Mill Worker,831137,Grain Mill Worker,False
+831117,Sugar Mill Worker,831138,Sugar Mill Worker,False
+831118,Winery Cellar Hand,831141,Winery Cellar Hand,False
+831199,Food and Drink Factory Workers nec,831133,Coffee Roaster,False
+831199,Food and Drink Factory Workers nec,831135,Dairy Products Factory Worker,True
+831199,Food and Drink Factory Workers nec,831199,Food and Drink Factory Workers nec,False
+831211,Meat Boner and Slicer,831231,Meat Boner and Slicer,False
+831212,Slaughterer,831232,Slaughterer,False
+831311,Meat Process Worker,831331,Meat Process Worker,False
+831312,Poultry Process Worker,831332,Poultry Process Worker,False
+831313,Seafood Process Worker,831333,Seafood Process Worker,False
+832111,Chocolate Packer,832132,Chocolate Packer,False
+832112,Container Filler,832131,Packer (General),True
+832113,Fruit and Vegetable Packer,832133,Fruit and Vegetable Packer,False
+832114,Meat Packer,832134,Meat Packer,False
+832115,Seafood Packer,832135,Seafood Packer,False
+832199,Packers nec,832131,Packer (General),True
+832211,Product Assembler,832231,Product Assembler,False
+839111,Metal Engineering Process Worker,839135,Metal Engineering Process Worker,False
+839211,Plastics Factory Worker,839137,Plastics Factory Worker,False
+839212,Rubber Factory Worker,839199,Materials and Chemical Process Workers nec,True
+839311,Product Examiner,839231,Product Examiner,False
+839312,Product Grader,839232,Product Grader,False
+839313,Product Tester,839233,Product Tester,False
+839411,Paper and Pulp Mill Worker,839136,Paper and Pulp Process Worker,False
+839412,Sawmill or Timber Yard Worker,839141,Timber and Wood Process Worker,True
+839413,Wood and Wood Products Factory Worker,839141,Timber and Wood Process Worker,True
+839911,Cement and Concrete Plant Worker,839131,Cement and Concrete Plant Worker,False
+839912,Chemical Plant Worker,839132,Chemical Plant Worker,False
+839913,Clay Processing Factory Worker,839199,Materials and Chemical Process Workers nec,True
+839914,Fabric and Textile Factory Worker,839133,Fabric and Textile Factory Worker,False
+839915,Footwear Factory Worker,839199,Materials and Chemical Process Workers nec,True
+839916,Glass Processing Worker,839134,Glass Processing Worker,False
+839917,Hide and Skin Processing Worker,839199,Materials and Chemical Process Workers nec,True
+839918,Recycling Worker,839138,Recycling Worker,False
+839999,Factory Process Workers nec,839199,Materials and Chemical Process Workers nec,True
+841111,Aquaculture Worker,343131,Aquaculture Supervisor,True
+841111,Aquaculture Worker,841331,Aquaculture Worker,False
+841211,Fruit or Nut Farm Worker,343134,Horticultural Supervisor or Specialist,True
+841211,Fruit or Nut Farm Worker,841132,Fruit Farm Worker,False
+841211,Fruit or Nut Farm Worker,841136,Nut Farm Worker,True
+841212,Fruit or Nut Picker,841133,Fruit Picker,True
+841212,Fruit or Nut Picker,841136,Nut Farm Worker,True
+841213,"Grain, Oilseed or Pasture Farm Worker (Aus) / Field Crop Farm Worker (NZ)",343136,Senior Broadacre Crop Farm Worker,True
+841213,"Grain, Oilseed or Pasture Farm Worker (Aus) / Field Crop Farm Worker (NZ)",841134,"Grain, Oilseed, Pulse and Pasture Farm Worker",False
+841214,Vegetable Farm Worker (Aus) / Market Garden Worker (NZ),343134,Horticultural Supervisor or Specialist,True
+841214,Vegetable Farm Worker (Aus) / Market Garden Worker (NZ),841138,Vegetable Farm Worker,False
+841215,Vegetable Picker,841141,Vegetable Picker,False
+841216,Vineyard Worker,343137,Vineyard Supervisor,True
+841216,Vineyard Worker,841133,Fruit Picker,True
+841216,Vineyard Worker,841142,Vineyard Worker,False
+841217,Mushroom Picker,841135,Mushroom Picker,False
+841299,Crop Farm Workers nec,343199,"Senior Aquaculture, Crop and Forestry Workers nec",True
+841299,Crop Farm Workers nec,841131,Cotton Farm Worker,False
+841299,Crop Farm Workers nec,841137,Sugar Cane Farm Worker,False
+841299,Crop Farm Workers nec,841199,Crop Farm Workers nec,False
+841311,Forestry Worker,343133,Forestry Operations Supervisor,True
+841311,Forestry Worker,842932,Forestry Worker,True
+841312,Logging Assistant,343133,Forestry Operations Supervisor,True
+841312,Logging Assistant,741132,Logging Plant Operator,True
+841312,Logging Assistant,842932,Forestry Worker,True
+841313,Tree Faller,343133,Forestry Operations Supervisor,True
+841313,Tree Faller,741132,Logging Plant Operator,True
+841411,Garden Labourer,842131,Garden Labourer,False
+841412,Horticultural Nursery Assistant,842231,Horticultural Nursery Assistant,False
+841511,Beef Cattle Farm Worker,343231,Senior Beef Cattle Station Worker,True
+841511,Beef Cattle Farm Worker,841231,Beef Cattle Farm Worker,False
+841512,Dairy Cattle Farm Worker,343233,Senior Dairy Cattle Farm Worker,True
+841512,Dairy Cattle Farm Worker,841233,Dairy Cattle Farm Worker,False
+841513,Mixed Livestock Farm Worker,343232,Senior Cattle and Sheep Farm Worker,True
+841513,Mixed Livestock Farm Worker,343299,Senior Livestock Farm Workers nec,True
+841513,Mixed Livestock Farm Worker,841232,Cattle and Sheep Farm Worker,False
+841513,Mixed Livestock Farm Worker,841299,Livestock Farm Workers nec,True
+841514,Poultry Farm Worker,343299,Senior Livestock Farm Workers nec,True
+841514,Poultry Farm Worker,841236,Poultry Farm Worker,False
+841515,Sheep Farm Worker,343236,Senior Sheep Farm Worker,True
+841515,Sheep Farm Worker,841234,Livestock Husbandry Worker,True
+841515,Sheep Farm Worker,841237,Sheep Farm Worker,False
+841516,Stablehand,341133,Track Rider,False
+841516,Stablehand,841238,Stablehand,False
+841517,Wool Handler,841241,Wool Handler,False
+841599,Livestock Farm Workers nec,343234,Senior Horse Stable or Stud Worker,True
+841599,Livestock Farm Workers nec,343235,Senior Piggery Stockperson,True
+841599,Livestock Farm Workers nec,841234,Livestock Husbandry Worker,True
+841599,Livestock Farm Workers nec,841235,Piggery Farm Worker,False
+841599,Livestock Farm Workers nec,841299,Livestock Farm Workers nec,True
+841611,Mixed Crop and Livestock Farm Worker,343135,Senior Broadacre Crop and Livestock Farm Worker,True
+841611,Mixed Crop and Livestock Farm Worker,343199,"Senior Aquaculture, Crop and Forestry Workers nec",True
+841611,Mixed Crop and Livestock Farm Worker,841332,Broadacre Crop and Livestock Farm Worker,False
+841611,Mixed Crop and Livestock Farm Worker,841399,Mixed Production and Aquaculture Farm Workers nec,False
+841911,Hunter-Trapper,842999,Garden and Forestry Workers nec,True
+841913,Pest Controller,399331,Pest Control Technician,False
+841999,"Farm, Forestry and Garden Workers nec",842931,Bush Regenerator,False
+841999,"Farm, Forestry and Garden Workers nec",842933,Irrigation Assistant,False
+841999,"Farm, Forestry and Garden Workers nec",842999,Garden and Forestry Workers nec,True
+851111,Fast Food Cook,851131,Fast Food Cook,False
+851211,Pastrycook's Assistant,851233,Pastrycook's Assistant,False
+851299,Food Trades Assistants nec,851299,Food Preparation Assistants nec,False
+851311,Kitchenhand,851231,Kitchenhand (General),False
+851311,Kitchenhand,851232,Dishwasher,False
+891111,Freight Handler (Rail or Road),891131,Freight Handler (Rail or Road),False
+891112,Truck Driver's Offsider,891132,Truck Driver's Offsider,False
+891113,Waterside Worker,741937,Stevedore,True
+891211,Shelf Filler,891231,Shelf Filler,False
+899111,Caretaker,899131,Caretaker,False
+899211,Deck Hand,899231,Deck Hand,False
+899212,Fishing Hand,343132,Fishing Leading Hand,False
+899212,Fishing Hand,899232,Fishing Hand,False
+899311,Handyperson,899331,Handyperson,False
+899411,Motor Vehicle Parts and Accessories Fitter (General),899431,Motor Vehicle Parts and Accessories Fitter (General),True
+899412,Autoglazier,899432,Autoglazier,False
+899413,Exhaust and Muffler Repairer,899431,Motor Vehicle Parts and Accessories Fitter (General),True
+899414,Radiator Repairer,899431,Motor Vehicle Parts and Accessories Fitter (General),True
+899415,Tyre Fitter,899434,Tyre Fitter,False
+899511,Printer's Assistant,391433,Printing Machinist,True
+899512,Printing Table Worker,391432,Print Finisher,True
+899611,Recycling or Rubbish Collector,899935,Recycling or Waste Collector,False
+899711,Vending Machine Attendant,471431,Gaming Attendant,True
+899711,Vending Machine Attendant,899941,Vending Machine Attendant,False
+899911,Bicycle Mechanic,351432,Bicycle Technician,False
+899912,Car Park Attendant,899931,Car Park Attendant,False
+899913,Crossing Supervisor,899932,Crossing Supervisor,False
+899914,Electrical or Telecommunications Trades Assistant,899933,Electrical or Telecommunications Trades Assistant,False
+899915,Leaflet or Newspaper Deliverer,899934,Leaflet or Newspaper Deliverer,False
+899916,Mechanic's Assistant,899433,Mechanic's Assistant,False
+899917,Railways Assistant,899531,Rail Guard or Conductor,True
+899917,Railways Assistant,899532,Railways Assistant,True
+899918,Sign Erector,899936,Sign Installer,False
+899921,Ticket Collector or Usher,619931,Entertainment Venue Attendant,True
+899922,Trolley Collector,899938,Trolley Collector,False
+899923,Road Traffic Controller,899631,Road Traffic Controller,False
+899999,Labourers nec,899937,Swimming Pool or Spa Technician,True
+899999,Labourers nec,899999,Labourers nec,False

@@ -152,5 +152,21 @@ m = a3.mde_table({"H6": {"fake_break": {"se": 0.017, "ci95": [-0.008, 0.062], "c
 ok(abs(m["H1.main"]["mde80"] - 2.8 * 0.0232) < 1e-5, "minimum detectable effect is 2.8 standard errors")
 ok(m["H6.fake_break"]["can_be_rejected"] is False, "a 90% interval wider than +/- SESOI cannot give Rejected")
 
+# OSCA mapping: equal-share flows, typing and flow-weighted exposure.
+import osca  # noqa: E402
+import pandas as pd  # noqa: E402
+corr = pd.DataFrame({"anzsco": ["111111", "111112", "222111", "222111", "333111"],
+                     "osca":   ["911131", "911131", "922131", "933131", "933132"]})
+emp = pd.Series({"1111": 100.0, "2221": 200.0, "3331": 50.0})
+fl = osca.provisional_flow(corr, emp)
+ok(abs(fl["flow"].sum() - 350.0) < 1e-9 and abs(fl.set_index(["anzsco_ug", "osca_ug"]).loc[("2221", "9331"), "flow"] - 100.0) < 1e-9,
+   "OSCA flow keeps every person and splits a two-way occupation equally")
+exd = pd.DataFrame({"code": ["1111", "2221", "3331"], "automation": [0.2, 0.6, 0.3], "augmentation": [0.1, 0.5, 0.2]})
+sc = osca.score(fl, exd).set_index("osca_ug")
+ok(sc.loc["9111", "type"] == "one_to_one" and sc.loc["9221", "type"] == "split" and sc.loc["9331", "type"] == "merged",
+   "OSCA unit groups are typed one-to-one, split or merged")
+ok(abs(sc.loc["9331", "automation"] - (100 * 0.6 + 50 * 0.3) / 150) < 1e-9 and sc.loc["9331", "automation_max"] == 0.6,
+   "a merged unit group's exposure is the employment-weighted mean of its sources, with their range kept")
+
 print(f"{fails} failed" if fails else "All passed")
 sys.exit(1 if fails else 0)

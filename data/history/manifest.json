@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "note": "Historical occupation series for trend identification (METHODOLOGY.md section 5, step 1). Each CSV is long format: code (ANZSCO 4-digit unit group), period (YYYY-MM; ABS mid-quarter month for quarterly data), value. Converted from the official files without other changes; national totals summed across sex and state.",
   "datasets": [
     {
@@ -84,6 +84,17 @@
       "first_period": "2014-01",
       "last_period": "2026-11",
       "note": "Business-cycle term in the occupation trends (analysis/gradient.py, step 1)."
+    }
+  ],
+  "planned": [
+    {
+      "dataset": "employment_osca",
+      "title": "ABS Labour Force TableBuilder: employed persons and hours actually worked by occupation of main job (OSCA 2024 v1.0, 4-digit unit group), national",
+      "frequency": "quarterly to May 2026, monthly from August 2026",
+      "source_url": "https://www.abs.gov.au/statistics/microdata-tablebuilder/available-microdata-tablebuilder/labour-force-survey",
+      "file_hint": "TableBuilder CSV export, OSCA unit group by month; also, for the mapping weights, ANZSCO 4-digit by OSCA 4-digit employed persons, August 2016 to February 2026",
+      "note": "Replaces EQ08 unit-group data after February 2026, when the ABS moved occupation coding from ANZSCO to OSCA. TableBuilder access is free with registration. Exposure for OSCA unit groups: data/classification/osca2024_exposure.csv (analysis/osca.py).",
+      "status": "planned: not loaded by the plugin until the OSCA test plan is fixed"
     }
   ]
 }

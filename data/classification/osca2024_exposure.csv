@@ -1,0 +1,422 @@
+osca_ug,type,n_sources,sources,employment_2021,automation,augmentation,automation_min,automation_max,main_share,scored_share,title,weights
+1111,one_to_one,1,1321,25042.5,0.46,0.71,0.46,0.46,1.0,1.0,Corporate Services Managers,provisional_equal_shares
+1112,one_to_one,1,1322,66519.25,0.46,0.75,0.46,0.46,1.0,1.0,Finance Managers,provisional_equal_shares
+1113,split,1,1323,41847.375,0.36,0.66,0.36,0.36,1.0,1.0,Human Resources Managers,provisional_equal_shares
+1114,one_to_one,1,1324,29112.5,0.4,0.71,0.4,0.4,1.0,1.0,Policy and Planning Managers,provisional_equal_shares
+1115,one_to_one,1,1325,15241.25,0.43,0.71,0.43,0.43,1.0,1.0,Research and Development Managers,provisional_equal_shares
+1116,merged,2,1323;1399,51818.5,0.36,0.6677,0.36,0.36,0.8076,1.0,Workplace Compliance Managers,provisional_equal_shares
+1121,split,1,1311,107126.5,0.38,0.72,0.38,0.38,1.0,1.0,Business Promotion Managers,provisional_equal_shares
+1122,split,1,1311,53563.25,0.38,0.72,0.38,0.38,1.0,1.0,Communications Managers (Public Relations),provisional_equal_shares
+1131,split,1,1351,23633.75,0.38,0.7,0.38,0.38,1.0,1.0,Chief Information and Chief Information Security Officers,provisional_equal_shares
+1132,split,1,1351,47267.5,0.38,0.7,0.38,0.38,1.0,1.0,ICT Managers,provisional_equal_shares
+1211,one_to_one,1,1111,41959.5,0.26,0.67,0.26,0.26,1.0,1.0,Chief Executives and Managing Directors,provisional_equal_shares
+1212,split,1,1112,54489.75,0.31,0.66,0.31,0.31,1.0,1.0,General Managers and Defence Force Senior Officers,provisional_equal_shares
+1213,one_to_one,1,1113,2026.75,0.26,0.63,0.26,0.26,1.0,1.0,Legislators,provisional_equal_shares
+1311,split,1,1331,56913.125,0.33,0.7,0.33,0.33,1.0,1.0,Construction Project Managers,provisional_equal_shares
+1312,one_to_one,1,1332,25463.5,0.36,0.71,0.36,0.36,1.0,1.0,Engineering Managers,provisional_equal_shares
+1313,split,1,1331,56913.125,0.33,0.7,0.33,0.33,1.0,1.0,Project Builders,provisional_equal_shares
+1314,split,1,2245,2317.7083,0.43,0.71,0.43,0.43,1.0,1.0,Property Developers,provisional_equal_shares
+1319,split,1,1399,1994.225,0.36,0.7,0.36,0.36,1.0,1.0,Other Construction and Engineering Managers,provisional_equal_shares
+1321,one_to_one,1,1334,27451.75,0.47,0.7,0.47,0.47,1.0,1.0,Manufacturers,provisional_equal_shares
+1322,merged,2,1335;1499,72070.2917,0.4186,0.7193,0.38,0.42,0.964,1.0,Production Managers,provisional_equal_shares
+1331,one_to_one,1,1333,25392.5,0.52,0.73,0.52,0.52,1.0,1.0,"Importers, Exporters and Wholesalers",provisional_equal_shares
+1332,split,1,1336,22037.875,0.53,0.74,0.53,0.53,1.0,1.0,Procurement Managers,provisional_equal_shares
+1333,split,1,1336,22037.875,0.53,0.74,0.53,0.53,1.0,1.0,Supply and Distribution Managers,provisional_equal_shares
+1411,one_to_one,1,1343,23506.0,0.32,0.66,0.32,0.32,1.0,1.0,Assistant School Principals and School Principals,provisional_equal_shares
+1412,merged,2,1341;2411,26087.375,0.2913,0.6453,0.27,0.31,0.5326,1.0,Children's Education and Care Service Directors,provisional_equal_shares
+1413,merged,2,1342;2543,43515.625,0.3105,0.6876,0.28,0.32,0.7623,1.0,Health and Welfare Service Managers,provisional_equal_shares
+1414,one_to_one,1,1344,13462.5,0.43,0.74,0.43,0.43,1.0,1.0,Other Education Managers,provisional_equal_shares
+1491,merged,2,1399;2246,27576.6125,0.3985,0.7,0.36,0.52,0.7593,1.0,"Arts, Culture and Sports Administrators",provisional_equal_shares
+1492,merged,2,1112;1391,23123.5,0.3315,0.675,0.31,0.41,0.7855,1.0,Commissioned Officers (Management),provisional_equal_shares
+1493,split,1,1399,21936.475,0.36,0.7,0.36,0.36,1.0,1.0,Scientific and Environmental Managers,provisional_equal_shares
+1494,one_to_one,1,1392,304.0,0.23,0.47,0.23,0.23,1.0,1.0,Senior Non-commissioned Defence Force Members,provisional_equal_shares
+1499,split,1,1399,3988.45,0.36,0.7,0.36,0.36,1.0,1.0,Other Specialist Managers,provisional_equal_shares
+1511,split,1,1212,6430.55,0.34,0.67,0.34,0.34,1.0,1.0,Broadacre Crop Growers,provisional_equal_shares
+1512,split,1,1212,14085.9667,0.34,0.67,0.34,0.34,1.0,1.0,Horticultural Crop Growers,provisional_equal_shares
+1513,merged,3,1211;1212;1214,21865.55,0.3602,0.6696,0.34,0.41,0.8784,1.0,Mixed Production and Aquaculture Farmers,provisional_equal_shares
+1521,split,1,1213,4699.2614,0.34,0.65,0.34,0.34,1.0,1.0,Beef Cattle Farmers,provisional_equal_shares
+1522,split,1,1213,4699.2614,0.34,0.65,0.34,0.34,1.0,1.0,Dairy Cattle Farmers,provisional_equal_shares
+1523,split,1,1213,3132.8409,0.34,0.65,0.34,0.34,1.0,1.0,Mixed Cattle and Sheep Farmers,provisional_equal_shares
+1524,split,1,1213,4699.2614,0.34,0.65,0.34,0.34,1.0,1.0,Sheep Farmers,provisional_equal_shares
+1529,split,1,1213,54824.7159,0.34,0.65,0.34,0.34,1.0,1.0,Other Livestock Farmers,provisional_equal_shares
+1611,split,1,4314,2635.9167,0.43,0.69,0.43,0.43,1.0,1.0,Accommodation Service Managers,provisional_equal_shares
+1612,merged,2,1411;1421,80876.1458,0.4428,0.7002,0.43,0.48,0.7448,1.0,"Cafe, Restaurant and Catering Managers",provisional_equal_shares
+1613,merged,3,1421;1491;1499,70249.5417,0.4502,0.7234,0.38,0.48,0.5877,1.0,"Entertainment, Fitness and Sports Venue Managers",provisional_equal_shares
+1614,one_to_one,1,1413,17522.5,0.46,0.69,0.46,0.46,1.0,1.0,Hotel and Motel Managers,provisional_equal_shares
+1615,merged,2,1414;4313,8831.9167,0.3928,0.6547,0.33,0.42,0.6978,1.0,Licensed Club Managers,provisional_equal_shares
+1616,split,1,3513,44569.125,0.31,0.65,0.31,0.31,1.0,1.0,Senior Chefs,provisional_equal_shares
+1619,merged,4,1412;1419;1421;1499,52129.1667,0.4538,0.7209,0.3,0.48,0.7919,1.0,"Other Hospitality, Tourism and Venue Managers",provisional_equal_shares
+1621,split,1,1421,103205.7292,0.48,0.73,0.48,0.48,1.0,1.0,Retail Managers,provisional_equal_shares
+1711,split,1,1499,12966.4583,0.38,0.7,0.38,0.38,1.0,1.0,Financial Institution Managers,provisional_equal_shares
+1712,merged,2,5121;5513,160072.375,0.4885,0.7,0.46,0.68,0.8704,1.0,Office and Payroll Managers,provisional_equal_shares
+1713,one_to_one,1,5122,25960.5,0.42,0.7,0.42,0.42,1.0,1.0,Practice Managers,provisional_equal_shares
+1714,split,1,6121,19333.45,0.47,0.7,0.47,0.47,1.0,1.0,Real Estate Agency Principals,provisional_equal_shares
+1721,one_to_one,1,1492,43119.5,0.53,0.71,0.53,0.53,1.0,1.0,Call Centre and Customer Service Managers,provisional_equal_shares
+1722,one_to_one,1,1493,24042.75,0.53,0.73,0.53,0.53,1.0,1.0,Event Managers,provisional_equal_shares
+1723,split,1,1499,12966.4583,0.38,0.7,0.38,0.38,1.0,1.0,Facilities Managers,provisional_equal_shares
+1724,merged,2,1421;1499,43875.5833,0.4741,0.7282,0.38,0.48,0.9409,1.0,"Hair, Body and Beauty Service Managers",provisional_equal_shares
+1725,one_to_one,1,1494,14657.0,0.46,0.73,0.46,0.46,1.0,1.0,Transport Service Managers,provisional_equal_shares
+1729,merged,3,1399;1419;1499,32182.7375,0.3728,0.7,0.3,0.38,0.8864,1.0,Other Service Managers,provisional_equal_shares
+2111,merged,2,2211;2212,203774.1875,0.5367,0.7304,0.45,0.54,0.9632,1.0,Accountants and Corporate Treasurers,provisional_equal_shares
+2112,split,1,2212,14980.875,0.45,0.74,0.45,0.45,1.0,1.0,Auditors,provisional_equal_shares
+2121,split,1,2223,24616.625,0.48,0.74,0.48,0.48,1.0,1.0,Financial Advisers,provisional_equal_shares
+2122,split,1,2222,11244.0625,0.69,0.77,0.69,0.69,1.0,1.0,Financial Dealers,provisional_equal_shares
+2123,merged,2,2222;2223,28364.6458,0.5077,0.744,0.48,0.69,0.8679,1.0,Investment Specialists,provisional_equal_shares
+2129,split,1,2222,2998.4167,0.69,0.77,0.69,0.69,1.0,1.0,Other Financial Services and Investment Specialists,provisional_equal_shares
+2211,merged,2,2121;2251,26908.5167,0.5367,0.7872,0.41,0.54,0.9747,1.0,Advertising Specialists,provisional_equal_shares
+2212,one_to_one,1,2253,22937.25,0.46,0.7,0.46,0.46,1.0,1.0,Communications Officers (Public Relations),provisional_equal_shares
+2213,split,1,2249,19436.5,0.4,0.7,0.4,0.4,1.0,1.0,Electorate and Liaison Officers,provisional_equal_shares
+2214,split,1,2252,6008.5,0.58,0.72,0.58,0.58,1.0,1.0,ICT Business Development Managers,provisional_equal_shares
+2215,split,1,2251,52453.8333,0.54,0.79,0.54,0.54,1.0,1.0,Marketing Professionals,provisional_equal_shares
+2216,merged,2,2252;2254,37111.7917,0.6206,0.7132,0.58,0.64,0.6762,1.0,Technical Sales Representatives,provisional_equal_shares
+2221,split,1,2231,38986.375,0.51,0.68,0.51,0.51,1.0,1.0,Human Resources and Workplace Relations Advisers,provisional_equal_shares
+2222,split,1,2231,12995.4583,0.51,0.68,0.51,0.51,1.0,1.0,Recruitment Consultants,provisional_equal_shares
+2223,merged,2,2513;2721,16476.75,0.3613,0.7135,0.36,0.37,0.8704,1.0,Rehabilitation Consultants and Work Health and Safety Advisers,provisional_equal_shares
+2224,merged,3,2232;2233;2422,38886.75,0.5391,0.7422,0.48,0.58,0.6122,1.0,Training and Development Professionals,provisional_equal_shares
+2231,split,1,2241,10034.3056,0.58,0.77,0.58,0.58,1.0,1.0,"Actuaries, Mathematicians and Statisticians",provisional_equal_shares
+2232,merged,2,2241;2613,11176.7159,0.6172,0.77,0.58,0.63,0.7435,1.0,Data Professionals,provisional_equal_shares
+2233,one_to_one,1,2244,30883.25,0.56,0.79,0.56,0.56,1.0,1.0,Intelligence and Policy Analysts,provisional_equal_shares
+2234,merged,2,2247;2611,90617.7188,0.5328,0.7322,0.53,0.58,0.9441,1.0,Management and Organisation Analysts,provisional_equal_shares
+2235,split,1,2245,9270.8333,0.43,0.71,0.43,0.43,1.0,1.0,Property and Valuation Professionals,provisional_equal_shares
+2239,merged,3,2212;2242;2249,30961.1875,0.4251,0.7097,0.4,0.5,0.6278,1.0,Other Information and Organisation Professionals,provisional_equal_shares
+2311,split,1,2111,6112.9688,0.24,0.58,0.24,0.24,1.0,1.0,"Actors, Dancers and Other Entertainers",provisional_equal_shares
+2312,one_to_one,1,2122,7594.5,0.54,0.69,0.54,0.54,1.0,1.0,"Authors, and Book and Script Editors",provisional_equal_shares
+2313,merged,2,2124;5999,25975.4167,0.6177,0.7055,0.61,0.68,0.8898,1.0,Journalists and Other Writers,provisional_equal_shares
+2314,merged,3,2121;2123;2323,19085.85,0.3739,0.69,0.36,0.41,0.6788,1.0,Media Directors and Designers,provisional_equal_shares
+2315,merged,2,2121;2123,5746.1333,0.3778,0.6864,0.36,0.41,0.6441,1.0,Media Producers,provisional_equal_shares
+2316,merged,3,2111;2112;2121,15555.2812,0.25,0.6255,0.23,0.41,0.8643,1.0,Music Professionals,provisional_equal_shares
+2317,one_to_one,1,2114,12519.75,0.16,0.57,0.16,0.16,1.0,1.0,Visual Arts and Crafts Professionals,provisional_equal_shares
+2319,merged,2,2121;2726,16940.5833,0.396,0.673,0.39,0.41,0.6982,1.0,Other Arts and Media Professionals,provisional_equal_shares
+2321,split,1,2246,6637.25,0.52,0.7,0.52,0.52,1.0,1.0,Librarians,provisional_equal_shares
+2322,one_to_one,1,2722,22040.25,0.31,0.54,0.31,0.31,1.0,1.0,Religious Leaders,provisional_equal_shares
+2323,merged,4,2242;2243;2245;2724,20417.2583,0.5098,0.7304,0.43,0.59,0.3692,1.0,Social Science and Related Professionals,provisional_equal_shares
+2411,merged,2,2321;2326,37027.2917,0.4577,0.7177,0.45,0.46,0.7677,1.0,"Architects, Landscape Architects and Urban Designers",provisional_equal_shares
+2412,one_to_one,1,2322,15502.0,0.4,0.76,0.4,0.4,1.0,1.0,Geospatial Information Professionals and Surveyors,provisional_equal_shares
+2413,split,1,2326,8601.25,0.45,0.71,0.45,0.45,1.0,1.0,Urban and Regional Planners,provisional_equal_shares
+2419,merged,2,2332;3121,16967.1,0.3863,0.74,0.33,0.51,0.6874,1.0,"Other Architects, Planners and Surveyors",provisional_equal_shares
+2421,merged,3,2324;2612;2632,21169.8177,0.4908,0.6658,0.44,0.57,0.7774,1.0,Digital Designers,provisional_equal_shares
+2422,split,1,2323,10207.9167,0.39,0.71,0.39,0.39,1.0,1.0,"Fashion, Industrial, Jewellery and Textile Designers",provisional_equal_shares
+2423,split,1,2324,29624.4844,0.49,0.64,0.49,0.49,1.0,1.0,Graphic and Visual Content Designers,provisional_equal_shares
+2424,one_to_one,1,2325,20398.75,0.43,0.73,0.43,0.43,1.0,1.0,Interior Designers,provisional_equal_shares
+2431,merged,3,2331;2339;2349,7543.5381,0.316,0.7274,0.31,0.33,0.698,1.0,Chemical and Materials Engineering Professionals,provisional_equal_shares
+2432,split,1,2332,46655.4,0.33,0.74,0.33,0.33,1.0,1.0,Civil Engineering Professionals,provisional_equal_shares
+2433,one_to_one,1,2333,29105.75,0.33,0.71,0.33,0.33,1.0,1.0,Electrical Engineering Professionals,provisional_equal_shares
+2434,one_to_one,1,2334,5028.0,0.34,0.76,0.34,0.34,1.0,1.0,Electronics Engineers,provisional_equal_shares
+2435,one_to_one,1,2335,36466.0,0.37,0.73,0.37,0.37,1.0,1.0,"Industrial, Mechanical and Production Engineers",provisional_equal_shares
+2436,one_to_one,1,2336,14566.0,0.33,0.72,0.33,0.33,1.0,1.0,Mining Engineers,provisional_equal_shares
+2439,split,1,2339,10595.1286,0.33,0.71,0.33,0.33,1.0,1.0,Other Engineering Professionals,provisional_equal_shares
+2441,merged,3,2254;2341;2345,13701.8021,0.4578,0.7346,0.3,0.64,0.5543,1.0,"Agricultural, Fisheries and Forestry Scientists",provisional_equal_shares
+2442,merged,2,2342;2515,23509.0833,0.3248,0.7089,0.32,0.33,0.519,1.0,"Chemists, and Food and Wine Scientists",provisional_equal_shares
+2443,split,1,2343,16564.5,0.32,0.72,0.32,0.32,1.0,1.0,Environmental Conservation Professionals,provisional_equal_shares
+2444,split,1,2343,11043.0,0.32,0.72,0.32,0.32,1.0,1.0,Environmental Consultants and Scientists,provisional_equal_shares
+2445,one_to_one,1,2344,10276.25,0.33,0.72,0.33,0.33,1.0,1.0,Geoscientists and Hydrologists,provisional_equal_shares
+2446,split,1,2345,8708.75,0.3,0.74,0.3,0.3,1.0,1.0,Life Scientists,provisional_equal_shares
+2447,merged,2,2346;2349,28321.2083,0.3397,0.7114,0.33,0.34,0.9653,1.0,Medical Science Professionals,provisional_equal_shares
+2449,split,1,2349,5899.25,0.33,0.75,0.33,0.33,1.0,1.0,Other Natural and Physical Science Professionals,provisional_equal_shares
+2511,split,1,2411,36580.875,0.27,0.64,0.27,0.27,1.0,1.0,Early Childhood (Pre-primary School) Teachers,provisional_equal_shares
+2512,split,1,2412,83631.875,0.32,0.63,0.32,0.32,1.0,1.0,Primary School Teachers,provisional_equal_shares
+2513,merged,2,2413;2414,71135.75,0.3496,0.6,0.34,0.35,0.9607,1.0,Secondary School Teachers,provisional_equal_shares
+2514,split,1,2415,13537.0312,0.36,0.71,0.36,0.36,1.0,1.0,Specialist Education Teachers,provisional_equal_shares
+2519,merged,2,2412;2414,151969.125,0.3335,0.6165,0.32,0.35,0.5503,1.0,"Other Early Childhood, School and Specialist Education Teachers",provisional_equal_shares
+2521,one_to_one,1,2421,59979.5,0.43,0.68,0.43,0.43,1.0,1.0,University Lecturers and Tutors,provisional_equal_shares
+2522,split,1,2422,13523.25,0.48,0.71,0.48,0.48,1.0,1.0,Vocational Education Teachers,provisional_equal_shares
+2591,split,1,2492,3239.4333,0.51,0.73,0.51,0.51,1.0,1.0,Academic Tutors (Private Tuition),provisional_equal_shares
+2592,split,1,2492,32394.3333,0.51,0.73,0.51,0.51,1.0,1.0,Arts and Personal Enrichment Teachers (Private Tuition),provisional_equal_shares
+2593,merged,2,2324;2491,31241.6094,0.4005,0.7026,0.39,0.49,0.8946,1.0,Education Advisers and Reviewers,provisional_equal_shares
+2594,split,1,2492,9718.3,0.51,0.73,0.51,0.51,1.0,1.0,Music Teachers (Private Tuition),provisional_equal_shares
+2595,one_to_one,1,2493,3860.25,0.56,0.74,0.56,0.56,1.0,1.0,Teachers of English to Speakers of Other Languages,provisional_equal_shares
+2599,merged,4,2415;2422;2492;2721,30577.5688,0.4308,0.7047,0.36,0.51,0.4423,1.0,Other Education Professionals,provisional_equal_shares
+2611,merged,2,2721;2723,18423.5833,0.3767,0.6722,0.37,0.43,0.8883,1.0,Counsellors and Psychotherapists,provisional_equal_shares
+2612,split,1,2723,24686.0,0.43,0.69,0.43,0.43,1.0,1.0,Psychologists,provisional_equal_shares
+2613,one_to_one,1,2725,36986.0,0.33,0.7,0.33,0.33,1.0,1.0,Social Workers,provisional_equal_shares
+2619,merged,4,2519;2522;2721;2723,7094.5208,0.387,0.676,0.28,0.43,0.5799,1.0,"Other Allied Health Counselling, Psychology, Social Works and Creative Therapy Professionals",provisional_equal_shares
+2621,split,1,2521,5042.5,0.33,0.66,0.33,0.33,1.0,1.0,Chiropractors,provisional_equal_shares
+2622,split,1,2349,1966.4167,0.33,0.75,0.33,0.33,1.0,1.0,Exercise Physiologists and Scientists,provisional_equal_shares
+2623,one_to_one,1,2524,22210.75,0.3,0.66,0.3,0.3,1.0,1.0,Occupational Therapists,provisional_equal_shares
+2624,one_to_one,1,2525,32639.5,0.3,0.67,0.3,0.3,1.0,1.0,Physiotherapists,provisional_equal_shares
+2625,one_to_one,1,2526,7174.5,0.24,0.6,0.24,0.24,1.0,1.0,Podiatrists,provisional_equal_shares
+2626,split,1,2527,7551.875,0.3,0.69,0.3,0.3,1.0,1.0,Speech Pathologists,provisional_equal_shares
+2629,merged,2,2519;2521,8543.5417,0.3177,0.6559,0.3,0.33,0.5902,1.0,Other Allied Health Physical and Sensory Therapy Professionals,provisional_equal_shares
+2631,split,1,2512,11757.1875,0.3,0.61,0.3,0.3,1.0,1.0,Medical Radiation Practitioners,provisional_equal_shares
+2632,one_to_one,1,2511,7497.5,0.4,0.76,0.4,0.4,1.0,1.0,Nutrition Professionals,provisional_equal_shares
+2633,split,1,2514,3831.875,0.23,0.68,0.23,0.23,1.0,1.0,Optometrists,provisional_equal_shares
+2634,split,1,2515,24400.6667,0.32,0.68,0.32,0.32,1.0,1.0,Pharmacists,provisional_equal_shares
+2635,split,1,2512,1959.5312,0.3,0.61,0.3,0.3,1.0,1.0,Sonographers,provisional_equal_shares
+2639,merged,7,2345;2349;2512;2514;2519;2527;3112,21244.2867,0.2866,0.6821,0.23,0.33,0.3555,1.0,Other Allied Health Science Professionals,provisional_equal_shares
+2641,one_to_one,1,2532,5355.0,0.2,0.63,0.2,0.2,1.0,1.0,Anaesthetists,provisional_equal_shares
+2642,split,1,2531,32216.5,0.34,0.7,0.34,0.34,1.0,1.0,General Practitioners,provisional_equal_shares
+2643,merged,2,2533;2539,14605.7969,0.2934,0.7,0.2,0.3,0.9336,1.0,Physicians,provisional_equal_shares
+2644,one_to_one,1,2534,2908.75,0.25,0.61,0.25,0.25,1.0,1.0,Psychiatrists,provisional_equal_shares
+2645,split,1,2531,32216.5,0.34,0.7,0.34,0.34,1.0,1.0,Resident Medical Officers,provisional_equal_shares
+2646,one_to_one,1,2535,6615.0,0.28,0.64,0.28,0.28,1.0,1.0,Surgeons,provisional_equal_shares
+2649,split,1,2539,14550.7031,0.2,0.7,0.2,0.2,1.0,1.0,Other Medical Practitioners,provisional_equal_shares
+2651,merged,2,2519;2541,24334.8611,0.3,0.6692,0.3,0.3,0.9616,1.0,Midwives,provisional_equal_shares
+2652,one_to_one,1,2542,8717.25,0.36,0.7,0.36,0.36,1.0,1.0,Nurse Educators and Researchers,provisional_equal_shares
+2653,split,1,2543,10343.625,0.28,0.68,0.28,0.28,1.0,1.0,Nursing and Midwifery Unit Managers,provisional_equal_shares
+2654,one_to_one,1,2544,294364.25,0.3,0.67,0.3,0.3,1.0,1.0,Registered Nurses,provisional_equal_shares
+2691,split,1,4112,5991.1875,0.15,0.59,0.15,0.15,1.0,1.0,"Dental Hygienists, Prosthetists and Therapists",provisional_equal_shares
+2692,one_to_one,1,2523,18862.5,0.19,0.66,0.19,0.19,1.0,1.0,Dentists and Dental Specialists,provisional_equal_shares
+2693,merged,2,2513;2519,15275.6111,0.3563,0.7157,0.3,0.36,0.9389,1.0,Environmental Health and Health Promotion Officers,provisional_equal_shares
+2694,split,1,4111,13664.8125,0.25,0.55,0.25,0.25,1.0,1.0,Paramedic Professionals,provisional_equal_shares
+2695,merged,2,2347;3114,15032.4583,0.2384,0.6123,0.22,0.4,0.8978,1.0,Veterinarians and Veterinary Technologists,provisional_equal_shares
+2699,merged,3,2519;2522;4515,8460.2292,0.2837,0.6471,0.28,0.3,0.7089,1.0,Other Health Professionals,provisional_equal_shares
+2711,merged,2,2613;2621,39106.569,0.5517,0.7387,0.48,0.63,0.5219,1.0,Cyber Security Professionals,provisional_equal_shares
+2712,split,1,2621,40819.1667,0.48,0.71,0.48,0.48,1.0,1.0,Database and Systems Administrators,provisional_equal_shares
+2721,one_to_one,1,2631,39561.75,0.45,0.71,0.45,0.45,1.0,1.0,ICT Network Professionals,provisional_equal_shares
+2722,merged,2,2613;2632,28083.1625,0.6011,0.7604,0.57,0.63,0.5178,1.0,ICT Quality Engineers and Test Analysts,provisional_equal_shares
+2723,one_to_one,1,2633,14955.75,0.41,0.72,0.41,0.41,1.0,1.0,Telecommunications Engineers,provisional_equal_shares
+2731,merged,2,2324;2612,13012.276,0.4526,0.7296,0.44,0.49,0.747,1.0,Digital Game and Web Developers,provisional_equal_shares
+2732,merged,2,2611;2613,39634.167,0.5852,0.77,0.58,0.63,0.8952,1.0,ICT Business and Systems Analysts and Architects,provisional_equal_shares
+2733,merged,2,2612;2613,103883.2571,0.6224,0.7696,0.44,0.63,0.9599,1.0,Software and Applications Engineers,provisional_equal_shares
+2811,split,1,2711,5262.125,0.43,0.65,0.43,0.43,1.0,1.0,Barristers,provisional_equal_shares
+2812,merged,4,2249;2711;2712;5992,27078.825,0.3808,0.6373,0.34,0.43,0.3873,1.0,Judicial and Other Legal Professionals,provisional_equal_shares
+2813,one_to_one,1,2713,92609.5,0.34,0.61,0.34,0.34,1.0,1.0,Solicitors,provisional_equal_shares
+2991,one_to_one,1,2311,11487.0,0.31,0.6,0.31,0.31,1.0,1.0,Air Transport Professionals,provisional_equal_shares
+2992,split,1,4413,52428.375,0.27,0.66,0.27,0.27,1.0,1.0,Specialist Police Officers,provisional_equal_shares
+3111,merged,2,3111;3113,7533.5,0.3605,0.6705,0.34,0.41,0.7068,1.0,Agricultural Technicians and Inspection Officers,provisional_equal_shares
+3112,merged,2,3112;4112,18976.7411,0.2753,0.6795,0.15,0.29,0.8948,1.0,Medical and Dental Technicians,provisional_equal_shares
+3113,split,1,3112,4630.8214,0.29,0.69,0.29,0.29,1.0,1.0,Pharmacy Technicians,provisional_equal_shares
+3114,split,1,3112,4630.8214,0.29,0.69,0.29,0.29,1.0,1.0,Phlebotomists,provisional_equal_shares
+3115,merged,3,3114;3121;8219,22993.5667,0.4179,0.7137,0.18,0.51,0.7353,1.0,Science Technicians,provisional_equal_shares
+3121,merged,3,2321;3121;3129,30860.2865,0.488,0.7313,0.33,0.51,0.7447,1.0,Building and Landscape Designers and Technicians,provisional_equal_shares
+3122,merged,2,3121;3126,25948.5,0.4774,0.7275,0.38,0.51,0.7494,1.0,Construction and Safety Inspectors,provisional_equal_shares
+3123,split,1,3121,10606.5,0.51,0.74,0.51,0.51,1.0,1.0,Construction Estimators,provisional_equal_shares
+3124,merged,2,3121;7212,14823.4583,0.4303,0.6746,0.23,0.51,0.7155,1.0,Construction Supervisors,provisional_equal_shares
+3131,one_to_one,1,3122,14375.75,0.4,0.69,0.4,0.4,1.0,1.0,Civil Engineering Draftspersons and Technicians,provisional_equal_shares
+3132,one_to_one,1,3123,9025.25,0.48,0.72,0.48,0.48,1.0,1.0,Electrical Engineering Draftspersons and Technicians,provisional_equal_shares
+3133,split,1,3129,8777.3125,0.33,0.67,0.33,0.33,1.0,1.0,Maintenance Planners,provisional_equal_shares
+3134,one_to_one,1,2312,8969.25,0.26,0.63,0.26,0.26,1.0,1.0,"Marine Transport Masters, Officers and Technicians",provisional_equal_shares
+3135,split,1,3129,8777.3125,0.33,0.67,0.33,0.33,1.0,1.0,Mining Supervisors,provisional_equal_shares
+3139,merged,3,3124;3125;3129,24762.2969,0.3738,0.6891,0.33,0.47,0.6203,1.0,Other Engineering Technicians,provisional_equal_shares
+3141,merged,2,3131;3132,54638.375,0.5266,0.69,0.46,0.53,0.9519,1.0,ICT and Telecommunications Technicians,provisional_equal_shares
+3142,split,1,3131,17336.125,0.53,0.69,0.53,0.53,1.0,1.0,ICT Customer Support Officers,provisional_equal_shares
+3211,split,1,3513,44569.125,0.31,0.65,0.31,0.31,1.0,1.0,Chefs,provisional_equal_shares
+3221,split,1,3511,16460.125,0.23,0.54,0.23,0.23,1.0,1.0,Bakers,provisional_equal_shares
+3222,one_to_one,1,3512,17156.5,0.3,0.58,0.3,0.3,1.0,1.0,Butchers and Smallgoods Makers,provisional_equal_shares
+3223,one_to_one,1,3514,38380.5,0.22,0.61,0.22,0.22,1.0,1.0,Cooks,provisional_equal_shares
+3224,split,1,3511,16460.125,0.23,0.54,0.23,0.23,1.0,1.0,Pastrycooks,provisional_equal_shares
+3311,one_to_one,1,3223,73169.25,0.2,0.58,0.2,0.2,1.0,1.0,Structural Steel and Welding Trades Workers,provisional_equal_shares
+3319,merged,2,3221;3222,8989.75,0.2228,0.5567,0.18,0.25,0.6118,1.0,Other Fabrication Engineering Trades Workers,provisional_equal_shares
+3321,one_to_one,1,3231,12338.25,0.26,0.64,0.26,0.26,1.0,1.0,Aircraft Maintenance Technicians,provisional_equal_shares
+3322,split,1,3232,106195.1458,0.22,0.62,0.22,0.22,1.0,1.0,Metal Fitters and Machinists,provisional_equal_shares
+3323,merged,2,3233;3234,9758.25,0.2581,0.6363,0.22,0.28,0.6343,1.0,Precision Engineering Trades Workers,provisional_equal_shares
+3411,merged,2,3611;8415,14299.5764,0.2,0.5219,0.2,0.2,0.8646,1.0,Animal Trainers and Zookeepers,provisional_equal_shares
+3412,one_to_one,1,3613,12763.25,0.31,0.57,0.31,0.31,1.0,1.0,Veterinary Nurses,provisional_equal_shares
+3421,split,1,3622,26336.1667,0.19,0.54,0.19,0.19,1.0,1.0,Gardeners (General),provisional_equal_shares
+3422,split,1,3622,26336.1667,0.19,0.54,0.19,0.19,1.0,1.0,Arboriculture Workers,provisional_equal_shares
+3423,one_to_one,1,3621,7300.5,0.28,0.6,0.28,0.28,1.0,1.0,Florists,provisional_equal_shares
+3424,split,1,3622,26336.1667,0.19,0.54,0.19,0.19,1.0,1.0,Irrigation Technicians and Landscape Gardeners,provisional_equal_shares
+3425,one_to_one,1,3623,16194.0,0.2,0.51,0.2,0.2,1.0,1.0,Sports Turf Managers and Trades Workers,provisional_equal_shares
+3429,one_to_one,1,3624,2517.25,0.33,0.61,0.33,0.33,1.0,1.0,Other Horticultural Trades Workers,provisional_equal_shares
+3431,merged,8,1211;1212;1214;8411;8412;8413;8416;8992,36129.0766,0.301,0.6219,0.16,0.41,0.3984,1.0,"Senior Aquaculture, Crop and Forestry Workers",provisional_equal_shares
+3432,merged,2,1213;8415,41910.1674,0.3047,0.6046,0.2,0.34,0.7475,1.0,Senior Livestock Farm Workers,provisional_equal_shares
+3433,merged,2,3612;3999,3905.75,0.2371,0.5067,0.16,0.3,0.5509,1.0,Shearers and Wool Classers,provisional_equal_shares
+3511,split,1,3212,13537.8125,0.25,0.59,0.25,0.25,1.0,1.0,Automotive Technicians (General),provisional_equal_shares
+3512,split,1,3211,4127.75,0.24,0.58,0.24,0.24,1.0,1.0,Automotive Electricians,provisional_equal_shares
+3513,one_to_one,1,3241,11932.5,0.11,0.41,0.11,0.11,1.0,1.0,Panelbeaters,provisional_equal_shares
+3514,merged,4,3211;3212;3232;8999,114151.3958,0.2446,0.5833,0.2,0.25,0.8302,1.0,Specialist Automotive Technicians,provisional_equal_shares
+3515,one_to_one,1,3242,6843.75,0.23,0.49,0.23,0.23,1.0,1.0,Vehicle Body Builders and Trimmers,provisional_equal_shares
+3516,one_to_one,1,3243,9951.5,0.13,0.52,0.13,0.13,1.0,1.0,Vehicle Painters,provisional_equal_shares
+3611,merged,2,3321;8212,21414.5833,0.1627,0.4431,0.1,0.23,0.5176,1.0,Floor Finishers,provisional_equal_shares
+3612,one_to_one,1,3322,40940.0,0.13,0.46,0.13,0.13,1.0,1.0,Painters,provisional_equal_shares
+3621,one_to_one,1,3331,8239.25,0.19,0.56,0.19,0.19,1.0,1.0,Glaziers,provisional_equal_shares
+3622,one_to_one,1,3332,23816.0,0.12,0.44,0.12,0.12,1.0,1.0,Plasterers and Renderers,provisional_equal_shares
+3623,one_to_one,1,3333,9553.75,0.13,0.44,0.13,0.13,1.0,1.0,Roof Tilers,provisional_equal_shares
+3624,one_to_one,1,3334,19019.5,0.12,0.63,0.12,0.12,1.0,1.0,Wall and Floor Tilers,provisional_equal_shares
+3631,split,1,3341,8607.175,0.15,0.59,0.15,0.15,1.0,1.0,Plumbers (General),provisional_equal_shares
+3632,split,1,3341,8607.175,0.15,0.59,0.15,0.15,1.0,1.0,Gasfitters,provisional_equal_shares
+3633,split,1,3341,17214.35,0.15,0.59,0.15,0.15,1.0,1.0,Roof Plumbers,provisional_equal_shares
+3639,split,1,3341,43035.875,0.15,0.59,0.15,0.15,1.0,1.0,Other Plumbers,provisional_equal_shares
+3691,split,1,3941,13619.875,0.23,0.63,0.23,0.23,1.0,1.0,Cabinet Makers,provisional_equal_shares
+3699,merged,2,3312;8214,29940.2875,0.1776,0.5688,0.17,0.18,0.7601,1.0,Other Building Completion and Related Trades Workers,provisional_equal_shares
+3711,one_to_one,1,3311,23607.75,0.17,0.49,0.17,0.17,1.0,1.0,Bricklayers and Stonemasons,provisional_equal_shares
+3712,split,1,8212,11083.3333,0.1,0.39,0.1,0.1,1.0,1.0,Concreters,provisional_equal_shares
+3721,split,1,3312,113787.5,0.18,0.6,0.18,0.18,1.0,1.0,Carpenters and Joiners,provisional_equal_shares
+3811,one_to_one,1,3422,8317.75,0.15,0.57,0.15,0.15,1.0,1.0,Electrical Distribution Trades Workers,provisional_equal_shares
+3812,one_to_one,1,3411,160737.5,0.16,0.57,0.16,0.16,1.0,1.0,Electricians,provisional_equal_shares
+3821,one_to_one,1,3421,31786.75,0.26,0.56,0.26,0.26,1.0,1.0,Air Conditioning and Refrigeration Technicians,provisional_equal_shares
+3822,one_to_one,1,3423,23207.25,0.41,0.67,0.41,0.41,1.0,1.0,Electronics Trades Workers,provisional_equal_shares
+3823,one_to_one,1,3424,17813.75,0.24,0.58,0.24,0.24,1.0,1.0,Telecommunications Trades Workers,provisional_equal_shares
+3911,one_to_one,1,3993,8321.25,0.47,0.68,0.47,0.47,1.0,1.0,"Gallery, Library and Museum Technicians",provisional_equal_shares
+3912,split,1,3995,12742.3125,0.21,0.63,0.21,0.21,1.0,1.0,Performing Arts Technicians,provisional_equal_shares
+3913,one_to_one,1,2113,13648.5,0.24,0.61,0.24,0.24,1.0,1.0,Photographers,provisional_equal_shares
+3914,merged,4,3921;3922;3923;8995,18374.0,0.279,0.563,0.25,0.31,0.5658,1.0,Printing Trades Workers,provisional_equal_shares
+3915,one_to_one,1,3996,5942.0,0.36,0.56,0.36,0.36,1.0,1.0,Signwriters,provisional_equal_shares
+3919,merged,3,3994;3995;3999,7489.4688,0.2273,0.6028,0.19,0.3,0.4291,1.0,Other Artistic and Cultural Technicians and Trades Workers,provisional_equal_shares
+3921,one_to_one,1,3911,64112.75,0.24,0.47,0.24,0.24,1.0,1.0,Barbers and Hairdressers,provisional_equal_shares
+3991,one_to_one,1,3992,8799.75,0.4,0.69,0.4,0.4,1.0,1.0,"Chemical, Gas, Petroleum and Power Generation Plant Technicians",provisional_equal_shares
+3992,split,1,7122,21263.5,0.24,0.5,0.24,0.24,1.0,1.0,Drillers,provisional_equal_shares
+3993,split,1,8419,3912.6667,0.25,0.45,0.25,0.25,1.0,1.0,Pest Control Technicians,provisional_equal_shares
+3994,merged,3,3931;3932;3933,14272.75,0.2325,0.5624,0.15,0.27,0.6105,1.0,"Textile, Clothing and Footwear Trades Workers",provisional_equal_shares
+3995,merged,2,3941;3942,18523.625,0.2379,0.6168,0.23,0.26,0.7353,1.0,Wood Machinists and Other Wood Trades Workers,provisional_equal_shares
+3999,merged,4,3341;3991;3999;7129,26634.0386,0.2376,0.6001,0.15,0.33,0.4039,1.0,Other Miscellaneous Technicians and Trades Workers,provisional_equal_shares
+4111,split,1,2726,4731.4333,0.39,0.67,0.39,0.39,1.0,1.0,Child Protection and Family Violence Practitioners,provisional_equal_shares
+4112,merged,2,4115;4117,5232.6111,0.4122,0.6916,0.37,0.42,0.8435,1.0,Community Development and Support Workers,provisional_equal_shares
+4113,one_to_one,1,4113,4002.75,0.38,0.69,0.38,0.38,1.0,1.0,"Diversional Therapists, and Lifestyle Coordinators and Officers",provisional_equal_shares
+4114,merged,2,2231;4117,19615.875,0.4796,0.6834,0.42,0.51,0.6625,1.0,Employment Consultants,provisional_equal_shares
+4115,split,1,2724,5024.7,0.47,0.71,0.47,0.47,1.0,1.0,Interpreters and Translators,provisional_equal_shares
+4116,merged,3,2726;4117;4234,35062.9056,0.407,0.6817,0.23,0.42,0.8182,1.0,Welfare Support Workers,provisional_equal_shares
+4117,merged,2,4117;4234,21504.25,0.4055,0.6808,0.23,0.42,0.9236,1.0,Youth Support Workers,provisional_equal_shares
+4119,merged,3,2726;4117;4523,18392.1389,0.3818,0.67,0.34,0.42,0.6431,1.0,Other Community and Welfare Support Workers,provisional_equal_shares
+4211,merged,2,4117;4231,63408.5556,0.2173,0.4777,0.21,0.42,0.9652,1.0,Aged Care Coordinators and Team Leaders,provisional_equal_shares
+4212,split,1,4231,61201.75,0.21,0.47,0.21,0.21,1.0,1.0,Community Aged Care Support Workers,provisional_equal_shares
+4213,split,1,4233,11681.9062,0.26,0.6,0.26,0.26,1.0,1.0,Residential Aged Care Workers,provisional_equal_shares
+4221,split,1,4117,13240.8333,0.42,0.69,0.42,0.42,1.0,1.0,Disability Services and Residential Care Officers,provisional_equal_shares
+4222,split,1,4231,122403.5,0.21,0.47,0.21,0.21,1.0,1.0,Disability Support Workers and Team Leaders,provisional_equal_shares
+4311,merged,2,4211;4221,50233.5417,0.2386,0.6435,0.2,0.31,0.6492,1.0,Early Childhood Educators and Room Leaders,provisional_equal_shares
+4312,merged,2,4117;4211,34819.9306,0.2139,0.6432,0.2,0.42,0.9366,1.0,Family Day Care Educators and Coordinators,provisional_equal_shares
+4313,split,1,4211,32613.125,0.2,0.64,0.2,0.2,1.0,1.0,Nannies,provisional_equal_shares
+4314,split,1,4211,32613.125,0.2,0.64,0.2,0.2,1.0,1.0,Out of School Hours Care Educators,provisional_equal_shares
+4321,split,1,4221,17620.4167,0.31,0.65,0.31,0.31,1.0,1.0,Inclusion Support Assistants,provisional_equal_shares
+4322,split,1,4221,52861.25,0.31,0.65,0.31,0.31,1.0,1.0,Teaching Assistants,provisional_equal_shares
+4329,merged,2,4221;4234,19263.4167,0.3032,0.6432,0.23,0.31,0.9147,1.0,Other Education Assistants,provisional_equal_shares
+4411,one_to_one,1,4114,24550.75,0.26,0.63,0.26,0.26,1.0,1.0,Enrolled Nurses,provisional_equal_shares
+4412,one_to_one,1,4116,15150.75,0.13,0.43,0.13,0.13,1.0,1.0,Massage Therapists and Myotherapists,provisional_equal_shares
+4413,split,1,2726,2365.7167,0.39,0.67,0.39,0.39,1.0,1.0,Mental Health Workers,provisional_equal_shares
+4419,merged,2,3112;4115,2362.6071,0.3177,0.6935,0.29,0.37,0.6533,1.0,Other Health Support Workers,provisional_equal_shares
+4421,split,1,4233,23363.8125,0.26,0.6,0.26,0.26,1.0,1.0,Allied Health Assistants,provisional_equal_shares
+4422,split,1,4233,23363.8125,0.26,0.6,0.26,0.26,1.0,1.0,Assistants in Nursing,provisional_equal_shares
+4423,one_to_one,1,4232,29125.5,0.33,0.6,0.33,0.33,1.0,1.0,Dental Assistants,provisional_equal_shares
+4424,split,1,3999,2151.75,0.3,0.61,0.3,0.3,1.0,1.0,Optical Dispensers,provisional_equal_shares
+4425,split,1,4233,35045.7188,0.26,0.6,0.26,0.26,1.0,1.0,Patient Care and Patient Services Assistants,provisional_equal_shares
+4429,merged,2,4111;4518,5192.3899,0.25,0.5316,0.25,0.25,0.8772,1.0,Other Patient and Health Care Assistants,provisional_equal_shares
+4511,one_to_one,1,4411,3831.5,0.17,0.43,0.17,0.17,1.0,1.0,Defence Force Members - Other Ranks,provisional_equal_shares
+4512,one_to_one,1,4412,20077.25,0.18,0.51,0.18,0.18,1.0,1.0,Emergency Services Officers and Firefighters,provisional_equal_shares
+4513,split,1,4413,17476.125,0.27,0.66,0.27,0.27,1.0,1.0,General Duties Police Officers,provisional_equal_shares
+4519,split,1,5995,6118.2,0.39,0.68,0.39,0.39,1.0,1.0,Other Protective Service Workers,provisional_equal_shares
+4521,one_to_one,1,4421,18323.5,0.24,0.45,0.24,0.24,1.0,1.0,Correctional Officers,provisional_equal_shares
+4522,one_to_one,1,4422,56470.5,0.33,0.61,0.33,0.33,1.0,1.0,Security Officers and Guards,provisional_equal_shares
+4611,one_to_one,1,4511,35877.25,0.33,0.59,0.33,0.33,1.0,1.0,Beauty and Dermal Therapists,provisional_equal_shares
+4612,merged,2,3995;4518,4036.0759,0.229,0.521,0.21,0.25,0.5262,1.0,Body and Make-up Artists,provisional_equal_shares
+4613,merged,3,4513;4518;7311,10702.7738,0.3464,0.4912,0.25,0.4,0.4469,1.0,Civil Celebrants and Funeral Workers,provisional_equal_shares
+4614,merged,2,3611;4518,10528.5635,0.203,0.5221,0.2,0.25,0.9395,1.0,Domestic Animal Care Workers,provisional_equal_shares
+4615,one_to_one,1,4512,6752.5,0.33,0.65,0.33,0.33,1.0,1.0,Driving Instructors,provisional_equal_shares
+4616,merged,2,4514;4516,12422.375,0.6178,0.6917,0.48,0.73,0.5512,1.0,Tourist Guides and Information Officers,provisional_equal_shares
+4617,one_to_one,1,4517,5553.75,0.26,0.53,0.26,0.26,1.0,1.0,Travel Attendants,provisional_equal_shares
+4618,split,1,4516,6847.125,0.73,0.75,0.73,0.73,1.0,1.0,Travel Consultants,provisional_equal_shares
+4619,merged,5,3999;4515;4518;6394;6395,18592.3914,0.2962,0.5374,0.25,0.49,0.4457,1.0,Other Personal Service and Travel Workers,provisional_equal_shares
+4621,split,1,4521,12559.4167,0.3,0.62,0.3,0.3,1.0,1.0,Fitness Instructors (General),provisional_equal_shares
+4622,split,1,4521,25118.8333,0.3,0.62,0.3,0.3,1.0,1.0,Pilates and Yoga Instructors,provisional_equal_shares
+4623,split,1,4524,2704.2,0.19,0.53,0.19,0.19,1.0,1.0,Sport and Recreation Safety Patrollers,provisional_equal_shares
+4624,merged,2,4522;4523,34150.75,0.3389,0.6472,0.33,0.34,0.893,1.0,Sports Coaches and Outdoor Adventure Guides,provisional_equal_shares
+4625,split,1,4523,13070.25,0.34,0.66,0.34,0.34,1.0,1.0,Sports Officials and Umpires,provisional_equal_shares
+4626,split,1,4524,6309.8,0.19,0.53,0.19,0.19,1.0,1.0,Sportspersons,provisional_equal_shares
+4711,split,1,4311,23995.0625,0.24,0.49,0.24,0.24,1.0,1.0,Bar Attendants,provisional_equal_shares
+4712,split,1,4311,47990.125,0.24,0.49,0.24,0.24,1.0,1.0,Baristas,provisional_equal_shares
+4713,split,1,4312,16605.75,0.23,0.46,0.23,0.23,1.0,1.0,Cafe Workers,provisional_equal_shares
+4714,merged,3,4313;6311;8997,49980.5417,0.4823,0.6283,0.33,0.5,0.8889,1.0,"Gaming Attendants, Dealers and Croupiers",provisional_equal_shares
+4715,merged,6,4311;4312;4313;4314;4315;6215,110663.2708,0.2985,0.5136,0.23,0.43,0.373,1.0,Hospitality Supervisors,provisional_equal_shares
+4716,split,1,4315,82554.1667,0.28,0.44,0.28,0.28,1.0,1.0,Sommeliers and Waiters,provisional_equal_shares
+4719,one_to_one,1,4319,6216.75,0.29,0.43,0.29,0.29,1.0,1.0,Other Hospitality Workers,provisional_equal_shares
+5111,split,1,5111,60669.625,0.53,0.73,0.53,0.53,1.0,1.0,Contract Administrators,provisional_equal_shares
+5112,split,1,5111,60669.625,0.53,0.73,0.53,0.53,1.0,1.0,Program and Project Administrators,provisional_equal_shares
+5211,split,1,5991,7848.0,0.49,0.7,0.49,0.49,1.0,1.0,Conveyancers,provisional_equal_shares
+5212,merged,3,5212;5991;5992,40441.3,0.5275,0.6561,0.37,0.67,0.4475,1.0,Court and Legal Assistants,provisional_equal_shares
+5221,split,1,5212,18097.0,0.67,0.69,0.67,0.67,1.0,1.0,Secretaries (General),provisional_equal_shares
+5222,one_to_one,1,5211,49866.5,0.63,0.69,0.63,0.63,1.0,1.0,Executive Assistants,provisional_equal_shares
+5311,one_to_one,1,5521,37564.5,0.54,0.67,0.54,0.54,1.0,1.0,Bank Officers,provisional_equal_shares
+5312,one_to_one,1,5522,34133.0,0.68,0.71,0.68,0.68,1.0,1.0,Credit and Loans Officers,provisional_equal_shares
+5313,merged,2,2221;6121,56808.45,0.47,0.733,0.47,0.47,0.6597,1.0,Financial and Insurance Brokers,provisional_equal_shares
+5314,split,1,5523,9351.25,0.68,0.74,0.68,0.68,1.0,1.0,Insurance Consultants,provisional_equal_shares
+5315,one_to_one,1,5996,5880.75,0.44,0.73,0.44,0.44,1.0,1.0,"Insurance Investigators, Loss Adjusters and Risk Surveyors",provisional_equal_shares
+5319,split,1,5523,9351.25,0.68,0.74,0.68,0.68,1.0,1.0,Other Financial Services and Insurance Workers and Brokers,provisional_equal_shares
+5411,split,1,5511,65182.25,0.71,0.74,0.71,0.71,1.0,1.0,Accounts Clerks,provisional_equal_shares
+5412,split,1,5511,65182.25,0.71,0.74,0.71,0.71,1.0,1.0,Estimators,provisional_equal_shares
+5413,split,1,5513,20745.875,0.68,0.7,0.68,0.68,1.0,1.0,Payroll Officers,provisional_equal_shares
+5421,one_to_one,1,5512,97571.0,0.69,0.77,0.69,0.69,1.0,1.0,Bookkeepers,provisional_equal_shares
+5491,merged,3,5523;5611;5993,15187.5,0.6851,0.724,0.68,0.71,0.6157,1.0,Other Accounting and Related Clerks,provisional_equal_shares
+5511,one_to_one,1,5411,32514.0,0.75,0.73,0.75,0.75,1.0,1.0,Call and Contact Centre Workers,provisional_equal_shares
+5512,merged,2,5412;5616,76433.75,0.6596,0.7,0.65,0.66,0.9629,1.0,Information Officers and Switchboard Operators,provisional_equal_shares
+5521,split,1,5421,43388.1875,0.66,0.67,0.66,0.66,1.0,1.0,Medical Receptionists,provisional_equal_shares
+5522,split,1,5421,43388.1875,0.66,0.67,0.66,0.66,1.0,1.0,Ward Clerks,provisional_equal_shares
+5531,split,1,5421,43388.1875,0.66,0.67,0.66,0.66,1.0,1.0,Receptionists (General),provisional_equal_shares
+5532,split,1,5421,43388.1875,0.66,0.67,0.66,0.66,1.0,1.0,Hotel and Motel Receptionists,provisional_equal_shares
+5611,one_to_one,1,5311,288781.0,0.71,0.68,0.71,0.71,1.0,1.0,General Clerks,provisional_equal_shares
+5612,one_to_one,1,5321,52556.25,0.81,0.76,0.81,0.81,1.0,1.0,Data Entry Operators and Transcriptionists,provisional_equal_shares
+5711,merged,2,5911;5912,27717.2,0.6203,0.71,0.58,0.64,0.6718,1.0,Logistics Officers,provisional_equal_shares
+5712,split,1,5911,18194.4,0.58,0.71,0.58,0.58,1.0,1.0,Order Clerks,provisional_equal_shares
+5713,split,1,5911,18194.4,0.58,0.71,0.58,0.58,1.0,1.0,Procurement and Purchasing Officers,provisional_equal_shares
+5714,split,1,5911,18194.4,0.58,0.71,0.58,0.58,1.0,1.0,Stock Clerks,provisional_equal_shares
+5715,split,1,5911,18194.4,0.58,0.71,0.58,0.58,1.0,1.0,Warehouse Administrators,provisional_equal_shares
+5719,merged,2,5911;5912,18407.2,0.6103,0.71,0.58,0.64,0.5058,1.0,Other Supply Chain Support Workers,provisional_equal_shares
+5911,merged,2,5619;5995,19102.315,0.3919,0.6593,0.39,0.4,0.8114,1.0,Inspectors and Regulatory Compliance Officers,provisional_equal_shares
+5912,split,1,5995,10197.0,0.39,0.68,0.39,0.39,1.0,1.0,Regulatory Administration and Assessment Officers,provisional_equal_shares
+5919,merged,2,5995;8216,10794.0267,0.3445,0.6395,0.12,0.39,0.8313,1.0,Other Inspectors and Regulatory Officers,provisional_equal_shares
+5991,merged,2,5613;5997,23165.5,0.6859,0.7109,0.48,0.76,0.7354,1.0,Filing and Registry Clerks and Library Assistants,provisional_equal_shares
+5992,one_to_one,1,5994,12641.25,0.76,0.73,0.76,0.76,1.0,1.0,Human Resources Assistants,provisional_equal_shares
+5993,one_to_one,1,5614,17011.5,0.36,0.6,0.36,0.36,1.0,1.0,Mail Sorters,provisional_equal_shares
+5999,merged,8,2231;5523;5615;5619;5912;5999;6121;6311,83509.3083,0.5661,0.6861,0.4,0.71,0.266,1.0,Other Miscellaneous Clerical and Administrative Workers,provisional_equal_shares
+6111,split,1,6311,44428.0,0.5,0.64,0.5,0.5,1.0,1.0,Checkout Operators,provisional_equal_shares
+6191,merged,4,5999;6391;6393;6395,14868.4583,0.5142,0.6918,0.33,0.81,0.405,1.0,Product Promotion Workers,provisional_equal_shares
+6199,merged,4,6392;6394;6399;8999,24899.9792,0.369,0.5445,0.2,0.49,0.382,0.7537,Other Sales Support Workers,provisional_equal_shares
+6211,one_to_one,1,6112,14530.75,0.62,0.73,0.62,0.62,1.0,1.0,Insurance Agents,provisional_equal_shares
+6212,one_to_one,1,6113,79618.0,0.63,0.72,0.63,0.63,1.0,1.0,Sales Representatives,provisional_equal_shares
+6221,split,1,6121,9666.725,0.47,0.7,0.47,0.47,1.0,1.0,Property Managers,provisional_equal_shares
+6222,merged,2,6111;6121,41841.65,0.4677,0.7,0.44,0.47,0.9241,1.0,Property Sales Agents and Related Workers,provisional_equal_shares
+6311,one_to_one,1,6211,540823.5,0.42,0.63,0.42,0.42,1.0,1.0,Sales Assistants (General),provisional_equal_shares
+6312,one_to_one,1,6214,33583.5,0.49,0.63,0.49,0.49,1.0,1.0,Community Pharmacy Sales Assistants,provisional_equal_shares
+6313,one_to_one,1,6212,18053.0,0.45,0.6,0.45,0.45,1.0,1.0,ICT Sales Assistants,provisional_equal_shares
+6314,one_to_one,1,6213,32273.25,0.59,0.67,0.59,0.59,1.0,1.0,Motor Vehicle and Vehicle Parts Salespersons,provisional_equal_shares
+6315,split,1,6215,20844.875,0.42,0.68,0.42,0.42,1.0,1.0,Retail Supervisors,provisional_equal_shares
+6316,merged,2,6216;6311,33713.0,0.4181,0.5854,0.26,0.5,0.6589,1.0,Service Station Attendants,provisional_equal_shares
+6319,merged,2,6217;6219,24509.0,0.4412,0.6382,0.42,0.45,0.7058,1.0,Other Sales Assistants and Salespersons,provisional_equal_shares
+7111,split,1,7311,44081.5833,0.4,0.56,0.4,0.4,1.0,1.0,Automobile Drivers,provisional_equal_shares
+7112,one_to_one,1,7312,47327.0,0.39,0.51,0.39,0.39,1.0,1.0,Bus and Coach Drivers,provisional_equal_shares
+7113,one_to_one,1,7313,11861.25,0.38,0.53,0.38,0.38,1.0,1.0,Train and Tram Drivers,provisional_equal_shares
+7121,split,1,7331,34680.5,0.21,0.56,0.21,0.21,1.0,1.0,Furniture Removalists,provisional_equal_shares
+7122,merged,2,5612;7321,122287.5,0.4447,0.59,0.4,0.47,0.6386,1.0,Postal and Delivery Workers,provisional_equal_shares
+7131,split,1,7331,52020.75,0.21,0.56,0.21,0.21,1.0,1.0,General Truck Drivers,provisional_equal_shares
+7132,split,1,7331,52020.75,0.21,0.56,0.21,0.21,1.0,1.0,Articulated and Tanker Truck Drivers,provisional_equal_shares
+7211,one_to_one,1,7411,154193.0,0.34,0.6,0.34,0.34,1.0,1.0,Storepersons and Warehouse Supervisors,provisional_equal_shares
+7311,merged,2,7112;7119,8495.8,0.2058,0.499,0.18,0.25,0.631,1.0,Industrial Spray Painters and Sandblasters,provisional_equal_shares
+7312,merged,2,7113;7129,9479.3182,0.2497,0.5243,0.22,0.33,0.7302,1.0,Paper and Wood Processing Machine Operators,provisional_equal_shares
+7313,one_to_one,1,7115,5861.5,0.26,0.58,0.26,0.26,1.0,1.0,Plastics and Rubber Production Machine Operators,provisional_equal_shares
+7314,merged,2,7116;7117,11947.5,0.1912,0.5194,0.18,0.24,0.8127,1.0,"Sewing, Textile and Footwear Machine Operators",provisional_equal_shares
+7319,merged,4,7111;7114;7119;7129,18763.3364,0.2715,0.5991,0.23,0.39,0.6683,1.0,Other Machine Operators,provisional_equal_shares
+7321,one_to_one,1,7121,15904.0,0.16,0.49,0.16,0.16,1.0,1.0,"Crane, Hoist and Lift Operators",provisional_equal_shares
+7322,one_to_one,1,7123,16235.0,0.31,0.63,0.31,0.31,1.0,1.0,Engineering Production Workers,provisional_equal_shares
+7323,split,1,7122,42527.0,0.24,0.5,0.24,0.24,1.0,1.0,Miners and Shot Firers,provisional_equal_shares
+7324,split,1,7129,1918.3636,0.33,0.59,0.33,0.33,1.0,1.0,Wastewater and Water Plant Operators,provisional_equal_shares
+7329,split,1,7129,12149.6364,0.33,0.59,0.33,0.33,1.0,1.0,Other Stationary Plant Operators,provisional_equal_shares
+7411,merged,2,7211;8413,15407.0417,0.2469,0.538,0.17,0.25,0.9609,1.0,"Agricultural, Horticultural and Logging Plant Operators",provisional_equal_shares
+7412,merged,2,7212;7219,47024.5179,0.2296,0.5103,0.2,0.23,0.9864,1.0,Earthmoving Plant Operators,provisional_equal_shares
+7413,one_to_one,1,7213,63777.0,0.18,0.53,0.18,0.18,1.0,1.0,Forklift Drivers,provisional_equal_shares
+7419,merged,4,7129;7219;7331;8911,52751.3723,0.2197,0.5483,0.2,0.33,0.6574,1.0,Other Mobile Plant Operators,provisional_equal_shares
+8111,one_to_one,1,8112,164129.25,0.11,0.39,0.11,0.11,1.0,1.0,Commercial Cleaners,provisional_equal_shares
+8112,one_to_one,1,8113,36464.25,0.1,0.42,0.1,0.1,1.0,1.0,Domestic Cleaners,provisional_equal_shares
+8113,one_to_one,1,8115,10763.0,0.19,0.43,0.19,0.19,1.0,1.0,Drycleaners and Laundry Workers,provisional_equal_shares
+8114,one_to_one,1,8114,25538.75,0.17,0.49,0.17,0.17,1.0,1.0,Housekeepers,provisional_equal_shares
+8115,one_to_one,1,8111,16158.75,0.11,0.4,0.11,0.11,1.0,1.0,Vehicle Detailers,provisional_equal_shares
+8119,split,1,8116,11998.6667,0.15,0.44,0.15,0.15,1.0,1.0,Other Cleaners and Laundry Workers,provisional_equal_shares
+8211,merged,2,8211;8212,36832.9427,0.128,0.362,0.1,0.14,0.6991,1.0,Construction and Demolition Labourers,provisional_equal_shares
+8212,merged,2,8217;8219,6861.6125,0.126,0.4077,0.11,0.18,0.7715,1.0,Construction Riggers and Doggers,provisional_equal_shares
+8213,one_to_one,1,8213,10792.0,0.13,0.41,0.13,0.13,1.0,1.0,Fencers,provisional_equal_shares
+8214,split,1,8214,13339.4625,0.17,0.47,0.17,0.17,1.0,1.0,Home Improvement and Insulation Installers,provisional_equal_shares
+8215,one_to_one,1,8215,7488.25,0.12,0.32,0.12,0.12,1.0,1.0,Paving and Surfacing Labourers,provisional_equal_shares
+8216,split,1,8211,33106.6406,0.14,0.35,0.14,0.14,1.0,1.0,Plumbing and Drainage Labourers,provisional_equal_shares
+8217,split,1,8217,15882.1875,0.11,0.41,0.11,0.11,1.0,1.0,Structural Steel Construction Workers,provisional_equal_shares
+8219,merged,2,8216;8219,9127.7583,0.1561,0.416,0.12,0.18,0.6011,1.0,Other Construction and Mining Labourers,provisional_equal_shares
+8311,one_to_one,1,8311,25769.75,0.21,0.54,0.21,0.21,1.0,1.0,Food and Drink Factory Workers,provisional_equal_shares
+8312,one_to_one,1,8312,9649.5,0.1,0.31,0.1,0.1,1.0,1.0,"Meat Boners and Slicers, and Slaughterers",provisional_equal_shares
+8313,one_to_one,1,8313,18278.0,0.13,0.35,0.13,0.13,1.0,1.0,"Meat, Poultry and Seafood Process Workers",provisional_equal_shares
+8321,one_to_one,1,8321,67632.75,0.29,0.53,0.29,0.29,1.0,1.0,Packers,provisional_equal_shares
+8322,one_to_one,1,8322,25002.25,0.15,0.45,0.15,0.15,1.0,1.0,Product Assemblers,provisional_equal_shares
+8391,merged,4,8391;8392;8394;8399,31912.0,0.2135,0.4653,0.15,0.27,0.4788,1.0,Materials and Chemical Process Workers,provisional_equal_shares
+8392,one_to_one,1,8393,11463.0,0.43,0.69,0.43,0.43,1.0,1.0,Product Quality Controllers,provisional_equal_shares
+8411,split,1,8412,20601.3984,0.18,0.53,0.18,0.18,1.0,1.0,Crop Farm Workers,provisional_equal_shares
+8412,split,1,8415,18453.5542,0.2,0.47,0.2,0.2,1.0,1.0,Livestock Farm Workers,provisional_equal_shares
+8413,merged,2,8411;8416,2412.75,0.2579,0.581,0.24,0.3,0.7015,1.0,Mixed Production and Aquaculture Farm Workers,provisional_equal_shares
+8421,split,1,8414,15660.125,0.18,0.41,0.18,0.18,1.0,1.0,Garden Labourers,provisional_equal_shares
+8422,split,1,8414,15660.125,0.18,0.41,0.18,0.18,1.0,1.0,Horticultural Nursery Assistants,provisional_equal_shares
+8429,merged,2,8413;8419,8427.625,0.2443,0.4529,0.17,0.25,0.9285,1.0,Other Garden and Forestry Workers,provisional_equal_shares
+8511,one_to_one,1,8511,49628.75,0.27,0.56,0.27,0.27,1.0,1.0,Fast Food Cooks,provisional_equal_shares
+8512,merged,2,8512;8513,137706.0,0.22,0.5245,0.22,0.22,0.9574,1.0,Food Preparation Assistants,provisional_equal_shares
+8911,split,1,8911,8704.3333,0.33,0.5,0.33,0.33,1.0,1.0,Freight and Furniture Handlers,provisional_equal_shares
+8912,one_to_one,1,8912,71412.0,0.22,0.47,0.22,0.22,1.0,1.0,Shelf Fillers,provisional_equal_shares
+8991,one_to_one,1,8991,5468.75,0.43,0.6,0.43,0.43,1.0,1.0,Caretakers,provisional_equal_shares
+8992,split,1,8992,4333.125,0.16,0.37,0.16,0.16,1.0,1.0,Deck and Fishing Hands,provisional_equal_shares
+8993,one_to_one,1,8993,43808.75,0.1,0.43,0.1,0.1,1.0,1.0,Handypersons,provisional_equal_shares
+8994,merged,2,8994;8999,18212.3542,0.1585,0.4792,0.14,0.2,0.6922,1.0,Motor Vehicle Parts and Accessories Fitters,provisional_equal_shares
+8995,merged,2,6394;8999,10099.5104,0.3291,0.459,0.2,0.49,0.555,1.0,"Rail Guards, Conductors and Railways Assistants",provisional_equal_shares
+8996,split,1,8999,5604.8542,0.2,0.41,0.2,0.2,1.0,1.0,Road Traffic Controllers,provisional_equal_shares
+8999,merged,4,8116;8996;8997;8999,46360.1875,0.2059,0.4125,0.15,0.35,0.8463,1.0,Other Miscellaneous Labourers,provisional_equal_shares
