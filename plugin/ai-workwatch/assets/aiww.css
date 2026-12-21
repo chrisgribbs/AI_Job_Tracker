@@ -1010,3 +1010,9 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-app .aiww-view-employers .aiww-panel-head h3{font-size:1.05rem}
 .aiww-app .aiww-view-employers .aiww-plan-sec>summary h3{font-size:1.05rem;color:var(--aiww-fg)}
 .aiww-app .aiww-view-employers :is(p,li,dd,td) a:not(.aiww-btn):not(.aiww-pro-tool):not(.aiww-emp-toplan){text-decoration:underline!important;text-underline-offset:2px;text-decoration-thickness:1px}
+/* In WorkWatch Pro the section bar holds Pro's tools (0.19) */
+.aiww-app .aiww-nav-track.aiww-nav-pro a{font-family:var(--aiww-sans);font-size:.86rem;letter-spacing:0}
+.aiww-app .aiww-nav-track.aiww-nav-pro a[aria-current=page]{border-bottom-color:var(--aiww-pro);background:linear-gradient(to top,var(--aiww-pro-bg),transparent 70%)}
+.aiww-app .aiww-nav-pro .aiww-nav-ic{border-radius:6px;box-shadow:none;background:transparent}
+.aiww-app .aiww-nav-pro a[aria-current=page] .aiww-nav-ic{color:var(--aiww-pro);border-color:var(--aiww-pro);background:var(--aiww-pro-bg);box-shadow:none}
+@media (min-width:901px) and (max-width:1320px){.aiww-app .aiww-nav-track.aiww-nav-pro .aiww-nav-ic{display:inline-grid}}
