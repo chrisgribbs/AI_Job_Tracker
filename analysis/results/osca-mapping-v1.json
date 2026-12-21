@@ -1,0 +1,29 @@
+{
+ "date": "2026-12-21",
+ "weights": "provisional_equal_shares",
+ "crosstab": null,
+ "sources": {
+  "correspondence": "ABS, OSCA 2024 v1.0 correspondence tables v2, Table 1 (ANZSCO v1.3 to OSCA 2024 v1.0)",
+  "exposure": "JSA Generative AI capacity study, data/occupations.json",
+  "employment": "ABS EQ08, 2021 mean, data/history/abs_eq08_employment.csv"
+ },
+ "osca_unit_groups": 421,
+ "by_type": {
+  "merged": {
+   "unit_groups": 129,
+   "employment_share": 0.3368
+  },
+  "one_to_one": {
+   "unit_groups": 128,
+   "employment_share": 0.3519
+  },
+  "split": {
+   "unit_groups": 164,
+   "employment_share": 0.3114
+  }
+ },
+ "scored_employment_share": 1.0,
+ "wide_range_unit_groups": 18,
+ "wide_range_note": "OSCA unit groups whose ANZSCO sources differ in automation exposure by more than 0.2",
+ "anzsco_scored_not_mapped": []
+}

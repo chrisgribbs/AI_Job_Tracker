@@ -1,0 +1,422 @@
+osca_ug,title,skill_levels
+1111,Corporate Services Managers,1
+1112,Finance Managers,1
+1113,Human Resources Managers,1
+1114,Policy and Planning Managers,1
+1115,Research and Development Managers,1
+1116,Workplace Compliance Managers,1
+1121,Business Promotion Managers,1
+1122,Communications Managers (Public Relations),1
+1131,Chief Information and Chief Information Security Officers,1
+1132,ICT Managers,1
+1211,Chief Executives and Managing Directors,1
+1212,General Managers and Defence Force Senior Officers,1
+1213,Legislators,1
+1311,Construction Project Managers,1
+1312,Engineering Managers,1
+1313,Project Builders,1
+1314,Property Developers,1
+1319,Other Construction and Engineering Managers,1
+1321,Manufacturers,1
+1322,Production Managers,1
+1331,"Importers, Exporters and Wholesalers",1
+1332,Procurement Managers,1
+1333,Supply and Distribution Managers,1
+1411,Assistant School Principals and School Principals,1
+1412,Children's Education and Care Service Directors,1
+1413,Health and Welfare Service Managers,1
+1414,Other Education Managers,1
+1491,"Arts, Culture and Sports Administrators",1
+1492,Commissioned Officers (Management),1
+1493,Scientific and Environmental Managers,1
+1494,Senior Non-commissioned Defence Force Members,1
+1499,Other Specialist Managers,1
+1511,Broadacre Crop Growers,1
+1512,Horticultural Crop Growers,1
+1513,Mixed Production and Aquaculture Farmers,1
+1521,Beef Cattle Farmers,1
+1522,Dairy Cattle Farmers,1
+1523,Mixed Cattle and Sheep Farmers,1
+1524,Sheep Farmers,1
+1529,Other Livestock Farmers,1
+1611,Accommodation Service Managers,2
+1612,"Cafe, Restaurant and Catering Managers",2
+1613,"Entertainment, Fitness and Sports Venue Managers",2
+1614,Hotel and Motel Managers,2
+1615,Licensed Club Managers,2
+1616,Senior Chefs,2
+1619,"Other Hospitality, Tourism and Venue Managers",2
+1621,Retail Managers,2
+1711,Financial Institution Managers,2
+1712,Office and Payroll Managers,2
+1713,Practice Managers,2
+1714,Real Estate Agency Principals,2
+1721,Call Centre and Customer Service Managers,2
+1722,Event Managers,2
+1723,Facilities Managers,2
+1724,"Hair, Body and Beauty Service Managers",2
+1725,Transport Service Managers,2
+1729,Other Service Managers,2
+2111,Accountants and Corporate Treasurers,1
+2112,Auditors,1
+2121,Financial Advisers,1
+2122,Financial Dealers,1
+2123,Investment Specialists,1
+2129,Other Financial Services and Investment Specialists,1
+2211,Advertising Specialists,1
+2212,Communications Officers (Public Relations),1
+2213,Electorate and Liaison Officers,1
+2214,ICT Business Development Managers,1
+2215,Marketing Professionals,1
+2216,Technical Sales Representatives,1
+2221,Human Resources and Workplace Relations Advisers,1
+2222,Recruitment Consultants,1
+2223,Rehabilitation Consultants and Work Health and Safety Advisers,1
+2224,Training and Development Professionals,1
+2231,"Actuaries, Mathematicians and Statisticians",1
+2232,Data Professionals,1
+2233,Intelligence and Policy Analysts,1
+2234,Management and Organisation Analysts,1
+2235,Property and Valuation Professionals,1
+2239,Other Information and Organisation Professionals,1
+2311,"Actors, Dancers and Other Entertainers",1
+2312,"Authors, and Book and Script Editors",1
+2313,Journalists and Other Writers,1
+2314,Media Directors and Designers,1
+2315,Media Producers,1
+2316,Music Professionals,1
+2317,Visual Arts and Crafts Professionals,1
+2319,Other Arts and Media Professionals,1
+2321,Librarians,1
+2322,Religious Leaders,1
+2323,Social Science and Related Professionals,1
+2411,"Architects, Landscape Architects and Urban Designers",1
+2412,Geospatial Information Professionals and Surveyors,1
+2413,Urban and Regional Planners,1
+2419,"Other Architects, Planners and Surveyors",1
+2421,Digital Designers,1
+2422,"Fashion, Industrial, Jewellery and Textile Designers",1
+2423,Graphic and Visual Content Designers,1
+2424,Interior Designers,1
+2431,Chemical and Materials Engineering Professionals,1
+2432,Civil Engineering Professionals,1
+2433,Electrical Engineering Professionals,1
+2434,Electronics Engineers,1
+2435,"Industrial, Mechanical and Production Engineers",1
+2436,Mining Engineers,1
+2439,Other Engineering Professionals,1
+2441,"Agricultural, Fisheries and Forestry Scientists",1
+2442,"Chemists, and Food and Wine Scientists",1
+2443,Environmental Conservation Professionals,1
+2444,Environmental Consultants and Scientists,1
+2445,Geoscientists and Hydrologists,1
+2446,Life Scientists,1
+2447,Medical Science Professionals,1
+2449,Other Natural and Physical Science Professionals,1
+2511,Early Childhood (Pre-primary School) Teachers,1
+2512,Primary School Teachers,1
+2513,Secondary School Teachers,1
+2514,Specialist Education Teachers,1
+2519,"Other Early Childhood, School and Specialist Education Teachers",1
+2521,University Lecturers and Tutors,1
+2522,Vocational Education Teachers,1
+2591,Academic Tutors (Private Tuition),1
+2592,Arts and Personal Enrichment Teachers (Private Tuition),1
+2593,Education Advisers and Reviewers,1
+2594,Music Teachers (Private Tuition),1
+2595,Teachers of English to Speakers of Other Languages,1
+2599,Other Education Professionals,1
+2611,Counsellors and Psychotherapists,1
+2612,Psychologists,1
+2613,Social Workers,1
+2619,"Other Allied Health Counselling, Psychology, Social Works and Creative Therapy Professionals",1
+2621,Chiropractors,1
+2622,Exercise Physiologists and Scientists,1
+2623,Occupational Therapists,1
+2624,Physiotherapists,1
+2625,Podiatrists,1
+2626,Speech Pathologists,1
+2629,Other Allied Health Physical and Sensory Therapy Professionals,1
+2631,Medical Radiation Practitioners,1
+2632,Nutrition Professionals,1
+2633,Optometrists,1
+2634,Pharmacists,1
+2635,Sonographers,1
+2639,Other Allied Health Science Professionals,1
+2641,Anaesthetists,1
+2642,General Practitioners,1
+2643,Physicians,1
+2644,Psychiatrists,1
+2645,Resident Medical Officers,1
+2646,Surgeons,1
+2649,Other Medical Practitioners,1
+2651,Midwives,1
+2652,Nurse Educators and Researchers,1
+2653,Nursing and Midwifery Unit Managers,1
+2654,Registered Nurses,1
+2691,"Dental Hygienists, Prosthetists and Therapists",1
+2692,Dentists and Dental Specialists,1
+2693,Environmental Health and Health Promotion Officers,1
+2694,Paramedic Professionals,1
+2695,Veterinarians and Veterinary Technologists,1
+2699,Other Health Professionals,1
+2711,Cyber Security Professionals,1
+2712,Database and Systems Administrators,1
+2721,ICT Network Professionals,1
+2722,ICT Quality Engineers and Test Analysts,1
+2723,Telecommunications Engineers,1
+2731,Digital Game and Web Developers,1
+2732,ICT Business and Systems Analysts and Architects,1
+2733,Software and Applications Engineers,1
+2811,Barristers,1
+2812,Judicial and Other Legal Professionals,1
+2813,Solicitors,1
+2991,Air Transport Professionals,1
+2992,Specialist Police Officers,1
+3111,Agricultural Technicians and Inspection Officers,"2, 3"
+3112,Medical and Dental Technicians,"2, 3"
+3113,Pharmacy Technicians,3
+3114,Phlebotomists,3
+3115,Science Technicians,2
+3121,Building and Landscape Designers and Technicians,2
+3122,Construction and Safety Inspectors,"2, 3"
+3123,Construction Estimators,2
+3124,Construction Supervisors,"2, 3"
+3131,Civil Engineering Draftspersons and Technicians,2
+3132,Electrical Engineering Draftspersons and Technicians,2
+3133,Maintenance Planners,2
+3134,"Marine Transport Masters, Officers and Technicians",2
+3135,Mining Supervisors,2
+3139,Other Engineering Technicians,2
+3141,ICT and Telecommunications Technicians,2
+3142,ICT Customer Support Officers,2
+3211,Chefs,2
+3221,Bakers,3
+3222,Butchers and Smallgoods Makers,3
+3223,Cooks,3
+3224,Pastrycooks,3
+3311,Structural Steel and Welding Trades Workers,3
+3319,Other Fabrication Engineering Trades Workers,3
+3321,Aircraft Maintenance Technicians,"2, 3"
+3322,Metal Fitters and Machinists,3
+3323,Precision Engineering Trades Workers,3
+3411,Animal Trainers and Zookeepers,3
+3412,Veterinary Nurses,3
+3421,Gardeners (General),3
+3422,Arboriculture Workers,"2, 3"
+3423,Florists,3
+3424,Irrigation Technicians and Landscape Gardeners,3
+3425,Sports Turf Managers and Trades Workers,"2, 3"
+3429,Other Horticultural Trades Workers,3
+3431,"Senior Aquaculture, Crop and Forestry Workers",3
+3432,Senior Livestock Farm Workers,3
+3433,Shearers and Wool Classers,3
+3511,Automotive Technicians (General),3
+3512,Automotive Electricians,3
+3513,Panelbeaters,3
+3514,Specialist Automotive Technicians,3
+3515,Vehicle Body Builders and Trimmers,3
+3516,Vehicle Painters,3
+3611,Floor Finishers,3
+3612,Painters,3
+3621,Glaziers,3
+3622,Plasterers and Renderers,3
+3623,Roof Tilers,3
+3624,Wall and Floor Tilers,3
+3631,Plumbers (General),3
+3632,Gasfitters,3
+3633,Roof Plumbers,3
+3639,Other Plumbers,3
+3691,Cabinet Makers,3
+3699,Other Building Completion and Related Trades Workers,3
+3711,Bricklayers and Stonemasons,3
+3712,Concreters,3
+3721,Carpenters and Joiners,3
+3811,Electrical Distribution Trades Workers,3
+3812,Electricians,3
+3821,Air Conditioning and Refrigeration Technicians,3
+3822,Electronics Trades Workers,3
+3823,Telecommunications Trades Workers,3
+3911,"Gallery, Library and Museum Technicians",2
+3912,Performing Arts Technicians,3
+3913,Photographers,2
+3914,Printing Trades Workers,3
+3915,Signwriters,3
+3919,Other Artistic and Cultural Technicians and Trades Workers,"2, 3"
+3921,Barbers and Hairdressers,3
+3991,"Chemical, Gas, Petroleum and Power Generation Plant Technicians",3
+3992,Drillers,3
+3993,Pest Control Technicians,3
+3994,"Textile, Clothing and Footwear Trades Workers",3
+3995,Wood Machinists and Other Wood Trades Workers,3
+3999,Other Miscellaneous Technicians and Trades Workers,3
+4111,Child Protection and Family Violence Practitioners,2
+4112,Community Development and Support Workers,2
+4113,"Diversional Therapists, and Lifestyle Coordinators and Officers","2, 3"
+4114,Employment Consultants,3
+4115,Interpreters and Translators,2
+4116,Welfare Support Workers,"2, 3"
+4117,Youth Support Workers,2
+4119,Other Community and Welfare Support Workers,"2, 3"
+4211,Aged Care Coordinators and Team Leaders,3
+4212,Community Aged Care Support Workers,4
+4213,Residential Aged Care Workers,4
+4221,Disability Services and Residential Care Officers,2
+4222,Disability Support Workers and Team Leaders,"3, 4"
+4311,Early Childhood Educators and Room Leaders,"2, 3"
+4312,Family Day Care Educators and Coordinators,"2, 3"
+4313,Nannies,4
+4314,Out of School Hours Care Educators,3
+4321,Inclusion Support Assistants,3
+4322,Teaching Assistants,3
+4329,Other Education Assistants,"3, 4"
+4411,Enrolled Nurses,2
+4412,Massage Therapists and Myotherapists,"2, 3"
+4413,Mental Health Workers,2
+4419,Other Health Support Workers,"2, 3, 4"
+4421,Allied Health Assistants,3
+4422,Assistants in Nursing,4
+4423,Dental Assistants,4
+4424,Optical Dispensers,3
+4425,Patient Care and Patient Services Assistants,4
+4429,Other Patient and Health Care Assistants,4
+4511,Defence Force Members - Other Ranks,3
+4512,Emergency Services Officers and Firefighters,3
+4513,General Duties Police Officers,2
+4519,Other Protective Service Workers,2
+4521,Correctional Officers,4
+4522,Security Officers and Guards,"3, 4"
+4611,Beauty and Dermal Therapists,"2, 3"
+4612,Body and Make-up Artists,"3, 4"
+4613,Civil Celebrants and Funeral Workers,"2, 3, 4"
+4614,Domestic Animal Care Workers,"4, 5"
+4615,Driving Instructors,3
+4616,Tourist Guides and Information Officers,"3, 4"
+4617,Travel Attendants,"3, 4"
+4618,Travel Consultants,3
+4619,Other Personal Service and Travel Workers,"3, 4, 5"
+4621,Fitness Instructors (General),4
+4622,Pilates and Yoga Instructors,"3, 4"
+4623,Sport and Recreation Safety Patrollers,3
+4624,Sports Coaches and Outdoor Adventure Guides,"3, 4"
+4625,Sports Officials and Umpires,3
+4626,Sportspersons,3
+4711,Bar Attendants,4
+4712,Baristas,4
+4713,Cafe Workers,5
+4714,"Gaming Attendants, Dealers and Croupiers",4
+4715,Hospitality Supervisors,3
+4716,Sommeliers and Waiters,"3, 4"
+4719,Other Hospitality Workers,5
+5111,Contract Administrators,2
+5112,Program and Project Administrators,2
+5211,Conveyancers,2
+5212,Court and Legal Assistants,3
+5221,Secretaries (General),3
+5222,Executive Assistants,2
+5311,Bank Officers,3
+5312,Credit and Loans Officers,3
+5313,Financial and Insurance Brokers,"2, 3"
+5314,Insurance Consultants,4
+5315,"Insurance Investigators, Loss Adjusters and Risk Surveyors","2, 3"
+5319,Other Financial Services and Insurance Workers and Brokers,2
+5411,Accounts Clerks,4
+5412,Estimators,4
+5413,Payroll Officers,4
+5421,Bookkeepers,3
+5491,Other Accounting and Related Clerks,"4, 5"
+5511,Call and Contact Centre Workers,"3, 4"
+5512,Information Officers and Switchboard Operators,"4, 5"
+5521,Medical Receptionists,4
+5522,Ward Clerks,4
+5531,Receptionists (General),4
+5532,Hotel and Motel Receptionists,4
+5611,General Clerks,4
+5612,Data Entry Operators and Transcriptionists,4
+5711,Logistics Officers,4
+5712,Order Clerks,4
+5713,Procurement and Purchasing Officers,4
+5714,Stock Clerks,4
+5715,Warehouse Administrators,4
+5719,Other Supply Chain Support Workers,4
+5911,Inspectors and Regulatory Compliance Officers,"4, 5"
+5912,Regulatory Administration and Assessment Officers,4
+5919,Other Inspectors and Regulatory Officers,4
+5991,Filing and Registry Clerks and Library Assistants,"4, 5"
+5992,Human Resources Assistants,4
+5993,Mail Sorters,5
+5999,Other Miscellaneous Clerical and Administrative Workers,"2, 3, 4, 5"
+6111,Checkout Operators,5
+6191,Product Promotion Workers,"4, 5"
+6199,Other Sales Support Workers,"2, 3, 4, 5"
+6211,Insurance Agents,3
+6212,Sales Representatives,4
+6221,Property Managers,3
+6222,Property Sales Agents and Related Workers,3
+6311,Sales Assistants (General),5
+6312,Community Pharmacy Sales Assistants,4
+6313,ICT Sales Assistants,5
+6314,Motor Vehicle and Vehicle Parts Salespersons,4
+6315,Retail Supervisors,4
+6316,Service Station Attendants,5
+6319,Other Sales Assistants and Salespersons,5
+7111,Automobile Drivers,4
+7112,Bus and Coach Drivers,4
+7113,Train and Tram Drivers,"3, 4"
+7121,Furniture Removalists,4
+7122,Postal and Delivery Workers,4
+7131,General Truck Drivers,4
+7132,Articulated and Tanker Truck Drivers,3
+7211,Storepersons and Warehouse Supervisors,"3, 4"
+7311,Industrial Spray Painters and Sandblasters,4
+7312,Paper and Wood Processing Machine Operators,4
+7313,Plastics and Rubber Production Machine Operators,4
+7314,"Sewing, Textile and Footwear Machine Operators",4
+7319,Other Machine Operators,4
+7321,"Crane, Hoist and Lift Operators",4
+7322,Engineering Production Workers,4
+7323,Miners and Shot Firers,4
+7324,Wastewater and Water Plant Operators,4
+7329,Other Stationary Plant Operators,4
+7411,"Agricultural, Horticultural and Logging Plant Operators",4
+7412,Earthmoving Plant Operators,4
+7413,Forklift Drivers,4
+7419,Other Mobile Plant Operators,4
+8111,Commercial Cleaners,5
+8112,Domestic Cleaners,5
+8113,Drycleaners and Laundry Workers,5
+8114,Housekeepers,5
+8115,Vehicle Detailers,5
+8119,Other Cleaners and Laundry Workers,"4, 5"
+8211,Construction and Demolition Labourers,"4, 5"
+8212,Construction Riggers and Doggers,4
+8213,Fencers,4
+8214,Home Improvement and Insulation Installers,4
+8215,Paving and Surfacing Labourers,5
+8216,Plumbing and Drainage Labourers,"4, 5"
+8217,Structural Steel Construction Workers,4
+8219,Other Construction and Mining Labourers,"4, 5"
+8311,Food and Drink Factory Workers,5
+8312,"Meat Boners and Slicers, and Slaughterers",4
+8313,"Meat, Poultry and Seafood Process Workers",5
+8321,Packers,5
+8322,Product Assemblers,5
+8391,Materials and Chemical Process Workers,5
+8392,Product Quality Controllers,4
+8411,Crop Farm Workers,"4, 5"
+8412,Livestock Farm Workers,"4, 5"
+8413,Mixed Production and Aquaculture Farm Workers,5
+8421,Garden Labourers,5
+8422,Horticultural Nursery Assistants,5
+8429,Other Garden and Forestry Workers,"4, 5"
+8511,Fast Food Cooks,5
+8512,Food Preparation Assistants,5
+8911,Freight and Furniture Handlers,5
+8912,Shelf Fillers,5
+8991,Caretakers,5
+8992,Deck and Fishing Hands,4
+8993,Handypersons,5
+8994,Motor Vehicle Parts and Accessories Fitters,"4, 5"
+8995,"Rail Guards, Conductors and Railways Assistants",5
+8996,Road Traffic Controllers,5
+8999,Other Miscellaneous Labourers,"4, 5"
