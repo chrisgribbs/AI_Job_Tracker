@@ -467,7 +467,7 @@
 			return payCheck() + payList() + '<div class="aiww-iv-roi-in">' + roiInput('on') + '</div>';
 		}
 		/* Full-time yearly pay for each role, starting from ABS averages. */
-		function payFrom(r) { return { market: 'Advertised pay, from the AI check', award: 'Award minimum, from the AI check' }[r.payFrom] || (r.costEst ? 'Australian average' : (isNum(P.payOf(r)) ? 'Your figure' : 'No pay entered, so left out')); }
+		function payFrom(r) { return { market: 'Advertised pay, from the AI check', award: 'Award minimum, from the AI check' }[r.payFrom] || (r.costEst ? (P.payGuess(r) ? 'Estimate from ABS pay data' : 'Australian average') : (isNum(P.payOf(r)) ? 'Your figure' : 'No pay entered, so left out')); }
 		function payRow(r, label) {
 			var v = P.payOf(r);
 			return '<div><label for="aiww-pay-' + esc(r.id) + '"><span>' + esc(label || r.title) + '<small>' + payFrom(r) + '</small></span></label><span><label class="aiww-iv-casual"><input type="checkbox" data-iv-casual="' + esc(r.id) + '"' + (r.casual ? ' checked' : '') + ' aria-label="' + esc(r.title) + ' is casual"> Casual</label> A$<input type="number" id="aiww-pay-' + esc(r.id) + '" data-iv-pay="' + esc(r.id) + '" min="0" step="any" value="' + (isNum(v) ? Math.round(v) : '') + '" placeholder="a year"></span></div>' + payFound(r);
@@ -481,7 +481,7 @@
 				bits.push((k === 'award' ? 'Award minimum: ' : 'Advertised pay: ') + (ok ? 'about ' + P.money(x.low) + (x.high > x.low ? ' to ' + P.money(x.high) : '') + ' a year (<a href="' + esc(x.url) + '" target="_blank" rel="noopener nofollow">' + esc(x.name || 'source') + '</a>)' : 'nothing I could back up with a source'));
 				if (ok && P.foundPay(r, k) !== null) { pick.push([k, k === 'award' ? 'Use the award' : 'Use advertised pay']); }
 			});
-			if (pick.length && (P.boot.pay.pay || {})[r.code]) { pick.push(['avg', 'Use the average']); }
+			if (pick.length && (P.boot.pay.pay || {})[r.code]) { pick.push(['avg', P.payGuess(r) ? 'Use the ABS estimate' : 'Use the average']); }
 			return '<div class="aiww-iv-found"><p>' + bits.join('<br>') + '</p>' + (pick.length ? chips('data-iv="usepay" data-k="' + esc(r.id) + '"', pick, r.payFrom || (r.costEst ? 'avg' : '')) : '') + '</div>';
 		}
 		function toCheck() { var old = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10); return S().roles.filter(function (r) { return r.title && !(r.look && r.look.on > old); }); }
@@ -525,8 +525,8 @@
 		function payList() {
 			var n = P.payEst();
 			return '<div class="aiww-iv-ovs is-pay">' + S().roles.map(function (r) { return payRow(r); }).join('') + '</div><p class="aiww-note">Yearly pay for full-time hours, before super. Tick Casual to add the usual ' + IV.roi.casual + '% loading. Leave the pay itself at the ordinary rate.</p>'
-				+ (n ? '<p class="aiww-note">Averages are full-time ordinary pay for the wider occupation group, before super: <a href="' + esc(P.boot.pay.url) + '" target="_blank" rel="noopener">' + esc(P.boot.pay.source) + '</a>. Small organisations and community services may pay differently.</p>' : '')
-				+ (n < S().roles.length ? '<p class="aiww-iv-ways"><button type="button" class="aiww-linkbtn" data-iv="avgpay">Put all pay back to the averages</button></p>' : '');
+				+ (n ? '<p class="aiww-note">These start from full-time ordinary pay, before super. The ABS publishes it for groups of similar jobs. Where it says estimate, I\'ve worked out the figure for that job from other ABS pay and hours data: <a href="' + esc(P.boot.pay.url) + '" target="_blank" rel="noopener">' + esc(P.boot.pay.source) + '</a>. Small organisations and community services may pay differently.</p>' : '')
+				+ (n < S().roles.length ? '<p class="aiww-iv-ways"><button type="button" class="aiww-linkbtn" data-iv="avgpay">Put all pay back to the ABS figures</button></p>' : '');
 		}
 		var ROITEXT = { use: ['Freed time you\'d put to good use', '', '%', 100], tool: ['AI tools, per person a month', 'A$', '', 10000], train: ['Training, hours per person', '', 'hours', 1000], setup: ['Setup and advice, once', 'A$', '', 1e8], on: ['Super and other on-costs, on top of pay', '', '%', 200] };
 		function roiInput(k) {

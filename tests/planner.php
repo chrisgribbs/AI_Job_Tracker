@@ -207,6 +207,8 @@ $pay = AIWW_Planner::pay();
 ok( count( $pay['pay'] ) > 340 && ! array_diff_key( $pay['pay'], $occ ) && min( $pay['pay'] ) > 45000 && max( $pay['pay'] ) < 250000 && false !== strpos( $pay['source'], 'ABS' ), 'full-time pay averages cover nearly every occupation, with their source' );
 $bad = array();
 foreach ( $iv['teams'] as $t ) { foreach ( $t['roles'] as $r ) { if ( ! isset( $pay['pay'][ $r[2] ] ) ) { $bad[] = $r[0]; } } }
+$off = array_filter( $pay['group'], static function ( $g, $c ) use ( $pay ) { return abs( $pay['pay'][ $c ] / $g - 1 ) > 0.2511; }, ARRAY_FILTER_USE_BOTH );
+ok( 187 === count( $pay['group'] ) && ! $off && 82700 === $pay['pay'][1411] && 89900 === $pay['group'][1411], 'occupation pay estimates stay within 25% of the published group average, which is kept beside them' );
 ok( ! $bad, 'every example role has a pay average ' . implode( ', ', $bad ) );
 ok( ! array_diff( array( 'S4', 'G2', 'G3', 'G4', 'G5' ), $iv['check'] ) && ! array_diff( $iv['check'], $mm[1] ), 'the quick readiness check covers all five critical items' );
 

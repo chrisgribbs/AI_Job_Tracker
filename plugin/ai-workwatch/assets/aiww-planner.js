@@ -579,7 +579,7 @@
 				+ (r.fteCheck ? '<br><small class="aiww-plan-warn">Imported from a headcount column: check this is FTE.</small>' : '') + '</td>'
 				+ '<td class="num"><input type="number" data-f="fte" min="0" step="any" value="' + (isNum(r.fte) ? r.fte : '') + '" aria-label="FTE"></td>'
 				+ '<td class="num"><input type="number" data-f="hc" min="0" step="1" value="' + (isNum(r.hc) ? r.hc : '') + '" aria-label="Headcount"></td>'
-				+ '<td class="num"><input type="number" data-f="cost" min="0" step="any" value="' + (isNum(r.cost) ? Math.round(r.cost) : '') + '" aria-label="Fully loaded annual cost per FTE">' + (r.costEst ? '<small>ABS average</small>' : (r.payFrom ? '<small>AI pay check</small>' : '')) + '</td>'
+				+ '<td class="num"><input type="number" data-f="cost" min="0" step="any" value="' + (isNum(r.cost) ? Math.round(r.cost) : '') + '" aria-label="Fully loaded annual cost per FTE">' + (r.costEst ? '<small>' + (payGuess(r) ? 'Estimate from ABS data' : 'ABS average') + '</small>' : (r.payFrom ? '<small>AI pay check</small>' : '')) + '</td>'
 				+ '<td class="num"><input type="number" data-f="newWork" min="0" step="any" value="' + (isNum(r.newWork) ? r.newWork : '') + '" placeholder="0" aria-label="Additional FTE for new AI-related work such as oversight"></td>'
 				+ '<td><button type="button" class="aiww-linkbtn" data-a="remove" aria-label="Remove ' + esc(r.title) + '">Remove</button></td></tr>';
 			if (ui.searchFor === r.id) { h += '<tr class="aiww-plan-sub"><td colspan="8">' + mapper(r) + '</td></tr>'; }
@@ -878,6 +878,8 @@
 		if (!isNum(r.pay)) { r.pay = payOf(r); }
 		r.casual = !!on; if (isNum(r.pay)) { r.cost = costOf(r); }
 	}
+	/* Whether the starting figure for this occupation is our estimate rather than the published group average. */
+	function payGuess(r) { return !!(((boot.pay || {}).group || {})[r.code]); }
 	/* Back to the ABS average for the occupation, or blank where there is none. */
 	function avgPay(r) { r.payFrom = ''; r.costEst = r.costOff = false; r.pay = r.cost = null; fillPay(); }
 	/* Pay found by the web check: advertised pay (the middle of the range, never under the award minimum) or the award minimum. */
@@ -930,8 +932,8 @@
 		return out;
 	}
 	function payNote() {
-		var n = payEst(), w = payFound().length;
-		return (n ? 'Pay for ' + n + ' of ' + S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + ' is an Australian average, not this organisation\'s own: ' + boot.pay.source + ', full-time ordinary pay for the wider occupation group, plus ' + pct(roiVal('on')) + ' for super and on-costs' + (S.roles.some(function (r) { return r.casual; }) ? ', with a ' + boot.interview.roi.casual + '% loading for casual roles' : '') + '.' : '')
+		var n = payEst(), w = payFound().length, g = S.roles.filter(function (r) { return r.costEst && payGuess(r); }).length;
+		return (n ? 'Pay for ' + n + ' of ' + S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + ' is a starting figure, not this organisation\'s own: ' + boot.pay.source + ', full-time ordinary pay for the wider occupation group' + (g ? ', with ' + g + ' of them estimated for the occupation from ABS pay and hours data (not published ABS figures)' : '') + ', plus ' + pct(roiVal('on')) + ' for super and on-costs' + (S.roles.some(function (r) { return r.casual; }) ? ', with a ' + boot.interview.roi.casual + '% loading for casual roles' : '') + '.' : '')
 			+ (w ? (n ? ' ' : '') + 'Pay for ' + w + ' role' + (w > 1 ? 's' : '') + ' comes from an AI web check of advertised pay or the award minimum, and has not been confirmed. Fair Work\'s pay calculator shows the award rate that applies.' : '');
 	}
 
@@ -1572,7 +1574,7 @@
 		interview = window.aiwwInterview({
 			root: root, boot: boot, iv: boot.interview, engine: engine, ui: ui, OCC: OCC,
 			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, readiness: readinessState, roadmap: roadmap, depts: depts, own: own, estimated: estimated,
-			mapper: mapper, fresh: fresh, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, sample: sample, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
+			mapper: mapper, fresh: fresh, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, sample: sample, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
 			esc: esc, num: num, hours: hours, isNum: isNum, parseNum: parseNum, money: money, weekHours: WEEK_HOURS,
 			FIELDS: FIELDS, QUESTIONS: QUESTIONS, DOMAINS: DOMAINS, EVIDENCE: EVIDENCE, CAPS: CAPS, CAP_EVIDENCE: CAP_EVIDENCE, SYS_CATS: SYS_CATS, SENS: SENS, AIUSE: AIUSE, INTEG: INTEG, FIN: FIN
 		});
