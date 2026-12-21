@@ -1197,7 +1197,7 @@ class AIWW_CrossCheck {
 		$h .= '</div><label class="aiww-cc-optin"><input type="checkbox" name="contact_ok" value="1"> ' . esc_html( sprintf( __( 'I am happy for %s to contact me about WorkWatch Pro. (Optional. Leave it unticked and we will not contact you.)', 'ai-workwatch' ), $who ) ) . '</label>';
 		$h .= '<p class="aiww-note aiww-cc-privacy"><strong>' . esc_html__( 'Privacy:', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'We collect your name, email and organisation to give you your free cross-check and to stop it being used more than allowed, and, only if you tick the box, so we can contact you. They are stored on this website, kept apart from the workforce figures (which are not stored at all), never sent to the AI models, and not sold or shared. You can ask us at any time to see, correct or delete them.', 'ai-workwatch' )
 			. ( $pp ? ' <a href="' . esc_url( $pp ) . '">' . esc_html__( 'Privacy policy', 'ai-workwatch' ) . '</a>' : '' ) . '</p>';
-		$h .= '<p><button type="submit" class="aiww-btn">' . AIWW_Icons::svg( 'exposure' ) . esc_html__( 'Sign up and run the cross-check', 'ai-workwatch' ) . '</button> <span class="aiww-cc-formmsg" role="alert"></span></p></form>';
+		$h .= '<p><button type="submit" class="aiww-btn">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Sign up and run the cross-check', 'ai-workwatch' ) . '</button> <span class="aiww-cc-formmsg" role="alert"></span></p></form>';
 		return $h;
 	}
 
@@ -1228,7 +1228,7 @@ class AIWW_CrossCheck {
 		);
 		$h  = '<section class="aiww-panel aiww-cc" id="aiww-cc" data-admin="' . ( current_user_can( 'manage_options' ) ? '1' : '0' ) . '" data-facts="' . esc_attr( $json ) . '" data-sig="' . esc_attr( self::sign( $json ) ) . '" data-meta="' . esc_attr( wp_json_encode( $meta ) ) . '"'
 			. ' data-api="' . esc_url( function_exists( 'rest_url' ) ? rest_url( 'aiww/v1/crosscheck/' ) : '/wp-json/aiww/v1/crosscheck/' ) . '" data-nonce="' . esc_attr( function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '' ) . '">';
-		$h .= '<div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'research' ) . esc_html__( 'AI-written commentary, cross-checked', 'ai-workwatch' ) . '</h3></div>';
+		$h .= '<div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'research' ) . esc_html__( 'AI-written commentary, cross-checked', 'ai-workwatch' ) . '</h3></div>';
 		$h .= '<p>' . esc_html__( 'Every figure above is computed in code. This adds a plain-English commentary, written by one AI and checked by two others, then finalised, with code checking every number after each pass. You can watch each pass as it works and see exactly what it checked and what it changed.', 'ai-workwatch' ) . '</p>';
 		$cv = self::caveat();
 		$at = strpos( $cv, '. ' );
@@ -1254,7 +1254,7 @@ class AIWW_CrossCheck {
 			$h .= '<p class="aiww-note">' . esc_html( $why ) . '</p>';
 		} else {
 			$h .= current_user_can( 'manage_options' ) ? '' : self::signup_form();
-			$h .= '<p class="aiww-cc-gowrap"' . ( current_user_can( 'manage_options' ) ? '' : ' hidden' ) . '><button type="button" class="aiww-btn aiww-cc-go">' . AIWW_Icons::svg( 'exposure' ) . esc_html__( 'Run the cross-check', 'ai-workwatch' ) . '</button> <span class="aiww-cc-hello"></span></p>';
+			$h .= '<p class="aiww-cc-gowrap"' . ( current_user_can( 'manage_options' ) ? '' : ' hidden' ) . '><button type="button" class="aiww-btn aiww-cc-go">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Run the cross-check', 'ai-workwatch' ) . '</button> <span class="aiww-cc-hello"></span></p>';
 			$h .= '<noscript><p class="aiww-note">' . esc_html__( 'The cross-check needs JavaScript.', 'ai-workwatch' ) . '</p></noscript>';
 		}
 		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'What is sent:', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Only when you press the button, the summary figures above, the official ANZSCO names of your largest occupations and the research summaries go to Anthropic, OpenAI and Google through OpenRouter. Your own role titles, team names and anything else you entered are never sent. The run is kept for an hour so this page can follow it, then discarded. Agreement between models is not proof: the figures in the report, not the commentary, are the record.', 'ai-workwatch' ) . '</p>';

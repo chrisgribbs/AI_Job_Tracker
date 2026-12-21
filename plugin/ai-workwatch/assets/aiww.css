@@ -905,8 +905,8 @@ body.admin-bar .aiww-nav{top:32px}
 @media print{.aiww-cc-appendix{display:block}.aiww-cc-appendix>*{display:block}}
 
 /* Navigation (0.16): skip link, readable breadcrumb, grouped sections, a Menu on narrow screens, and WorkWatch Pro set apart from the research tracker */
-.aiww-app{--aiww-pro:#f0abfc;--aiww-pro-bg:rgba(240,171,252,.09)}
-.aiww-app[data-theme=light]{--aiww-pro:#a21caf;--aiww-pro-bg:rgba(162,28,175,.06)}
+.aiww-app{--aiww-pro:#9fbbe0;--aiww-pro-bg:rgba(159,187,224,.07)}
+.aiww-app[data-theme=light]{--aiww-pro:#1d4f8f;--aiww-pro-bg:rgba(29,79,143,.05)}
 .aiww-sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .aiww-app .aiww-skip{position:absolute;left:12px;top:-200px;z-index:100;padding:10px 16px;border-radius:8px;background:var(--aiww-accent);color:#04121a!important;font-weight:600;text-decoration:none!important}
 .aiww-app .aiww-skip:focus{top:10px}
@@ -977,3 +977,36 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-app{overflow:clip}
 .aiww-app .aiww-plan-sec{scroll-margin-top:calc(var(--aiww-navh,0px) + 72px)}
 .aiww-app .aiww-aibar a{text-decoration:underline!important;text-underline-offset:2px}
+
+/* WorkWatch Pro (0.18): a plainer, professional look for the employer tools.
+   Steel blue instead of the tracker's teal, a solid background with no grid or glow,
+   sentence-case sans-serif headings and labels, plain line icons and solid buttons. */
+.aiww-li{width:1.15em;height:1.15em;flex:none;vertical-align:-.18em}
+.aiww-app[data-area=pro]{background:var(--aiww-bg);--aiww-glow:transparent}
+.aiww-app[data-area=pro][data-theme=light]{--aiww-bg:#f6f7f9}
+.aiww-app[data-area=pro] .aiww-mark{filter:none}
+.aiww-app .aiww-view-employers{--aiww-accent:var(--aiww-pro);--aiww-accent-text:var(--aiww-pro);--aiww-expo:var(--aiww-pro);--aiww-mono:var(--aiww-sans);--aiww-glow:transparent;--aiww-shadow:none}
+.aiww-app[data-theme=dark] .aiww-view-employers{--aiww-card:#0e1626}
+.aiww-app[data-theme=light] .aiww-view-employers{--aiww-card:#fff}
+.aiww .aiww-view-employers h3{text-transform:none;letter-spacing:0;color:var(--aiww-fg);font-weight:600}
+.aiww-app .aiww-view-employers :is(.aiww-card-k,.aiww-table th,.aiww-report .aiww-kicker,.aiww-toc>span){text-transform:none;letter-spacing:0;font-weight:600}
+.aiww-app .aiww-view-employers .aiww-panel-head h3 :is(.aiww-i,.aiww-li){width:20px;height:20px;padding:0;border:0;background:none;color:var(--aiww-pro)}
+.aiww-app .aiww-view-employers .aiww-i-d{display:none}
+.aiww-app .aiww-view-employers .aiww-panel,.aiww-app .aiww-view-employers .aiww-panel-hero{box-shadow:none;border-radius:10px}
+.aiww-app .aiww-view-employers .aiww-btn{background:var(--aiww-pro);border-color:var(--aiww-pro);color:var(--aiww-bg)!important;border-radius:6px}
+.aiww-app .aiww-view-employers .aiww-btn:hover{background:color-mix(in srgb,var(--aiww-pro) 85%,var(--aiww-fg));border-color:var(--aiww-pro)}
+.aiww-app .aiww-view-employers :is(input,select,textarea){border-radius:6px}
+.aiww-app .aiww-view-employers .aiww-emp-pat,.aiww-app .aiww-view-employers .aiww-emp-conf{border-radius:4px}
+.aiww-app .aiww-view-employers .aiww-plan-n{border-radius:4px;background:transparent;border:1px solid var(--aiww-pro);color:var(--aiww-pro)}
+.aiww-app .aiww-view-employers .aiww-plan-nav{border-radius:8px}
+.aiww-app .aiww-view-employers .aiww-plan-nav a{border-radius:6px}
+.aiww-app .aiww-view-employers .aiww-emp-band{border-radius:10px;border-left:4px solid var(--aiww-pro)}
+.aiww-app .aiww-view-employers .aiww-pro-tools a.aiww-pro-tool{border-radius:8px}
+.aiww-app .aiww-pro-ic{border-radius:6px;background:transparent;border:1px solid color-mix(in srgb,var(--aiww-pro) 45%,var(--aiww-line))}
+.aiww-app .aiww-pro-link{border-radius:8px}
+.aiww-app .aiww-pro-link small{font-family:var(--aiww-sans);text-transform:none;letter-spacing:.01em;font-size:.72rem;color:var(--aiww-muted)}
+.aiww-app .aiww-nav-pro .aiww-nav-ic .aiww-li{width:16px;height:16px}
+.aiww-app .aiww-view-employers{--aiww-link:var(--aiww-pro)}
+.aiww-app .aiww-view-employers .aiww-panel-head h3{font-size:1.05rem}
+.aiww-app .aiww-view-employers .aiww-plan-sec>summary h3{font-size:1.05rem;color:var(--aiww-fg)}
+.aiww-app .aiww-view-employers :is(p,li,dd,td) a:not(.aiww-btn):not(.aiww-pro-tool):not(.aiww-emp-toplan){text-decoration:underline!important;text-underline-offset:2px;text-decoration-thickness:1px}
