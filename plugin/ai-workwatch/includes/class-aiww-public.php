@@ -579,6 +579,12 @@ class AIWW_Public {
 			'attribution' => __( 'Layoff announcements', 'ai-workwatch' ),
 			'foresight'   => __( 'Leader interviews and foresight', 'ai-workwatch' ),
 		);
+		$evid  = array(
+			'peer_reviewed' => __( 'Peer-reviewed', 'ai-workwatch' ),
+			'working_paper' => __( 'Working paper, not yet peer-reviewed', 'ai-workwatch' ),
+			'report'        => __( 'Report', 'ai-workwatch' ),
+			'news'          => __( 'News report', 'ai-workwatch' ),
+		);
 		$h .= '<section class="aiww-research"><h3>' . esc_html__( 'What the research says', 'ai-workwatch' ) . '</h3>';
 		if ( empty( $data['studies'] ) ) {
 			return $h . '<p class="aiww-empty">' . esc_html__( 'The research summary has not been loaded yet.', 'ai-workwatch' ) . '</p></section>' . ( $a['wrap'] ? '</div>' : '' );
@@ -595,7 +601,8 @@ class AIWW_Public {
 		$h .= '<div class="aiww-studies">';
 		foreach ( array_slice( $list, 0, max( 1, (int) $a['limit'] ) ) as $r ) {
 			$h .= '<article class="aiww-study type-' . esc_attr( $r['type'] ) . '">'
-				. '<div class="aiww-meta"><span class="aiww-tag">' . esc_html( $types[ $r['type'] ] ?? $r['type'] ) . '</span> ' . esc_html( trim( $r['country'] . ' · ' . $r['published'], ' ·' ) ) . '</div>'
+				. '<div class="aiww-meta"><span class="aiww-tag">' . esc_html( $types[ $r['type'] ] ?? $r['type'] ) . '</span> '
+				. ( ! empty( $r['evidence'] ) && isset( $evid[ $r['evidence'] ] ) ? '<span class="aiww-tag aiww-evid aiww-evid-' . esc_attr( str_replace( '_', '-', $r['evidence'] ) ) . '">' . esc_html( $evid[ $r['evidence'] ] ) . '</span> ' : '' ) . esc_html( trim( $r['country'] . ' · ' . $r['published'], ' ·' ) ) . '</div>'
 				. '<h4><a href="' . esc_url( $r['url'] ) . '" target="_blank" rel="noopener">' . esc_html( $r['title'] ) . '</a></h4>'
 				. ( $r['authors'] ? '<p class="aiww-facts">' . esc_html( $r['authors'] ) . '</p>' : '' )
 				. '<p>' . esc_html( $r['finding'] ) . '</p>'
@@ -606,8 +613,9 @@ class AIWW_Public {
 		}
 		$h .= '</div>';
 		if ( $data['updated'] ) {
-			$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Research summary updated %s. Findings are summarised from each study as published; follow the links for the full papers.', 'ai-workwatch' ), $data['updated'] ) ) . '</p>';
+			$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Research summary updated %s. Findings are summarised from each study as published, with AI assistance; follow the links for the full papers.', 'ai-workwatch' ), $data['updated'] ) ) . '</p>';
 		}
+		$h .= '<p class="aiww-note"><a href="' . esc_url( 'https://github.com/' . ( class_exists( 'AIWW_Settings' ) ? AIWW_Settings::get( 'github_repo' ) : 'chrisgribbs/ai_job_tracker' ) . '/blob/main/docs/LITERATURE-REVIEW.md' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Our review of 20 peer-reviewed studies, and how it changed our method', 'ai-workwatch' ) . '</a></p>';
 		return $h . '</section>' . ( $a['wrap'] ? '</div>' : '' );
 	}
 
@@ -627,6 +635,8 @@ class AIWW_Public {
 		};
 		$h .= '<details class="aiww-method"' . ( $a['open'] ? ' open' : '' ) . '><summary>' . esc_html__( 'Methodology, quality and limitations', 'ai-workwatch' ) . '</summary>';
 		$h .= '<p>' . esc_html( sprintf( __( 'Method version %s. This page follows the seven dimensions of the Australian Bureau of Statistics Data Quality Framework.', 'ai-workwatch' ), AIWW_METHOD_VERSION ) ) . '</p>';
+
+		$h .= $sec( __( 'How AI is used in this research', 'ai-workwatch' ), self::ai_use_items() );
 
 		$h .= $sec( __( '1. What is measured (relevance)', 'ai-workwatch' ), array(
 			__( 'The counter records Australian job cuts that the employer itself has linked to AI, as documented in verified public reports. It measures what employers say, not what caused the cuts: companies can blame AI for cuts made for other reasons, and researchers call this "AI washing".', 'ai-workwatch' ),
@@ -666,8 +676,8 @@ class AIWW_Public {
 			. '<li>' . esc_html__( 'AI helps find and draft events, but never publishes on its own and never supplies a number that is not in the source text. Calculations are done in the database, not by AI.', 'ai-workwatch' ) . '</li>'
 			. '</ul>';
 		$h .= $sec( __( '8. Testing whether AI is affecting jobs (research plan)', 'ai-workwatch' ), array(
-			__( 'The historical data are the ABS employment and hours figures for each occupation from 2014 to February 2026 (the last release at this level of detail) and, where loaded, Jobs and Skills Australia job ads by occupation. The plugin prompts the site owner when a newer release is due.', 'ai-workwatch' ),
-			__( 'Step one identifies trends in historical official data: each occupation\'s employment, hours and job ads are compared, month for month, with their own 2014 to 2019 path, and the plugin checks whether occupations more exposed to AI have moved differently since late 2022. This is computed in code and is descriptive only.', 'ai-workwatch' ),
+			__( 'The historical data are the ABS employment and hours figures for each occupation from 2014 to February 2026 (the last release at this level of detail) and, where loaded, Jobs and Skills Australia job ads by occupation. The site owner is prompted when a newer release is due.', 'ai-workwatch' ),
+			__( 'Step one identifies trends in historical official data: each occupation\'s employment, hours and job ads are compared, month for month, with their own 2014 to 2019 path, and WorkWatch AI checks whether occupations more exposed to AI have moved differently since late 2022. This is computed in code and is descriptive only.', 'ai-workwatch' ),
 			__( 'Step two is the main test. The outcome data are public and step one has already described them, so the pre-registration cannot be blind to the data; instead it fixes the model, the hypotheses and the verdict rules before the test is run: a difference-in-differences and event-study comparison of more and less exposed occupations, with occupation and period fixed effects, each occupation\'s own pre-2020 trend, business-cycle controls and 95% confidence intervals. Robustness checks use synthetic difference-in-differences, bounds for broken pre-trends, a second exposure index, and controls for work from home, education and gender.', 'ai-workwatch' ),
 			__( 'Each hypothesis has a smallest effect worth detecting and fixed rules for what counts as supported, rejected or inconclusive. A placebo test at a fake 2018 date must show nothing, or the other results are not treated as credible. All results are published, including null and inconclusive ones.', 'ai-workwatch' ),
 			__( 'Forecasts of official series are always ranges (80% and 95%), never single numbers, and their past accuracy is checked and shown. The tracker does not forecast a number of jobs lost to AI: no such effect has been identified, and exposure is not the same as use.', 'ai-workwatch' ),
@@ -681,6 +691,17 @@ class AIWW_Public {
 		) );
 		$h .= '</details>';
 		return $h . ( $a['wrap'] ? '</div>' : '' );
+	}
+
+	/** What AI does and does not do in this research. Shown first on the methodology page. */
+	public static function ai_use_items() {
+		return array(
+			__( 'This research is AI-assisted throughout, and parts of it are AI-generated. The site owner sets the questions, makes the decisions and approves every change. An AI model (Claude, by Anthropic) wrote the software and the analysis code, drafted the method, the test plan and the literature review, and wrote most of the text on this site, including the study summaries.', 'ai-workwatch' ),
+			__( 'AI models also find news articles and draft event records. A person checks every event against its source before it counts, and the AI\'s numbers are dropped unless they appear word for word in the source.', 'ai-workwatch' ),
+			__( 'Every statistic, interval and verdict is computed in code from official ABS and Jobs and Skills Australia data, with rules fixed in advance. The code and data are public. What AI models predict is shown separately, labelled as model judgements, and never used to calculate a figure.', 'ai-workwatch' ),
+			__( 'AI-written summaries can misread a source or overstate a finding. Follow the links to the original studies and data before relying on a summary, and tell us about errors.', 'ai-workwatch' ),
+			__( 'The method is improved in dated steps: rules fixed before testing, results published, then a back-test and a review of 20 peer-reviewed studies, each of which added checks. Changes made after seeing results are recorded as amendments, with the earlier results kept beside the new ones.', 'ai-workwatch' ),
+		);
 	}
 
 	/**

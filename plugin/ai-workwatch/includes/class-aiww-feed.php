@@ -291,6 +291,7 @@ class AIWW_Feed {
 				'finding'     => sanitize_textarea_field( $r['finding'] ?? '' ),
 				'limitations' => sanitize_textarea_field( $r['limitations'] ?? '' ),
 				'compare'     => sanitize_textarea_field( $r['compare'] ?? '' ),
+				'evidence'    => in_array( $r['evidence'] ?? '', array( 'peer_reviewed', 'working_paper', 'report', 'news' ), true ) ? $r['evidence'] : '',
 				'url'         => $url,
 			);
 		}

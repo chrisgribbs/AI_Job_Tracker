@@ -867,7 +867,7 @@ class AIWW_Trends {
 	public static function render() {
 		$r = self::results();
 		$h = '<section class="aiww-trends"><h3>' . esc_html__( 'Trends in the historical data', 'ai-workwatch' ) . '</h3>'
-			. '<p>' . esc_html__( 'Step one of the method: before any test, the plugin checks how each occupation has moved against its own 2014 to 2019 path, comparing the same month each year, and whether occupations more exposed to AI have moved differently. These figures are computed in code from official data. They are descriptive, not proof of cause.', 'ai-workwatch' ) . '</p>';
+			. '<p>' . esc_html__( 'Step one of the method: before any test, WorkWatch AI checks how each occupation has moved against its own 2014 to 2019 path, comparing the same month each year, and whether occupations more exposed to AI have moved differently. These figures are computed in code from official data. They are descriptive, not proof of cause.', 'ai-workwatch' ) . '</p>';
 		if ( empty( $r['datasets'] ) ) {
 			return $h . '<p class="aiww-empty">' . esc_html__( 'Historical occupation data has not been loaded yet.', 'ai-workwatch' ) . '</p></section>';
 		}
