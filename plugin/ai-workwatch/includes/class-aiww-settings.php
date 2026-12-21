@@ -84,6 +84,11 @@ class AIWW_Settings {
 			'crosscheck_model_review2'   => '',  // Blank = google/gemini-4-neon.
 			'crosscheck_model_final'     => '',  // Blank = the drafting model.
 			'crosscheck_contact_name'    => 'Chris Gribble',
+			// Question helper in the guided planner (AIWW_Planner_Chat).
+			'planner_chat'               => 1,
+			'planner_chat_daily_budget'  => 1.0, // USD a day across everyone; a separate pot from the AI engine's budget.
+			'planner_chat_per_day'       => 40,  // Questions per visitor address a day.
+			'planner_chat_model'         => '',  // Blank = AIWW_Planner_Chat::DEFAULT_MODEL.
 		);
 	}
 

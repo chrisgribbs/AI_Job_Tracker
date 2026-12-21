@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AI WorkWatch Australia
  * Description:       Lightweight tracker of documented AI-related employment events in Australia, with an editorial review queue, verified counters, official statistics and an optional OpenRouter AI engine.
- * Version:           0.21.0
+ * Version:           0.22.0
  * Requires at least: 6.2
  * Requires PHP:      8.0
  * Author:            Chris Gribble
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'AIWW_VERSION', '0.21.0' );
+define( 'AIWW_VERSION', '0.22.0' );
 define( 'AIWW_FILE', __FILE__ );
 define( 'AIWW_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AIWW_URL', plugin_dir_url( __FILE__ ) );
@@ -46,6 +46,7 @@ require_once AIWW_DIR . 'includes/class-aiww-panel.php';
 require_once AIWW_DIR . 'includes/class-aiww-modelcheck.php';
 require_once AIWW_DIR . 'includes/class-aiww-employer.php';
 require_once AIWW_DIR . 'includes/class-aiww-planner.php';
+require_once AIWW_DIR . 'includes/class-aiww-planner-chat.php';
 require_once AIWW_DIR . 'includes/class-aiww-crosscheck.php';
 
 if ( is_admin() ) {
@@ -68,6 +69,7 @@ add_action( 'plugins_loaded', static function () {
 	AIWW_Panel::init();
 	AIWW_Dashboard::init();
 	AIWW_Planner::init();
+	AIWW_Planner_Chat::init();
 	AIWW_CrossCheck::init();
 	if ( is_admin() ) {
 		AIWW_Admin::init();

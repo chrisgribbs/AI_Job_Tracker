@@ -1089,6 +1089,10 @@ class AIWW_Admin {
 		$text( 'employer_checkout_url', 'Checkout link', 'A payment page, such as a Stripe Payment Link. Used only when access is set to Members.', 'large-text', 'url' );
 		$text( 'employer_contact_url', 'Pilot or briefing link', 'Optional. A contact or booking page; adds a "Get in touch" panel.', 'large-text', 'url' );
 		$text( 'employer_contact_text', 'Pilot or briefing text', '', 'large-text' );
+		$check( 'planner_chat', 'Planner question helper', 'Let people ask an AI about the question they are on in the guided planner. It answers only questions about the planner. Needs OpenRouter; without it, people still see the built-in explanations.' );
+		$text( 'planner_chat_daily_budget', 'Helper daily spend cap (USD)', 'Across everyone, separate from the AI engine\'s budget. Spent today: US$' . number_format( AIWW_OpenRouter::spend( gmdate( 'Y-m-d 00:00:00' ), 'planner_chat' ), 3 ) . '. The day resets at 10am Brisbane time.', 'small-text', 'number' );
+		$text( 'planner_chat_per_day', 'Helper questions per visitor a day', 'Counted by connection, using a salted hash kept for a day.', 'small-text', 'number' );
+		$text( 'planner_chat_model', 'Helper model', 'OpenRouter model id. Blank: <code>' . AIWW_Planner_Chat::DEFAULT_MODEL . '</code>.' );
 		echo '</table><h2>ABS series</h2><table class="form-table">';
 		$area( 'abs_series', 'Series', 'Leave blank to use the built-in headline series: employed persons, unemployment rate, participation rate and job vacancies. To add others, one per line: <code>Label|DATAFLOW_ID|KEY|unit</code> (find IDs on the Data sources tab).' );
 		echo '</table>';
@@ -1102,7 +1106,7 @@ class AIWW_Admin {
 		$def = AIWW_Settings::defaults();
 		$out = array();
 		foreach ( $def as $k => $d ) {
-			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email', 'employer_show_pricing' ), true ) ) {
+			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email', 'employer_show_pricing', 'planner_chat' ), true ) ) {
 				$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 			} elseif ( ! array_key_exists( $k, $in ) ) {
 				continue;
@@ -1133,6 +1137,9 @@ class AIWW_Admin {
 			if ( isset( $out[ $k ] ) ) {
 				$out[ $k ] = esc_url_raw( $out[ $k ] );
 			}
+		}
+		if ( isset( $out['planner_chat_model'] ) && ! preg_match( AIWW_Planner_Chat::MODEL_RE, $out['planner_chat_model'] ) ) {
+			$out['planner_chat_model'] = '';
 		}
 		if ( isset( $out['accent_color'] ) && ! sanitize_hex_color( $out['accent_color'] ) ) {
 			$out['accent_color'] = $def['accent_color'];
