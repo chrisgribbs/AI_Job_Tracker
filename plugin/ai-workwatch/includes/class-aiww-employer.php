@@ -394,6 +394,12 @@ class AIWW_Employer {
 		return $out;
 	}
 
+	/** Workplace-law notice shown wherever the tools suggest changes to roles. */
+	public static function fair_work() {
+		return '<p class="aiww-emp-legal"><strong>' . esc_html__( 'Fair Work obligations apply.', 'ai-workwatch' ) . '</strong> '
+			. esc_html__( 'Any change to staff roles, duties, hours or headcount is subject to the Fair Work Act 2009, modern awards and enterprise agreements, including the duty to consult employees about major workplace change, and to work health and safety law. This tool is general information for planning, not legal or employment advice. Get your own Fair Work or employment-law advice before making changes.', 'ai-workwatch' ) . '</p>';
+	}
+
 	private static function period( $p ) {
 		return class_exists( 'AIWW_Public' ) ? AIWW_Public::period( $p ) : (string) $p;
 	}
@@ -812,7 +818,7 @@ class AIWW_Employer {
 		foreach ( self::implications( $o, $ads ) as $i ) {
 			$h .= '<li>' . esc_html( $i ) . '</li>';
 		}
-		$h .= '</ul></section>';
+		$h .= '</ul>' . self::fair_work() . '</section>';
 		$st = self::studies_for( $o['code'] );
 		$h .= '<section><h4>' . esc_html__( 'Research on this kind of work', 'ai-workwatch' ) . '</h4>';
 		if ( $st['role'] ) {
@@ -1036,7 +1042,7 @@ class AIWW_Employer {
 				$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Range: %1$s to %2$s of matched people are in Redesign roles if the automation cut-off is moved from 0.5 to 0.55 or 0.45. Treat the split as indicative, not exact.', 'ai-workwatch' ), self::pc( $a['range'][0] ), self::pc( $a['range'][1] ) ) ) . '</p>';
 			}
 		}
-		$h .= '<p class="aiww-note">' . esc_html__( 'Averages are weighted by headcount and cover matched roles only. Exposure shows how much of the work AI could potentially change with current technology. It is not the chance that a job will be lost, and many highly exposed roles are also highly augmented.', 'ai-workwatch' ) . '</p></section>';
+		$h .= '<p class="aiww-note">' . esc_html__( 'Averages are weighted by headcount and cover matched roles only. Exposure shows how much of the work AI could potentially change with current technology. It is not the chance that a job will be lost, and many highly exposed roles are also highly augmented.', 'ai-workwatch' ) . '</p>' . self::fair_work() . '</section>';
 
 		// Priorities.
 		$list = static function ( $title, $intro, array $rows, $icon ) use ( $occ ) {
@@ -1188,6 +1194,7 @@ class AIWW_Employer {
 			. '<div><dt>' . esc_html__( 'Redesign, Augment, Human-centred', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Our grouping of the two scores: Redesign when automation exposure is 0.5 or more; Augment when automation is lower but augmentation is 0.5 or more; Human-centred when both are below 0.5. It is a planning aid, not a JSA category.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'What exposure is not', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Exposure measures what the technology could do, not what employers will do, and not the chance of losing a job. Studies using national payroll data in Denmark, Finland, the US and Australia find little effect on total employment so far, with clearer effects on hiring of young workers, freelancers and task content.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Which research is used', 'ai-workwatch' ) . '</dt><dd>' . esc_html( sprintf( __( '%d studies: randomised trials, studies of payroll or job-ad records, and official Australian reports, each labelled peer-reviewed, working paper or report, with its limits. No news articles, vendor claims or opinion surveys. Summaries are written with AI assistance and checked against the original; follow the links before relying on them.', 'ai-workwatch' ), $n ) ) . '</dd></div>'
+			. '<div><dt>' . esc_html__( 'Workplace law', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'The tools do not give legal or industrial relations advice and include no consultation templates. Any change to roles, duties, hours or headcount is subject to the Fair Work Act, modern awards and enterprise agreements, including consultation about major workplace change, and to work health and safety law. Employers need their own Fair Work or employment-law advice.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Your data', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Nothing you enter is saved or sent to any other service, and no AI model is called. Results are calculated on this site from the published data each time.', 'ai-workwatch' ) . '</dd></div>'
 			. '</dl></section>';
 	}

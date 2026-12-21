@@ -19,6 +19,10 @@ The **For employers** section of the tracker (`/ai-jobs-tracker/employers/`) is 
 - **No predictions.** Nothing says a job will be lost. Exposure is described as what the technology could do; job ads as demand across the whole economy.
 - **No AI at run time.** All figures are computed in PHP from the data above.
 
+## Workplace law
+
+The tools are general planning information, not legal or employment advice, and include no Fair Work or IR templates. Every role card, the workforce report and the method panel say that any change to roles, duties, hours or headcount is subject to the Fair Work Act 2009, modern awards and enterprise agreements, including consultation about major workplace change, and to WHS law, and that employers should get their own Fair Work advice.
+
 ## Privacy
 
 Only the role, headcount, team and code columns are read; every other column (names, emails, salaries) is dropped and listed as ignored. The list is analysed in the same request and is not saved, logged or sent anywhere. A per-visitor daily limit stores only a salted hash of the IP address for one day.
@@ -43,6 +47,6 @@ Everything is free while Settings → Employer tools → Workforce analysis acce
 | No PII, ephemeral processing | Done (processed in the request, not stored) |
 | AI disclosure | Done in the method panel |
 | Module 2, scenario simulator | Not built |
-| Module 3, IR, Fair Work and psychosocial pack | Not built. Consultation templates and WHS checklists make legal and professional claims and need review by a qualified IR or employment lawyer and a WHS professional before release |
+| Module 3, IR, Fair Work and psychosocial pack | Out of scope by decision (21 December 2026). The tools give no legal or IR advice and no templates; every role card and workforce report says that changes to roles, duties, hours or headcount are subject to the Fair Work Act, modern awards, enterprise agreements (including consultation about major workplace change) and WHS law, and that employers need their own Fair Work advice |
 | Module 4, quarterly sector briefings | Not built |
 | Saved snapshots and accounts | Not built; the access gate is ready for them |

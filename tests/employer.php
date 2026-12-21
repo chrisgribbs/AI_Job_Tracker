@@ -109,6 +109,7 @@ $html = AIWW_Employer::view();
 ok( false !== strpos( $html, 'Check up to five roles' ) && false !== strpos( $html, 'WorkWatch Pro' ) && false !== strpos( $html, 'Preview' ), 'quick check page renders with the product band' );
 $_GET = array( 'aiww_roles' => "Software developer\nPayroll officer, Zorblax wrangler" );
 $html = AIWW_Employer::view();
+ok( 2 === substr_count( $html, 'Fair Work obligations apply' ), 'each matched role card carries the Fair Work notice' );
 ok( 3 === substr_count( $html, 'aiww-emp-card' ) && false !== strpos( $html, 'Effects of Generative AI on High-Skilled Work' ) && false !== strpos( $html, 'No occupation matched' ), 'quick check shows a card per role with its research' );
 $_GET = array( 'aiww_roles' => 'a,b,c,d,e,f,g' ); $html = AIWW_Employer::view(); ok( false !== strpos( $html, 'Only the first 5' ), 'quick check stops at five roles' );
 $_GET = array( 'aiww_roles' => '<script>alert(1)</script>Nurse' ); $html = AIWW_Employer::view(); ok( false === strpos( $html, '<script>alert' ), 'escapes what visitors type' );
@@ -117,6 +118,7 @@ $_GET = array( 'aiww_roles' => 'Nurse' ); ok( false !== strpos( AIWW_Employer::v
 $_GET = array( 'aiww_tab' => 'workforce' ); $_SERVER['REQUEST_METHOD'] = 'POST'; $_POST = array( 'aiww_roster_go' => 1, 'aiww_roster' => "role,headcount,team,name\nSoftware developer,10,Tech,Ann\nCustomer service officer,20,Service,Bo\nElectrician,4,Facilities,Cy" );
 $html = AIWW_Employer::view();
 ok( false !== strpos( $html, 'Your workforce at a glance' ) && false !== strpos( $html, 'data:text/csv' ) && false !== strpos( $html, 'Print or save as PDF' ) && false !== strpos( $html, 'By team' ) && false !== strpos( $html, 'Research that applies to your workforce' ), 'workforce report renders summary, CSV, print, teams and research' );
+ok( false !== strpos( $html, 'Fair Work obligations apply' ), 'workforce report carries the Fair Work notice' );
 ok( false === strpos( $html, 'Ann' ) && false !== strpos( $html, 'Columns ignored and not read: name' ), 'names never reach the page' );
 $SET['employer_access'] = 'members'; $SET['employer_checkout_url'] = 'https://buy.example/x';
 $html = AIWW_Employer::view(); ok( false !== strpos( $html, 'Choose a plan' ) && false === strpos( $html, 'Your workforce at a glance' ), 'members mode shows plans instead of the analysis' );

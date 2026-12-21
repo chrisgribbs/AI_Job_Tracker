@@ -686,3 +686,4 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-emp-form input[type=file]::file-selector-button{font:600 .8rem/1 var(--aiww-sans,inherit);padding:7px 12px;border-radius:8px;border:1px solid var(--aiww-line);background:var(--aiww-card);color:var(--aiww-fg);cursor:pointer;margin-right:10px}
 .aiww-app .aiww-emp-card h3.aiww-emp-occ{--aiww-hs:1.35rem;--aiww-hf:var(--aiww-sans);--aiww-hc:var(--aiww-fg);--aiww-hl:-.01em;--aiww-ht:none;--aiww-hw:700;--aiww-hm:.3em 0 .35em}
 .aiww-app .aiww-emp-card h4,.aiww-app .aiww-emp-plan h4{--aiww-hs:1rem;--aiww-hf:var(--aiww-sans);--aiww-hc:var(--aiww-fg);--aiww-ht:none;--aiww-hl:0;--aiww-hw:700;--aiww-hm:1.1em 0 .45em}
+.aiww-emp-legal{border-left:3px solid var(--aiww-neg);background:color-mix(in srgb,var(--aiww-neg) 8%,transparent);border-radius:6px;padding:8px 12px;font-size:.85rem;margin:12px 0 0}
