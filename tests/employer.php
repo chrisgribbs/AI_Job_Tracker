@@ -19,6 +19,7 @@ function current_user_can() { global $CAN; return $CAN; } function is_user_logge
 function wp_login_url( $r ) { return '/wp-login.php?redirect_to=' . rawurlencode( $r ); } function wp_salt() { return 'salt'; }
 function get_transient( $k ) { global $TRANS; return $TRANS[ $k ] ?? false; } function set_transient( $k, $v ) { global $TRANS; $TRANS[ $k ] = $v; }
 function add_query_arg( $a, $b = null ) { if ( ! is_array( $a ) ) { $a = array( $a => $b ); $b = func_get_args()[2] ?? ''; } return $b . ( strpos( $b, '?' ) === false ? '?' : '&' ) . http_build_query( $a ); }
+function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); }
 class AIWW_Settings { static function get( $k ) { global $SET; return $SET[ $k ] ?? null; } }
 class AIWW_App { const QUERY_VAR = 'aiww_view'; static function url( $v = 'overview', $args = array() ) { return '/ai-jobs-tracker/' . $v . '/'; } }
 class AIWW_Public { static function period( $p ) { return (string) $p; } }
