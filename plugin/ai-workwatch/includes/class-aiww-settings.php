@@ -88,6 +88,10 @@ class AIWW_Settings {
 			'planner_chat'               => 1,
 			'planner_chat_daily_budget'  => 1.0, // USD a day across everyone; a separate pot from the AI engine's budget.
 			'planner_chat_per_day'       => 40,  // Questions per visitor address a day.
+			// Award and market pay lookup by web search (AIWW_Planner_Assist).
+			'planner_pay'                => 1,
+			'planner_pay_daily_budget'   => 1.0, // USD a day across everyone, its own pot.
+			'planner_pay_per_day'        => 40,  // Roles per visitor address a day.
 			'planner_chat_model'         => '',  // Blank = AIWW_Planner_Chat::DEFAULT_MODEL.
 		);
 	}

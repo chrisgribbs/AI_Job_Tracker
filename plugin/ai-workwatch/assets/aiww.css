@@ -1165,7 +1165,12 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-iv .aiww-plan-file{cursor:pointer}.aiww-iv .aiww-plan-file:focus-within{outline:2px solid var(--aiww-accent);outline-offset:3px;border-radius:3px}
 .aiww-iv-roles{display:grid;margin:0 0 6px}
 .aiww-iv-role{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:6px 10px;align-items:end;padding:12px 0;border-bottom:1px solid var(--aiww-line)}
-.aiww-iv-role>.aiww-linkbtn{padding-bottom:10px}
+.aiww-iv-role>.aiww-iv-drop{min-height:42px}
+.aiww-iv-drop:hover{border-color:var(--aiww-neg)}
+.aiww-iv-kinds{margin:0 0 14px}.aiww-iv-kinds .aiww-iv-chip{min-height:44px;padding:8px 16px;font-size:.96rem}
+.aiww-iv-teams .aiww-iv-opts{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.aiww-iv-cut{margin:14px 0 4px}.aiww-iv-cut>p{margin:0 0 6px;font-size:.88rem;color:var(--aiww-muted)}
+.aiww-app .aiww-iv .aiww-iv-undo{margin:8px 0;padding:10px 14px;border-radius:8px;background:var(--iv-soft);font-size:.94rem}
 .aiww-iv-match{grid-column:1/-1;margin:0;font-size:.86rem;color:var(--aiww-muted)}
 .aiww-iv-role .aiww-plan-map{grid-column:1/-1;background:var(--iv-soft);border-radius:8px;padding:12px 14px}
 .aiww-iv-total{margin:14px 0 0}
@@ -1182,6 +1187,32 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-iv-bars li{display:grid;grid-template-columns:minmax(0,14rem) minmax(60px,1fr) 11rem;gap:14px;align-items:center;margin:0}
 .aiww-iv-bars i{height:12px;display:block}.aiww-iv-bars b{display:block;height:100%;background:var(--aiww-accent);border-radius:0 4px 4px 0}
 .aiww-iv-bars strong{font-variant-numeric:tabular-nums}.aiww-iv-bars small{color:var(--aiww-muted);font-weight:400}
+.aiww-iv-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;margin:0 0 16px}
+.aiww-iv-tiles>div{border:1px solid var(--aiww-line);border-radius:10px;padding:14px 16px}
+.aiww-iv-tiles strong{display:block;font-size:1.55rem;line-height:1.2;font-variant-numeric:tabular-nums}.aiww-iv-tiles span{font-size:.88rem;color:var(--aiww-muted)}
+.aiww-iv-ovs.is-pay>div:not(.aiww-iv-found){display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--aiww-line);font-size:.95rem}
+.aiww-iv-ovs.is-pay>div>span{flex:none;display:inline-flex;align-items:center;gap:5px}
+.aiww-iv-ovs.is-pay label{border:0;padding:0;min-width:0}.aiww-iv-ovs.is-pay .aiww-iv-casual{justify-content:flex-start;gap:6px;font-size:.88rem;min-height:40px;margin-right:12px}
+.aiww-iv-ovs.is-pay label:not(.aiww-iv-casual)>span{display:block;flex:1;min-width:0}
+.aiww-iv-ovs.is-pay small{display:block;color:var(--aiww-muted);font-size:.82rem}
+.aiww-planner .aiww-iv-casual input{width:18px;height:18px;margin:0}
+.aiww-iv-roi-in{display:grid;gap:0 28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.aiww-iv-roi-in label{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--aiww-line);font-size:.95rem}
+.aiww-iv-roi-in small{display:block;color:var(--aiww-muted);font-size:.82rem}
+.aiww-iv-roi-in label>span:last-child{flex:none;display:inline-flex;align-items:center;gap:5px}
+.aiww-planner .aiww-iv-roi-in input{width:104px;text-align:right;box-sizing:border-box}
+.aiww-iv-mode{margin:0 0 16px}
+.aiww-iv-fill{border:1px solid var(--aiww-line);border-radius:12px;padding:16px 18px;margin:0 0 20px;background:var(--iv-soft)}
+.aiww-iv-fill label{display:block;font-weight:600;margin:0 0 8px}
+.aiww-iv-fill textarea{width:100%;box-sizing:border-box;font:inherit;font-size:.95rem;padding:10px 12px;border-radius:8px;border:1px solid var(--aiww-line);background:var(--aiww-bg,transparent);color:var(--aiww-fg);resize:vertical}
+.aiww-app .aiww-iv .aiww-iv-fill .aiww-iv-go{margin:10px 0 0}.aiww-app .aiww-iv .aiww-iv-fill p{margin:12px 0 0}.aiww-iv-fill .aiww-iv-reply{background:none;padding:0;font-weight:600}.aiww-iv-fill p:empty{display:none}
+.aiww-iv-sum{margin:0 0 18px}.aiww-iv-sum>div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--aiww-line);font-size:.95rem}
+.aiww-iv-sum dt{color:var(--aiww-muted)}.aiww-iv-sum dd{margin:0;text-align:right;font-weight:600}.aiww-iv-sum :is(small,em){display:block;font-weight:400;font-style:normal;font-size:.82rem;color:var(--aiww-muted)}
+.aiww-app .aiww-iv .aiww-iv-caps .aiww-iv-ai{padding-top:8px;margin:0;font-weight:400;font-size:.88rem;color:var(--aiww-muted)}
+.aiww-app .aiww-iv .aiww-iv-dom{margin:24px 0 0}
+.aiww-iv-found{padding:8px 0 14px;border-bottom:1px solid var(--aiww-line);font-size:.88rem;color:var(--aiww-muted)}.aiww-app .aiww-iv .aiww-iv-found p{margin:0 0 8px}.aiww-iv-found a{overflow-wrap:anywhere}
+.aiww-iv-role>.aiww-iv-ovs{grid-column:1/-1;margin:0}.aiww-iv-role .is-pay>div:last-child{border-bottom:0}
+.aiww-iv .aiww-iv-role .is-pay label.aiww-iv-casual{display:inline-flex;align-items:center}.aiww-planner .aiww-iv-role .is-pay input[type=number]{width:104px;flex:none}.aiww-planner .aiww-iv-role .is-pay input[type=checkbox]{width:18px}
 .aiww-iv-todo,.aiww-iv-steps{margin:0;padding-left:1.2em;display:grid;gap:10px}
 .aiww-iv .aiww-iv-todo{list-style:none;padding:0}
 .aiww-iv-todo small{display:block;color:var(--aiww-muted)}
@@ -1192,7 +1223,9 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 	.aiww-iv-chaps ol{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.aiww-iv-chaps button{white-space:nowrap}
 	.aiww-iv-add,.aiww-iv-add.is-sys,.aiww-iv-role{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 	.aiww-iv :is(.aiww-iv-add,.aiww-iv-role)>label:first-child{grid-column:1/-1}
+	.aiww-iv-role{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto}.aiww-iv-role>.aiww-iv-drop{padding:8px 10px}
 	.aiww-iv-add .aiww-btn{grid-column:1/-1;justify-content:center}
+	.aiww-iv-ovs.is-pay>div:not(.aiww-iv-found){display:block}.aiww-iv-ovs.is-pay>div>span{display:flex;justify-content:flex-end}.aiww-iv-ovs.is-pay .aiww-iv-casual{margin-right:auto}
 	.aiww-iv-bars li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.aiww-iv-bars i{grid-column:1/-1;order:3}
 	.aiww-iv-grid .aiww-iv-go .aiww-btn:last-child{flex:1;justify-content:center}
 	.aiww-iv-opt em{font-size:.74rem;max-width:5em;text-align:right}
@@ -1201,6 +1234,8 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-iv .aiww-linkbtn,.aiww-iv-switch .aiww-linkbtn{font-size:inherit;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;display:inline}
 .aiww-app .aiww-iv .aiww-iv-reply{margin:16px 0}
 .aiww-app .aiww-iv :is(.aiww-iv-ways,.aiww-iv-lab,.aiww-iv-total){margin-top:18px}
+.aiww-app .aiww-iv .aiww-iv-ways.is-first{margin:0 0 12px}
 .aiww-app .aiww-iv .aiww-iv-help .aiww-note{margin:12px 0 0}
 .aiww-app .aiww-iv .aiww-iv-res h4{margin-top:22px}
 .aiww-app .aiww-iv .aiww-iv-go{margin-top:22px}
+.aiww-iv-results .aiww-iv-chips{display:flex;margin-bottom:6px}

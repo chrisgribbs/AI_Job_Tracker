@@ -186,8 +186,8 @@ class AIWW_OpenRouter {
 		return $out;
 	}
 
-	/** Purposes with a budget of their own, kept out of the AI engine's budget (the report cross-check and the planner's question helper). */
-	const OWN_BUDGET = array( 'crosscheck', 'planner_chat' );
+	/** Purposes with a budget of their own, kept out of the AI engine's budget (the report cross-check and the planner's helpers). */
+	const OWN_BUDGET = array( 'crosscheck', 'planner_chat', 'planner_pay' );
 
 	/**
 	 * Purposes bounded by a cost cap per run instead of the daily budget (the
@@ -214,7 +214,7 @@ class AIWW_OpenRouter {
 
 	/**
 	 * Remaining budget check. Uses UTC month/day boundaries for simplicity.
-	 * The report cross-check and the planner's question helper each have their own daily cap.
+	 * The report cross-check and the planner's helpers each have their own daily cap.
 	 */
 	public static function budget_ok( $purpose = '' ) {
 		if ( in_array( $purpose, self::OWN_BUDGET, true ) ) {
@@ -371,8 +371,8 @@ class AIWW_OpenRouter {
 	 * are left out (reasoning models refuse temperature), and reasoning models get
 	 * low effort and room for their reasoning so the answer is not cut off.
 	 * $params is the model's supported parameter list, or null when unknown.
-	 * $extra: 'provider' (added routing rules) and 'no_reasoning' (answer straight
-	 * away, for models that allow it).
+	 * $extra: 'provider' (added routing rules), 'plugins' (such as web search) and
+	 * 'no_reasoning' (answer straight away, for models that allow it).
 	 */
 	public static function model_request( $model, $system, $user, array $schema, $purpose, $max_tokens, $params = null, array $extra = array() ) {
 		$has  = static function ( $p ) use ( $params ) {
@@ -393,6 +393,9 @@ class AIWW_OpenRouter {
 			'usage'           => array( 'include' => true ),
 		);
 		$body['provider'] += (array) ( $extra['provider'] ?? array() );
+		if ( ! empty( $extra['plugins'] ) ) {
+			$body['plugins'] = $extra['plugins'];
+		}
 		if ( $has( 'temperature' ) ) {
 			$body['temperature'] = 0;
 		}
@@ -459,7 +462,19 @@ class AIWW_OpenRouter {
 			return new WP_Error( 'aiww_or', $err, array( 'cost' => $cost ) );
 		}
 		self::log( $log + array( 'ok' => 1 ) );
-		return array( 'data' => $data, 'model' => (string) ( $b['model'] ?? $body['model'] ), 'cost' => $cost );
+		return array( 'data' => $data, 'model' => (string) ( $b['model'] ?? $body['model'] ), 'cost' => $cost, 'sources' => self::sources( $b['choices'][0]['message']['annotations'] ?? array() ) );
+	}
+
+	/** Pages a web search returned: address and the text OpenRouter passed to the model. */
+	public static function sources( $annotations ) {
+		$out = array();
+		foreach ( is_array( $annotations ) ? $annotations : array() as $a ) {
+			$c = $a['url_citation'] ?? null;
+			if ( is_array( $c ) && is_string( $c['url'] ?? null ) ) {
+				$out[] = array( 'url' => $c['url'], 'content' => is_string( $c['content'] ?? null ) ? $c['content'] : '' );
+			}
+		}
+		return $out;
 	}
 
 	private static function log( array $row ) {
