@@ -60,7 +60,7 @@ ok( 0 === strpos( AIWW_Public::to_csv( array() ), 'event_key,' ), 'empty export 
 // Recall audit cleaner, on the real file.
 $raw   = json_decode( file_get_contents( __DIR__ . '/../data/recall_audit.json' ), true );
 $clean = AIWW_Feed::clean_recall( $raw );
-ok( count( $clean['items'] ) === count( $raw['items'] ) && '2026-12-20' === $clean['audit_date'], 'recall audit file loads whole' );
+ok( count( $clean['items'] ) === count( $raw['items'] ) && $raw['audit_date'] === $clean['audit_date'] && '' !== $clean['audit_date'], 'recall audit file loads whole' );
 $bad = AIWW_Feed::clean_recall( array( 'audit_date' => 'soon', 'items' => array( array( 'organisation' => 'X', 'status' => 'maybe' ) ), 'compared_with' => array( array( 'name' => 'Y', 'url' => 'javascript:alert(1)' ) ) ) );
 ok( '' === $bad['audit_date'] && ! $bad['items'] && ! $bad['compared_with'], 'recall cleaner drops bad dates, statuses and links' );
 
