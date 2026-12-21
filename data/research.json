@@ -323,6 +323,30 @@
       "url": "https://anthropic.com/research/how-australia-uses-claude",
       "compare": "Context, not an employment measure. High, mostly collaborative use fits our finding that employers link AI to redesign and reskilling more than to cuts.",
       "evidence": "report"
+    },
+    {
+      "title": "Select Committee on Adopting Artificial Intelligence, final report, Chapter 4: Impacts of AI on industry, business and workers",
+      "authors": "Senate Select Committee on Adopting Artificial Intelligence, Parliament of Australia",
+      "published": "November 2024",
+      "country": "Australia",
+      "type": "descriptive",
+      "data": "Submissions and hearing evidence from employers, unions, industry bodies and researchers",
+      "method": "Parliamentary inquiry; review of submissions and witness evidence",
+      "finding": "The committee's view is that AI will primarily be used to support and augment existing jobs by automating or streamlining specific tasks, but that job losses from AI in the workplace are likely to have a disproportionate impact on vulnerable groups, including entry-level and apprenticeship pathways. It calls for consultation with workers before redundancies.",
+      "limitations": "Draws on submissions rather than new data; the displacement figure it cites (ILO, 2.3% of jobs worldwide could be fully automated) is global and second-hand, and the survey figures it reports measure expectations, not job losses.",
+      "url": "https://www.aph.gov.au/Parliamentary_Business/Committees/Senate/Adopting_Artificial_Intelligence_AI/AdoptingAI/Report/Chapter_4_-_Impacts_of_AI_on_industry_business_and_workers"
+    },
+    {
+      "title": "AI redundancy tracker",
+      "authors": "Changing Careers",
+      "published": "Updated December 2026",
+      "country": "Australia",
+      "type": "attribution",
+      "data": "119 named Australian redundancy rounds since January 2025, each with a cited source",
+      "method": "Each round coded by whether the employer or a union cited AI directly, named automation as one factor, or did not cite AI; only rounds with confirmed numbers are summed",
+      "finding": "25 of 119 rounds cited AI: 9 cited AI directly (6 with confirmed numbers, 2,729 roles) and 16 named automation as one factor (9 with confirmed numbers, 4,266 roles).",
+      "limitations": "A commercial careers site, not an official source. It counts union as well as employer attribution and sometimes global figures, so its totals are not comparable with this tracker's employer-only Australian count. Coverage starts in 2025.",
+      "url": "https://changingcareers.com.au/ai-redundancy-tracker"
     }
   ]
 }
