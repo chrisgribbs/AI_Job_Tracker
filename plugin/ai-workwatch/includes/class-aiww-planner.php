@@ -334,8 +334,16 @@ class AIWW_Planner {
 			'brand'     => AIWW_Employer::brand(),
 			'site'      => wp_parse_url( home_url(), PHP_URL_HOST ),
 			'interview' => self::interview(),
+			'pay'       => self::pay(),
 			'chat'      => class_exists( 'AIWW_Planner_Chat' ) && AIWW_Planner_Chat::available() ? rest_url( 'aiww/v1/planner/ask' ) : '',
 		);
+	}
+
+	/** Average full-time pay by occupation, from ABS data, to start the ROI estimate from. */
+	public static function pay() {
+		$path = AIWW_DIR . 'data/occupation-pay.json';
+		$d    = is_readable( $path ) ? json_decode( file_get_contents( $path ), true ) : null;
+		return is_array( $d ) && isset( $d['pay'] ) ? $d : array( 'source' => '', 'url' => '', 'pay' => array() );
 	}
 
 	/**

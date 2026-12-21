@@ -172,6 +172,12 @@ $chap = array_column( $iv['chapters'], 0 );
 ok( ! array_filter( $q, static function ( $x ) use ( $chap ) { return empty( $x['ask'] ) || empty( $x['help'] ) || ! in_array( $x['ch'], $chap, true ); } ), 'every question has wording, a built-in explanation and a chapter' );
 $bad = array();
 foreach ( $iv['teams'] as $t ) { foreach ( $t['roles'] as $r ) { if ( ! isset( $occ[ $r[2] ] ) || $r[3] <= 0 ) { $bad[] = $r[0]; } } if ( ! in_array( $t['sector'], $iv['sectors'], true ) ) { $bad[] = $t['sector']; } }
+foreach ( $iv['teams'] as $k => $t ) {
+	$fte = array_sum( array_column( $t['roles'], 3 ) );
+	if ( ! isset( $iv['kinds'][ $t['kind'] ] ) || ( 'small' === $t['kind'] && $fte >= 20 ) || ( 'medium' === $t['kind'] && ( $fte < 20 || $fte >= 200 ) ) || count( $t['roles'] ) !== count( array_unique( array_column( $t['roles'], 0 ) ) ) ) { $bad[] = $k; }
+}
+$kinds = array_count_values( array_column( $iv['teams'], 'kind' ) );
+ok( min( $kinds ) >= 10 && 3 === count( $kinds ), 'small business, NGO and medium business each have a range of example organisations' );
 ok( ! $bad, 'example teams use real occupations and listed sectors ' . implode( ', ', $bad ) );
 $bad = array();
 foreach ( $iv['levels'] as $k => $l ) { if ( isset( $l['like'] ) ) { continue; } if ( 7 !== count( $l['defaults'] ) || $l['defaults']['autoShare'] + $l['defaults']['augShare'] > 100 || $l['critical'] >= $l['rating'] ) { $bad[] = $k; } }
@@ -185,9 +191,23 @@ if ( $node ) {
 	ok( 7 === $J['a']['defaults']['growth'] && ! isset( $J['a']['iv']['est']['growth'] ) && 50 === $J['a']['defaults']['autoAdopt'] && 1 === $J['a']['iv']['est']['autoAdopt'], 'one tick fills the blanks and never the answers already given' );
 	ok( 4 === $J['a']['ready']['answers']['S1'] && 'u' === $J['a']['ready']['answers']['G2'] && 1 === $J['a']['ready']['answers']['S4'] && 'assumed' === $J['a']['ready']['evidence']['S4'] && ! isset( $J['a']['ready']['evidence']['S1'] ), 'estimated ratings are marked as estimates; "not sure" stays unknown' );
 	ok( 80 === $J['b']['defaults']['autoAdopt'] && 3 === $J['b']['defaults']['growth'] - 4 && 2 === $J['b']['ready']['answers']['S4'] && 3 === $J['b']['cap']['depts']['Office']['v']['digital'], 'a different level replaces only the estimates' );
-	ok( array( 'level', 'people', 'results' ) === $J['quick'] && in_array( 'system:s1', $J['full'], true ) && in_array( 'cap:Office', $J['full'], true ) && in_array( 'autoSaving', $J['full'], true ), 'quick path is two questions; the full one follows the systems and teams' );
+	ok( array( 'level', 'team', 'people', 'check', 'results' ) === $J['quick'] && in_array( 'system:s1', $J['full'], true ) && in_array( 'cap:Office', $J['full'], true ) && in_array( 'autoSaving', $J['full'], true ), 'quick path is four short steps; the full one follows the systems and teams' );
+	$code = 'const c=require(' . escapeshellarg( realpath( AIWW_DIR . 'assets/aiww-interview.js' ) ) . '),iv=require(' . escapeshellarg( realpath( AIWW_DIR . 'data/planner-interview.json' ) ) . ');'
+		. 'const S={seq:1,iv:{},profile:{sector:"",size:""},depts:{Office:{growth:1},Old:{growth:2}},roles:[{id:"x"}],cap:{depts:{Old:{v:{}}}}};'
+		. 'c.useTeam(S,iv,"cafe");const a=JSON.parse(JSON.stringify(S));S.profile.size="micro";c.useTeam(S,iv,"hotel");console.log(JSON.stringify({a,b:S}))';
+	$T = json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( str_replace( "'", '"', $code ) ) ), true );
+	ok( count( $iv['teams']['cafe']['roles'] ) === count( $T['a']['roles'] ) && array( 'Office' ) === array_keys( $T['a']['depts'] ) && ! $T['a']['cap']['depts'] && 'suggested' === $T['a']['roles'][0]['status'] && true === $T['a']['iv']['example'], 'an example organisation replaces the roles, marked as an example, and drops answers for teams that are gone' );
+	ok( 'Hospitality' === $T['a']['profile']['sector'] && 'small' === $T['a']['profile']['size'] && 'micro' === $T['b']['profile']['size'], 'it fills in type of work and size, but not over a size the person chose' );
 	ok( ! in_array( 'autoSaving', $J['none'], true ) && ! in_array( 'costs', $J['none'], true ) && in_array( 'costs', $J['money'], true ), 'follow-ups are asked only when an answer calls for them' );
 }
+
+// Pay averages and the ROI estimate.
+$pay = AIWW_Planner::pay();
+ok( count( $pay['pay'] ) > 340 && ! array_diff_key( $pay['pay'], $occ ) && min( $pay['pay'] ) > 45000 && max( $pay['pay'] ) < 250000 && false !== strpos( $pay['source'], 'ABS' ), 'full-time pay averages cover nearly every occupation, with their source' );
+$bad = array();
+foreach ( $iv['teams'] as $t ) { foreach ( $t['roles'] as $r ) { if ( ! isset( $pay['pay'][ $r[2] ] ) ) { $bad[] = $r[0]; } } }
+ok( ! $bad, 'every example role has a pay average ' . implode( ', ', $bad ) );
+ok( ! array_diff( array( 'S4', 'G2', 'G3', 'G4', 'G5' ), $iv['check'] ) && ! array_diff( $iv['check'], $mm[1] ), 'the quick readiness check covers all five critical items' );
 
 // Question helper.
 $ask = static function ( $p ) { return AIWW_Planner_Chat::rest_ask( new Req( $p ) ); };
@@ -204,6 +224,7 @@ $x = AIWW_OpenRouter::$asked[0][8];
 ok( 'deny' === $x['provider']['data_collection'] && ! empty( $x['no_reasoning'] ) && isset( $x['provider']['max_price'] ) && array( 'provider' => array( 'data_collection' => 'deny' ) ) === AIWW_Planner_Chat::routing( 'x/y' ), 'messages go only to providers that do not collect them; the price ceiling and no-reasoning apply to the default model only' );
 ok( 1 === substr_count( $usr, '</person>' ) && false !== strpos( $usr, '‹5 staff' ) && false !== strpos( $usr, 'Person: Earlier' ), 'what a person types cannot close its own tag, and "<5" survives' );
 ok( false === strpos( $usr, 'Secret Org' ) && false !== strpos( $usr, 'People: 5 to 19' ), 'only listed answers are passed as context' );
+ok( 'cafe' === AIWW_Planner_Chat::reply( 'team', array( 'on_topic' => true, 'answer' => 'x', 'suggest' => 'cafe' ) )['suggest'], 'it can point to an example organisation' );
 $off = AIWW_Planner_Chat::reply( 'S1', array( 'on_topic' => false, 'answer' => 'It is sunny', 'suggest' => '1' ) );
 ok( AIWW_Planner_Chat::off_topic_reply() === $off['answer'] && '' === $off['suggest'], 'off-topic messages get our own reply, not the model\'s' );
 ok( '' === AIWW_Planner_Chat::reply( 'S1', array( 'on_topic' => true, 'answer' => 'x', 'suggest' => '9' ) )['suggest'] && '' === AIWW_Planner_Chat::reply( 'autoSaving', array( 'on_topic' => true, 'answer' => 'x', 'suggest' => '60' ) )['suggest'], 'it cannot pick an answer that does not exist, or any figure' );

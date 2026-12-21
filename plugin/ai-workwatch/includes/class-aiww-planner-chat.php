@@ -71,6 +71,11 @@ class AIWW_Planner_Chat {
 				return $l['label'] . ': ' . $l['desc'];
 			}, $iv['levels'] );
 		}
+		if ( 'team' === $q['type'] ) {
+			return array_map( static function ( $t ) use ( $iv ) {
+				return $t['label'] . ' (' . $iv['kinds'][ $t['kind'] ] . ')';
+			}, $iv['teams'] );
+		}
 		$out = array();
 		foreach ( 'rating' === $q['type'] ? $iv['ratings'] : ( $q['options'] ?? array() ) as $o ) {
 			$out[ (string) $o[0] ] = $o[1] . ( '' !== $o[2] ? ': ' . $o[2] : '' );
