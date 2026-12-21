@@ -417,8 +417,8 @@ class AIWW_App {
 		$h .= '<header class="aiww-mast"><div class="aiww-wrap aiww-mast-in">';
 		$h .= '<a class="aiww-logo" href="' . esc_url( self::url() ) . '"' . ( 'overview' === $view ? ' aria-current="page"' : '' ) . '>' . self::mark() . '<span><strong>' . esc_html( $brand ) . '</strong><small>' . esc_html__( 'Tracking AI and Australian work, from the evidence', 'ai-workwatch' ) . '</small></span></a>';
 		$h .= '<a class="aiww-pro-link" href="' . esc_url( self::url( 'employers' ) ) . '"' . ( $pro ? ' aria-current="page"' : '' ) . '>'
-			. '<span class="aiww-pro-ic">' . AIWW_Icons::svg( 'employer' ) . '</span><span><small>' . esc_html__( 'For employers', 'ai-workwatch' ) . '</small><strong>' . esc_html( $pron ) . '</strong></span>'
-			. AIWW_Icons::svg( 'arrow', 'aiww-pro-arrow' ) . '</a>';
+			. '<span class="aiww-pro-ic">' . AIWW_Icons::line( 'employer' ) . '</span><span><small>' . esc_html__( 'For employers', 'ai-workwatch' ) . '</small><strong>' . esc_html( $pron ) . '</strong></span>'
+			. AIWW_Icons::line( 'arrow', 'aiww-pro-arrow' ) . '</a>';
 		$h .= '</div></header>';
 
 		// Up front on every page: the research is AI-assisted and partly AI-generated.
@@ -472,7 +472,7 @@ class AIWW_App {
 			$h .= '<div class="aiww-nav-progroup"><p class="aiww-nav-h aiww-nav-h-pro" id="aiww-nav-h-pro">' . esc_html( sprintf( __( '%s for employers', 'ai-workwatch' ), $pron ) ) . '</p>';
 			$h .= '<ul class="aiww-nav-pro" aria-labelledby="aiww-nav-h-pro">';
 			foreach ( $tools as $k => $t ) {
-				$h .= '<li><a href="' . esc_url( AIWW_Employer::tool_url( $k ) ) . '"' . ( $pro && $k === $tab ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::svg( $t['icon'] ) . '</span>' . esc_html( $t['label'] ) . '</a></li>';
+				$h .= '<li><a href="' . esc_url( AIWW_Employer::tool_url( $k ) ) . '"' . ( $pro && $k === $tab ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::line( $t['icon'] ) . '</span>' . esc_html( $t['label'] ) . '</a></li>';
 			}
 			$h .= '</ul></div>';
 		}
@@ -623,7 +623,7 @@ class AIWW_App {
 			$pron = self::pro_brand();
 			$h   .= '<section class="aiww-help-pro"><h3>' . esc_html( sprintf( __( '%s: tools for employers', 'ai-workwatch' ), $pron ) ) . '</h3><p class="aiww-note">' . esc_html__( 'A separate product built on the tracker\'s open data. It does not change the research or how events are counted.', 'ai-workwatch' ) . '</p><ul class="aiww-help-nav">';
 			foreach ( AIWW_Employer::tools() as $k => $t ) {
-				$h .= '<li><a class="aiww-hnav" href="' . esc_url( AIWW_Employer::tool_url( $k ) ) . '"><span class="aiww-nav-ic">' . AIWW_Icons::svg( $t['icon'] ) . '</span><span><strong>' . esc_html( $t['label'] ) . '</strong><small>' . esc_html( $t['desc'] . ( $t['includes'] ? '. ' . sprintf( __( 'Includes: %s', 'ai-workwatch' ), implode( ', ', array_column( $t['includes'], 'label' ) ) ) : '' ) ) . '.</small></span></a></li>';
+				$h .= '<li><a class="aiww-hnav" href="' . esc_url( AIWW_Employer::tool_url( $k ) ) . '"><span class="aiww-nav-ic">' . AIWW_Icons::line( $t['icon'] ) . '</span><span><strong>' . esc_html( $t['label'] ) . '</strong><small>' . esc_html( $t['desc'] . ( $t['includes'] ? '. ' . sprintf( __( 'Includes: %s', 'ai-workwatch' ), implode( ', ', array_column( $t['includes'], 'label' ) ) ) : '' ) ) . '.</small></span></a></li>';
 			}
 			$h .= '</ul></section>';
 		}
