@@ -186,13 +186,31 @@ class AIWW_OpenRouter {
 		return $out;
 	}
 
-	public static function spend( $since ) {
+	/** Purposes with a budget of their own, kept out of the AI engine's budget (the report cross-check). */
+	const OWN_BUDGET = array( 'crosscheck' );
+
+	/**
+	 * Spend since $since. With no purpose: everything except purposes that
+	 * have their own budget. With a purpose: that purpose only.
+	 */
+	public static function spend( $since, $purpose = null ) {
 		global $wpdb;
-		return (float) $wpdb->get_var( $wpdb->prepare( 'SELECT COALESCE(SUM(cost_usd),0) FROM ' . AIWW_DB::t( 'ai_log' ) . ' WHERE created_at >= %s', $since ) );
+		$t = AIWW_DB::t( 'ai_log' );
+		if ( null !== $purpose ) {
+			return (float) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(cost_usd),0) FROM $t WHERE created_at >= %s AND purpose = %s", $since, $purpose ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		}
+		$own = implode( ',', array_fill( 0, count( self::OWN_BUDGET ), '%s' ) );
+		return (float) $wpdb->get_var( $wpdb->prepare( "SELECT COALESCE(SUM(cost_usd),0) FROM $t WHERE created_at >= %s AND purpose NOT IN ($own)", array_merge( array( $since ), self::OWN_BUDGET ) ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 	}
 
-	/** Remaining budget check. Uses UTC month/day boundaries for simplicity. */
-	public static function budget_ok() {
+	/**
+	 * Remaining budget check. Uses UTC month/day boundaries for simplicity.
+	 * The report cross-check has its own daily cap (Settings, cross-check).
+	 */
+	public static function budget_ok( $purpose = '' ) {
+		if ( in_array( $purpose, self::OWN_BUDGET, true ) ) {
+			return self::spend( gmdate( 'Y-m-d 00:00:00' ), $purpose ) < (float) AIWW_Settings::get( $purpose . '_daily_budget' );
+		}
 		$month = self::spend( gmdate( 'Y-m-01 00:00:00' ) );
 		$day   = self::spend( gmdate( 'Y-m-d 00:00:00' ) );
 		return $month < (float) AIWW_Settings::get( 'ai_monthly_budget' ) && $day < (float) AIWW_Settings::get( 'ai_daily_budget' );
@@ -299,7 +317,7 @@ class AIWW_OpenRouter {
 		if ( ! self::connected() ) {
 			return new WP_Error( 'aiww_or', 'OpenRouter is not connected.' );
 		}
-		if ( ! self::budget_ok() ) {
+		if ( ! self::budget_ok( $purpose ) ) {
 			return new WP_Error( 'aiww_budget', 'AI budget reached.' );
 		}
 		$params = null;

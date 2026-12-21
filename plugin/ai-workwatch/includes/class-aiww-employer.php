@@ -12,7 +12,8 @@
  *
  * Nothing an employer enters is stored: the list is read, analysed and
  * shown in the same request, and only job titles, headcounts, team names
- * and codes are read from it. No AI or outside service is called; every
+ * and codes are read from it. No AI or outside service is called (except
+ * the optional cross-check, AIWW_CrossCheck, when the visitor starts it); every
  * figure comes from the JSA data already on the site and is computed here.
  *
  * Everything is free for now. access() is the single gate for a later
@@ -996,7 +997,7 @@ class AIWW_Employer {
 		$h .= '<label for="aiww-roster">' . esc_html__( 'Paste your list', 'ai-workwatch' ) . '</label><textarea id="aiww-roster" name="aiww_roster" rows="8" class="aiww-search"></textarea>';
 		$h .= '<label for="aiww-roster-file">' . esc_html__( 'Or upload a CSV file (up to 512 KB)', 'ai-workwatch' ) . '</label> <input id="aiww-roster-file" type="file" name="aiww_roster_file" accept=".csv,.txt,text/csv,text/plain">';
 		$h .= '<p><button type="submit" name="aiww_roster_go" value="1" class="aiww-btn">' . AIWW_Icons::svg( 'exposure' ) . esc_html__( 'Analyse workforce', 'ai-workwatch' ) . '</button></p></form>';
-		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'Privacy:', 'ai-workwatch' ) . '</strong> ' . esc_html( sprintf( __( 'Do not include names or other personal details; only role, headcount, team and ANZSCO code columns are read and every other column is ignored. Your list is analysed in this one request and is not saved, logged or sent anywhere. Up to %s roles.', 'ai-workwatch' ), number_format_i18n( self::ROSTER_MAX ) ) ) . '</p></section>';
+		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'Privacy:', 'ai-workwatch' ) . '</strong> ' . esc_html( sprintf( __( 'Do not include names or other personal details; only role, headcount, team and ANZSCO code columns are read and every other column is ignored. Your list is analysed in this one request and is not saved, logged or sent anywhere. The optional AI cross-check under the report sends only summary figures, and only if you start it. Up to %s roles.', 'ai-workwatch' ), number_format_i18n( self::ROSTER_MAX ) ) ) . '</p></section>';
 		if ( ! $post ) {
 			return $h;
 		}
@@ -1175,7 +1176,10 @@ class AIWW_Employer {
 					return $r['code'] === (string) $code;
 				} ) ) ), 0, 5 ) ), array( 'code' => (string) $code, 'confidence' => '', 'alternatives' => array() ), $ads ) . '</details>';
 		}
-		return $h . '</section></div>';
+		$h .= '</section>';
+		// Optional AI-written commentary, triple-checked; sends only aggregate figures, and only when asked.
+		$h .= class_exists( 'AIWW_CrossCheck' ) ? AIWW_CrossCheck::panel( AIWW_CrossCheck::facts_from_workforce( $a, $ads ) ) : '';
+		return $h . '</div>';
 	}
 
 	private static function paywall() {
@@ -1217,7 +1221,7 @@ class AIWW_Employer {
 			. '<div><dt>' . esc_html__( 'What exposure is not', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Exposure measures what the technology could do, not what employers will do, and not the chance of losing a job. Studies using national payroll data in Denmark, Finland, the US and Australia find little effect on total employment so far, with clearer effects on hiring of young workers, freelancers and task content.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Which research is used', 'ai-workwatch' ) . '</dt><dd>' . esc_html( sprintf( __( '%d studies: randomised trials, studies of payroll or job-ad records, and official Australian reports, each labelled peer-reviewed, working paper or report, with its limits. No news articles, vendor claims or opinion surveys. Summaries are written with AI assistance and checked against the original; follow the links before relying on them.', 'ai-workwatch' ), $n ) ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Workplace law', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'The tools do not give legal or industrial relations advice and include no consultation templates. Any change to roles, duties, hours or headcount is subject to the Fair Work Act, modern awards and enterprise agreements, including consultation about major workplace change, and to work health and safety law. Employers need their own Fair Work or employment-law advice.', 'ai-workwatch' ) . '</dd></div>'
-			. '<div><dt>' . esc_html__( 'Your data', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Nothing you enter is saved or sent to any other service, and no AI model is called. Results are calculated on this site from the published data each time.', 'ai-workwatch' ) . '</dd></div>'
+			. '<div><dt>' . esc_html__( 'Your data', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Nothing you enter is saved or sent to any other service, and no AI model calculates anything. Results are calculated on this site from the published data each time. The optional AI cross-check of the workforce report sends only summary figures and official occupation names, and only when you start it; code checks every number it writes against the report.', 'ai-workwatch' ) . '</dd></div>'
 			. '</dl></section>';
 	}
 }
