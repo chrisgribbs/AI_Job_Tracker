@@ -98,6 +98,20 @@ def ramp_series(quarters, suite: str = "spliced", lag: int = 0, hold_after: str 
     return pd.Series(out)
 
 
+ECI_BASE = "2023Q2"  # First quarter with an ECI frontier (GPT-4, March 2023); see section 14.7.
+
+
+def eci_ramp(quarters) -> pd.Series:
+    """Section 14.5 item 8, as built in section 14.7: ECI frontier points above
+    its value at the start of 2023 Q2, per 10 points, zero before. Epoch's file
+    has no model released before February 2023, so the GPT-3.5 to GPT-4 jump
+    is not in this ramp."""
+    qs = list(quarters)
+    C = cap.eci_frontier(qs + [ECI_BASE])
+    ref = C[ECI_BASE]
+    return pd.Series({q: (max(float(C[q]) - ref, 0.0) / 10 if g.qnum(q) >= g.qnum(ECI_BASE) else 0.0) for q in qs})
+
+
 def add_terms(df: pd.DataFrame, R: pd.Series, break_q: str = g.BREAK) -> pd.DataFrame:
     """Columns ER (E x R_t) and ET (E x years since the break), zero before it.
 
@@ -208,6 +222,22 @@ def one_outcome(p, ex, outcome: str, draws: int, reps: int, end: str = END) -> d
     return res
 
 
+def eci_check(p, ex, draws: int) -> dict:
+    """Section 14.7: the main model with the ECI ramp in place of METR's, per
+    10 ECI points; employment and job ads to 2026 Q1, and job ads to 2026 Q4
+    (ECI is measured to December 2026, so no frontier needs holding)."""
+    out = {}
+    for key, outcome, end in (("employment", "log_emp", END), ("job_ads", "log_ads", END), ("job_ads_to_2026Q4", "log_ads", None)):
+        df0 = g.prepare(p, ex, outcome=outcome, end=end)
+        qs = sorted(df0["quarter"].unique())
+        df = add_terms(df0, eci_ramp(qs))
+        e = estimate(df, ("E", "ER"), draws)
+        hr = estimate(df, ("E", "ER", "ET"), draws)
+        out[key] = {"per_10_points": e["ER"], "step": e["E"], "horse_race_per_10_points": hr["ER"],
+                    "ramp_by_quarter": {q: round(float(v), 4) for q, v in eci_ramp([q for q in qs if q >= g.BREAK]).items()}}
+    return out
+
+
 def holm(ps: dict) -> dict:
     items = sorted(ps.items(), key=lambda kv: kv[1])
     m, out, run = len(items), {}, 0.0
@@ -305,6 +335,9 @@ def main(argv=None):
     r.add_argument("--out", default=os.path.join(cap.ROOT, "analysis", "results", "h8-v1.json"))
     r.add_argument("--draws", type=int, default=999)
     r.add_argument("--reps", type=int, default=500)
+    c = sub.add_parser("eci", help="Add the ECI check (section 14.7) to an existing results file")
+    c.add_argument("--out", default=os.path.join(cap.ROOT, "analysis", "results", "h8-v1.json"))
+    c.add_argument("--draws", type=int, default=999)
     p = sub.add_parser("power")
     p.add_argument("--sigma", type=float, nargs="+", default=[0.05, 0.11])
     p.add_argument("--per-doubling", type=float, nargs="+", default=[-0.0025, -0.005, -0.01, 0.0])
@@ -315,6 +348,18 @@ def main(argv=None):
         ex = g.load_exposure(os.path.join(cap.ROOT, "data", "occupations.json"))
         out = {f"sigma {s}, effect {e}": power(ex, e, s, a.reps, a.draws) for s in a.sigma for e in a.per_doubling}
         print(json.dumps(out, indent=1))
+        return 0
+    if a.cmd == "eci":
+        import hypotheses as hy  # noqa: E402
+        with open(a.out, encoding="utf-8") as fh:
+            R = json.load(fh)
+        R["tests"]["eci_check"] = eci_check(hy.panel("unit"), hy.exposure("unit"), a.draws)
+        R["eci_source"] = cap.ECI_SOURCE
+        with open(a.out, "w", encoding="utf-8") as fh:
+            json.dump(R, fh, indent=1, default=float)
+            fh.write("\n")
+        print(json.dumps({k: {"beta": v["per_10_points"]["beta"], "ci95": v["per_10_points"]["ci95"],
+                              "horse": v["horse_race_per_10_points"]["ci95"]} for k, v in R["tests"]["eci_check"].items()}, indent=1))
         return 0
     R = run(a.draws, a.reps)
     R["summary"] = summary(R)

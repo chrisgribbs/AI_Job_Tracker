@@ -53,6 +53,15 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HORIZONS = os.path.join(ROOT, "data", "history", "metr_horizons.csv")
+ECI = os.path.join(ROOT, "data", "history", "epoch_eci.csv")
+ECI_SOURCE = {
+    "url": "https://epoch.ai/data/eci_scores.csv",
+    "documentation": "https://epoch.ai/data/eci-documentation",
+    "licence": "CC BY (Epoch AI)",
+    "downloaded": "2026-12-21",
+    "sha256": "3511c74a8be07363ea2d18f0a00c35e382115a4fee991c4e317674549042dbb8",
+    "note": "Columns kept: model, release date, ECI and its interval, organisation. Rows without a date or score dropped.",
+}
 SOURCE = {
     "repository": "https://github.com/METR/eval-analysis-public",
     "commit": "52cb829c7a2efb2d659285c4b1768d191d97f8d2",
@@ -190,6 +199,18 @@ def frontier_models(quarters, h: pd.DataFrame | None = None) -> dict:
             r = avail.loc[avail["l2"].idxmax()]
             out[q] = {"model": r["model"], "suite": r["suite"], "p50_minutes": round(2 ** r["l2"], 2)}
     return out
+
+
+def eci_frontier(quarters, path: str = ECI) -> pd.Series:
+    """Epoch Capabilities Index of the best model released before the first
+    day of each quarter (NaN before the first model in the file, February 2023)."""
+    e = pd.read_csv(path)
+    e["release"] = pd.to_datetime(e["release_date"])
+    out = {}
+    for q in quarters:
+        avail = e[e["release"] < pd.Period(q, freq="Q").start_time]
+        out[q] = float(avail["eci"].max()) if len(avail) else float("nan")
+    return pd.Series(out)
 
 
 def main(argv=None):
