@@ -577,6 +577,7 @@ class AIWW_Public {
 			'exposure'    => __( 'Exposure measure', 'ai-workwatch' ),
 			'adoption'    => __( 'AI use data', 'ai-workwatch' ),
 			'attribution' => __( 'Layoff announcements', 'ai-workwatch' ),
+			'foresight'   => __( 'Leader interviews and foresight', 'ai-workwatch' ),
 		);
 		$h .= '<section class="aiww-research"><h3>' . esc_html__( 'What the research says', 'ai-workwatch' ) . '</h3>';
 		if ( empty( $data['studies'] ) ) {
@@ -600,6 +601,7 @@ class AIWW_Public {
 				. '<p>' . esc_html( $r['finding'] ) . '</p>'
 				. ( $r['method'] || $r['data'] ? '<p class="aiww-facts"><strong>' . esc_html__( 'How:', 'ai-workwatch' ) . '</strong> ' . esc_html( trim( $r['data'] . ( $r['data'] && $r['method'] ? '; ' : '' ) . $r['method'] ) ) . '</p>' : '' )
 				. ( $r['limitations'] ? '<p class="aiww-facts"><strong>' . esc_html__( 'Limits:', 'ai-workwatch' ) . '</strong> ' . esc_html( $r['limitations'] ) . '</p>' : '' )
+				. ( ! empty( $r['compare'] ) ? '<p class="aiww-facts aiww-compare"><strong>' . esc_html__( 'How this compares with our data:', 'ai-workwatch' ) . '</strong> ' . esc_html( $r['compare'] ) . '</p>' : '' )
 				. '</article>';
 		}
 		$h .= '</div>';
@@ -631,6 +633,7 @@ class AIWW_Public {
 			__( 'It is not an estimate of all jobs lost to AI. Research that measures AI\'s effect on employment compares occupations more and less exposed to AI over time; see "What the research says".', 'ai-workwatch' ),
 			__( 'Exposure scores show how much of an occupation\'s tasks AI could change. They are not the probability that workers will lose their jobs.', 'ai-workwatch' ),
 			__( 'Online job advertisement data (such as the Internet Vacancy Index) measures recruitment demand, not job losses.', 'ai-workwatch' ),
+			__( 'Worry about AI and jobs runs well ahead of measured losses. The University of Sydney\'s 2027 Skills Horizon found media talk of layoffs up 129% from 2021 to mid-2026, and cites a Stanford survey in which 73% of AI experts but 23% of the public expect AI to help jobs. That gap is one reason this tracker counts only what employers themselves say and checks it against official statistics.', 'ai-workwatch' ),
 		) );
 		$h .= $sec( __( '2. Counting rules (accuracy)', 'ai-workwatch' ), array(
 			__( 'An event is counted only if an editor has verified it against the source, the employer states that AI is the reason or one of the reasons, and a number of Australian jobs is reported. Links made only by journalists or analysts are shown separately and never added in.', 'ai-workwatch' ),

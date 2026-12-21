@@ -29,6 +29,9 @@ class AIWW_Guidance {
 	/** Categories that describe work being created or reshaped, in display order. */
 	const CREATION_CATEGORIES = array( 'jobs_created', 'recruitment_expansion', 'transformation' );
 
+	/** Work redesign and reskilling programs: shown on their own, never counted as jobs created. */
+	const REDESIGN_CATEGORY = 'work_redesign';
+
 	public static function init() {
 		add_shortcode( 'ai_workwatch_careers', array( __CLASS__, 'careers' ) );
 		add_shortcode( 'ai_workwatch_new_jobs', array( __CLASS__, 'new_jobs' ) );
@@ -367,6 +370,13 @@ class AIWW_Guidance {
 				$h .= '<p class="aiww-empty">' . esc_html__( 'No AI-related hiring announcements have been verified yet.', 'ai-workwatch' ) . '</p>';
 			}
 			$h .= '</section>';
+
+			$redesign = AIWW_Public::events( array( 'wrap' => 0, 'limit' => 50, 'category' => self::REDESIGN_CATEGORY ) );
+			if ( false === strpos( $redesign, 'aiww-empty' ) ) {
+				$h .= '<section class="aiww-panel"><h3>' . esc_html__( 'Work redesign and reskilling', 'ai-workwatch' ) . '</h3>'
+					. '<p>' . esc_html__( 'Programs where employers say they are redesigning work or reskilling staff for AI, with no jobs created or cut. Employers name AI here far more often than when they announce cuts. These are not counted as new jobs.', 'ai-workwatch' ) . '</p>'
+					. $redesign . '</section>';
+			}
 		}
 
 		if ( ! empty( $d['why_hard'] ) ) {
