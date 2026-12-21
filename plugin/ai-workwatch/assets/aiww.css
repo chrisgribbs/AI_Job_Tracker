@@ -77,6 +77,14 @@ body:has(.aiww-app.aiww-full){overflow-x:clip}
 .aiww-app[data-theme=dark] .aiww-i-moon,.aiww-app[data-theme=light] .aiww-i-sun{display:none}
 /* masthead */
 .aiww-mast{padding:clamp(22px,4vw,40px) 0 clamp(14px,2.5vw,22px)}
+.aiww-aibar{background:var(--aiww-bg2);border-top:1px solid var(--aiww-line);border-bottom:1px solid var(--aiww-line);color:var(--aiww-muted)}
+.aiww-aibar strong{color:var(--aiww-fg)}
+.aiww-aibar a{color:var(--aiww-link)}
+.aiww-aibar p{margin:0;padding:8px 0;font-size:.85rem;line-height:1.45}
+.aiww-aibar a{white-space:nowrap}
+.aiww-study .aiww-evid{border-color:var(--aiww-line);color:var(--aiww-muted)}
+.aiww-study .aiww-evid-peer-reviewed{border-color:var(--aiww-pos);color:var(--aiww-pos);font-weight:600}
+.aiww-study .aiww-evid-working-paper{border-style:dashed}
 .aiww-logo{display:inline-flex;align-items:center;gap:14px;color:var(--aiww-fg)!important;text-decoration:none!important}
 .aiww-logo strong{display:block;font-size:clamp(1.35rem,3.2vw,2rem);letter-spacing:-.02em;line-height:1.1}
 .aiww-logo small{display:block;font-family:var(--aiww-mono);font-size:.74rem;color:var(--aiww-muted);margin-top:6px;letter-spacing:.02em}

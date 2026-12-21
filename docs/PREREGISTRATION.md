@@ -168,3 +168,33 @@ A hindsight back-test of the method ([BACKTEST.md](BACKTEST.md)) found that job-
 1. **Job ads against the placebo spread.** Every job-ad estimate is reported against the spread of estimates from pre-AI fake breaks (`analysis/backtest.py`; currently −13.3% to +10.7% per SD) as well as its bootstrap interval. A job-ad result is called Supported only if it also lies outside that spread.
 2. **Shuffle test.** Every main estimate is published with a shuffled-exposure p-value (exposure permuted within major group, 500 shuffles, seed 20261221) beside the wild cluster bootstrap p-value.
 3. **Two-year minimum.** No verdict is published on less than two years (8 quarters) of data after the break.
+
+## 12. Amendment after the literature review (21 December 2026)
+
+A review of 20 peer-reviewed papers ([LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)) found two weaknesses in the model fixed in section 4. This amendment adds checks for both. It is recorded here as a dated deviation, not applied silently: the verdicts in section 10 stand, and every new result is published beside the fixed ones.
+
+**Why.** (1) Model 1 estimates one slope on a continuous exposure score. Callaway, Goodman-Bacon and Sant'Anna (2026, *American Economic Review*) show that a slope like this compares doses causally only under "strong" parallel trends, a stronger assumption than section 4 states. (2) H6 is a pass-or-fail placebo. Roth (2022) shows such pre-tests often have too little power to catch a trend violation that matters, and Rambachan and Roth (2023) give a sensitivity analysis instead. A further limit is noted: exposure varies within occupations (Arntz et al. 2017), so the dose is measured with error, which biases the slope toward zero and adds to the low power in section 7.
+
+**What is added** (`analysis/robustness.py`, results in [`analysis/results/robustness-v1.json`](../analysis/results/robustness-v1.json); run with `python -I analysis/robustness.py`, 999 draws, seed 20261220; tests in `analysis/test_gradient.py`):
+
+1. **Exposure bands.** Occupations are split into five bands holding equal shares of 2021 employment, by automation exposure. Bands 2 to 5 are each compared with band 1 (least exposed), with the same detrending, fixed effects, weights and wild cluster bootstrap as section 4. With no unexposed occupations, each band's estimate is its effect minus band 1's effect.
+2. **Sensitivity to broken parallel trends.** The event study's average post-break effect is given a robust 95% interval that allows the exposure gap to drift after the break by up to M times the largest yearly drift seen before 2022, every year (the "relative magnitudes" bound). M = 0 is the usual interval. The breakdown value is the smallest M at which the interval includes zero. This is a simple, conservative version of Rambachan and Roth's method (the usual interval widened by the worst-case drift), so its intervals are wider than theirs.
+3. **Event-study average against the pooled estimate.** The pooled model compares 2023–2026 with all of 2014–2019; the event study compares them with the year before the break (2021 Q4 to 2022 Q3, less COVID quarters). A large gap between the two means the difference opened before ChatGPT.
+
+**Results.** Effects per SD of automation exposure unless stated.
+
+| Outcome | Pooled (section 10) | Event-study average after the break, against the year before it | Pre-2020 years against the year before the break | Most exposed fifth against least exposed fifth | Interval at M = 1 |
+| --- | --- | --- | --- | --- | --- |
+| H1 employment | −3.7% | −0.3% (−3.6% to +3.0%) | +4.0% | −6.0% (−19.6% to +7.5%) | −9.2% to +8.6% |
+| H4 job ads | −7.3% | −7.1% (−14.9% to +0.7%) | +0.5% | −27.3% (−52.1% to −2.5%) | −20.6% to +6.4% |
+| H5 hours per worker | +0.7% | −0.1% (−1.2% to +1.0%) | −0.9% | +1.0% (−2.3% to +4.3%) | −2.1% to +2.0% |
+
+What this means:
+
+- **Most of the H1 employment gap opened before ChatGPT.** More exposed occupations were about 4% above their own trend in 2014–2019 relative to the year before the break, and almost level with it afterwards (−0.3%). The pooled −3.7% therefore mostly reflects a shift between 2019 and 2022, during and after COVID, not a change since generative AI. This explains why the H6 placebo could not be passed, and it is the main reason H1 to H5 are not treated as credible.
+- **Job ads are the only outcome with a post-2022 gap.** The event-study average (−7.1%) is close to the pooled estimate, so the ads gap is not a pre-2022 shift. But its interval includes zero, it is inside the placebo spread from the back-test (section 11), and it includes zero at every M.
+- **The top-band job-ads contrast (−27.3%) is exploratory.** It is one of twelve band contrasts, it was not fixed in advance, the bands do not fall steadily (band 2 is −15.9%, bands 3 and 4 about −5%), and it is not tested against the placebo spread. It is published as a lead for the next fixed test, not a finding.
+- **The band patterns differ by outcome.** For employment the gap deepens from band 2 to band 4 (−3.6%, −4.3%, −6.5%) and levels off in band 5 (−6.0%), but every band's interval includes zero and the pre-2022 shift above applies to all of them. Job ads show no steady pattern, and hours none at all. The single-slope estimates in section 10 are averages over these patterns.
+- No breakdown value is reported, because no usual interval excludes zero.
+
+**What is planned, not yet run:** synthetic difference-in-differences as a standard robustness check (as in Kauhanen and Rouvinen 2025 for Finland); a peer-reviewed second exposure index (Felten, Raj and Seamans 2021, or Eloundou et al. 2024) mapped to ANZSCO, alongside ILO 2025; and the full Rambachan and Roth estimator. The next test plan (OSCA data after February 2026) will be filed on a public registry before it is run.

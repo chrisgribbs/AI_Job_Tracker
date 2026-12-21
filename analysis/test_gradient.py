@@ -113,5 +113,29 @@ x1, x2 = EX.set_index("code").loc[["1111", "1112"], "automation"]
 ok(abs(sm["automation"].iloc[0] - (100 * x1 + 300 * x2) / 400) < 1e-9, "sub-major exposure is weighted by pre-2020 employment")
 os.unlink(fh.name)
 
+# Checks added after the literature review (analysis/robustness.py, method 2.4).
+import robustness as rb  # noqa: E402
+
+# Exposure bands: five bands of roughly equal employment, and a planted -3% per SD
+# effect shows up as a gap that grows from the least to the most exposed band.
+pb = g.simulate_panel(EX, effect=-0.03, sigma=0.01, seed=7)
+dfb = g.prepare(pb, EX)
+bn = rb.add_bands(dfb)
+shares = dfb.groupby("band")["weight"].sum() / dfb["weight"].sum()
+ok(bn == ["B2", "B3", "B4", "B5"] and shares.between(0.1, 0.3).all(), "exposure bands split employment into fifths")
+eb = g.pooled(dfb, terms=tuple(bn), draws=99)
+ok(eb[-1].beta < eb[0].beta < 0 and eb[-1].ci95[1] < 0, f"a planted effect grows across exposure bands (top band {eb[-1].beta:.4f})")
+
+# Relative magnitudes: M = 0 gives the usual interval; larger M widens it; a clear
+# planted effect has a positive breakdown value, and no effect has none.
+names, beta, V = rb.event_study_cov(g.prepare(pb, EX))
+rm = rb.relative_magnitudes(names, beta, V)
+widths = [r["hi95"] - r["lo95"] for r in rm["intervals"]]
+ok(abs(rm["intervals"][0]["lo95"] - rm["ci95"][0]) < 1e-12 and all(b > a for a, b in zip(widths, widths[1:])),
+   "sensitivity intervals start at the usual interval and widen with M")
+ok(rm["post_average"] < -0.02 and (rm["breakdown_M"] or 0) > 0, f"a clear planted effect survives some trend drift (breakdown M {rm['breakdown_M']})")
+n0, b0, V0 = rb.event_study_cov(g.prepare(panel0, EX))
+ok(not rb.relative_magnitudes(n0, b0, V0)["breakdown_M"], "with no effect the usual interval includes zero (no breakdown value)")
+
 print(f"{fails} failed" if fails else "All passed")
 sys.exit(1 if fails else 0)

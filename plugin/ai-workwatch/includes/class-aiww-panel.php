@@ -417,8 +417,8 @@ class AIWW_Panel {
 	}
 
 	/** The hindsight check as a short block on the Research page. */
-	private static function render_backtest( array $b ) {
-		$h = '<div class="aiww-backtest"><h4>' . esc_html( $b['title'] ? $b['title'] : __( 'Hindsight check', 'ai-workwatch' ) ) . '</h4><p>' . esc_html( $b['summary'] ) . '</p>';
+	private static function render_backtest( array $b, $review = false ) {
+		$h = '<div class="aiww-backtest"><h4>' . esc_html( $b['title'] ? $b['title'] : ( $review ? __( 'Checks added after the literature review', 'ai-workwatch' ) : __( 'Hindsight check', 'ai-workwatch' ) ) ) . '</h4><p>' . esc_html( $b['summary'] ) . '</p>';
 		if ( $b['findings'] ) {
 			$h .= '<ul>';
 			foreach ( $b['findings'] as $f ) {
@@ -427,13 +427,13 @@ class AIWW_Panel {
 			$h .= '</ul>';
 		}
 		if ( $b['rules'] ) {
-			$h .= '<p><strong>' . esc_html__( 'Rules added for every test from now on:', 'ai-workwatch' ) . '</strong></p><ol>';
+			$h .= '<p><strong>' . ( $review ? esc_html__( 'Checks added to the method:', 'ai-workwatch' ) : esc_html__( 'Rules added for every test from now on:', 'ai-workwatch' ) ) . '</strong></p><ol>';
 			foreach ( $b['rules'] as $r ) {
 				$h .= '<li>' . esc_html( $r ) . '</li>';
 			}
 			$h .= '</ol>';
 		}
-		$h .= '<p class="aiww-note">' . esc_html( $b['rules_note'] ) . ( $b['url'] ? ' <a href="' . esc_url( $b['url'] ) . '">' . esc_html__( 'Full back-test and figures', 'ai-workwatch' ) . '</a>.' : '' ) . '</p>';
+		$h .= '<p class="aiww-note">' . esc_html( $b['rules_note'] ) . ( $b['url'] ? ' <a href="' . esc_url( $b['url'] ) . '">' . ( $review ? esc_html__( 'The review and full figures', 'ai-workwatch' ) : esc_html__( 'Full back-test and figures', 'ai-workwatch' ) ) . '</a>.' : '' ) . '</p>';
 		return $h . '</div>';
 	}
 
@@ -454,6 +454,7 @@ class AIWW_Panel {
 			'verdict_rules' => self::txt( $d['verdict_rules'] ?? '' ),
 			'fixed'         => self::fixed( $d['fixed'] ?? null ),
 			'backtest'      => self::backtest( $d['backtest'] ?? null ),
+			'review'        => self::backtest( $d['review'] ?? null ),
 			'hypotheses'    => array(),
 			'forecasts'     => array(),
 		);
@@ -1190,6 +1191,9 @@ class AIWW_Panel {
 		}
 		if ( ! empty( $q['backtest'] ) ) {
 			$h .= self::render_backtest( $q['backtest'] );
+		}
+		if ( ! empty( $q['review'] ) ) {
+			$h .= self::render_backtest( $q['review'], true );
 		}
 		return $h . '</section>';
 	}

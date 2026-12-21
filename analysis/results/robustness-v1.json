@@ -1,0 +1,466 @@
+{
+ "amendment": "PREREGISTRATION.md section 12 (21 December 2026)",
+ "run_date": "2026-12-21",
+ "draws": 999,
+ "seed": 20261220,
+ "bands": {
+  "H1 employment": {
+   "comparison": "band 1 (least exposed fifth of employment)",
+   "bands": [
+    {
+     "band": 1,
+     "exposure_min": 0.1,
+     "exposure_max": 0.22,
+     "occupations": 74
+    },
+    {
+     "band": 2,
+     "exposure_min": 0.22,
+     "exposure_max": 0.32,
+     "occupations": 89,
+     "beta": -0.0362481483867643,
+     "se": 0.04057194541118011,
+     "p_boot": 0.4124124124124124,
+     "ci95": [
+      -0.12100715058537095,
+      0.04851085381184234
+     ]
+    },
+    {
+     "band": 3,
+     "exposure_min": 0.32,
+     "exposure_max": 0.41,
+     "occupations": 83,
+     "beta": -0.04346800574795702,
+     "se": 0.057835876050251284,
+     "p_boot": 0.4874874874874875,
+     "ci95": [
+      -0.16480697237895947,
+      0.07787096088304542
+     ]
+    },
+    {
+     "band": 4,
+     "exposure_min": 0.42,
+     "exposure_max": 0.51,
+     "occupations": 59,
+     "beta": -0.0649908792274529,
+     "se": 0.06480742486804926,
+     "p_boot": 0.34634634634634637,
+     "ci95": [
+      -0.19888631665256917,
+      0.06890455819766335
+     ]
+    },
+    {
+     "band": 5,
+     "exposure_min": 0.51,
+     "exposure_max": 0.81,
+     "occupations": 52,
+     "beta": -0.0603525943772247,
+     "se": 0.06260027083559913,
+     "p_boot": 0.38738738738738737,
+     "ci95": [
+      -0.19590984234660017,
+      0.07520465359215076
+     ]
+    }
+   ],
+   "monotone_down": false
+  },
+  "H4 job ads": {
+   "comparison": "band 1 (least exposed fifth of employment)",
+   "bands": [
+    {
+     "band": 1,
+     "exposure_min": 0.1,
+     "exposure_max": 0.22,
+     "occupations": 74
+    },
+    {
+     "band": 2,
+     "exposure_min": 0.22,
+     "exposure_max": 0.32,
+     "occupations": 85,
+     "beta": -0.15935132621435916,
+     "se": 0.09501115366054413,
+     "p_boot": 0.10810810810810811,
+     "ci95": [
+      -0.34938253706265743,
+      0.030679884633939086
+     ]
+    },
+    {
+     "band": 3,
+     "exposure_min": 0.32,
+     "exposure_max": 0.42,
+     "occupations": 81,
+     "beta": -0.04837724505836673,
+     "se": 0.10762014335286704,
+     "p_boot": 0.6706706706706707,
+     "ci95": [
+      -0.2589597289425801,
+      0.16220523882584664
+     ]
+    },
+    {
+     "band": 4,
+     "exposure_min": 0.42,
+     "exposure_max": 0.51,
+     "occupations": 58,
+     "beta": -0.056633818675719094,
+     "se": 0.10808322859955874,
+     "p_boot": 0.5855855855855856,
+     "ci95": [
+      -0.286653251307337,
+      0.17338561395589883
+     ]
+    },
+    {
+     "band": 5,
+     "exposure_min": 0.51,
+     "exposure_max": 0.81,
+     "occupations": 52,
+     "beta": -0.27289451813402704,
+     "se": 0.11534801362985288,
+     "p_boot": 0.03203203203203203,
+     "ci95": [
+      -0.5209145317096927,
+      -0.024874504558361404
+     ]
+    }
+   ],
+   "monotone_down": false
+  },
+  "H5 hours per worker": {
+   "comparison": "band 1 (least exposed fifth of employment)",
+   "bands": [
+    {
+     "band": 1,
+     "exposure_min": 0.1,
+     "exposure_max": 0.22,
+     "occupations": 74
+    },
+    {
+     "band": 2,
+     "exposure_min": 0.22,
+     "exposure_max": 0.32,
+     "occupations": 89,
+     "beta": 0.0021853417271550314,
+     "se": 0.012967631583346457,
+     "p_boot": 0.8608608608608609,
+     "ci95": [
+      -0.024691596488311447,
+      0.02906227994262151
+     ]
+    },
+    {
+     "band": 3,
+     "exposure_min": 0.32,
+     "exposure_max": 0.41,
+     "occupations": 83,
+     "beta": -0.0007518104802329714,
+     "se": 0.015429562344168259,
+     "p_boot": 0.9529529529529529,
+     "ci95": [
+      -0.030194295398438504,
+      0.028690674437972564
+     ]
+    },
+    {
+     "band": 4,
+     "exposure_min": 0.42,
+     "exposure_max": 0.51,
+     "occupations": 59,
+     "beta": 0.00687323005275014,
+     "se": 0.017069125209759277,
+     "p_boot": 0.6976976976976977,
+     "ci95": [
+      -0.026921170190609044,
+      0.04066763029610932
+     ]
+    },
+    {
+     "band": 5,
+     "exposure_min": 0.51,
+     "exposure_max": 0.81,
+     "occupations": 52,
+     "beta": 0.01033392287348028,
+     "se": 0.017574712953810637,
+     "p_boot": 0.5545545545545546,
+     "ci95": [
+      -0.022802877449250896,
+      0.04347072319621145
+     ]
+    }
+   ],
+   "monotone_down": false
+  }
+ },
+ "sensitivity": {
+  "H1 employment": {
+   "post_average": -0.0027929735939006533,
+   "se": 0.01696612115802596,
+   "ci95": [
+    -0.03604657106363154,
+    0.030460623875830227
+   ],
+   "pre_drift_per_year": 0.022241367792685207,
+   "post_years": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "intervals": [
+    {
+     "M": 0.0,
+     "lo95": -0.03604657106363154,
+     "hi95": 0.030460623875830227
+    },
+    {
+     "M": 0.5,
+     "lo95": -0.06384828080448804,
+     "hi95": 0.058262333616686736
+    },
+    {
+     "M": 1.0,
+     "lo95": -0.09164999054534456,
+     "hi95": 0.08606404335754325
+    },
+    {
+     "M": 1.5,
+     "lo95": -0.11945170028620106,
+     "hi95": 0.11386575309839975
+    },
+    {
+     "M": 2.0,
+     "lo95": -0.14725341002705758,
+     "hi95": 0.14166746283925627
+    }
+   ],
+   "breakdown_M": 0.0,
+   "pre_years": [
+    {
+     "year_rel": -9,
+     "beta": 0.042788528395531954
+    },
+    {
+     "year_rel": -8,
+     "beta": 0.04938398884387891
+    },
+    {
+     "year_rel": -7,
+     "beta": 0.0271426210511937
+    },
+    {
+     "year_rel": -6,
+     "beta": 0.037670799157169886
+    },
+    {
+     "year_rel": -5,
+     "beta": 0.03612287695893149
+    },
+    {
+     "year_rel": -4,
+     "beta": 0.04894026678878054
+    },
+    {
+     "year_rel": -3,
+     "beta": 0.03643170330647043
+    },
+    {
+     "year_rel": -1,
+     "beta": 0.0
+    }
+   ],
+   "pooled": {
+    "beta": -0.03698048904683846,
+    "ci95": [
+     -0.08389408349599889,
+     0.009933105402321958
+    ],
+    "verdict": "Inconclusive"
+   },
+   "pre_break_level": 0.03978296921456527
+  },
+  "H4 job ads": {
+   "post_average": -0.07099128590223591,
+   "se": 0.03993888957880032,
+   "ci95": [
+    -0.14927150947668455,
+    0.007288937672212711
+   ],
+   "pre_drift_per_year": 0.018750814676978637,
+   "post_years": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "intervals": [
+    {
+     "M": 0.0,
+     "lo95": -0.14927150947668455,
+     "hi95": 0.007288937672212711
+    },
+    {
+     "M": 0.5,
+     "lo95": -0.17739773149215252,
+     "hi95": 0.035415159687680664
+    },
+    {
+     "M": 1.0,
+     "lo95": -0.20552395350762045,
+     "hi95": 0.06354138170314863
+    },
+    {
+     "M": 1.5,
+     "lo95": -0.23365017552308842,
+     "hi95": 0.09166760371861658
+    },
+    {
+     "M": 2.0,
+     "lo95": -0.26177639753855636,
+     "hi95": 0.11979382573408454
+    }
+   ],
+   "breakdown_M": 0.0,
+   "pre_years": [
+    {
+     "year_rel": -9,
+     "beta": 0.013386786678489424
+    },
+    {
+     "year_rel": -8,
+     "beta": 0.007914321881905495
+    },
+    {
+     "year_rel": -7,
+     "beta": 0.0013431688773548618
+    },
+    {
+     "year_rel": -6,
+     "beta": -0.010028232363820873
+    },
+    {
+     "year_rel": -5,
+     "beta": 0.008722582313157765
+    },
+    {
+     "year_rel": -4,
+     "beta": 0.010108284017849193
+    },
+    {
+     "year_rel": -3,
+     "beta": 0.005490973966936095
+    },
+    {
+     "year_rel": -1,
+     "beta": 0.0
+    }
+   ],
+   "pooled": {
+    "beta": -0.07348176460668893,
+    "ci95": [
+     -0.18981770209174043,
+     0.04285417287836257
+    ],
+    "verdict": "Inconclusive"
+   },
+   "pre_break_level": 0.00527684076741028
+  },
+  "H5 hours per worker": {
+   "post_average": -0.0007795853388022654,
+   "se": 0.005509941378290352,
+   "ci95": [
+    -0.011579070440251355,
+    0.010019899762646825
+   ],
+   "pre_drift_per_year": 0.0038259877665514355,
+   "post_years": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "intervals": [
+    {
+     "M": 0.0,
+     "lo95": -0.011579070440251355,
+     "hi95": 0.010019899762646825
+    },
+    {
+     "M": 0.5,
+     "lo95": -0.01636155514844065,
+     "hi95": 0.014802384470836118
+    },
+    {
+     "M": 1.0,
+     "lo95": -0.021144039856629944,
+     "hi95": 0.019584869179025414
+    },
+    {
+     "M": 1.5,
+     "lo95": -0.02592652456481924,
+     "hi95": 0.024367353887214706
+    },
+    {
+     "M": 2.0,
+     "lo95": -0.030709009273008535,
+     "hi95": 0.029149838595404
+    }
+   ],
+   "breakdown_M": 0.0,
+   "pre_years": [
+    {
+     "year_rel": -9,
+     "beta": -0.008158356274614965
+    },
+    {
+     "year_rel": -8,
+     "beta": -0.007092381124583249
+    },
+    {
+     "year_rel": -7,
+     "beta": -0.010918368891134685
+    },
+    {
+     "year_rel": -6,
+     "beta": -0.009448907092441262
+    },
+    {
+     "year_rel": -5,
+     "beta": -0.010152995537439577
+    },
+    {
+     "year_rel": -4,
+     "beta": -0.007867536517792718
+    },
+    {
+     "year_rel": -3,
+     "beta": -0.006849277390664283
+    },
+    {
+     "year_rel": -1,
+     "beta": 0.0
+    }
+   ],
+   "pooled": {
+    "beta": 0.006909891888033355,
+    "ci95": [
+     -0.00456631489085675,
+     0.018386098666923457
+    ],
+    "verdict": "Inconclusive"
+   },
+   "pre_break_level": -0.008641117546952962
+  }
+ },
+ "summary": {
+  "H1 employment": "Pooled \u22123.7%; event-study average after the break \u22120.3% (\u22123.6% to +3.0%) against the year before it; pre-2020 years sat +4.0% above that year. Most exposed fifth against least exposed fifth: \u22126.0% (\u221219.6% to +7.5%). Breakdown M: not applicable (the usual interval already includes zero).",
+  "H4 job ads": "Pooled \u22127.3%; event-study average after the break \u22127.1% (\u221214.9% to +0.7%) against the year before it; pre-2020 years sat +0.5% above that year. Most exposed fifth against least exposed fifth: \u221227.3% (\u221252.1% to \u22122.5%). Breakdown M: not applicable (the usual interval already includes zero).",
+  "H5 hours per worker": "Pooled +0.7%; event-study average after the break \u22120.1% (\u22121.2% to +1.0%) against the year before it; pre-2020 years sat \u22120.9% above that year. Most exposed fifth against least exposed fifth: +1.0% (\u22122.3% to +4.3%). Breakdown M: not applicable (the usual interval already includes zero)."
+ }
+}

@@ -1,8 +1,10 @@
 # AI WorkWatch Australia
 
-A lightweight WordPress plugin that tracks **documented, verified** Australian job changes that employers link to AI, next to official labour statistics and the published research.
+WorkWatch AI tracks **documented, verified** Australian job changes that employers link to AI, next to official labour statistics and the published research, and tests whether AI is changing Australian work. The public site runs as a lightweight WordPress plugin.
 
-Method: [docs/METHODOLOGY.md](docs/METHODOLOGY.md) · Coding rules: [docs/CODEBOOK.md](docs/CODEBOOK.md)
+> **AI-assisted research.** WorkWatch AI research is AI-assisted throughout, and parts of it are AI-generated. An AI model (Claude, by Anthropic) wrote the code, drafted the method, test plan and literature review, and wrote most of the site's text. The project owner sets the questions and approves every change; a person checks every counted event; every statistic is computed in code from official data. Details: [METHODOLOGY.md](docs/METHODOLOGY.md) section 0.
+
+Method: [docs/METHODOLOGY.md](docs/METHODOLOGY.md) · Coding rules: [docs/CODEBOOK.md](docs/CODEBOOK.md) · Literature review: [docs/LITERATURE-REVIEW.md](docs/LITERATURE-REVIEW.md)
 
 No Laravel, no separate server. Everything runs inside WordPress:
 
@@ -14,12 +16,12 @@ No Laravel, no separate server. Everything runs inside WordPress:
 | **Research panel** | "What the research says": curated studies with method and limits, from `data/research.json`. |
 | **Quality checks** | Blind second coding, Krippendorff's alpha, AI-draft accuracy, and planned cuts due for follow-up (WorkWatch → Quality checks). |
 | **ABS statistics** | Pulls series you choose from the ABS Data API (no key). Dataflow search is built in. |
-| **Research plan and trends** | Pre-registered hypotheses and forecast questions from `data/hypotheses.json`, shown on the Research page. Upload historical occupation data as CSV (Data sources tab) and the plugin identifies trends in code: each occupation against its own 2014–2019 path, the exposure gradient with a 95% interval, and exposure quintiles. |
+| **Research plan and trends** | Pre-registered hypotheses and forecast questions from `data/hypotheses.json`, shown on the Research page. Upload historical occupation data as CSV (Data sources tab) and WorkWatch AI identifies trends in code: each occupation against its own 2014–2019 path, the exposure gradient with a 95% interval, and exposure quintiles. |
 | **Multi-model comparison** | Puts the same hypotheses, forecast questions and data to DeepSeek, Claude, ChatGPT, Qwen and Mistral through OpenRouter (AI engine tab, or monthly). Each model's expected verdicts, 80% ranges, trend descriptions and review of the method and outcomes are published as model judgements, separate from the statistics, with the spread between models, and scored in code when results arrive. `/wp-json/aiww/v1/model-panel` publishes every run. |
 | **AI engine (optional)** | "Sign in with OpenRouter" (OAuth PKCE, no key to paste). Discovers articles via RSS/GDELT, keyword-filters, de-duplicates, and asks a cheap model for a structured extraction that goes to the review queue. Hard daily and monthly budgets. |
 | **Updates** | Bump the version and push to `main`; the GitHub Action publishes release `vX.Y.Z` with `ai-workwatch.zip`. The plugin turns on WordPress auto-updates for itself (Settings → Auto-update plugin), so new releases install on their own. |
 | **Open data** | `/wp-json/aiww/v1/events` serves every verified event as JSON, and as CSV with `?format=csv`, under CC BY 4.0 ([data/LICENSE.md](data/LICENSE.md)). Cite with [CITATION.cff](CITATION.cff). |
-| **Fixed-in-advance analysis** | `analysis/gradient.py` is the exposure-gradient difference-in-differences (Model 1, H1 to H6, with secondary checks H2b and S1) with a wild cluster bootstrap and a simulated power check; `analysis/hypotheses.py` runs them; [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) is the test plan, fixed in a public commit (c6655ca, 20 December 2026) before the tests were run. Tests: `python3 -I analysis/test_gradient.py`. A hindsight back-test since 2022 (replay, placebo dates and shuffled exposure) is in `analysis/backtest.py` and [docs/BACKTEST.md](docs/BACKTEST.md). |
+| **Fixed-in-advance analysis** | `analysis/gradient.py` is the exposure-gradient difference-in-differences (Model 1, H1 to H6, with secondary checks H2b and S1) with a wild cluster bootstrap and a simulated power check; `analysis/hypotheses.py` runs them; `analysis/robustness.py` adds the exposure-band and parallel-trends sensitivity checks from the literature review (PREREGISTRATION.md section 12); [docs/PREREGISTRATION.md](docs/PREREGISTRATION.md) is the test plan, fixed in a public commit (c6655ca, 20 December 2026) before the tests were run. Tests: `python3 -I analysis/test_gradient.py`. A hindsight back-test since 2022 (replay, placebo dates and shuffled exposure) is in `analysis/backtest.py` and [docs/BACKTEST.md](docs/BACKTEST.md). |
 | **Health check** | `/wp-json/aiww/v1/status` shows plugin version, last feed sync, errors and event counts. No secrets. `/wp-json/aiww/v1/counter-history` returns every daily counter snapshot. |
 
 ## Install

@@ -359,6 +359,11 @@ class AIWW_App {
 		$h .= '<a class="aiww-logo" href="' . esc_url( self::url() ) . '">' . self::mark() . '<span><strong>' . esc_html( $brand ) . '</strong><small>' . esc_html__( 'Tracking AI and Australian work, from the evidence', 'ai-workwatch' ) . '</small></span></a>';
 		$h .= '</div></header>';
 
+		// Up front on every page: the research is AI-assisted and partly AI-generated.
+		$h .= '<div class="aiww-aibar"><div class="aiww-wrap"><p><strong>' . esc_html__( 'AI-assisted research.', 'ai-workwatch' ) . '</strong> '
+			. esc_html__( 'WorkWatch AI\'s research, analysis and most of the text on this site are produced with AI (Claude, by Anthropic), and some of it is AI-generated. A person approves every change and checks every counted event, and every statistic is computed in code from official data.', 'ai-workwatch' )
+			. ' <a href="' . esc_url( self::url( 'methodology' ) ) . '">' . esc_html__( 'How AI is used', 'ai-workwatch' ) . '</a></p></div></div>';
+
 		// Section navigation.
 		$h .= '<nav class="aiww-nav" aria-label="' . esc_attr( sprintf( __( '%s sections', 'ai-workwatch' ), $brand ) ) . '"><div class="aiww-wrap aiww-nav-in"><ul>';
 		$i  = 0;
@@ -371,6 +376,7 @@ class AIWW_App {
 
 		$h .= '<footer class="aiww-foot"><div class="aiww-wrap">'
 			. '<p>' . esc_html( sprintf( __( '%1$s is an independent research tracker. It records documented cases, not an estimate of all jobs affected by AI. Method version %2$s.', 'ai-workwatch' ), $brand, AIWW_METHOD_VERSION ) ) . '</p>'
+			. '<p>' . esc_html__( 'WorkWatch AI research is AI-assisted and partly AI-generated. Check summaries against the linked sources before relying on them.', 'ai-workwatch' ) . '</p>'
 			. '<p><a href="#aiww-help" data-aiww-help>' . esc_html__( 'Help and glossary', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( self::url( 'methodology' ) ) . '">' . esc_html__( 'Methodology', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( rest_url( 'aiww/v1/events' ) ) . '">' . esc_html__( 'Open data (JSON)', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( add_query_arg( 'format', 'csv', rest_url( 'aiww/v1/events' ) ) ) . '">' . esc_html__( 'CSV', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( rest_url( 'aiww/v1/counter-history' ) ) . '">' . esc_html__( 'Counter data (JSON)', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( $home ) . '">' . esc_html( sprintf( __( 'Back to %s', 'ai-workwatch' ), $site ) ) . '</a></p>'
 			. '</div></footer>';
 
@@ -477,6 +483,7 @@ class AIWW_App {
 			__( 'Why does "Took effect today" often show 0?', 'ai-workwatch' ) => __( 'Most cuts are announced well before they take effect, and few employers name AI. A zero means none was documented for today, not that no jobs changed.', 'ai-workwatch' ),
 			__( 'Why is a layoff I read about not counted?', 'ai-workwatch' ) => __( 'It is counted only if the employer itself links it to AI and a number of Australian jobs is reported. Otherwise it may be listed as "linked by others" or logged for comparison. Check the Events page.', 'ai-workwatch' ),
 			__( 'How often is the data updated?', 'ai-workwatch' ) => __( 'New events are checked and added several times a day. Official statistics follow the ABS release calendar. The date in the top bar shows the last update.', 'ai-workwatch' ),
+			__( 'Is this research made by AI?', 'ai-workwatch' ) => __( 'Partly. WorkWatch AI research is AI-assisted throughout and some of it is AI-generated: an AI model wrote the analysis code, drafted the method and the literature review, and wrote most of the text here. A person sets the questions, approves every change and checks every counted event, and every statistic is computed in code from official ABS and JSA data. Methodology has the details.', 'ai-workwatch' ),
 			__( 'Can I use the data?', 'ai-workwatch' ) => __( 'Yes. Every verified event is open data under CC BY 4.0, as JSON or CSV from the links in the footer. Please cite the method version.', 'ai-workwatch' ),
 		);
 		$h  = '<dialog id="aiww-help" class="aiww-dialog" aria-labelledby="aiww-help-title"><div class="aiww-dialog-in">';
