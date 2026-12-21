@@ -165,7 +165,7 @@ ok( 'everyone' === $cs['crosscheck_access'] && 5.56 === $cs['crosscheck_daily_bu
 $html = AIWW_CrossCheck::panel( $facts );
 ok( 4 === substr_count( $html, 'class="aiww-cc-stage"' ) && false !== strpos( $html, 'Numbers match the report' ) && false !== strpos( $html, 'No underreach' ), 'panel lays out the four passes and what each checks' );
 ok( false !== strpos( $html, 'name="first_name"' ) && false !== strpos( $html, 'name="organisation"' ) && preg_match( '/<input type="checkbox" name="contact_ok" value="1">/', $html ) && ! preg_match( '/<input[^>]*\schecked/', $html ), 'visitors sign up first, and the contact box is not ticked' );
-ok( false !== strpos( $html, 'Experimental decision-support tool — indicative results only.' ) && false !== strpos( $html, 'AI exposure does not establish actual automation' ), 'the addendum section 12 caveat sits beside the cross-check' );
+ok( false !== strpos( $html, 'Experimental decision-support tool: indicative results only.' ) && false !== strpos( $html, 'AI exposure does not establish actual automation' ), 'the addendum section 12 caveat sits beside the cross-check' );
 ok( false !== strpos( $html, 'Agreement between the AI models is not proof' ) || false !== strpos( html_entity_decode( $html ), 'Agreement between the AI models is not proof' ), 'the page says model agreement is not proof' );
 ok( false !== strpos( $html, 'Chris Gribble to contact me' ) && false !== strpos( $html, 'never sent to the AI models' ), 'the sign-up names who may contact them and says where details go' );
 ok( false !== strpos( $html, 'data-sig="' . AIWW_CrossCheck::sign( json_encode( $facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '"' ), 'panel carries the signed facts' );

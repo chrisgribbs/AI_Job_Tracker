@@ -49,9 +49,9 @@ class AIWW_CrossCheck {
 	const MAX_FACTS      = 80;
 	const MAX_CLAIMS     = 14;
 
-	/** Readiness addendum, section 12: shown beside the cross-check and in its printed result. */
+	/** Readiness addendum, section 12, worded as AIWW_Planner::caveat(): shown beside the cross-check and in its printed result. */
 	public static function caveat() {
-		return __( 'Experimental decision-support tool — indicative results only. WorkWatch assesses potential AI opportunities, organisational readiness and conditional workforce outcomes using published research, customer information and stated assumptions. The readiness diagnostic is not a validated forecast, certification or percentage of benefits achievable. Actual outcomes depend on this organisation\'s systems, data, workforce capability, task mix, business demand, service obligations, governance and implementation. AI exposure does not establish actual automation, productivity, job losses or savings. Validate assumptions with measured workplace evidence and relevant expert advice before making significant workforce, financial or technology decisions.', 'ai-workwatch' );
+		return __( 'Experimental decision-support tool: indicative results only. WorkWatch assesses potential AI opportunities, organisational readiness and conditional workforce outcomes using published research, your information and stated assumptions. The readiness diagnostic is not a validated forecast, certification or percentage of benefits achievable. Actual outcomes depend on your systems, data, workforce capability, task mix, business demand, service obligations, governance and implementation. AI exposure does not establish actual automation, productivity, job losses or savings. Validate assumptions with measured workplace evidence and relevant expert advice before making significant workforce, financial or technology decisions.', 'ai-workwatch' );
 	}
 
 	/** Addendum section 11: agreement between models is not evidence. Said wherever the result is shown. */
@@ -1232,7 +1232,7 @@ class AIWW_CrossCheck {
 		$h .= '<p>' . esc_html__( 'Every figure above is computed in code. This adds a plain-English commentary, written by one AI and checked by two others, then finalised, with code checking every number after each pass. You can watch each pass as it works and see exactly what it checked and what it changed.', 'ai-workwatch' ) . '</p>';
 		$cv = self::caveat();
 		$at = strpos( $cv, '. ' );
-		$h .= '<p class="aiww-cc-caveat"><strong>' . esc_html( false !== $at ? substr( $cv, 0, $at + 1 ) : $cv ) . '</strong>' . esc_html( false !== $at ? substr( $cv, $at + 1 ) : '' ) . '</p>';
+		$h .= ( class_exists( 'AIWW_Planner' ) && method_exists( 'AIWW_Planner', 'caveat' ) ) ? AIWW_Planner::caveat() : '<p class="aiww-cc-caveat"><strong>' . esc_html( false !== $at ? substr( $cv, 0, $at + 1 ) : $cv ) . '</strong>' . esc_html( false !== $at ? substr( $cv, $at + 1 ) : '' ) . '</p>';
 		$h .= '<p class="aiww-cc-consensus">' . esc_html( self::consensus_note() ) . '</p>';
 		$h .= '<ol class="aiww-cc-pipe">';
 		foreach ( $stages as $k => $s ) {
