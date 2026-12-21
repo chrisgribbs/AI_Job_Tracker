@@ -74,6 +74,16 @@ class AIWW_Settings {
 			'employer_checkout_url' => '',
 			'employer_contact_url'  => '',
 			'employer_contact_text' => 'Talk to us about a facilitated briefing for your leadership team, or join the pilot group shaping WorkWatch Pro.',
+			// Multi-AI cross-check of report commentary (AIWW_CrossCheck).
+			'crosscheck_access'          => 'everyone', // off | admins | members | everyone.
+			'crosscheck_daily_budget'    => 5,   // USD a day across everyone; a separate pot from the AI engine's budget.
+			'crosscheck_runs_per_person' => 1,   // Per signed-up email address.
+			'crosscheck_per_day'         => 3,   // Per visitor address a day, a backstop for made-up emails.
+			'crosscheck_model_draft'     => '',  // Blank = anthropic/claude-sonnet-5.5.
+			'crosscheck_model_review1'   => '',  // Blank = openai/gpt-6.2-sol.
+			'crosscheck_model_review2'   => '',  // Blank = google/gemini-4-neon.
+			'crosscheck_model_final'     => '',  // Blank = the drafting model.
+			'crosscheck_contact_name'    => 'Chris Gribble',
 		);
 	}
 

@@ -1,0 +1,166 @@
+<?php
+/**
+ * Multi-AI cross-check: facts, code checks, prompts and schemas, the four
+ * passes with a fake model, sign-up checks, tokens, settings and the panel,
+ * with WordPress stubbed. Run: php tests/crosscheck.php
+ */
+define( 'ABSPATH', '/' );
+define( 'AIWW_DIR', __DIR__ . '/../plugin/ai-workwatch/' );
+define( 'AIWW_URL', '/wp-content/plugins/ai-workwatch/' );
+define( 'AIWW_VERSION', 'test' );
+define( 'DAY_IN_SECONDS', 86400 );
+$OPT = array( 'permalink_structure' => '/%postname%/' );
+$SET = array( 'employer_access' => 'free', 'employer_brand' => '', 'crosscheck_access' => 'everyone', 'crosscheck_daily_budget' => 5, 'crosscheck_runs_per_person' => 1, 'crosscheck_per_day' => 3, 'crosscheck_model_draft' => '', 'crosscheck_model_review1' => '', 'crosscheck_model_review2' => '', 'crosscheck_model_final' => '', 'crosscheck_contact_name' => 'Chris Gribble' );
+$CAN = false; $TRANS = array(); $CONNECTED = true;
+function __( $s ) { return $s; } function esc_html__( $s ) { return htmlspecialchars( $s ); } function _n( $a, $b, $n ) { return 1 == $n ? $a : $b; }
+function esc_html( $s ) { return htmlspecialchars( (string) $s ); } function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
+function sanitize_text_field( $s ) { return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $s ) ) ); } function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); } function wp_unslash( $s ) { return $s; }
+function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); } function wp_date( $f, $t = null ) { return date( $f, $t ?? time() ); }
+function get_option( $k, $d = false ) { global $OPT; return $OPT[ $k ] ?? $d; } function apply_filters( $h, $v ) { return $v; } function add_action() {}
+function current_user_can() { global $CAN; return $CAN; } function get_current_user_id() { return 0; } function get_user_meta() { return ''; } function wp_salt() { return 'salt'; }
+function get_transient( $k ) { global $TRANS; return $TRANS[ $k ] ?? false; } function set_transient( $k, $v ) { global $TRANS; $TRANS[ $k ] = $v; }
+function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); } function is_wp_error( $v ) { return $v instanceof WP_Error; }
+function wp_generate_password( $n ) { return substr( str_repeat( 'abc123xyz', 4 ), 0, $n ); }
+function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); }
+class WP_Error { public $c; public $m; public $d; function __construct( $c, $m, $d = null ) { $this->c = $c; $this->m = $m; $this->d = $d; } function get_error_message() { return $this->m; } function get_error_data() { return $this->d; } function get_error_code() { return $this->c; } }
+class AIWW_Settings { static function get( $k ) { global $SET; return $SET[ $k ] ?? null; } }
+class AIWW_App { static function url( $v = 'overview' ) { return '/ai-jobs-tracker/' . $v . '/'; } }
+class AIWW_OpenRouter { static function connected() { global $CONNECTED; return $CONNECTED; } }
+require AIWW_DIR . 'includes/class-aiww-icons.php';
+require AIWW_DIR . 'includes/class-aiww-employer.php';
+require AIWW_DIR . 'includes/class-aiww-crosscheck.php';
+
+$f = 0;
+function ok( $c, $m ) { global $f; echo ( $c ? 'PASS ' : 'FAIL ' ) . $m . "\n"; $f += $c ? 0 : 1; }
+
+$OPT['aiww_occupations'] = json_decode( file_get_contents( __DIR__ . '/../data/occupations.json' ), true );
+$ads   = array( 'base' => '2022-11', 'latest' => '2026-10', 'change' => array( '5411' => -0.25 ) );
+$rows  = AIWW_Employer::parse_roster( "role,headcount,team\nSenior platform wizard 2613,10,Skunkworks\nAccounts payable officer,5,Finance\nCustomer service officer,20,Service\nElectrician,5,Facilities\nZorblax wrangler,3,Tech" )['rows'];
+$a     = AIWW_Employer::analyse( $rows, $ads );
+$facts = AIWW_CrossCheck::facts_from_workforce( $a, $ads );
+$fj    = json_encode( $facts );
+
+// Facts.
+ok( count( $facts ) > 15 && count( $facts ) <= AIWW_CrossCheck::MAX_FACTS, 'builds a facts packet (' . count( $facts ) . ' facts)' );
+ok( 'F1' === $facts[0]['id'] && '43' === $facts[0]['value'], 'facts are numbered and carry the computed figures' );
+ok( false === stripos( $fj, 'wizard' ) && false === stripos( $fj, 'Zorblax' ) && false === stripos( $fj, 'Skunkworks' ) && false === stripos( $fj, 'Facilities' ), 'no employer role title or team name reaches the facts' );
+ok( false !== strpos( $fj, 'ANZSCO 5411' ) && false !== strpos( $fj, '-25% from' ), 'official occupation names and job-ad change are included' );
+ok( (bool) array_filter( $facts, static function ( $x ) { return 'research' === $x['group']; } ) && (bool) array_filter( $facts, static function ( $x ) { return 'definitions' === $x['group']; } ), 'research and definitions are included' );
+ok( AIWW_CrossCheck::sign( $fj ) === AIWW_CrossCheck::sign( $fj ) && AIWW_CrossCheck::sign( $fj ) !== AIWW_CrossCheck::sign( $fj . ' ' ), 'facts are signed so the endpoint only takes this site\'s figures' );
+
+// Numbers.
+ok( array( '1234', '42', '0.62', '-15', '2022' ) === AIWW_CrossCheck::numbers( 'About 1,234 people, 42% of staff, 0.62 exposure, −15% ads since 2022.' ), 'reads numbers from text' );
+ok( AIWW_CrossCheck::number_in( '0.6', array( '0.62' ) ) && AIWW_CrossCheck::number_in( '42', array( '42' ) ) && ! AIWW_CrossCheck::number_in( '43', array( '42' ) ) && ! AIWW_CrossCheck::number_in( '0.62', array( '0.6' ) ), 'a number may be rounded from a fact, never made more precise or changed' );
+
+// Code check.
+$fx = array(
+	array( 'id' => 'F1', 'group' => 'w', 'label' => 'People in the list', 'value' => '43' ),
+	array( 'id' => 'F2', 'group' => 'p', 'label' => 'Share in Redesign', 'value' => '47% (20 people)' ),
+);
+$v = AIWW_CrossCheck::verify( array(
+	array( 'id' => 'C1', 'kind' => 'finding', 'text' => 'Of the 43 people, 47% are in Redesign roles.', 'sources' => array( 'F1', 'F2' ) ),
+	array( 'id' => 'C2', 'kind' => 'finding', 'text' => 'About 52% are in Redesign roles.', 'sources' => array( 'F2' ) ),
+	array( 'id' => 'C3', 'kind' => 'finding', 'text' => 'Most roles are exposed.', 'sources' => array( 'F9' ) ),
+	array( 'id' => 'C4', 'kind' => 'implication', 'text' => 'Hiring will slow.', 'sources' => array() ),
+	array( 'id' => 'C5', 'kind' => 'implication', 'text' => 'These jobs will be replaced by AI.', 'sources' => array( 'F2' ) ),
+	array( 'id' => 'C6', 'kind' => 'caveat', 'text' => 'Exposure is potential, not a prediction of job losses, and changes are subject to the Fair Work Act 2009.', 'sources' => array() ),
+), $fx );
+$ok = array_column( $v['claims'], 'ok', 'id' );
+ok( $ok['C1'] && $ok['C6'], 'claims that match their figures pass' );
+ok( ! $ok['C2'] && 'numbers' === $v['claims'][1]['issues'][0]['dimension'], 'a wrong number fails' );
+ok( ! $ok['C3'] && 'sources' === $v['claims'][2]['issues'][0]['dimension'], 'a citation to a figure that does not exist fails' );
+ok( ! $ok['C4'], 'a finding with no source fails' );
+ok( ! $ok['C5'] && 'overreach' === $v['claims'][4]['issues'][0]['dimension'], 'job-loss wording fails as overreach' );
+ok( $v['caveat'] && 0 === $v['dims']['caveats'] && 4 === $v['failed'], 'finds the caveat and counts failures' );
+ok( 1 === AIWW_CrossCheck::verify( array( array( 'id' => 'C1', 'kind' => 'finding', 'text' => '43 people.', 'sources' => array( 'F1' ) ) ), $fx )['dims']['caveats'], 'a missing caveat is counted' );
+$bad = 0;
+foreach ( array( 'Staff will be cut.', 'There is a 60% probability of job loss.', 'You could cut headcount in finance.', '40% of your staff could be replaced by AI.', 'Job losses are inevitable.' ) as $t ) {
+	$bad += AIWW_CrossCheck::verify( array( array( 'id' => 'X', 'kind' => 'caveat', 'text' => $t, 'sources' => array() ) ), $fx )['dims']['overreach'] ? 0 : 1;
+}
+ok( 0 === $bad, 'catches every overreach phrasing tested' );
+ok( 0 === AIWW_CrossCheck::verify( array( array( 'id' => 'X', 'kind' => 'implication', 'text' => 'AI could potentially assist with drafting and checking in these roles.', 'sources' => array( 'F2' ) ) ), $fx )['dims']['overreach'], 'careful wording is not flagged' );
+
+// Prompts and schemas.
+function strict_ok( $s, &$why, $path = '$' ) {
+	if ( 'object' === ( $s['type'] ?? '' ) ) {
+		if ( false !== ( $s['additionalProperties'] ?? null ) ) { $why = "$path additionalProperties"; return false; }
+		$keys = array_keys( $s['properties'] ); sort( $keys ); $req = $s['required']; sort( $req );
+		if ( $keys !== $req ) { $why = "$path required"; return false; }
+		foreach ( $s['properties'] as $k => $p ) { if ( ! strict_ok( $p, $why, "$path.$k" ) ) { return false; } }
+	}
+	if ( 'array' === ( $s['type'] ?? '' ) ) { return strict_ok( $s['items'], $why, $path . '[]' ); }
+	return true;
+}
+$run = AIWW_CrossCheck::new_run( $facts );
+ok( 4 === count( $run['stages'] ) && array( 'anthropic/claude-sonnet-5.5', 'openai/gpt-6.2-sol', 'google/gemini-4-neon', 'anthropic/claude-sonnet-5.5' ) === array_column( $run['stages'], 'model' ), 'four passes: Claude, ChatGPT, Gemini, then Claude again' );
+ok( array( 'Claude', 'ChatGPT', 'Gemini' ) === array( AIWW_CrossCheck::vendor( 'anthropic/x' ), AIWW_CrossCheck::vendor( 'openai/x' ), AIWW_CrossCheck::vendor( 'google/x' ) ), 'names the models the way readers know them' );
+$SET['crosscheck_model_final'] = 'anthropic/claude-opus-5.5';
+ok( 'anthropic/claude-opus-5.5' === AIWW_CrossCheck::stages()['final']['model'], 'the final model can differ from the drafting model' );
+$SET['crosscheck_model_final'] = '';
+$why = '';
+$allstrict = true;
+foreach ( array_keys( AIWW_CrossCheck::stages() ) as $k ) {
+	list( $sys, $usr, $schema ) = AIWW_CrossCheck::prompt( $k, $run );
+	$allstrict = $allstrict && strict_ok( $schema, $why, $k );
+	if ( false !== stripos( $sys . $usr, 'Zorblax' ) || false !== stripos( $sys . $usr, 'Skunkworks' ) ) { $allstrict = false; $why = 'leaks a role title'; }
+}
+ok( $allstrict, 'every pass has a strict JSON schema and no employer entries in its prompt ' . $why );
+
+// The four passes, with a fake model.
+$calls = array();
+$fake  = static function ( $model, $sys, $usr, $schema ) use ( &$calls ) {
+	$calls[] = array( $model, $sys, $usr );
+	$n = count( $calls );
+	$claims = array(
+		array( 'id' => 'C1', 'kind' => 'finding', 'text' => 'The list covers 43 people.', 'sources' => array( 'F1' ) ),
+		array( 'id' => 'C2', 'kind' => 'finding', 'text' => 'About 99% are in Redesign roles.', 'sources' => array( 'F7' ) ),
+	);
+	if ( 1 === $n ) { return array( 'data' => array( 'claims' => $claims ), 'model' => $model, 'cost' => 0.01 ); }
+	$review = array( 'checks' => array( array( 'claim_id' => 'C2', 'verdict' => 'wrong_number', 'issues' => array( array( 'dimension' => 'numbers', 'note' => 'F7 does not say 99%.' ) ) ) ), 'assumptions' => array( array( 'claim_id' => 'C1', 'assumption' => 'All roles were matched', 'status' => 'not_supported', 'test' => 'F4 shows 3 unmatched.' ) ), 'missing' => array( array( 'fact_id' => 'F4', 'why' => 'Coverage gap.' ) ), 'recommendations' => array( 'Fix C2.' ), 'claims' => $claims );
+	if ( $n < 4 ) { return array( 'data' => $review, 'model' => $model, 'cost' => 0.02 ); }
+	$claims[] = array( 'id' => 'C3', 'kind' => 'caveat', 'text' => 'Exposure is potential, not a prediction of job losses.', 'sources' => array() );
+	return array( 'data' => array( 'claims' => $claims, 'resolutions' => array( array( 'claim_id' => 'C2', 'issue' => 'Wrong number', 'action' => 'kept', 'reason' => 'x' ) ), 'summary' => 'Moderate.', 'extra' => '<script>' ), 'model' => $model, 'cost' => 0.03 );
+};
+for ( $i = 0; $i < 4; $i++ ) { $run = AIWW_CrossCheck::advance( $run, $fake ); }
+ok( 4 === count( $calls ) && null === AIWW_CrossCheck::next_stage( $run ), 'runs the four passes one at a time' );
+ok( false !== strpos( $calls[1][2], 'CODE CHECK' ) && false !== strpos( $calls[1][2], 'C2: FAILED' ), 'the code check of each pass goes to the next pass' );
+ok( false !== strpos( $calls[2][2], "PREVIOUS CHECKER'S FINDINGS" ) && false !== strpos( $calls[2][2], 'F7 does not say 99%' ), 'the third pass sees and checks the second pass\'s findings' );
+ok( false !== strpos( $calls[3][2], "CHECKERS' FINDINGS" ) && false !== strpos( $calls[3][2], 'review2' ), 'the final pass sees both checkers' );
+ok( false !== strpos( $calls[1][0], 'openai' ) && false !== strpos( $calls[2][0], 'google' ) && false !== strpos( $calls[3][0], 'anthropic' ), 'each pass goes to its own model' );
+$fin = $run['final'];
+ok( 2 === count( $fin['claims'] ) && 1 === count( $fin['blocked'] ) && 'C2' === $fin['blocked'][0]['id'], 'the final commentary blocks the claim the code check failed' );
+ok( $fin['caveat'] && 2 === $fin['issues'] && abs( $fin['cost'] - 0.08 ) < 1e-9, 'totals issues and cost' );
+ok( ! isset( $run['stages']['final']['output']['extra'] ), 'drops anything outside the expected answer shape' );
+$pub = AIWW_CrossCheck::public_run( $run );
+ok( 'Gemini' === $pub['stages']['review2']['vendor'] && false === strpos( json_encode( $pub ), 'Rules that apply' ), 'the page gets results, not prompts' );
+$run2 = AIWW_CrossCheck::advance( AIWW_CrossCheck::new_run( $facts ), static function () { return new WP_Error( 'x', 'timed out', array( 'cost' => 0.001 ) ); } );
+ok( 'failed' === $run2['stages']['draft']['status'] && null === AIWW_CrossCheck::next_stage( $run2 ) && null === $run2['final'], 'a failed pass stops the run with nothing marked final' );
+
+// Sign-up.
+$g = AIWW_CrossCheck::validate_signup( array( 'first_name' => ' Sam ', 'last_name' => 'Lee', 'email' => 'Sam@Example.org ', 'organisation' => '<b>Acme</b>' ) );
+ok( is_array( $g ) && 'sam@example.org' === $g['email'] && 'Acme' === $g['organisation'] && 0 === $g['contact_ok'], 'cleans sign-up details; contact is off unless ticked' );
+ok( 1 === AIWW_CrossCheck::validate_signup( array( 'first_name' => 'a', 'last_name' => 'b', 'email' => 'a@b.co', 'organisation' => 'c', 'contact_ok' => '1' ) )['contact_ok'], 'records a ticked contact box' );
+ok( is_wp_error( AIWW_CrossCheck::validate_signup( array( 'first_name' => 'a', 'last_name' => 'b', 'email' => 'nope', 'organisation' => 'c' ) ) ) && is_wp_error( AIWW_CrossCheck::validate_signup( array( 'first_name' => 'a', 'last_name' => '', 'email' => 'a@b.co', 'organisation' => 'c' ) ) ), 'needs every field and a valid email' );
+$tk = AIWW_CrossCheck::token( 42 );
+ok( 42 === AIWW_CrossCheck::token_id( $tk ) && 0 === AIWW_CrossCheck::token_id( '43' . substr( $tk, 2 ) ) && 0 === AIWW_CrossCheck::token_id( 'x' ), 'sign-up tokens cannot be forged' );
+ok( 1 === AIWW_CrossCheck::runs_left( array( 'runs' => 0 ) ) && 0 === AIWW_CrossCheck::runs_left( array( 'runs' => 1 ) ), 'one run per person' );
+$CAN = true; ok( 99 === AIWW_CrossCheck::runs_left( array( 'runs' => 5 ) ), 'admins are not limited' ); $CAN = false;
+
+// Access and settings.
+ok( AIWW_CrossCheck::allowed(), 'everyone can run it by default' );
+$SET['crosscheck_access'] = 'admins'; ok( ! AIWW_CrossCheck::allowed() && false !== strpos( AIWW_CrossCheck::unavailable(), 'administrators' ), 'admins-only mode' );
+$SET['crosscheck_access'] = 'members'; ok( ! AIWW_CrossCheck::allowed(), 'members mode needs a plan' );
+$SET['crosscheck_access'] = 'everyone';
+$cs = AIWW_CrossCheck::clean_settings( array( 'crosscheck_access' => 'hack', 'crosscheck_daily_budget' => '5.555', 'crosscheck_runs_per_person' => '0', 'crosscheck_model_draft' => 'anthropic/claude-sonnet-5.5', 'crosscheck_model_review1' => 'bad model id', 'crosscheck_contact_name' => '<i>Chris</i>' ) );
+ok( 'everyone' === $cs['crosscheck_access'] && 5.56 === $cs['crosscheck_daily_budget'] && 1 === $cs['crosscheck_runs_per_person'] && 'anthropic/claude-sonnet-5.5' === $cs['crosscheck_model_draft'] && '' === $cs['crosscheck_model_review1'] && 'Chris' === $cs['crosscheck_contact_name'], 'cleans admin settings' );
+
+// Panel.
+$html = AIWW_CrossCheck::panel( $facts );
+ok( 4 === substr_count( $html, 'class="aiww-cc-stage"' ) && false !== strpos( $html, 'Numbers match the report' ) && false !== strpos( $html, 'No underreach' ), 'panel lays out the four passes and what each checks' );
+ok( false !== strpos( $html, 'name="first_name"' ) && false !== strpos( $html, 'name="organisation"' ) && preg_match( '/<input type="checkbox" name="contact_ok" value="1">/', $html ) && ! preg_match( '/<input[^>]*\schecked/', $html ), 'visitors sign up first, and the contact box is not ticked' );
+ok( false !== strpos( $html, 'Chris Gribble to contact me' ) && false !== strpos( $html, 'never sent to the AI models' ), 'the sign-up names who may contact them and says where details go' );
+ok( false !== strpos( $html, 'data-sig="' . AIWW_CrossCheck::sign( json_encode( $facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ) . '"' ), 'panel carries the signed facts' );
+$CAN = true; $html = AIWW_CrossCheck::panel( $facts ); ok( false === strpos( $html, 'name="first_name"' ) && false !== strpos( $html, 'aiww-cc-go' ), 'admins skip the sign-up' ); $CAN = false;
+$CONNECTED = false; ok( false !== strpos( AIWW_CrossCheck::panel( $facts ), 'not set up' ), 'says when OpenRouter is not connected' ); $CONNECTED = true;
+$SET['crosscheck_access'] = 'off'; ok( '' === AIWW_CrossCheck::panel( $facts ), 'off hides the panel' ); $SET['crosscheck_access'] = 'everyone';
+exit( $f ? 1 : 0 );

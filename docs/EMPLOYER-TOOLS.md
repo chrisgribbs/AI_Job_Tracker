@@ -9,6 +9,7 @@ The **For employers** section of the tracker (`/ai-jobs-tracker/employers/`) is 
 | **Quick role check** | Up to five job titles at a time. Each is matched to an ANZSCO v1.3 unit group and shown with its JSA automation and augmentation exposure in plain English, a planning pattern (Redesign, Augment or Human-centred), rate of skill change, entry-level share of job ads, change in online job ads (once IVI history is loaded), what it may mean for hiring, training and job design, and the research that covers that kind of work. |
 | **Whole-workforce analysis** | Paste or upload a CSV of roles (role, headcount, team, optional ANZSCO code). Headcount-weighted exposure, the split by pattern with a sensitivity range, roles to redesign first, the junior pipeline, training priorities, roles where national hiring has cooled, the most resilient roles, a table by team and by role, unmatched roles, the research that covers the workforce, role-by-role detail, CSV download and a print or save-as-PDF layout. A link hands the roles to the planner. |
 | **Workforce planner** | An in-browser scenario tool built to the Workforce Planner Implementation Brief. Build the workforce (roles, departments, FTE, optional headcount and cost; CSV import with suggested occupations to confirm; a fictional sample), review composition and coverage, set assumptions for the organisation, a department or a single role, see capacity with and without AI by role and department, compare example scenarios, and create a printable report or export JSON and CSV. Roles can be built from JSA's official ANZSCO tasks (custom roles). |
+| **AI cross-check** | Under the workforce report, optional plain-English commentary written by Claude, checked by ChatGPT, checked again by Gemini and finalised by Claude, with a code check of every number after each pass. The reader watches it happen: which model is working, what it checks, what it found and changed, and which claims the code blocked. Needs a short sign-up; one run per person. |
 
 ## Method
 
@@ -18,7 +19,7 @@ The **For employers** section of the tracker (`/ai-jobs-tracker/employers/`) is 
 - **Flags.** "Fast skill change" and "entry-heavy" are the top quarter of occupations in the JSA data (rate of skill change 5.0 or more; 32% or more of job ads entry level). The junior pipeline flag needs both entry-heavy and automation exposure of 0.5 or more.
 - **Research.** `plugin/ai-workwatch/data/role-evidence.json` holds 20 studies: randomised trials, administrative-data studies and official reports, each labelled peer-reviewed, working paper or report, with its design, finding, limits and the ANZSCO code prefixes it covers (or `*` for economy-wide). No news articles, vendor claims or opinion surveys. Each summary was checked against the source page on 21 December 2026.
 - **No predictions.** Nothing says a job will be lost. Exposure is described as what the technology could do; job ads as demand across the whole economy.
-- **No AI at run time.** All figures are computed in PHP from the data above.
+- **No AI in the figures.** All figures are computed in PHP from the data above. The optional AI cross-check (below) only writes and checks commentary, and code checks every number it writes.
 
 ## Workforce planner
 
@@ -31,6 +32,31 @@ The **For employers** section of the tracker (`/ai-jobs-tracker/employers/`) is 
 **Report.** Needs an acknowledgement first. It includes the summary, scenario comparison, results by role and department, the assumptions register with provenance, occupation context, method, sources and model version, the brief's limitations statement and the Fair Work note. The JSON export holds the exact inputs, model version and data vintages so a report can be reproduced.
 
 **Not done from the brief:** a gold-standard evaluation of title-to-occupation mapping, user pilots, accounts and saved scenarios on the server, and payments.
+
+## AI cross-check
+
+Code: `includes/class-aiww-crosscheck.php`, `assets/aiww-crosscheck.js`; tests: `tests/crosscheck.php`. Admin: WorkWatch → Cross-check.
+
+**What goes in.** A facts packet built in PHP from the workforce analysis (`AIWW_CrossCheck::facts_from_workforce()`): headcount, coverage, average exposure, pattern shares and their sensitivity range, flag counts, the twelve largest occupations by official ANZSCO name with their JSA scores and job-ad change, the research library entries that cover them, definitions and data vintages. Never the employer's own role titles, team names or other entries. The packet is signed (HMAC with the site's salt), so the endpoint only sends figures this site computed.
+
+**The four passes.** Each pass is one REST call (`aiww/v1/crosscheck/step`), so the page shows each as it runs.
+
+| Pass | Default model | Does |
+|---|---|---|
+| 1. Draft | anthropic/claude-sonnet-5.5 | Writes 6 to 10 claims (finding, implication or caveat), each citing the fact ids it rests on |
+| 2. Check and recommend | openai/gpt-6.2-sol | Checks every claim on six dimensions (numbers, nothing made up, overreach, underreach, assumptions, caveats), tests each assumption against the facts, lists facts left out, recommends changes and rewrites the claims |
+| 3. Check again | google/gemini-4-neon | The same checks from scratch on the revised claims, and checks pass 2's recommendations, saying where it disagrees |
+| 4. Final evaluation | the pass 1 model | Weighs both checkers against the facts, resolves every issue (fixed, removed, kept or added, with reasons) and writes the final claims and a two-sentence reliance note |
+
+Models are set under WorkWatch → Cross-check; all four run through the site's OpenRouter sign-in, so no other API keys are needed.
+
+**The code check.** After every pass, code checks each claim (`AIWW_CrossCheck::verify()`): every number must appear in a fact the claim cites (rounding to fewer decimals is allowed, changing or adding precision is not); every cited fact must exist; findings and implications must cite something; wording that predicts or overstates job losses fails as overreach; and the set must say that exposure is potential, not a prediction. The result goes to the next pass as a finding to fix. After pass 4, claims that fail are **blocked**: they are not part of the commentary and are shown to the reader as blocked, with the reason. This follows the brief's rule that one model agreeing with another is not validation: the facts are the reference, and code has the last word.
+
+**What the reader sees.** The four passes as cards with live status, timer and cost; a progress bar; a matrix of the six checks by the four passes, each cell showing what the AI raised and what the code check found (green, amber or red); a "now working" panel naming the model and what it is checking; a timestamped activity log of every issue, tested assumption and code result; an expandable record of each pass (claim-by-claim verdicts, assumptions tested, facts left out, recommendations, resolutions, and every claim marked new, rewritten or unchanged with its code check); and the final commentary with hover-to-see figure ids, the blocked claims, the reliance note and a JSON download of the full audit trail. It prints with the report.
+
+**Access and cost.** Settings (WorkWatch → Cross-check): who can run it (everyone after signing up, by default; or admins and paid members, admins only, or off), a daily spend cap across everyone (default US$5, a separate pot from the AI engine's budget, reset at 00:00 UTC, which is 10am in Brisbane), runs per person (default 1, by email address; admins unlimited) and runs per connection a day (default 3, a backstop against made-up emails). A run costs roughly US$0.10 to US$0.20 with the default models. The admin page shows today's spend against the cap, runs by day, and the sign-ups.
+
+**Sign-up and privacy.** Before a visitor's first run: first name, last name, work email, organisation and an optional, unticked box agreeing that the contact name in Settings may contact them about WorkWatch Pro. A collection notice says what is collected, why, that it is stored on the site apart from any workforce data, never sent to the AI models, not sold or shared, and that people can ask to see, correct or delete it (with a link to the site's privacy policy if one is set). Sign-ups are kept in their own table, `wp_aiww_signups`; admins can export them as CSV and delete any of them. Only contact people who ticked the box. Runs are kept as a transient for an hour so the page can follow them, then discarded.
 
 ## Workplace law
 
