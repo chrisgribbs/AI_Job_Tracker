@@ -55,7 +55,7 @@ function near( $a, $b, $tol = 1e-6 ) { return null !== $a && abs( $a - $b ) < $t
 // Data file.
 $r = AIWW_Panel::sync( array( 'errors' => array() ) );
 $q = AIWW_Panel::questions();
-ok( 6 === count( $q['hypotheses'] ) && 2 === count( $q['forecasts'] ) && ! $r['errors'], 'hypotheses.json loads 6 hypotheses and 2 forecasts' );
+ok( 7 === count( $q['hypotheses'] ) && 2 === count( $q['forecasts'] ) && ! $r['errors'], 'hypotheses.json loads 7 hypotheses (H1 to H6 and H8) and 2 forecasts' );
 ok( isset( $r['history']['employment'], $r['history']['hours'], $r['history']['ads'] ) && $r['history']['employment'] > 20000 && $r['history']['ads'] > 80000 && $wpdb->q < 400, 'the committed ABS history loads with the feed, in batches' );
 $n = $wpdb->q; $r2 = AIWW_Panel::sync( array( 'errors' => array() ) );
 ok( $n === $wpdb->q && empty( $r2['history'] ), 'unchanged history files are not imported again' );
@@ -297,7 +297,7 @@ ok( false !== strpos( $rep, 'No clear AI effect on Australian jobs yet. Job ads 
 ok( false !== strpos( $rep, 'from November 2022 to November 2026, online job ads changed -42.7% in the most exposed fifth of jobs and -27.5% in the least exposed fifth' ) && false !== strpos( $rep, 'no measurable AI effect on employment yet' ), 'the summary gives the overview\'s own fifths figures in plain words' );
 ok( false !== strpos( $rep, 'hindsight check found job-ad gaps this large at fake dates before ChatGPT' ) && false === strpos( $rep, 'without weighting' ), 'job ads are read against the fake-date spread, and the unweighted run never drives the wording' );
 ok( false !== strpos( $rep, 'Most of the employment gap opened before ChatGPT' ), 'the comparison against the year before ChatGPT leads the findings' );
-ok( false !== strpos( $rep, 'fixed on 20 December 2026, before the tests were run' ) && false !== strpos( $rep, '0 supported, 0 rejected (no effect of a size that matters) and 6 inconclusive' ) && false !== strpos( $rep, 'Limits of the study' ) && false !== strpos( $rep, 'not proof of cause' ), 'the summary says when the tests were fixed, what they found, and the limits' );
+ok( false !== strpos( $rep, 'fixed on 20 December 2026, before the tests were run' ) && false !== strpos( $rep, '0 supported, 0 rejected (no effect of a size that matters) and 7 inconclusive' ) && false !== strpos( $rep, 'Limits of the study' ) && false !== strpos( $rep, 'not proof of cause' ), 'the summary says when the tests were fixed, what they found, and the limits' );
 ok( false !== strpos( $rep, 'none of H1 to H5 can yet be treated as credible' ) && false !== strpos( $rep, 'is not the same as' ), 'an unclean placebo and all-inconclusive results are explained in plain words' );
 $saved = $OPT[ AIWW_Panel::OPT ];
 $draft = $saved;
