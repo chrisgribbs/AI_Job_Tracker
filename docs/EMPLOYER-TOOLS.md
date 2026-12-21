@@ -104,6 +104,15 @@ Everything is free while Settings → Employer tools → Workforce analysis acce
 - *Plans* are one per line, `Name | price | what is included`, and appear when *Show plans* is ticked. The defaults follow [BUSINESS-MODEL.md](BUSINESS-MODEL.md): free tools, a A$750 one-off Workforce Diagnostic with 12 months of free re-runs, and a refresh edition.
 - *Pilot or briefing link* adds a "Get in touch" panel.
 
+## PDF exports (v0.21.0)
+
+Every PDF uses one corporate design: the planner report, the whole-workforce analysis and the quick role check, with the AI cross-check when it has been run. Each has a navy cover with key figures, charts beside tables that carry the same numbers, table headings that repeat across pages, and a running header and page number.
+
+- PDFs are made by the browser's own print dialog, so nothing is sent to a server. Styles are in `assets/aiww-report.css`, loaded for print on the employer pages only.
+- Colours: navy `#1f3a5f`, blue `#1f5fae`, teal `#14a898`, amber `#c2620a`. The typeface is Manrope, bundled with the plugin (SIL Open Font License, `assets/LICENSE-manrope.txt`).
+- The planner report is built in `assets/aiww-planner.js` (`reportHtml`). The other covers and charts come from `print_cover()` and `print_chart()` in `includes/class-aiww-employer.php`, and the page setup from `print_head()`. The `@page cover` rule must stay after the general `@page` rule.
+- Checked in Chromium. Safari and Firefox have not been checked and may leave out the running header or the edge-to-edge cover.
+
 ## Against the WorkWatch Pro blueprint
 
 | Blueprint item | Status |

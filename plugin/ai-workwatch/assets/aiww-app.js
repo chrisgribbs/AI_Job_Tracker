@@ -38,6 +38,14 @@
 		openHelp(e);
 	});
 
+	/* ---------- PDFs from the employer tools: folded sections print open, and fold again after ---------- */
+	var unfolded = [];
+	window.addEventListener('beforeprint', function () {
+		unfolded = Array.prototype.filter.call(app.querySelectorAll('.aiww-emp-detail,.aiww-emp-wide,.aiww-cc-appendix,.aiww-cc-blocked'), function (d) { return !d.open; });
+		unfolded.forEach(function (d) { d.open = true; });
+	});
+	window.addEventListener('afterprint', function () { unfolded.forEach(function (d) { d.open = false; }); unfolded = []; });
+
 	/* ---------- Light and dark mode: the switch says which mode is on ---------- */
 	var mode = app.querySelector('[data-aiww-mode]');
 	if (mode) {

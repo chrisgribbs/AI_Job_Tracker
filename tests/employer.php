@@ -121,6 +121,14 @@ $html = AIWW_Employer::view();
 ok( false !== strpos( $html, 'Your workforce at a glance' ) && false !== strpos( $html, 'data:text/csv' ) && false !== strpos( $html, 'Print or save as PDF' ) && false !== strpos( $html, 'By team' ) && false !== strpos( $html, 'Research that applies to your workforce' ), 'workforce report renders summary, CSV, print, teams and research' );
 ok( false !== strpos( $html, 'Fair Work obligations apply' ), 'workforce report carries the Fair Work notice' );
 ok( false === strpos( $html, 'Ann' ) && false !== strpos( $html, 'Columns ignored and not read: name' ), 'names never reach the page' );
+// Printed report (PDF): cover, chart, page furniture and tables.
+$gen = strpos( $html, '@page{' ); $cov = strpos( $html, '@page cover' );
+ok( false !== $gen && $cov > $gen, 'print rules: the cover page rule follows the general one, or Chrome ignores it' );
+ok( 1 === substr_count( $html, 'class="r-hero"' ) && false !== strpos( $html, 'Workforce AI exposure analysis' ) && false !== strpos( $html, '<svg' ), 'workforce PDF has one cover and a chart' );
+$_SERVER['REQUEST_METHOD'] = 'GET'; $_GET = array( 'aiww_roles' => 'Software developer, <b>x</b>' ); $q = AIWW_Employer::view();
+ok( 1 === substr_count( $q, 'class="r-hero"' ) && false !== strpos( $q, 'Role exposure check' ) && false === strpos( $q, '<b>x</b>' ), 'role check PDF has one cover and stays escaped' );
+$_GET = array(); ok( false === strpos( AIWW_Employer::view(), 'class="r-hero"' ), 'no cover before anything has been checked' );
+$_GET = array( 'aiww_tab' => 'workforce' ); $_SERVER['REQUEST_METHOD'] = 'POST';
 $SET['employer_access'] = 'members'; $SET['employer_checkout_url'] = 'https://buy.example/x';
 $html = AIWW_Employer::view(); ok( false !== strpos( $html, 'Choose a plan' ) && false === strpos( $html, 'Your workforce at a glance' ), 'members mode shows plans instead of the analysis' );
 $SET['employer_access'] = 'free'; $SET['employer_show_pricing'] = 1; $_SERVER['REQUEST_METHOD'] = 'GET'; $_POST = $_GET = array();

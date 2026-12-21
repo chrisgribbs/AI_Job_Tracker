@@ -195,7 +195,11 @@
 		});
 		t.appendChild(tb);
 		wrap.appendChild(t);
-		wrap.appendChild(el('p', 'aiww-note', 'Tap or hover over any cell to see exactly what was found and what happened to it. Green: nothing found. Amber: something was found and sent on to be fixed (or code fixed a citation itself). Red: a claim still failed the code check at the end and was blocked.'));
+		// The tap hint is for the screen only; the colour key also prints.
+		var key = el('p', 'aiww-note');
+		key.appendChild(el('span', 'aiww-noprint', 'Tap or hover over any cell to see exactly what was found and what happened to it. '));
+		key.appendChild(document.createTextNode('Green: nothing found. Amber: something was found and sent on to be fixed (or code fixed a citation itself). Red: a claim still failed the code check at the end and was blocked.'));
+		wrap.appendChild(key);
 		this.cellInfo = el('div', 'aiww-cc-cellinfo');
 		this.cellInfo.setAttribute('aria-live', 'polite');
 		this.cellInfo.hidden = true;
@@ -817,7 +821,8 @@
 			cv.appendChild(document.createTextNode(this.meta.caveat.slice(cut)));
 			r.appendChild(cv);
 		}
-		var foot = el('p', 'aiww-note', 'Hover over a figure id to see the report figure behind it. Total model cost ' + money(f.cost) + '. ');
+		var foot = el('p', 'aiww-note', 'Total model cost ' + money(f.cost) + '. ');
+		foot.insertBefore(el('span', 'aiww-noprint', 'Hover over a figure id to see the report figure behind it. '), foot.firstChild);
 		if (this.meta.report) {
 			var rep = el('a', null, 'Report a problem with this commentary');
 			rep.href = this.meta.report;
