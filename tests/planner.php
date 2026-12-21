@@ -73,12 +73,23 @@ $t = AIWW_Planner::totals( array(
 ok( near( $t['baseline'], 27 ) && near( $t['modelled_fte'], 20 ) && near( $t['unmodelled_fte'], 7 ) && near( $t['post'], 20.02 ), 'partial coverage keeps unmodelled FTE out of the totals and reports it' );
 ok( near( AIWW_Planner::cumulative( 0.05, 3 ), 1.05 ** 3 - 1 ), 'annual growth compounds over the horizon' );
 
+// Readiness: index, level only when complete, and a linear realisation range.
+$R = AIWW_Planner::readiness( array( 'policy' => 1, 'use' => 1, 'literacy' => 1, 'commit' => 2, 'data' => 2, 'risk' => 2, 'people' => 2 ) );
+ok( 7 === $R['answered'] && near( $R['index'], 1100 / 28 ) && 'developing' === $R['level']['id'], 'readiness index 39 sets the Developing level' );
+$R2 = AIWW_Planner::readiness( array( 'policy' => 4, 'use' => 4 ) );
+ok( 2 === $R2['answered'] && null === $R2['level'], 'an incomplete assessment sets no level' );
+ok( 'early' === AIWW_Planner::readiness( array_fill( 0, 7, 0 ) )['level']['id'] && 'advanced' === AIWW_Planner::readiness( array_fill( 0, 7, 3 ) )['level']['id'], 'level boundaries: all 0 is Early, all 3 (75) is Advanced' );
+$adj = AIWW_Planner::adjust( 1.98, 35, 65 );
+ok( near( $adj['low'], 0.693 ) && near( $adj['high'], 1.287 ) && null === AIWW_Planner::adjust( 1, 60, 40 ) && null === AIWW_Planner::adjust( 1, -1, 40 ), 'realisation range scales released capacity and rejects bad ranges' );
+$c1 = AIWW_Planner::capacity( 20, 0.1, 0.3, 0.5 * 0.35, 0.6 );
+ok( near( $c1['released'], $adj['low'] ), 'applying the range equals scaling adoption (no hidden multiplier)' );
+
 // The JavaScript engine must give the same answers.
 $node = trim( (string) shell_exec( 'command -v node' ) );
 if ( $node ) {
 	$js  = escapeshellarg( realpath( AIWW_DIR . 'assets/aiww-planner.js' ) );
 	$in  = json_encode( array_map( static function ( $v ) { return array_map( static function ( $x ) { return is_float( $x ) && is_nan( $x ) ? 'NaN' : $x; }, $v ); }, $fx ) );
-	$out = shell_exec( $node . ' -e ' . escapeshellarg( 'const e=require(' . $js . ');const fx=' . $in . ';const o={};for(const k in fx){o[k]=e.calc(...fx[k].map(x=>x==="NaN"?NaN:x));}o._tot=e.totals([{fte:20,growth:.1,eligible:.3,adoption:.5,saving:.6},{fte:10,growth:0,eligible:0,adoption:.5,saving:.6},{fte:7,growth:0,eligible:null,adoption:.5,saving:.6}]);o._cum=e.cumulative(.05,3);console.log(JSON.stringify(o));' ) );
+	$out = shell_exec( $node . ' -e ' . escapeshellarg( 'const e=require(' . $js . ');const fx=' . $in . ';const o={};for(const k in fx){o[k]=e.calc(...fx[k].map(x=>x==="NaN"?NaN:x));}o._tot=e.totals([{fte:20,growth:.1,eligible:.3,adoption:.5,saving:.6},{fte:10,growth:0,eligible:0,adoption:.5,saving:.6},{fte:7,growth:0,eligible:null,adoption:.5,saving:.6}]);o._cum=e.cumulative(.05,3);o._rd=e.readiness({policy:1,use:1,literacy:1,commit:2,data:2,risk:2,people:2});o._rd2=e.readiness({a:4,b:4});o._adj=e.adjust(1.98,35,65);o._lv=e.LEVELS;console.log(JSON.stringify(o));' ) );
 	$J   = json_decode( (string) $out, true );
 	$bad = array();
 	foreach ( $fx as $k => $v ) {
@@ -87,6 +98,7 @@ if ( $node ) {
 		if ( null === $p ? null !== $j : ( isset( $p['error'] ) ? ! isset( $j['error'] ) : ( ! is_array( $j ) || ! near( $p['demand'], $j['demand'] ) || ! near( $p['released'], $j['released'] ) || ! near( $p['post'], $j['post'] ) ) ) ) { $bad[] = $k; }
 	}
 	ok( is_array( $J ) && ! $bad, 'JavaScript engine matches PHP on every fixture ' . implode( ', ', $bad ) );
+	ok( is_array( $J ) && near( $J['_rd']['index'], $R['index'] ) && 'developing' === $J['_rd']['level']['id'] && null === $J['_rd2']['level'] && near( $J['_adj']['low'], $adj['low'] ) && near( $J['_adj']['high'], $adj['high'] ) && $J['_lv'] == AIWW_Planner::levels(), 'JavaScript readiness, levels and range match PHP' );
 	ok( is_array( $J ) && near( $J['_tot']['post'], 30.02 ) && near( $J['_tot']['unmodelled_fte'], 7 ) && near( $J['_cum'], 1.05 ** 3 - 1 ), 'JavaScript totals and compounding match' );
 } else {
 	echo "SKIP node not installed: JavaScript parity not checked\n";

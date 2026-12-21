@@ -37,6 +37,35 @@
 			return t;
 		}
 	};
+	/*
+	 * Organisation readiness. Seven items scored 0 to 4; the index is the
+	 * mean as a percentage. Only a complete assessment sets a level. The
+	 * level gives a default range for how much of the modelled released
+	 * capacity is realised within the horizon. These ranges are planning
+	 * judgements informed by the evidence that AI gains depend on
+	 * complementary investment, training and management practice; they are
+	 * not measured values, they are shown, and the user can change them.
+	 */
+	engine.READINESS_ITEMS = 7;
+	engine.LEVELS = [
+		{ id: 'early', label: 'Early', min: 0, low: 20, high: 45 },
+		{ id: 'developing', label: 'Developing', min: 25, low: 35, high: 65 },
+		{ id: 'established', label: 'Established', min: 50, low: 55, high: 85 },
+		{ id: 'advanced', label: 'Advanced', min: 75, low: 75, high: 100 }
+	];
+	engine.readiness = function (answers) {
+		var v = [], k;
+		for (k in answers) { if (Object.prototype.hasOwnProperty.call(answers, k) && typeof answers[k] === 'number' && answers[k] >= 0 && answers[k] <= 4) { v.push(answers[k]); } }
+		if (!v.length) { return { answered: 0, index: null, level: null }; }
+		var idx = 100 * v.reduce(function (a, b) { return a + b; }, 0) / (4 * v.length), lv = null;
+		if (v.length >= engine.READINESS_ITEMS) { engine.LEVELS.forEach(function (l) { if (idx >= l.min) { lv = l; } }); }
+		return { answered: v.length, index: idx, level: lv };
+	};
+	/* Released capacity scaled by a realisation range (percent). Linear, so the same as scaling adoption. */
+	engine.adjust = function (released, lowPct, highPct) {
+		if (typeof released !== 'number' || !isFinite(released) || !(lowPct >= 0) || !(highPct <= 100) || lowPct > highPct) { return null; }
+		return { low: released * lowPct / 100, high: released * highPct / 100 };
+	};
 	if (typeof module !== 'undefined' && module.exports) { module.exports = engine; return; }
 
 	var root = document.getElementById('aiww-planner');
@@ -67,12 +96,12 @@
 	var ui = { scope: 'org', open: null, search: '', searchFor: null, msg: '' };
 
 	function blank() {
-		return { model: boot.model, org: '', baseline_date: new Date().toISOString().slice(0, 10), horizon: 3, growth_mode: 'cumulative', defaults: { growth: null, eligible: null, adoption: null, saving: null }, depts: {}, roles: [], sample: false, seq: 1 };
+		return { model: boot.model, org: '', baseline_date: new Date().toISOString().slice(0, 10), horizon: 3, growth_mode: 'cumulative', defaults: { growth: null, eligible: null, adoption: null, saving: null }, depts: {}, roles: [], sample: false, seq: 1, ready: { answers: {}, low: null, high: null } };
 	}
 	var S = load();
 
 	function load() {
-		try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.roles) { return s; } } catch (e) {}
+		try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.roles) { s.ready = s.ready || { answers: {}, low: null, high: null }; return s; } } catch (e) {}
 		return blank();
 	}
 	function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -176,7 +205,7 @@
 	function focusKey() {
 		var a = document.activeElement;
 		if (!a || !root.contains(a)) { return null; }
-		var sel = ['data-f', 'data-t', 'data-n', 'data-s', 'data-k', 'data-a'].filter(function (k) { return a.hasAttribute(k); }).map(function (k) { return '[' + k + '="' + a.getAttribute(k) + '"]'; }).join('');
+		var sel = ['data-f', 'data-t', 'data-n', 'data-s', 'data-k', 'data-rr', 'data-a'].filter(function (k) { return a.hasAttribute(k); }).map(function (k) { return '[' + k + '="' + a.getAttribute(k) + '"]'; }).join('');
 		if (!sel) { return null; }
 		var c = a.closest('[data-task]') || a.closest('[data-row]');
 		return c ? '[' + (c.hasAttribute('data-task') ? 'data-task' : 'data-row') + '="' + c.getAttribute(c.hasAttribute('data-task') ? 'data-task' : 'data-row') + '"] ' + sel : sel;
@@ -187,9 +216,10 @@
 		h += '<div class="aiww-plan-steps">';
 		h += section('1', 'Build your workforce', workforce());
 		h += section('2', 'Review composition and evidence', review());
-		h += section('3', 'Set planning assumptions', assumptions());
-		h += section('4', 'Results', '<div id="aiww-plan-res">' + results() + '</div>');
-		h += section('5', 'Report and export', reportControls());
+		h += section('3', 'Assess organisational AI readiness', readinessPanel());
+		h += section('4', 'Set planning assumptions', assumptions());
+		h += section('5', 'Results', '<div id="aiww-plan-res">' + results() + '</div>');
+		h += section('6', 'Report and export', reportControls());
 		h += '</div><div class="aiww-plan-report" id="aiww-plan-report" hidden></div>';
 		root.innerHTML = h;
 		if (fk) { var el = root.querySelector(fk); if (el) { el.focus({ preventScroll: true }); } }
@@ -394,6 +424,7 @@
 		if (partial) { h += '<p class="aiww-stale"><strong>Partial result.</strong> ' + num(t.modelled_fte, 1) + ' of ' + num(t.baseline, 1) + ' FTE (' + num(100 * t.modelled_fte / (t.baseline || 1), 0) + '%) is modelled. The other ' + num(t.unmodelled_fte, 1) + ' FTE is unmodelled, not zero: see the reasons below.</p>'; }
 		if (m.rows.some(function (x) { return x.c && x.c.rate >= 0.9; })) { h += '<p class="aiww-stale">At least one row releases 90% or more of its demand. This is an extreme hypothetical, not a recommendation; check those assumptions.</p>'; }
 		if (t.cost && t.costFte) { h += '<p>Gross annual employment-cost equivalent of released capacity: <strong>' + money(t.cost) + '</strong>, for rows with a cost entered (' + num(100 * t.costFte / (t.modelled_fte || 1), 0) + '% of modelled FTE). This is not a cash saving or return on investment.</p>'; }
+		h += readyBlock(t, false);
 		var maxD = 0;
 		m.rows.forEach(function (x) { if (x.c) { maxD = Math.max(maxD, x.c.demand, x.r.fte); } });
 		h += '<div class="aiww-scroll"><table class="aiww-table aiww-plan-out"><thead><tr><th>Role</th><th>Department</th><th class="num">Now</th><th class="num">Without AI</th><th class="num">Released</th><th class="num">With AI</th><th class="num">Change</th><th>Now · without AI · with AI</th><th>Assumptions (g / e / a / s)</th></tr></thead><tbody>';
@@ -429,6 +460,53 @@
 	}
 	function scenRow(name, as, t) { return '<tr><td>' + esc(name) + '</td><td class="num">' + esc(as) + '</td><td class="num">' + num(t.modelled_fte, 1) + '</td><td class="num">' + num(t.demand, 1) + '</td><td class="num">' + num(t.released, 2) + '</td><td class="num">' + num(t.post, 1) + '</td></tr>'; }
 
+	/* Readiness items. Sources: Australian Government Guidance for AI Adoption (AI6, 2025);
+	 * ABS business AI use 2024-25; evidence that employer training and support drive
+	 * worker adoption (Humlum and Vestergaard) and that gains follow complementary
+	 * investment (McElheran, Yang, Kroff and Brynjolfsson 2025). */
+	var READY = [
+		{ id: 'policy', q: 'AI policy and accountability', basis: 'AI6 practice 1: decide who is accountable', o: ['No AI policy and no one responsible', 'Informal guidance only', 'Policy drafted or being written', 'Approved policy with a named senior owner', 'Approved policy, named owner for each AI use, reviewed regularly'], next: 'Adopt a short AI policy approved by the board or leadership, name a senior owner, and say which tools staff may use and for what.' },
+		{ id: 'use', q: 'How AI is used at work now', basis: 'Current adoption; individual unsanctioned use is common and is not organisational adoption', o: ['Not used, as far as we know', 'Individuals use their own tools, unsanctioned or unknown to management', 'Approved tools trialled in a pilot', 'Approved tools in regular use in some teams', 'Built into workflows across teams, with results measured'], next: 'Find out what staff already use, offer an approved tool in place of personal accounts, and run a measured pilot on one repetitive process.' },
+		{ id: 'literacy', q: 'Staff AI literacy', basis: 'Training and employer support are strongly linked to worker AI use', o: ['Little awareness of what AI can and cannot do', 'Some self-taught staff', 'Basic training for some staff', 'Basic training for most staff, advanced for key roles', 'Ongoing, role-specific training, including checking AI output'], next: 'Give all staff basic training on safe use and checking output, and deeper training for the roles you plan to change.' },
+		{ id: 'commit', q: 'Leadership commitment and willingness to invest', basis: 'Gains depend on complementary investment in process, systems and people', o: ['Not a priority', 'Interest but no plan or budget', 'A plan exists but no dedicated budget or time', 'Budget and staff time set aside for named projects', 'Multi-year strategy with funding and benefits tracking'], next: 'Set aside staff time and a budget for one or two named projects, with a sponsor and a way to measure the result.' },
+		{ id: 'data', q: 'Data, systems and integration', basis: 'Automating repetitive tasks needs digitised processes and usable data', o: ['Mostly paper or disconnected spreadsheets', 'Core systems, but little documented process or clean data', 'Key processes documented, data usable with effort', 'Systems can connect to AI tools, data governed', 'Integrated systems, clean governed data, automation already in use'], next: 'Document the repetitive processes you want to change and tidy the data they use before choosing a tool.' },
+		{ id: 'risk', q: 'Risk, testing and human oversight', basis: 'AI6 practices 3, 5 and 6: manage risk, test and monitor, keep human control', o: ['Not considered', 'Considered case by case', 'Basic rules (for example no client data in public tools)', 'Risk screening, testing before use and human review of output', 'AI register, monitoring after launch, clear override and stop processes'], next: 'Set basic rules for privacy and client data, keep a register of AI uses, and require human review of AI output that affects people.' },
+		{ id: 'people', q: 'Staff engagement and change capacity', basis: 'AI6 practice 2 and Fair Work consultation duties', o: ['Staff not involved; change is hard here', 'Informal conversations only', 'Staff consulted on some changes', 'Staff and representatives consulted early, with a change process', 'Staff help redesign work; consultation and support are routine'], next: 'Involve staff early in redesigning tasks, follow your consultation obligations, and get Fair Work advice before changing roles.' }
+	];
+	function readyRange() {
+		var R = engine.readiness(S.ready.answers), lv = R.level;
+		var low = isNum(S.ready.low) ? S.ready.low : (lv ? lv.low : null), high = isNum(S.ready.high) ? S.ready.high : (lv ? lv.high : null);
+		var custom = isNum(S.ready.low) || isNum(S.ready.high);
+		return { R: R, low: low, high: high, custom: custom, ok: isNum(low) && isNum(high) && low <= high };
+	}
+	function readinessPanel() {
+		var rr = readyRange(), R = rr.R;
+		var h = '<p>How ready is the organisation to make AI effective? Many staff already use AI on their own, often without guidance, but few organisations have a plan for it. In 2024–25 the ABS found about 12% of Australian businesses used AI, about 11% of small businesses and 35% of large ones. Answer for the organisation as it is today. The result does not change your assumptions. It sets a range for how much of the modelled capacity is likely to be realised within the horizon, shown beside the results.</p>';
+		h += '<div class="aiww-plan-ready">';
+		READY.forEach(function (it) {
+			var a = S.ready.answers[it.id];
+			h += '<fieldset><legend>' + esc(it.q) + '</legend><small>' + esc(it.basis) + '</small>';
+			it.o.forEach(function (o, i) { h += '<label><input type="radio" name="aiww-rd-' + it.id + '" data-rd="' + it.id + '" value="' + i + '"' + (a === i ? ' checked' : '') + '> <span class="aiww-plan-lv">' + i + '</span> ' + esc(o) + '</label>'; });
+			h += '</fieldset>';
+		});
+		h += '</div>';
+		if (!R.answered) { return h + '<p class="aiww-note">Not assessed yet. Results are shown without a readiness range.</p>'; }
+		h += '<div class="aiww-emp-tiles">' + tile(num(R.index, 0), 'Readiness index out of 100 (' + R.answered + ' of ' + READY.length + ' answered)') + tile(R.level ? esc(R.level.label) : 'Incomplete', 'Readiness level') + tile(rr.ok ? num(rr.low, 0) + '–' + num(rr.high, 0) + '%' : '–', 'Share of modelled capacity likely realised within the horizon' + (rr.custom ? ' (your range)' : '')) + '</div>';
+		if (!R.level) { h += '<p class="aiww-note">Answer all seven items to set a level and range.</p>'; }
+		h += '<details class="aiww-plan-rdhow"><summary>How the range is set, and changing it</summary><p>Levels by index: Early below 25, Developing 25 to 49, Established 50 to 74, Advanced 75 and above. Default ranges: ' + engine.LEVELS.map(function (l) { return l.label + ' ' + l.low + '–' + l.high + '%'; }).join(', ') + '. These are planning judgements, not measured values. They reflect evidence that AI gains depend on training, management practice and investment in systems, and that firms often see a dip before gains. Because released capacity is proportional to adoption, applying the range is the same as scaling your adoption assumption by it.</p>'
+			+ '<div class="aiww-plan-bar"><label>Low % <input type="number" min="0" max="100" step="1" data-rr="low" value="' + (isNum(S.ready.low) ? S.ready.low : '') + '" placeholder="' + (R.level ? R.level.low : '') + '"></label><label>High % <input type="number" min="0" max="100" step="1" data-rr="high" value="' + (isNum(S.ready.high) ? S.ready.high : '') + '" placeholder="' + (R.level ? R.level.high : '') + '"></label>' + (rr.custom ? '<button type="button" class="aiww-linkbtn" data-a="rr-reset">Use the default for the level</button>' : '') + '</div></details>';
+		var gaps = READY.filter(function (it) { return isNum(S.ready.answers[it.id]) && S.ready.answers[it.id] <= 2; }).sort(function (a, b) { return S.ready.answers[a.id] - S.ready.answers[b.id]; });
+		if (gaps.length) { h += '<h4>Priorities to raise readiness</h4><ol class="aiww-emp-pri">' + gaps.map(function (it) { return '<li><strong>' + esc(it.q) + '</strong> (' + S.ready.answers[it.id] + ' of 4). ' + esc(it.next) + '</li>'; }).join('') + '</ol>'; }
+		h += '<p class="aiww-note">The Australian Government\'s <a href="https://www.industry.gov.au/publications/guidance-for-ai-adoption" target="_blank" rel="noopener">Guidance for AI Adoption</a> sets out six essential practices (AI6) for organisations starting out.</p>';
+		return h;
+	}
+	function readyBlock(t, forReport) {
+		var rr = readyRange();
+		if (!rr.ok || !t.released) { return forReport ? '<p>Organisational readiness was ' + (rr.R.answered ? 'only partly assessed' : 'not assessed') + ', so no readiness range is applied.</p>' : ''; }
+		var a = engine.adjust(t.released, rr.low, rr.high), c = t.cost ? engine.adjust(t.cost, rr.low, rr.high) : null;
+		return '<p class="aiww-plan-ready-res"><strong>Readiness-adjusted:</strong> at ' + (rr.R.level ? esc(rr.R.level.label).toLowerCase() + ' readiness' : 'your range') + ', about <strong>' + num(a.low, 1) + ' to ' + num(a.high, 1) + ' FTE</strong> of the ' + num(t.released, 1) + ' FTE modelled is likely to be realised within ' + S.horizon + ' years (' + num(rr.low, 0) + '–' + num(rr.high, 0) + '%' + (rr.custom ? ', your range' : ', default for the level') + ')' + (c ? ', an employment-cost equivalent of ' + money(c.low) + ' to ' + money(c.high) + ' a year' : '') + '. The rest depends on raising readiness first.</p>';
+	}
+
 	function reportControls() {
 		if (!S.roles.length) { return '<p class="aiww-empty">Add roles to create a report.</p>'; }
 		return '<label class="aiww-plan-ack"><input type="checkbox" data-a="ack"' + (ui.ack ? ' checked' : '') + '> I understand the results are indicative scenarios under my assumptions, not predictions of job losses, staffing recommendations or guaranteed savings, and that staff changes need Fair Work advice and consultation.</label>'
@@ -452,6 +530,14 @@
 			+ '</ul>';
 		var th = function (cols) { return '<table class="aiww-table"><thead><tr>' + cols.map(function (c, k) { return '<th' + (k >= cols.numFrom ? ' class="num"' : '') + '>' + esc(c) + '</th>'; }).join('') + '</tr></thead><tbody>'; };
 		var cols = ['Scenario', 'Adoption / saving', 'Modelled FTE', 'Without AI', 'Released', 'With AI']; cols.numFrom = 1;
+		h += readyBlock(t, true);
+		var R = engine.readiness(S.ready.answers);
+		if (R.answered) {
+			h += '<h3>Organisational AI readiness</h3><table class="aiww-table"><thead><tr><th>Item</th><th class="num">Score (0–4)</th><th>Current state</th></tr></thead><tbody>' + READY.map(function (it) { var a = S.ready.answers[it.id]; return '<tr><td>' + esc(it.q) + '</td><td class="num">' + (isNum(a) ? a : '–') + '</td><td>' + (isNum(a) ? esc(it.o[a]) : 'Not answered') + '</td></tr>'; }).join('') + '</tbody></table>';
+			h += '<p>Readiness index ' + num(R.index, 0) + ' of 100' + (R.level ? ', level ' + esc(R.level.label) : ' (incomplete)') + '. Realisation ranges are planning judgements informed by evidence that AI gains depend on training, management practice and investment in systems; they are not measured values.</p>';
+			var gaps = READY.filter(function (it) { return isNum(S.ready.answers[it.id]) && S.ready.answers[it.id] <= 2; });
+			if (gaps.length) { h += '<p><strong>Priorities:</strong></p><ul>' + gaps.map(function (it) { return '<li>' + esc(it.q) + ': ' + esc(it.next) + '</li>'; }).join('') + '</ul>'; }
+		}
 		h += '<h3>2. Scenarios</h3>' + th(cols) + scenRow('Your assumptions', 'as set', t);
 		Object.keys(PRESETS).forEach(function (k) { h += scenRow(PRESETS[k].label + ' (example)', PRESETS[k].adoption + '% / ' + PRESETS[k].saving + '%', compute(k).t); });
 		h += '</tbody></table><p>Examples keep your growth and eligible shares and replace adoption and saving. They are uncalibrated sensitivity tests, not confidence intervals.</p>';
@@ -551,7 +637,7 @@
 	}
 	function exportJson() {
 		var m = compute();
-		download('workforce-scenario.json', 'application/json', JSON.stringify({ model_version: boot.model, exported: new Date().toISOString(), data_vintages: boot.vintages, inputs: S, results: { totals: m.t, rows: m.rows.map(function (x) { return { role: x.r.title, department: x.r.dept, fte: x.r.fte, inputs: x.i, result: x.c, unmodelled: x.c ? null : (x.err || x.why.join('; ')) }; }) } }, null, 2));
+		download('workforce-scenario.json', 'application/json', JSON.stringify({ model_version: boot.model, exported: new Date().toISOString(), data_vintages: boot.vintages, inputs: S, readiness: (function () { var rr = readyRange(); return { index: rr.R.index, level: rr.R.level ? rr.R.level.label : null, realisation_pct: rr.ok ? [rr.low, rr.high] : null, adjusted_released_fte: rr.ok && m.t.released ? engine.adjust(m.t.released, rr.low, rr.high) : null }; }()), results: { totals: m.t, rows: m.rows.map(function (x) { return { role: x.r.title, department: x.r.dept, fte: x.r.fte, inputs: x.i, result: x.c, unmodelled: x.c ? null : (x.err || x.why.join('; ')) }; }) } }, null, 2));
 	}
 	function exportCsv() {
 		var m = compute(), cell = function (v) { v = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(v) && !isFinite(Number(v))) { v = "'" + v; } return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
@@ -560,6 +646,8 @@
 			var r = x.r, o = r.code ? OCC[r.code] : null;
 			lines.push([r.title, r.dept, r.code || '', o ? o.n : '', r.status, r.fte].concat(FIELDS.map(function (f) { return eff(r, f).v; })).concat(x.c ? [x.c.demand, x.c.released, x.c.post, x.c.change, ''] : ['', '', '', '', 'Unmodelled: ' + (x.err || x.why.join('; '))]).map(cell).join(','));
 		});
+		var rr = readyRange();
+		if (rr.ok && m.t.released) { var ad = engine.adjust(m.t.released, rr.low, rr.high); lines.push(''); lines.push(['Readiness-adjusted released FTE (low)', ad.low].map(cell).join(',')); lines.push(['Readiness-adjusted released FTE (high)', ad.high].map(cell).join(',')); lines.push(['Readiness index', rr.R.index, rr.R.level ? rr.R.level.label : 'incomplete', 'realisation ' + rr.low + '-' + rr.high + '%'].map(cell).join(',')); }
 		download('workforce-scenario.csv', 'text/csv', '\ufeff' + lines.join('\n'));
 	}
 	function sample() {
@@ -571,6 +659,7 @@
 			S.roles.push({ id: 'r' + (S.seq++), title: x[0], dept: x[1], code: x[2], status: 'confirmed', fte: x[3], hc: null, cost: null, ov: {} });
 		});
 		S.depts['Client services'] = { eligible: 20 };
+		S.ready.answers = { policy: 1, use: 1, literacy: 1, commit: 2, data: 2, risk: 2, people: 2 };
 		ui.msg = 'Sample loaded. All values are fictional and illustrative.';
 	}
 
@@ -601,6 +690,7 @@
 			case 'preset': var o = scopeObj(), p = PRESETS[b.getAttribute('data-p')]; o.adoption = p.adoption; o.saving = p.saving; break;
 			case 'reset': delete scopeObj()[b.getAttribute('data-f')]; if (ui.scope === 'org') { S.defaults[b.getAttribute('data-f')] = null; } break;
 			case 'reset-scope': var so = scopeObj(); FIELDS.forEach(function (f) { delete so[f]; }); break;
+			case 'rr-reset': S.ready.low = null; S.ready.high = null; break;
 			case 'report': report(); return;
 			case 'export-json': exportJson(); return;
 			case 'export-csv': exportCsv(); return;
@@ -656,6 +746,8 @@
 			});
 			return;
 		}
+		if (t.hasAttribute('data-rd')) { S.ready.answers[t.getAttribute('data-rd')] = Number(t.value); render(); return; }
+		if (t.hasAttribute('data-rr')) { var rv = parseNum(t.value); S.ready[t.getAttribute('data-rr')] = isNum(rv) ? Math.max(0, Math.min(100, rv)) : null; render(); return; }
 		if (t.getAttribute('data-a') === 'ack') { ui.ack = t.checked; render(); return; }
 		if (t.getAttribute('data-a') === 'scope') { ui.scope = t.value; render(); return; }
 		if (k) { S[k] = k === 'horizon' ? Number(t.value) : t.value.slice(0, 120); render(); return; }

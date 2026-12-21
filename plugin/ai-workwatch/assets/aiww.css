@@ -752,3 +752,13 @@ body.admin-bar .aiww-nav{top:32px}
 	.aiww-plan-report table{font-size:.78rem}
 	.aiww-plan-report input{display:none}
 }
+/* Planner: organisational readiness */
+.aiww-plan-ready{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:12px 0}
+.aiww-plan-ready fieldset{border:1px solid var(--aiww-line);border-radius:12px;padding:10px 14px;margin:0;min-width:0}
+.aiww-plan-ready legend{font-weight:700;padding:0 4px}
+.aiww-app .aiww-plan-ready small,.aiww-plan-ready small{display:block;color:var(--aiww-muted);font-size:.76rem;margin:0 0 6px}
+.aiww-app .aiww-plan-ready label,.aiww-plan-ready label{display:flex!important;width:100%;gap:6px;align-items:flex-start;font-size:.86rem;padding:3px 0;cursor:pointer}
+.aiww-plan-ready input{margin-top:3px;accent-color:var(--aiww-accent)}
+.aiww-plan-lv{font-family:var(--aiww-mono);font-size:.72rem;color:var(--aiww-muted);min-width:1ch}
+.aiww-plan-rdhow summary{cursor:pointer;font-weight:600;padding:6px 0}
+.aiww-plan-ready-res{border-left:3px solid var(--aiww-accent);padding:6px 12px;background:color-mix(in srgb,var(--aiww-accent) 8%,transparent);border-radius:6px}

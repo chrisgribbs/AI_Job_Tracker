@@ -157,6 +157,57 @@ class AIWW_Planner {
 		return $t;
 	}
 
+	/* ------------------------------ Readiness ------------------------------ */
+
+	const READINESS_ITEMS = 7;
+
+	/**
+	 * Readiness levels by index (0 to 100) and the default share of modelled
+	 * released capacity likely to be realised within the horizon, in percent.
+	 * Planning judgements, shown to the user and editable, not measured values.
+	 */
+	public static function levels() {
+		return array(
+			array( 'id' => 'early', 'label' => 'Early', 'min' => 0, 'low' => 20, 'high' => 45 ),
+			array( 'id' => 'developing', 'label' => 'Developing', 'min' => 25, 'low' => 35, 'high' => 65 ),
+			array( 'id' => 'established', 'label' => 'Established', 'min' => 50, 'low' => 55, 'high' => 85 ),
+			array( 'id' => 'advanced', 'label' => 'Advanced', 'min' => 75, 'low' => 75, 'high' => 100 ),
+		);
+	}
+
+	/** Seven items scored 0 to 4: index is the mean as a percentage; a level only when all are answered. */
+	public static function readiness( array $answers ) {
+		$v = array();
+		foreach ( $answers as $a ) {
+			if ( is_int( $a ) || is_float( $a ) ) {
+				if ( $a >= 0 && $a <= 4 ) {
+					$v[] = (float) $a;
+				}
+			}
+		}
+		if ( ! $v ) {
+			return array( 'answered' => 0, 'index' => null, 'level' => null );
+		}
+		$idx = 100 * array_sum( $v ) / ( 4 * count( $v ) );
+		$lv  = null;
+		if ( count( $v ) >= self::READINESS_ITEMS ) {
+			foreach ( self::levels() as $l ) {
+				if ( $idx >= $l['min'] ) {
+					$lv = $l;
+				}
+			}
+		}
+		return array( 'answered' => count( $v ), 'index' => $idx, 'level' => $lv );
+	}
+
+	/** Released capacity scaled by a realisation range in percent (linear, the same as scaling adoption). */
+	public static function adjust( $released, $low, $high ) {
+		if ( ! is_numeric( $released ) || ! is_finite( (float) $released ) || ! is_numeric( $low ) || ! is_numeric( $high ) || $low < 0 || $high > 100 || $low > $high ) {
+			return null;
+		}
+		return array( 'low' => $released * $low / 100, 'high' => $released * $high / 100 );
+	}
+
 	/* ------------------------------ Page ------------------------------ */
 
 	/** Data the planner needs in the page: public occupation data only. */
