@@ -1,11 +1,11 @@
 {
-  "audit_date": "2026-12-21",
-  "method": "Every Australian AI-linked job event listed by the trackers below was checked against this tracker. Each is marked 'in_tracker' (present, whatever its coding), 'excluded' (looked at and left out under the codebook, with the reason) or 'missing' (not yet added). Recall is in_tracker as a share of in_tracker plus missing. Excluded events are not misses. The 21 December refresh read each tracker's full Australian list again; the 20 December audit had read only part of the Changing Careers and TEKVA pages, so it missed some listed events. Changing Careers' full table of 119 rounds has not yet been read row by row, so recall against it is not yet complete.",
+  "audit_date": "2026-12-23",
+  "method": "Every Australian AI-linked job event listed by the trackers below was checked against this tracker. Each is marked 'in_tracker' (present, whatever its coding), 'excluded' (looked at and left out under the codebook, with the reason) or 'missing' (not yet added). Recall is in_tracker as a share of in_tracker plus missing. Before this audit's additions, 23 of 34 listed events (68%) were in the tracker; six misses were then added from their own sources, so the current figure is higher partly because of the audit itself. 68% is the fairer guide to what the tracker finds unaided. The 23 December refresh read all 25 AI-linked rounds in Changing Careers' table and the Australian rows found in the AI Layoffs Index register, part of which could not be read.",
   "compared_with": [
     {
       "name": "Changing Careers AI redundancy tracker",
       "url": "https://changingcareers.com.au/ai-redundancy-tracker",
-      "checked": "2026-12-21"
+      "checked": "2026-12-23"
     },
     {
       "name": "TEKVA AI Displacement Monitor",
@@ -21,6 +21,11 @@
       "name": "DMA Academy, AI-linked job cuts in Australia: the 2026 list",
       "url": "https://blog.dmaacademy.com.au/news/ai-job-cuts-australia-2026/",
       "checked": "2026-12-21"
+    },
+    {
+      "name": "AI Layoffs Index register",
+      "url": "https://ailayoffs.org/",
+      "checked": "2026-12-23"
     }
   ],
   "items": [
@@ -96,37 +101,39 @@
       "organisation": "Nine (publishing, about 30 roles)",
       "period": "Jul 2026",
       "status": "missing",
-      "note": "The AI quote from Nine's publishing director appears only in Happy Mag; Mediaweek's report has no AI quote and no number. Needs a trusted source before it can be added."
+      "note": "B&T confirms about 30 roles but quotes no AI reason. Changing Careers cites a Guardian report for the AI quote; it could not be opened for this audit."
     },
     {
       "organisation": "Seek",
       "period": "Nov 2026",
-      "status": "missing",
-      "note": "Changing Careers cites an ABC report that AI is 'understood to be playing a role'. The ABC report has not been found yet. If found, it is reported_inference."
+      "status": "in_tracker",
+      "event_key": "seek-2026-12-140-roles"
     },
     {
       "organisation": "Immutable",
       "period": "2025",
       "status": "missing",
-      "note": "Listed by AI Layoffs Tracker (74 roles). Not yet checked."
+      "note": "The report found (Tech in Asia) is not on the allowed source list and has no company quote; the original AFR report has not been read."
     },
     {
       "organisation": "Officeworks",
       "period": "2026",
-      "status": "missing",
-      "note": "Reported as 'hundreds' of roles moving offshore while AI use expands. No number; not yet checked."
+      "status": "in_tracker",
+      "event_key": "officeworks-2026-06-offshoring"
     },
     {
       "organisation": "WiseTech Global (2025 round)",
       "period": "Jul 2025",
-      "status": "missing",
-      "note": "Listed by AI Layoffs Tracker with an undisclosed number. Not yet checked."
+      "status": "in_tracker",
+      "event_key": "wisetech-2025-07-efficiency-review",
+      "note": "Added from its own source on 23 December 2026, after this audit found it missing."
     },
     {
       "organisation": "Telstra (3,200 roles)",
       "period": "Jul 2025",
-      "status": "missing",
-      "note": "Listed by TEKVA. Not yet checked against Telstra's own statement."
+      "status": "in_tracker",
+      "event_key": "telstra-2025-07-550",
+      "note": "Added from its own source on 23 December 2026, after this audit found it missing. TEKVA lists 3,200; the reports of that date give about 550."
     },
     {
       "organisation": "NAB (170 roles)",
@@ -143,20 +150,115 @@
     {
       "organisation": "Block (24 Australian roles)",
       "period": "Feb 2026",
-      "status": "missing",
-      "note": "Listed by TEKVA (4,000 globally). Not yet checked."
+      "status": "in_tracker",
+      "event_key": "block-2026-02-4000",
+      "note": "Added from its own source on 23 December 2026, after this audit found it missing. No source found yet for the 24 Australian roles TEKVA lists."
     },
     {
       "organisation": "Canva (10 roles)",
       "period": "Mar 2025",
-      "status": "missing",
-      "note": "Listed by TEKVA. Separate from Canva's November 2026 restructure, which is in the tracker as a comparison round."
+      "status": "in_tracker",
+      "event_key": "canva-2025-03-technical-writers"
     },
     {
       "organisation": "Culture Amp (about 60 roles)",
       "period": "Nov 2025",
+      "status": "in_tracker",
+      "event_key": "cultureamp-2025-11-60",
+      "note": "Added from its own source on 23 December 2026, after this audit found it missing."
+    },
+    {
+      "organisation": "Microsoft (4,800 roles)",
+      "period": "Jul 2026",
+      "status": "in_tracker",
+      "event_key": "microsoft-2026-07-4800",
+      "note": "Added from its own source on 23 December 2026, after this audit found it missing."
+    },
+    {
+      "organisation": "Nine (Streaming and Broadcast)",
+      "period": "Nov 2026",
+      "status": "in_tracker",
+      "event_key": "nine-2026-11-streaming-broadcast",
+      "note": "Added from its own source on 23 December 2026, after this audit found it missing."
+    },
+    {
+      "organisation": "Bank of Queensland",
+      "period": "Sep 2025",
+      "status": "in_tracker",
+      "event_key": "boq-2025-09-capgemini-200"
+    },
+    {
+      "organisation": "Victorian Public Service",
+      "period": "Dec 2025",
+      "status": "in_tracker",
+      "event_key": "vicgov-2025-12-vps-review-197fte"
+    },
+    {
+      "organisation": "Qantas (leadership restructure)",
+      "period": "Dec 2025",
+      "status": "in_tracker",
+      "event_key": "qantas-2025-12-leadership-restructure"
+    },
+    {
+      "organisation": "Woolworths",
+      "period": "Jun 2026",
+      "status": "in_tracker",
+      "event_key": "woolworths-2026-06-corporate-offshoring"
+    },
+    {
+      "organisation": "Commonwealth Bank (276 roles)",
+      "period": "Jul 2026",
+      "status": "in_tracker",
+      "event_key": "cba-2026-07-276-roles"
+    },
+    {
+      "organisation": "Bendigo and Adelaide Bank (137 roles)",
+      "period": "Sep 2026",
+      "status": "in_tracker",
+      "event_key": "bendigo-2026-09-137-redundancies"
+    },
+    {
+      "organisation": "Coles",
+      "period": "Aug 2026",
+      "status": "in_tracker",
+      "event_key": "coles-2026-08-accenture-offshoring"
+    },
+    {
+      "organisation": "BHP (Mining Area C)",
+      "period": "Aug 2026",
+      "status": "in_tracker",
+      "event_key": "bhp-2026-08-mac-autonomous-haulage"
+    },
+    {
+      "organisation": "Woodside Energy",
+      "period": "Nov 2026",
+      "status": "in_tracker",
+      "event_key": "woodside-2026-11-500",
+      "note": "Coded as not linked to AI. The AI Layoffs Index quotes a company filing that names AI; check the filing and recode if it ties AI to the cuts."
+    },
+    {
+      "organisation": "Microsoft Australia (about 120 roles)",
+      "period": "Jul 2025",
       "status": "missing",
-      "note": "Listed by AI Layoffs Tracker. Capital Brief also reports a later round of 70 roles with no AI reason."
+      "note": "The AFR figure is known only second-hand, and the AI wording comes from an April statement about a different change."
+    },
+    {
+      "organisation": "ABC News",
+      "period": "Mar 2026",
+      "status": "excluded",
+      "note": "A strike over AI use, not a job change."
+    },
+    {
+      "organisation": "Telstra (2,356 roles in 2025)",
+      "period": "2025",
+      "status": "excluded",
+      "note": "A yearly total across several rounds, not one decision."
+    },
+    {
+      "organisation": "Westpac (offshore contractors)",
+      "period": "Dec 2026",
+      "status": "excluded",
+      "note": "Concerns about 12,000 offshore contractors; no Australian roles cut."
     }
   ]
 }
