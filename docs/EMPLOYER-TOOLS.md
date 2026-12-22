@@ -167,11 +167,21 @@ Only the role, headcount, team and code columns are read; every other column (na
 
 ## Access and pricing
 
-Everything is free while Settings → Employer tools → Workforce analysis access is *Free for everyone (preview)*.
+**The split (v0.35.0).** *Settings → Employer tools → Free and paid split* is off by default, and everything is free. When it is on:
 
-- *Members with an active plan* gates the workforce analysis only (the quick check stays free). Access needs the WordPress user meta `aiww_employer_until` (YYYY-MM-DD) to be today or later. Set it with `AIWW_Employer::grant( $user_id, '2027-12-31' )` from a payment webhook or by hand; `AIWW_Employer::revoke()` removes it. Admins always have access, and the `aiww_employer_allowed` filter can override the decision.
-- *Checkout link* (for example a Stripe Payment Link) is shown to visitors without a plan.
-- *Plans* are one per line, `Name | price | what is included`, and appear when *Show plans* is ticked. The defaults follow [BUSINESS-MODEL.md](BUSINESS-MODEL.md): free tools, a A$750 one-off Workforce Diagnostic with 12 months of free re-runs, and a refresh edition.
+| | Free | With a plan |
+|---|---|---|
+| Quick role check, quick workforce analysis (with its short PDF and CSV), Examples tab | Yes | Yes |
+| Detailed workplace planner on screen, saving to an account, JSON copy of the answers | Yes | Yes |
+| Full planner report (PDF) and results file (CSV), as often as wanted while the plan lasts | No | Yes |
+| AI cross-check, with no sign-up form or limit per person (the daily limits still apply) | No | Yes |
+
+- `AIWW_Employer::access( $feature )` is the single gate (`PAID` lists what it holds back) and `included()` is the single list people see. The stored value for on is `split`. The older value `members` counts as off, so updating never makes anything paid.
+- Every employer page says the price above the tool and shows the table below it. In place of a held-back button people see what it is, the price, a finished example, and a way to buy or sign in.
+- *Giving a plan:* Users → the person → **Paid until**. They need an account first, which they make by signing in on the planner page. The date is user meta `aiww_employer_until` (YYYY-MM-DD) and its last day counts, by the site's clock. A payment webhook can call `AIWW_Employer::grant( $user_id, '2027-12-31' )`; `revoke()` ends it. Admins always have access, and the `aiww_employer_allowed` filter can override the decision.
+- *How firm it is:* the server refuses a cross-check without a plan. The report is drawn in the browser by the same script the free Examples tab uses, so its gate is in the page: it stops ordinary use, not someone who edits the page's code. Moving the report to the server would mean sending it people's plans, which the privacy promise rules out.
+- *Checkout link* (for example a Stripe Payment Link) is the buy button. Without one, the pilot or briefing link is used; without either, people are told it is not on sale yet.
+- *Plans* are one per line, `Name | price | what is included`, and appear when *Show plans* is ticked or the split is on. The first with a price in figures is the paid plan named across the tools. The defaults follow [BUSINESS-MODEL.md](BUSINESS-MODEL.md): free tools, a A$750 one-off Workforce Diagnostic with 12 months of free re-runs, and a refresh edition.
 - *Pilot or briefing link* adds a "Get in touch" panel.
 
 ## PDF exports (v0.21.0)

@@ -16,11 +16,14 @@
  * the optional cross-check, AIWW_CrossCheck, when the visitor starts it); every
  * figure comes from the JSA data already on the site and is computed here.
  *
- * Everything is free for now. access() is the single gate for a later
- * paid tier: set Employer access to "Members" in Settings and the
- * workforce analysis needs an account with an active plan (user meta
- * aiww_employer_until, set by hand or by a future payment webhook through
- * grant()), or whatever the aiww_employer_allowed filter decides.
+ * Everything is free until Employer access is set to "split" in Settings.
+ * ("members", from before v0.35, is ignored, so an update never turns it on.)
+ * That turns on the split: every tool stays free on screen, and the planner's
+ * full report, its results file and the AI cross-check need an account with an
+ * active plan (user meta aiww_employer_until, set on the user's profile page or
+ * by a future payment webhook through grant()). access() is the single gate,
+ * included() the list people are shown, and the aiww_employer_allowed filter
+ * can override the decision.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -747,22 +750,126 @@ class AIWW_Employer {
 
 	/* ------------------------------ Access ------------------------------ */
 
-	/**
-	 * Whether the visitor can use a feature. Everything is free unless
-	 * Employer access is set to "members"; then the workforce analysis
-	 * needs an account with a plan that has not expired.
-	 */
-	public static function access( $feature = 'workforce' ) {
-		$ok = true;
-		if ( 'workforce' === $feature && 'members' === AIWW_Settings::get( 'employer_access' ) ) {
-			$ok = current_user_can( 'manage_options' ) || self::has_plan( get_current_user_id() );
-		}
+	/** What a plan pays for once the split is on. Everything else is always free. */
+	const PAID = array( 'report', 'crosscheck' );
+
+	/** Whether the free and paid split is switched on. */
+	public static function split() {
+		return 'split' === AIWW_Settings::get( 'employer_access' );
+	}
+
+	/** Whether the visitor can use a feature. */
+	public static function access( $feature ) {
+		$ok = ! self::split() || ! in_array( $feature, self::PAID, true ) || current_user_can( 'manage_options' ) || self::has_plan( get_current_user_id() );
 		return (bool) apply_filters( 'aiww_employer_allowed', $ok, $feature );
 	}
 
+	/** Last day of someone's plan (YYYY-MM-DD), or ''. */
+	public static function plan_until( $user_id ) {
+		return $user_id ? (string) get_user_meta( $user_id, self::META_UNTIL, true ) : '';
+	}
+
+	/** Active up to and including the last day, by the site's own clock. */
 	public static function has_plan( $user_id ) {
-		$until = $user_id ? (string) get_user_meta( $user_id, self::META_UNTIL, true ) : '';
-		return '' !== $until && $until >= gmdate( 'Y-m-d' );
+		$until = self::plan_until( $user_id );
+		return '' !== $until && $until >= wp_date( 'Y-m-d' );
+	}
+
+	/**
+	 * What people get, and whether it is free or needs a plan: a list of
+	 * name, detail, free. One list, so every page says the same thing and
+	 * says it before anyone starts.
+	 */
+	public static function included() {
+		$cc  = class_exists( 'AIWW_CrossCheck' ) && 'off' !== AIWW_Settings::get( 'crosscheck_access' );
+		$out = array(
+			array( __( 'Quick role check', 'ai-workwatch' ), __( 'Up to five job titles at a time, with the research behind each.', 'ai-workwatch' ), true ),
+			array( __( 'Quick workforce analysis', 'ai-workwatch' ), __( 'Your whole role list, with its short PDF and CSV.', 'ai-workwatch' ), true ),
+			array( __( 'Detailed workplace planner, on screen', 'ai-workwatch' ), __( 'Every step and every result: tasks, skills, time, costs, AI readiness and the roadmap. You can download your answers and open them again.', 'ai-workwatch' ), true ),
+			array( __( 'Full planner report', 'ai-workwatch' ), __( 'The one-page summary and every section behind it as a PDF to share, plus the results as a spreadsheet file.', 'ai-workwatch' ), false ),
+			array( __( 'Re-runs for 12 months', 'ai-workwatch' ), __( 'Make the full report again whenever your plans, the data or the method change.', 'ai-workwatch' ), false ),
+		);
+		if ( $cc ) {
+			$out[] = array( __( 'AI cross-check', 'ai-workwatch' ), __( 'Commentary on your Quick role check or Quick workforce analysis, written by one AI, checked by two others and checked by code. It does not cover the planner report.', 'ai-workwatch' ), false );
+		}
+		return $out;
+	}
+
+	/** The plan on sale: the first in Settings with a price in figures. */
+	public static function paid_plan() {
+		foreach ( self::plans() as $p ) {
+			if ( preg_match( '/\d/', $p['price'] ) ) {
+				return $p;
+			}
+		}
+		return array( 'name' => __( 'Workforce Diagnostic', 'ai-workwatch' ), 'price' => __( 'A$750 one-off', 'ai-workwatch' ), 'text' => '' );
+	}
+
+	/** Where to buy: label and url. The url is '' while neither a checkout nor a contact link is set. */
+	public static function buy_link() {
+		$p   = self::paid_plan();
+		$url = trim( (string) AIWW_Settings::get( 'employer_checkout_url' ) );
+		if ( '' !== $url ) {
+			return array( 'label' => sprintf( __( 'Get the %s', 'ai-workwatch' ), $p['name'] ), 'url' => $url );
+		}
+		return array( 'label' => sprintf( __( 'Ask about the %s', 'ai-workwatch' ), $p['name'] ), 'url' => trim( (string) AIWW_Settings::get( 'employer_contact_url' ) ) );
+	}
+
+	/** What the planner's script needs to offer or hold back the report. */
+	public static function offer() {
+		$p     = self::paid_plan();
+		$buy   = self::buy_link();
+		$until = self::plan_until( get_current_user_id() );
+		return array(
+			'split'   => self::split(),
+			'report'  => self::access( 'report' ),
+			'name'    => $p['name'],
+			'price'   => $p['price'],
+			'ended'   => '' !== $until && ! self::has_plan( get_current_user_id() ) ? wp_date( 'j F Y', strtotime( $until . ' 12:00' ) ) : '',
+			'buy'     => $buy['url'],
+			'buyText' => $buy['label'],
+			'example' => self::tool_url( 'examples' ) . '#aiww-ex-report',
+			'login'   => is_user_logged_in() || AIWW_Settings::get( 'planner_accounts' ) ? '' : wp_login_url( self::tool_url( 'planner' ) ),
+		);
+	}
+
+	/** One line above the tool: what is free, what is not, and where the list is. '' while everything is free. */
+	private static function split_line() {
+		if ( ! self::split() ) {
+			return '';
+		}
+		$id = get_current_user_id();
+		if ( self::has_plan( $id ) ) {
+			return '<p class="aiww-emp-paid">' . esc_html( sprintf( __( 'Your %1$s is active until %2$s.', 'ai-workwatch' ), self::paid_plan()['name'], wp_date( 'j F Y', strtotime( self::plan_until( $id ) . ' 12:00' ) ) ) ) . ' <a href="#aiww-emp-pricing">' . esc_html__( 'See what\'s included', 'ai-workwatch' ) . '</a></p>';
+		}
+		$p    = self::paid_plan();
+		$cc   = class_exists( 'AIWW_CrossCheck' ) && 'off' !== AIWW_Settings::get( 'crosscheck_access' );
+		$text = $cc ? __( 'The tools are free on screen. The full planner report, re-runs and AI cross-check come with the %1$s (%2$s).', 'ai-workwatch' ) : __( 'The tools are free on screen. The full planner report and re-runs come with the %1$s (%2$s).', 'ai-workwatch' );
+		return '<p class="aiww-emp-paid">' . esc_html( sprintf( $text, $p['name'], $p['price'] ) ) . ' <a href="#aiww-emp-pricing">' . esc_html__( 'See what\'s included', 'ai-workwatch' ) . '</a></p>';
+	}
+
+	/** The free and paid list as a table. */
+	private static function included_table() {
+		$p = self::paid_plan();
+		$h = '<table class="aiww-table aiww-emp-incl"><thead><tr><th scope="col">' . esc_html__( 'What you get', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html__( 'Free', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html( $p['name'] ) . '<br><small>' . esc_html( $p['price'] ) . '</small></th></tr></thead><tbody>';
+		foreach ( self::included() as $r ) {
+			$h .= '<tr><th scope="row">' . esc_html( $r[0] ) . '<small>' . esc_html( $r[1] ) . '</small></th><td>' . ( $r[2] ? esc_html__( 'Yes', 'ai-workwatch' ) : esc_html__( 'No', 'ai-workwatch' ) ) . '</td><td>' . esc_html__( 'Yes', 'ai-workwatch' ) . '</td></tr>';
+		}
+		return $h . '</tbody></table>';
+	}
+
+	/** Example and buying links, for the places something paid is held back. */
+	public static function offer_links( $example ) {
+		$buy = self::buy_link();
+		$h   = '<p class="aiww-emp-offer">';
+		if ( '' !== $buy['url'] ) {
+			$h .= '<a class="aiww-btn" href="' . esc_url( $buy['url'] ) . '">' . esc_html( $buy['label'] ) . '</a> ';
+		}
+		$h .= '<a class="aiww-btn aiww-btn-quiet" href="' . esc_url( $example ) . '">' . esc_html__( 'See a finished example', 'ai-workwatch' ) . '</a>';
+		if ( ! is_user_logged_in() ) {
+			$h .= ' <a href="' . esc_url( AIWW_Settings::get( 'planner_accounts' ) ? self::tool_url( 'planner' ) : wp_login_url( self::tool_url( self::tab() ) ) ) . '">' . esc_html__( 'Already have it? Sign in', 'ai-workwatch' ) . '</a>';
+		}
+		return $h . '</p>' . ( '' === $buy['url'] ? '<p class="aiww-note">' . esc_html__( 'It is not on sale yet.', 'ai-workwatch' ) . '</p>' : '' );
 	}
 
 	/** For a payment webhook or an admin: give a user access until a date (YYYY-MM-DD). */
@@ -973,8 +1080,9 @@ class AIWW_Employer {
 		);
 		if ( class_exists( 'AIWW_CrossCheck' ) && 'off' !== AIWW_Settings::get( 'crosscheck_access' ) ) {
 			// Offered under a finished report, so there is no page of its own to link to.
-			$t['quick']['includes'][]     = array( 'label' => __( 'Optional AI cross-check of the results', 'ai-workwatch' ), 'anchor' => '' );
-			$t['workforce']['includes'][] = array( 'label' => __( 'Optional AI cross-check of the report', 'ai-workwatch' ), 'anchor' => '' );
+			$paid = self::split() ? ' ' . __( '(paid)', 'ai-workwatch' ) : '';
+			$t['quick']['includes'][]     = array( 'label' => __( 'Optional AI cross-check of the results', 'ai-workwatch' ) . $paid, 'anchor' => '' );
+			$t['workforce']['includes'][] = array( 'label' => __( 'Optional AI cross-check of the report', 'ai-workwatch' ) . $paid, 'anchor' => '' );
 		}
 		if ( class_exists( 'AIWW_Planner' ) && method_exists( 'AIWW_Planner', 'readiness' ) ) {
 			$t['planner']['includes'][] = array( 'label' => __( 'AI readiness assessment', 'ai-workwatch' ), 'anchor' => 'aiww-step-ready' );
@@ -1030,7 +1138,7 @@ class AIWW_Employer {
 		$ads  = self::ads();
 		$tab  = self::tab();
 		$post = 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['aiww_roster_go'] ); // phpcs:ignore WordPress.Security.NonceVerification
-		$h    = self::print_head( $tab ) . self::tools_nav( $tab );
+		$h    = self::print_head( $tab ) . self::tools_nav( $tab ) . self::split_line();
 		$h   .= '<div class="aiww-pro-body" id="aiww-pro-tool">';
 		if ( 'planner' === $tab ) {
 			$h .= AIWW_Planner::view();
@@ -1333,9 +1441,6 @@ class AIWW_Employer {
 
 	private static function view_workforce( $post, $ads ) {
 		$base = AIWW_App::url( 'employers' );
-		if ( ! self::access( 'workforce' ) ) {
-			return self::paywall();
-		}
 		$h  = '<section class="aiww-panel aiww-emp-form"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'employer' ) . esc_html__( 'Add your role list', 'ai-workwatch' ) . '</h3></div>';
 		$h .= '<form method="post" enctype="multipart/form-data" action="' . esc_url( add_query_arg( 'aiww_tab', 'workforce', $base ) ) . '#aiww-emp-results"><div class="aiww-emp-in">';
 		$h .= '<div class="aiww-emp-way"><label for="aiww-roster-file">' . esc_html__( 'Upload a CSV file', 'ai-workwatch' ) . '</label><input id="aiww-roster-file" type="file" name="aiww_roster_file" accept=".csv,.txt,text/csv,text/plain" aria-describedby="aiww-roster-file-h">'
@@ -1491,38 +1596,23 @@ class AIWW_Employer {
 		return $h . '</div>';
 	}
 
-	private static function paywall() {
-		$url = (string) AIWW_Settings::get( 'employer_checkout_url' );
-		$h   = '<section class="aiww-panel aiww-panel-hero"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'employer' ) . esc_html__( 'Quick workforce analysis is part of an employer plan', 'ai-workwatch' ) . '</h3></div>'
-			. '<p>' . esc_html__( 'See the automation and augmentation split for every role in your organisation at once. The quick role check stays free.', 'ai-workwatch' ) . '</p><p>';
-		if ( $url ) {
-			$h .= '<a class="aiww-btn" href="' . esc_url( $url ) . '">' . esc_html__( 'Choose a plan', 'ai-workwatch' ) . '</a> ';
-		}
-		if ( ! is_user_logged_in() ) {
-			$h .= '<a href="' . esc_url( wp_login_url( add_query_arg( 'aiww_tab', 'workforce', AIWW_App::url( 'employers' ) ) ) ) . '">' . esc_html__( 'Already have a plan? Log in', 'ai-workwatch' ) . '</a>';
-		}
-		return $h . '</p></section>' . self::pricing_panel( true );
-	}
-
 	/** Whether the plans panel is on the page. */
 	private static function show_pricing() {
 		return AIWW_Settings::get( 'employer_show_pricing' ) && self::plans();
 	}
 
-	private static function pricing_panel( $force = false ) {
-		if ( ! $force && ! AIWW_Settings::get( 'employer_show_pricing' ) ) {
-			return '';
-		}
+	/** Always shown while the split is on, so nobody meets a price at the end. */
+	private static function pricing_panel() {
 		$plans = self::plans();
-		if ( ! $plans ) {
+		if ( ! self::split() && ! self::show_pricing() ) {
 			return '';
 		}
 		$h = '<section id="aiww-emp-pricing" class="aiww-panel aiww-emp-plans"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'employer' ) . esc_html__( 'Plans', 'ai-workwatch' ) . '</h3></div><div class="aiww-emp-plan-grid">';
 		foreach ( $plans as $p ) {
 			$h .= '<div class="aiww-emp-plan"><h4>' . esc_html( $p['name'] ) . '</h4><p class="aiww-num">' . esc_html( $p['price'] ) . '</p><p>' . esc_html( $p['text'] ) . '</p></div>';
 		}
-		$note = 'members' === AIWW_Settings::get( 'employer_access' ) ? '' : '<p class="aiww-note">' . esc_html__( 'Every feature is free while the employer tools are in preview.', 'ai-workwatch' ) . '</p>';
-		return $h . '</div>' . $note . '</section>';
+		$h .= '</div>' . self::included_table();
+		return $h . ( self::split() ? self::offer_links( self::tool_url( 'examples' ) ) : '<p class="aiww-note">' . esc_html__( 'Every feature is free while the employer tools are in preview.', 'ai-workwatch' ) . '</p>' ) . '</section>';
 	}
 
 	private static function method_panel() {

@@ -10,6 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 class AIWW_Settings {
 
 	const OPTION = 'aiww_settings';
+	const OLD_PLANS = array( '3057b4c631dbd79579a6fd414322ba51', '7038998e3e3726a62eb42b88d5298024' ); // Earlier default plan lists, by md5.
 
 	public static function defaults() {
 		return array(
@@ -66,11 +67,11 @@ class AIWW_Settings {
 			'panel_schedule'      => 'off', // off | monthly.
 			// ABS series: one per line "label|dataflow|key|unit".
 			'abs_series'          => '',
-			// Employer tools (WorkWatch Pro). Free while employer_access is 'free'.
+			// Employer tools (WorkWatch Pro). 'split' turns on the free and paid split (AIWW_Employer::access()).
 			'employer_brand'        => 'WorkWatch Pro',
-			'employer_access'       => 'free', // free | members.
+			'employer_access'       => 'free', // free | split.
 			'employer_show_pricing' => 0,
-			'employer_plans'        => "Free tools | Free | The research tracker, the quick role check for up to five roles, and the detailed workplace planner\nWorkforce Diagnostic | A$750 one-off | Whole-workforce diagnostic and readiness report for your organisation, stamped with its method version, with free re-runs for 12 months as the research and method improve\nRefresh edition | After 12 months | An updated diagnostic on the latest data and method, for past buyers (price to be set)\nConsultancy add-on | A$7,000 | Optional: pre-work and pre-conversations, a day on site, and follow-up, built on your diagnostic",
+			'employer_plans'        => "Free tools | Free | The research tracker, the quick role check, the quick workforce analysis and the detailed workplace planner on screen\nWorkforce Diagnostic | A$750 one-off | The full planner report for your organisation, re-runs for 12 months as your plans, the data and the method change, and the AI cross-check\nRefresh edition | After 12 months | An updated diagnostic on the latest data and method, for past buyers (price to be set)\nConsultancy add-on | A$7,000 | Optional: pre-work and pre-conversations, a day on site, and follow-up, built on your diagnostic",
 			'employer_checkout_url' => '',
 			'employer_contact_url'  => '',
 			'employer_contact_text' => 'Join the pilot group shaping WorkWatch Pro, or ask a question about the Workforce Diagnostic.',
@@ -101,7 +102,12 @@ class AIWW_Settings {
 
 	public static function all() {
 		$saved = get_option( self::OPTION, array() );
-		return wp_parse_args( is_array( $saved ) ? $saved : array(), self::defaults() );
+		$saved = is_array( $saved ) ? $saved : array();
+		// Saving Settings stores every field, so an untouched plan list from v0.12 to v0.30 would keep describing the old split.
+		if ( isset( $saved['employer_plans'] ) && in_array( md5( str_replace( "\r", '', trim( $saved['employer_plans'] ) ) ), self::OLD_PLANS, true ) ) {
+			unset( $saved['employer_plans'] );
+		}
+		return wp_parse_args( $saved, self::defaults() );
 	}
 
 	public static function get( $key ) {

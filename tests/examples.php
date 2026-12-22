@@ -42,7 +42,7 @@ foreach ( array( 'planner', 'planner-chat', 'crosscheck', 'examples' ) as $c ) {
 	require AIWW_DIR . "includes/class-aiww-$c.php";
 }
 // The strictest settings: the examples stay open even when the tools are for paying members.
-$SET['employer_access']   = 'members';
+$SET['employer_access']   = 'split';
 $SET['crosscheck_access'] = 'members';
 
 $f = 0;

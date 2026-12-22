@@ -83,7 +83,7 @@ class AIWW_Examples {
 	public static function view() {
 		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array(), AIWW_VERSION, true );
 		// The planner's own data, without the parts that belong to someone's own plan.
-		$boot = array_merge( AIWW_Planner::boot_data(), array( 'titles' => (object) array(), 'chat' => '', 'fill' => '', 'payCheck' => '', 'account' => null ) );
+		$boot = array_merge( AIWW_Planner::boot_data(), array( 'titles' => (object) array(), 'chat' => '', 'fill' => '', 'payCheck' => '', 'account' => null, 'offer' => null ) );
 		$cur  = self::current();
 		// Task lists come with the page here, because the report is drawn in one go.
 		$boot['tasks'] = array();
@@ -94,6 +94,11 @@ class AIWW_Examples {
 		$orgs = self::orgs();
 		$cc   = class_exists( 'AIWW_CrossCheck' ) && 'off' !== AIWW_Settings::get( 'crosscheck_access' );
 
+		// With the split on, each part says whether it is free, so the examples promise nothing extra.
+		$tag = static function ( $feature ) {
+			return AIWW_Employer::split() ? ' <span class="aiww-tag">' . ( in_array( $feature, AIWW_Employer::PAID, true ) ? esc_html( AIWW_Employer::paid_plan()['name'] ) : esc_html__( 'Free', 'ai-workwatch' ) ) . '</span>' : '';
+		};
+
 		$h = '<nav aria-label="' . esc_attr__( 'Example organisations', 'ai-workwatch' ) . '"><ul class="aiww-ex-orgs">';
 		foreach ( $orgs as $k => $o ) {
 			$h .= '<li><a class="aiww-ex-org" href="' . esc_url( self::url( $k ) ) . '"' . ( $k === $cur ? ' aria-current="page"' : '' ) . '><strong>' . esc_html( $o[0] ) . '</strong><small>' . esc_html( $o[1] ) . '</small></a></li>';
@@ -101,11 +106,11 @@ class AIWW_Examples {
 		$h .= '</ul></nav><div id="aiww-examples" data-org="' . esc_attr( $cur ) . '" data-boot="aiww-planner-data">';
 
 		$h .= '<section class="aiww-panel aiww-ex-get"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'briefings' ) . esc_html( $orgs[ $cur ][0] ) . '</h3></div>'
-			. '<p>' . esc_html__( 'This organisation is made up, and so are its staff numbers, costs and ratings. The results are complete: you get the same pages for your own organisation. Nothing here can be changed, and any plan you have started is not touched.', 'ai-workwatch' ) . '</p><ul>'
-			. '<li><a href="#aiww-ex-summary">' . esc_html__( 'One-page summary', 'ai-workwatch' ) . '</a></li>'
-			. '<li><a href="#aiww-ex-report">' . esc_html__( 'Full report', 'ai-workwatch' ) . '</a> ' . esc_html__( 'from the Detailed workplace planner, all 12 sections', 'ai-workwatch' ) . '</li>'
-			. '<li><a href="#aiww-ex-analysis">' . esc_html__( 'Quick workforce analysis', 'ai-workwatch' ) . '</a></li>'
-			. ( $cc ? '<li><a href="#aiww-cc">' . esc_html__( 'AI cross-check', 'ai-workwatch' ) . '</a> ' . esc_html__( 'by Claude, ChatGPT and Gemini (illustrative wording)', 'ai-workwatch' ) . '</li>' : '' )
+			. '<p>' . esc_html__( 'This organisation is made up, and so are its staff numbers, costs and ratings. The results are complete: these are the same pages made for a real organisation. Nothing here can be changed, and any plan you have started is not touched.', 'ai-workwatch' ) . '</p><ul>'
+			. '<li><a href="#aiww-ex-summary">' . esc_html__( 'One-page summary', 'ai-workwatch' ) . '</a>' . $tag( 'report' ) . '</li>'
+			. '<li><a href="#aiww-ex-report">' . esc_html__( 'Full report', 'ai-workwatch' ) . '</a> ' . esc_html__( 'from the Detailed workplace planner, all 12 sections', 'ai-workwatch' ) . $tag( 'report' ) . '</li>'
+			. '<li><a href="#aiww-ex-analysis">' . esc_html__( 'Quick workforce analysis', 'ai-workwatch' ) . '</a>' . $tag( 'workforce' ) . '</li>'
+			. ( $cc ? '<li><a href="#aiww-cc">' . esc_html__( 'AI cross-check', 'ai-workwatch' ) . '</a> ' . esc_html__( 'by Claude, ChatGPT and Gemini (illustrative wording)', 'ai-workwatch' ) . $tag( 'crosscheck' ) . '</li>' : '' )
 			. '</ul><p class="aiww-ex-do"><button type="button" class="aiww-btn" data-ex-do="pdf" hidden>' . esc_html__( 'Print or save the full report as PDF', 'ai-workwatch' ) . '</button>'
 			. '<button type="button" class="aiww-btn aiww-btn-quiet" data-ex-do="csv" hidden>' . esc_html__( 'Download results (CSV)', 'ai-workwatch' ) . '</button>'
 			. '<button type="button" class="aiww-btn aiww-btn-quiet" data-ex-do="json" hidden>' . esc_html__( 'Download inputs (JSON)', 'ai-workwatch' ) . '</button></p></section>';

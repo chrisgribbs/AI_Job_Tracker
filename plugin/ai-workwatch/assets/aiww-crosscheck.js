@@ -335,10 +335,10 @@
 		if (this.now) {
 			this.now.innerHTML = '';
 			this.now.appendChild(el('strong', null, 'You cancelled the cross-check.'));
-			this.now.appendChild(el('p', null, 'Nothing unchecked is shown as final, and a cancelled run does not use up your free cross-check.'));
+			this.now.appendChild(el('p', null, 'Nothing unchecked is shown as final, and a cancelled run is not counted.'));
 		}
 		this.note('Cancelled.', 'bad');
-		this.stopped('Cancelled. Start again whenever you are ready: it will not use up your free cross-check.', true);
+		this.stopped('Cancelled. Start again whenever you are ready: a cancelled run is not counted.', true);
 	};
 
 	/* Swap Cancel for Start again, with a short message, and bring it into view. */
@@ -983,7 +983,7 @@
 			this.now.appendChild(el('strong', null, 'The cross-check stopped.'));
 			this.now.appendChild(el('p', null, msg + ' Nothing unchecked is shown as final.'));
 		}
-		var more = /free cross-check/.test(msg) ? '' : ' Start again to rerun all four passes; a run that does not finish does not use up your free cross-check.';
+		var more = /free cross-check|is not counted/.test(msg) ? '' : ' Start again to rerun all four passes; a run that does not finish is not counted.';
 		this.stopped(signup ? msg : 'The cross-check stopped: ' + msg + more, !signup);
 	};
 

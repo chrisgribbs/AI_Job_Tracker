@@ -1374,13 +1374,24 @@
 		];
 	}
 
+	/* The full report and its results file need a plan once the site's free and paid split is on. */
+	function canReport() { return !boot.offer || boot.offer.report; }
+	/* What stands in for the report button without a plan: what it is, what it costs, a finished one to read. */
+	function reportOffer() {
+		var o = boot.offer, a = boot.account, u = a && a.user;
+		return '<div class="aiww-plan-offer"><p><strong>The full report comes with the ' + esc(o.name) + ' (' + esc(o.price) + ').</strong> You get this plan as a one-page summary and full report in a PDF to share, plus the results as a spreadsheet file. You can make it again as often as you like for 12 months. Everything on this screen stays free.</p>'
+			+ (o.ended ? '<p>Yours ended on ' + esc(o.ended) + '.</p>' : '')
+			+ '<p class="aiww-plan-actions">' + (o.buy ? '<a class="aiww-btn" href="' + esc(o.buy) + '" target="_blank" rel="noopener">' + esc(o.buyText) + '</a>' : '') + '<a class="aiww-btn aiww-btn-quiet" href="' + esc(o.example) + '">See a finished full report</a></p>'
+			+ '<p class="aiww-note">' + (o.buy ? '' : 'It is not on sale yet. ') + (u ? (o.ended ? '' : 'You\'re signed in as ' + esc(u.name) + ', which doesn\'t have it yet.') : 'Already have it? ' + (a ? '<button type="button" class="aiww-linkbtn" data-acct="signin">Sign in</button>' : '<a href="' + esc(o.login) + '">Sign in</a>')) + '</p></div>';
+	}
+
 	function reportControls() {
 		if (!S.roles.length) { return '<p class="aiww-empty">Add roles to create a report.</p>'; }
 		var h = '<h4>Implementation roadmap</h4><div class="aiww-scroll"><table class="aiww-table"><thead><tr><th>Horizon</th><th>Focus for this organisation</th><th>Evidence of completion</th></tr></thead><tbody>' + roadmap().map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td><td>' + esc(r[2]) + '</td></tr>'; }).join('') + '</tbody></table></div><p class="aiww-note">Suggested planning horizons, not predicted dates. Sequence depends on readiness, dependencies, budget and governance review.</p>';
-		h += '<label class="aiww-plan-ack"><input type="checkbox" data-a="ack"' + (ui.ack ? ' checked' : '') + '> I understand the results are experimental, indicative scenarios under my assumptions, not predictions of job losses, staffing recommendations, certifications or guaranteed savings, and that staff changes need Fair Work advice and consultation.</label>'
-			+ '<div class="aiww-plan-actions"><button type="button" class="aiww-btn" data-a="report"' + (ui.ack ? '' : ' disabled') + '>Create report (print or save as PDF)</button>'
+		h += canReport() ? '<label class="aiww-plan-ack"><input type="checkbox" data-a="ack"' + (ui.ack ? ' checked' : '') + '> I understand the results are experimental, indicative scenarios under my assumptions, not predictions of job losses, staffing recommendations, certifications or guaranteed savings, and that staff changes need Fair Work advice and consultation.</label>' : reportOffer();
+		h += '<div class="aiww-plan-actions">' + (canReport() ? '<button type="button" class="aiww-btn" data-a="report"' + (ui.ack ? '' : ' disabled') + '>Create report (print or save as PDF)</button>' : '')
 			+ '<button type="button" class="aiww-btn aiww-btn-quiet" data-a="export-json">Export inputs (JSON)</button>'
-			+ '<button type="button" class="aiww-btn aiww-btn-quiet" data-a="export-csv">Export results (CSV)</button>'
+			+ (canReport() ? '<button type="button" class="aiww-btn aiww-btn-quiet" data-a="export-csv">Export results (CSV)</button>' : '')
 			+ '<label class="aiww-btn aiww-btn-quiet aiww-plan-file">Open saved inputs<input type="file" accept=".json,application/json" data-a="import-json" hidden></label></div>'
 			+ '<p class="aiww-note">The JSON export holds your exact inputs, the model and rubric versions and the data vintages, so the assessment can be re-run and compared later. Nothing is sent anywhere unless you send the file yourself.</p>';
 		return h;
@@ -1956,9 +1967,9 @@
 			case 'sys-remove': if (fs) { var sid = fs.getAttribute('data-sys'); S.systems = S.systems.filter(function (x) { return x.id !== sid; }); } break;
 			case 'apply-timing': var st = suggestedTiming(readinessState()); S.ramp = { start: st.start, years: st.years }; own('start'); own('years'); ui.msg = 'Deployment timing set from the readiness suggestion. You can change it in step 6.'; break;
 			case 'go': goStep(b.getAttribute('data-step-to')); return;
-			case 'report': report(); return;
+			case 'report': if (canReport()) { report(); } return;
 			case 'export-json': exportJson(); return;
-			case 'export-csv': loadTasks(roleCodes(), exportCsv); return;
+			case 'export-csv': if (canReport()) { loadTasks(roleCodes(), exportCsv); } return;
 			default: return;
 		}
 		render();
@@ -2094,7 +2105,7 @@
 	if (typeof window.aiwwInterview === 'function' && boot.interview && boot.interview.questions) {
 		interview = window.aiwwInterview({
 			root: root, boot: boot, iv: boot.interview, engine: engine, ui: ui, OCC: OCC,
-			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, benchmarkHtml: benchmarkHtml, warnings: warnings, HR: HR, readiness: readinessState, roadmap: roadmap, depts: depts, own: own, estimated: estimated,
+			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, benchmarkHtml: benchmarkHtml, warnings: warnings, HR: HR, readiness: readinessState, roadmap: roadmap, canReport: canReport, reportOffer: reportOffer, depts: depts, own: own, estimated: estimated,
 			listTypes: listTypes, listMix: listMix, listOk: listOk, setListTask: setListTask, confirmList: confirmList, listNote: listNote, tasksOf: function (r) { return taskCache[r.code]; }, loadTasks: function (then) { loadTasks(roleCodes(), then); }, outlook: outlook, outlookHtml: outlookHtml, outlookWhy: outlookWhy, returnHeld: returnHeld, heldText: heldText,
 			oscaHtml: oscaHtml, oscaOk: oscaOk, signOk: signOk, signHtml: signHtml, timeInputs: timeInputs, timeTotal: timeTotal, ownHtml: ownHtml, ownAdd: ownAdd, testHtml: testHtml, testLevel: testLevel, MINV: MINV,
 			mapper: mapper, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,

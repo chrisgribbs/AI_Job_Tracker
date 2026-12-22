@@ -178,6 +178,7 @@ $CAN = true; ok( 99 === AIWW_CrossCheck::runs_left( array( 'runs' => 5 ) ), 'adm
 ok( AIWW_CrossCheck::allowed(), 'everyone can run it by default' );
 $SET['crosscheck_access'] = 'admins'; ok( ! AIWW_CrossCheck::allowed() && false !== strpos( AIWW_CrossCheck::unavailable(), 'administrators' ), 'admins-only mode' );
 $SET['crosscheck_access'] = 'members'; ok( ! AIWW_CrossCheck::allowed(), 'members mode needs a plan' );
+$SET['crosscheck_access'] = 'everyone'; $SET['employer_access'] = 'split'; ok( ! AIWW_CrossCheck::allowed() && false !== strpos( AIWW_CrossCheck::unavailable(), 'comes with the Workforce Diagnostic (A$750 one-off)' ), 'with the free and paid split on, "everyone" needs a plan too and is told the price' ); $SET['employer_access'] = 'free';
 $SET['crosscheck_access'] = 'everyone';
 $cs = AIWW_CrossCheck::clean_settings( array( 'crosscheck_access' => 'hack', 'crosscheck_daily_budget' => '5.555', 'crosscheck_runs_per_person' => '0', 'crosscheck_model_draft' => 'anthropic/claude-sonnet-5.5', 'crosscheck_model_review1' => 'bad model id', 'crosscheck_contact_name' => '<i>Chris</i>' ) );
 ok( 'everyone' === $cs['crosscheck_access'] && 5.56 === $cs['crosscheck_daily_budget'] && 1 === $cs['crosscheck_runs_per_person'] && 'anthropic/claude-sonnet-5.5' === $cs['crosscheck_model_draft'] && '' === $cs['crosscheck_model_review1'] && 'Chris' === $cs['crosscheck_contact_name'], 'cleans admin settings' );
@@ -249,7 +250,7 @@ ok( 'done' === AIWW_CrossCheck::load_run( 'runstore1' )['stages']['draft']['stat
 $cr = AIWW_CrossCheck::rest_cancel( new Req( array( 'run' => 'runstore1' ) ) );
 ok( ! empty( $cr['cancelled'] ) && null === AIWW_CrossCheck::load_run( 'runstore1' ), 'Cancel removes the run from the server' );
 $gone = AIWW_CrossCheck::rest_step( new Req( array( 'run' => 'runstore1' ) ) );
-ok( $gone instanceof WP_Error && 'aiww_cc_gone' === $gone->get_error_code() && false !== strpos( $gone->get_error_message(), 'does not use up your free cross-check' ), 'a missing run says so and that restarting is free' );
+ok( $gone instanceof WP_Error && 'aiww_cc_gone' === $gone->get_error_code() && false !== strpos( $gone->get_error_message(), 'an unfinished run is not counted' ), 'a missing run says so and that restarting is free' );
 $old = AIWW_CrossCheck::new_run( $facts ); $old['id'] = 'oldrun1'; $old['created'] = time() - 4000; AIWW_CrossCheck::save_run( $old );
 ok( null === AIWW_CrossCheck::load_run( 'oldrun1' ), 'runs older than an hour are not resumed' );
 $nw = AIWW_CrossCheck::new_run( $facts ); $nw['id'] = 'newrun1'; AIWW_CrossCheck::save_run( $nw );

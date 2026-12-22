@@ -817,18 +817,27 @@ class AIWW_CrossCheck {
 
 	/* ------------------------------ Access ------------------------------ */
 
-	/** Who may run a cross-check: off | admins | members (admins and paid members) | everyone. */
-	public static function allowed() {
+	/** Who may run it: off | admins | members (admins and people with a plan) | everyone. "Everyone" means people with a plan once the free and paid split is on. */
+	private static function mode() {
 		$mode = (string) AIWW_Settings::get( 'crosscheck_access' );
-		$admin = current_user_can( 'manage_options' );
+		return 'everyone' === $mode && ! AIWW_Employer::access( 'crosscheck' ) ? 'members' : $mode;
+	}
+
+	/** Admins and people with a plan run it without the free sign-up or its limit per person. The daily limits still apply. */
+	private static function unmetered() {
+		return current_user_can( 'manage_options' ) || AIWW_Employer::has_plan( get_current_user_id() );
+	}
+
+	public static function allowed() {
+		$mode  = self::mode();
 		if ( 'off' === $mode ) {
 			$ok = false;
 		} elseif ( 'admins' === $mode ) {
-			$ok = $admin;
+			$ok = current_user_can( 'manage_options' );
 		} elseif ( 'everyone' === $mode ) {
 			$ok = true;
 		} else {
-			$ok = $admin || AIWW_Employer::has_plan( get_current_user_id() );
+			$ok = self::unmetered();
 		}
 		return (bool) apply_filters( 'aiww_crosscheck_allowed', $ok );
 	}
@@ -842,9 +851,10 @@ class AIWW_CrossCheck {
 			return __( 'The AI cross-check is switched off.', 'ai-workwatch' );
 		}
 		if ( ! self::allowed() ) {
-			return 'admins' === AIWW_Settings::get( 'crosscheck_access' )
+			$p = AIWW_Employer::paid_plan();
+			return 'members' !== self::mode()
 				? __( 'The AI cross-check is in testing and open to site administrators only.', 'ai-workwatch' )
-				: __( 'The AI cross-check is included with a WorkWatch Pro plan. Sign in with an account that has a plan to run it.', 'ai-workwatch' );
+				: sprintf( __( 'The AI cross-check comes with the %1$s (%2$s). Everything above is free.', 'ai-workwatch' ), $p['name'], $p['price'] );
 		}
 		return '';
 	}
@@ -945,7 +955,7 @@ class AIWW_CrossCheck {
 	}
 
 	public static function runs_left( $row ) {
-		if ( current_user_can( 'manage_options' ) ) {
+		if ( self::unmetered() ) {
 			return 99;
 		}
 		return max( 0, max( 1, (int) AIWW_Settings::get( 'crosscheck_runs_per_person' ) ) - (int) ( $row['runs'] ?? 0 ) );
@@ -1014,7 +1024,7 @@ class AIWW_CrossCheck {
 		}
 		$sid    = self::token_id( (string) $req->get_param( 'token' ) );
 		$signup = $sid ? self::signup_row( $sid ) : null;
-		if ( ! $signup && ! current_user_can( 'manage_options' ) ) {
+		if ( ! $signup && ! self::unmetered() ) {
 			return new WP_Error( 'aiww_cc_signup', __( 'Please fill in your details first.', 'ai-workwatch' ), array( 'status' => 401 ) );
 		}
 		if ( $signup && ! self::runs_left( $signup ) ) {
@@ -1043,7 +1053,7 @@ class AIWW_CrossCheck {
 		$id  = preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $req->get_param( 'run' ) ) );
 		$run = self::load_run( $id );
 		if ( ! $run ) {
-			return new WP_Error( 'aiww_cc_gone', __( 'This cross-check could not be found on the server (it may have been cancelled or left for over an hour). Start it again: an unfinished run does not use up your free cross-check.', 'ai-workwatch' ), array( 'status' => 404 ) );
+			return new WP_Error( 'aiww_cc_gone', __( 'This cross-check could not be found on the server (it may have been cancelled or left for over an hour). Start it again: an unfinished run is not counted.', 'ai-workwatch' ), array( 'status' => 404 ) );
 		}
 		// One pass at a time per run, even if the page sends the request twice.
 		if ( ! self::lock( $id ) ) {
@@ -1251,7 +1261,7 @@ class AIWW_CrossCheck {
 		wp_nonce_field( 'aiww_cc_settings' );
 		echo '<input type="hidden" name="action" value="aiww_cc_settings"><table class="form-table">';
 		echo '<tr><th>Who can run it</th><td><select name="cc[crosscheck_access]">';
-		foreach ( array( 'everyone' => 'Everyone, after signing up', 'members' => 'Admins and paid members', 'admins' => 'Admins only (testing)', 'off' => 'Off (hidden)' ) as $k => $l ) {
+		foreach ( array( 'everyone' => 'Everyone, after signing up (people with a plan, once the free and paid split is on)', 'members' => 'Admins and people with a plan', 'admins' => 'Admins only (testing)', 'off' => 'Off (hidden)' ) as $k => $l ) {
 			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['crosscheck_access'], $k, false ) . '>' . esc_html( $l ) . '</option>';
 		}
 		echo '</select></td></tr>';
@@ -1432,9 +1442,12 @@ class AIWW_CrossCheck {
 		$h .= '<div class="aiww-cc-live" aria-live="polite"></div>';
 		if ( '' !== $why ) {
 			$h .= '<p class="aiww-note">' . esc_html( $why ) . '</p>';
+			if ( AIWW_OpenRouter::connected() && ! self::allowed() && 'members' === self::mode() ) {
+				$h .= AIWW_Employer::offer_links( AIWW_Employer::tool_url( 'examples' ) . '#aiww-cc' );
+			}
 		} else {
-			$h .= current_user_can( 'manage_options' ) ? '' : self::signup_form();
-			$h .= '<p class="aiww-cc-gowrap"' . ( current_user_can( 'manage_options' ) ? '' : ' hidden' ) . '><button type="button" class="aiww-btn aiww-cc-go">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Run the cross-check', 'ai-workwatch' ) . '</button> <span class="aiww-cc-hello"></span></p>';
+			$h .= self::unmetered() ? '' : self::signup_form();
+			$h .= '<p class="aiww-cc-gowrap"' . ( self::unmetered() ? '' : ' hidden' ) . '><button type="button" class="aiww-btn aiww-cc-go">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Run the cross-check', 'ai-workwatch' ) . '</button> <span class="aiww-cc-hello"></span></p>';
 			$h .= '<noscript><p class="aiww-note">' . esc_html__( 'The cross-check needs JavaScript.', 'ai-workwatch' ) . '</p></noscript>';
 		}
 		$sent = 'roles' === $kind
