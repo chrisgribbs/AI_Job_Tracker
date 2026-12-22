@@ -211,26 +211,51 @@ ok( '' !== $sent && false === stripos( $sent, 'vibes' ) && false === stripos( $s
 $_GET = array( 'aiww_roles' => 'Zorblax wrangler' );
 ok( false === strpos( AIWW_Employer::view(), 'class="aiww-panel aiww-cc"' ), 'no cross-check when nothing matched' );
 
-// Runs are kept as options, so a host's object cache cannot drop them between passes (Chris hit "expired" on pass 1).
+// Runs live in their own table with direct queries: transients and then options both went through an object cache
+// on the live site that lost the run between passes (Chris hit "expired" and then "not found" on pass 1).
+if ( ! class_exists( 'AIWW_DB' ) ) { class AIWW_DB { static function t( $n ) { return 'wp_aiww_' . $n; } } }
+function wp_rand( $a = 0, $b = 0 ) { return 0; }
+class FakeRunsDb {
+	public $rows = array(); public $installed = true; public $prefix = 'wp_';
+	public $a = array();
+	function prepare( $q, ...$a ) { $this->a = $a; return $q; }
+	private function str( $q, $i ) { $s = array_values( array_filter( $this->a, 'is_string' ) ); return $s[ $i ]; }
+	private function ints( $q ) { return array_values( array_filter( $this->a, 'is_int' ) ); }
+	function query( $q ) {
+		if ( ! $this->installed ) { return false; }
+		if ( 0 === strpos( $q, 'INSERT INTO wp_aiww_ccruns' ) ) { $id = $this->str( $q, 0 ); $data = $this->str( $q, 1 ); $n = $this->ints( $q ); if ( isset( $this->rows[ $id ] ) ) { $this->rows[ $id ]['data'] = $data; } else { $this->rows[ $id ] = array( 'created' => $n[0], 'lock_at' => 0, 'data' => $data ); } return 1; }
+		if ( 0 === strpos( $q, 'DELETE FROM wp_aiww_ccruns WHERE created' ) ) { $n = $this->ints( $q ); $c = 0; foreach ( $this->rows as $k => $r ) { if ( $r['created'] < $n[0] ) { unset( $this->rows[ $k ] ); $c++; } } return $c; }
+		if ( 0 === strpos( $q, 'DELETE FROM wp_aiww_ccruns WHERE id' ) ) { unset( $this->rows[ $this->str( $q, 0 ) ] ); return 1; }
+		if ( false !== strpos( $q, 'SET lock_at = 0' ) ) { $id = $this->str( $q, 0 ); if ( isset( $this->rows[ $id ] ) ) { $this->rows[ $id ]['lock_at'] = 0; } return 1; }
+		if ( false !== strpos( $q, 'SET lock_at' ) ) { $id = $this->str( $q, 0 ); $n = $this->ints( $q ); if ( isset( $this->rows[ $id ] ) && $this->rows[ $id ]['lock_at'] < $n[1] ) { $this->rows[ $id ]['lock_at'] = $n[0]; return 1; } return 0; }
+		return 0;
+	}
+	function get_var( $q ) { $id = $this->str( $q, 0 ); $n = $this->ints( $q ); return isset( $this->rows[ $id ] ) && $this->rows[ $id ]['created'] >= $n[0] ? $this->rows[ $id ]['data'] : null; }
+	function get_charset_collate() { return ''; }
+}
+$wpdb = new FakeRunsDb();
 class Req { public $p; function __construct( $p ) { $this->p = $p; } function get_param( $k ) { return $this->p[ $k ] ?? null; } }
 $sr = AIWW_CrossCheck::new_run( $facts ); $sr['id'] = 'runstore1'; $sr['signup'] = 7;
-ok( AIWW_CrossCheck::save_run( $sr ) && 'runstore1' === AIWW_CrossCheck::load_run( 'runstore1' )['id'] && isset( $OPT['aiww_ccrun_index']['runstore1'] ), 'a run is saved as an option and read back' );
+ok( AIWW_CrossCheck::save_run( $sr ) && 'runstore1' === AIWW_CrossCheck::load_run( 'runstore1' )['id'] && isset( $wpdb->rows['runstore1'] ) && ! isset( $OPT['aiww_ccrun_runstore1'] ), 'a run is saved in its own table, not in options or transients, and read back' );
+ok( AIWW_CrossCheck::load_run( 'runstore1' )['facts'] === $sr['facts'], 'the run reads back unchanged' );
 ok( ! isset( AIWW_CrossCheck::public_run( $sr )['signup'] ), 'the sign-up id is not sent to the page' );
 $lk = new ReflectionMethod( 'AIWW_CrossCheck', 'lock' ); $lk->setAccessible( true ); $ul = new ReflectionMethod( 'AIWW_CrossCheck', 'unlock' ); $ul->setAccessible( true );
 ok( $lk->invoke( null, 'runstore1' ) && ! $lk->invoke( null, 'runstore1' ), 'only one pass at a time can hold a run' );
-$OPT['aiww_ccrun_lock_runstore1'] = time() - 400;
+$ul->invoke( null, 'runstore1' ); ok( $lk->invoke( null, 'runstore1' ), 'the lock is released after a pass' );
+$wpdb->rows['runstore1']['lock_at'] = time() - 400;
 ok( $lk->invoke( null, 'runstore1' ), 'a stale lock from a crashed request clears after 330 seconds' ); $ul->invoke( null, 'runstore1' );
+$sr['stages']['draft']['status'] = 'done'; AIWW_CrossCheck::save_run( $sr );
+ok( 'done' === AIWW_CrossCheck::load_run( 'runstore1' )['stages']['draft']['status'] && 1 === count( $wpdb->rows ), 'saving again updates the same run' );
 $cr = AIWW_CrossCheck::rest_cancel( new Req( array( 'run' => 'runstore1' ) ) );
-ok( ! empty( $cr['cancelled'] ) && null === AIWW_CrossCheck::load_run( 'runstore1' ) && ! isset( $OPT['aiww_ccrun_index']['runstore1'] ), 'Cancel removes the run from the server' );
+ok( ! empty( $cr['cancelled'] ) && null === AIWW_CrossCheck::load_run( 'runstore1' ), 'Cancel removes the run from the server' );
 $gone = AIWW_CrossCheck::rest_step( new Req( array( 'run' => 'runstore1' ) ) );
 ok( $gone instanceof WP_Error && 'aiww_cc_gone' === $gone->get_error_code() && false !== strpos( $gone->get_error_message(), 'does not use up your free cross-check' ), 'a missing run says so and that restarting is free' );
 $old = AIWW_CrossCheck::new_run( $facts ); $old['id'] = 'oldrun1'; $old['created'] = time() - 4000; AIWW_CrossCheck::save_run( $old );
-$OPT['aiww_ccrun_index']['oldrun1'] = time() - 4000;
 ok( null === AIWW_CrossCheck::load_run( 'oldrun1' ), 'runs older than an hour are not resumed' );
 $nw = AIWW_CrossCheck::new_run( $facts ); $nw['id'] = 'newrun1'; AIWW_CrossCheck::save_run( $nw );
-ok( ! isset( $OPT['aiww_ccrun_oldrun1'] ) && isset( $OPT['aiww_ccrun_newrun1'] ), 'old runs are cleared when a new one starts' );
+ok( ! isset( $wpdb->rows['oldrun1'] ) && isset( $wpdb->rows['newrun1'] ), 'old runs are cleared when a new one starts' );
 $src = file_get_contents( AIWW_DIR . 'includes/class-aiww-crosscheck.php' );
-ok( false === strpos( $src, 'set_transient( \'aiww_cc_' ) && preg_match( '/null !== \$run\[\'final\'\]\s*\)\s*\{\s*self::charge/', $src ), 'runs are not stored as transients, and only a finished run uses up the free run' );
+ok( false === strpos( $src, 'set_transient( \'aiww_cc_' ) && false === strpos( $src, 'update_option( self::RUN_OPT' ) && preg_match( '/null !== \$run\[\'final\'\]\s*\)\s*\{\s*self::charge/', $src ), 'runs are not stored as transients, and only a finished run uses up the free run' );
 $js = file_get_contents( AIWW_DIR . 'assets/aiww-crosscheck.js' );
 ok( false !== strpos( $js, "'Cancel'" ) && false !== strpos( $js, "'Start again'" ) && false !== strpos( $js, "post('cancel'" ), 'the page has Cancel and Start again buttons' );
 $_GET = array();

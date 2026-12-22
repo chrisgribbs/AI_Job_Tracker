@@ -58,7 +58,7 @@ class AIWW_CrossCheck {
 	public static function consensus_note() {
 		return __( 'Agreement between the AI models is not proof that a claim is true. The figures are the evidence: every figure is computed in code from official data, the AI only writes and checks the wording, and code checks every number it writes. Cross-checking reduces errors but cannot remove them all, and no person has reviewed this commentary. Treat it as a draft narrative to test, not as a finding.', 'ai-workwatch' );
 	}
-	const TABLE_VERSION  = '1';
+	const TABLE_VERSION  = '2';
 	const COOKIE         = 'aiww_cc_signup';
 
 	/** The six things every check pass looks at, in the order shown. */
@@ -889,9 +889,9 @@ class AIWW_CrossCheck {
 		return AIWW_DB::t( 'signups' );
 	}
 
-	/** Sign-ups live in their own table, apart from everything else. */
-	public static function maybe_install() {
-		if ( get_option( 'aiww_cc_table' ) === self::TABLE_VERSION ) {
+	/** Sign-ups live in their own table, apart from everything else; runs in another. */
+	public static function maybe_install( $force = false ) {
+		if ( ! $force && get_option( 'aiww_cc_table' ) === self::TABLE_VERSION ) {
 			return;
 		}
 		global $wpdb;
@@ -910,6 +910,17 @@ class AIWW_CrossCheck {
 			PRIMARY KEY  (id),
 			UNIQUE KEY email (email)
 		) " . $wpdb->get_charset_collate() . ';' );
+		$r = self::runs_table();
+		dbDelta( "CREATE TABLE $r (
+			id varchar(32) NOT NULL,
+			created int(10) unsigned NOT NULL DEFAULT 0,
+			lock_at int(10) unsigned NOT NULL DEFAULT 0,
+			data longtext NOT NULL,
+			PRIMARY KEY  (id),
+			KEY created (created)
+		) " . $wpdb->get_charset_collate() . ';' );
+		// Runs left behind as options by v0.29.2.
+		$wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name LIKE 'aiww\\_ccrun\\_%'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 		update_option( 'aiww_cc_table', self::TABLE_VERSION );
 	}
 
@@ -1098,67 +1109,69 @@ class AIWW_CrossCheck {
 	}
 
 	/*
-	 * Runs are kept as options (not autoloaded), not transients: on hosts with an
-	 * object cache, transients live only in that cache and can vanish between two
-	 * requests, which ended runs with "expired" on the first pass. An index of
-	 * run ids and start times is used only to clear old runs after RUN_TTL.
+	 * Runs live in their own table, read and written with direct queries. They
+	 * were transients (to v0.29.1) and then options (v0.29.2): on this site both
+	 * went through an object cache that did not hand the run back to the next
+	 * request, so every run ended with "expired" or "not found" on pass 1. The
+	 * sign-up table, read the same direct way, always worked. Rows older than
+	 * RUN_TTL are cleared when a new run starts.
 	 */
-	const RUN_OPT = 'aiww_ccrun_';
+	public static function runs_table() {
+		return AIWW_DB::t( 'ccruns' );
+	}
 
 	public static function save_run( array $run ) {
-		$id = (string) $run['id'];
-		$ix = (array) get_option( 'aiww_ccrun_index', array() );
-		if ( ! isset( $ix[ $id ] ) ) {
-			foreach ( $ix as $old => $t ) {
-				if ( (int) $t < time() - self::RUN_TTL ) {
-					delete_option( self::RUN_OPT . $old );
-					delete_option( self::RUN_OPT . 'lock_' . $old );
-					unset( $ix[ $old ] );
-				}
-			}
-			$ix[ $id ] = time();
-			update_option( 'aiww_ccrun_index', $ix, false );
+		global $wpdb;
+		$t    = self::runs_table();
+		$id   = (string) $run['id'];
+		$json = wp_json_encode( $run );
+		if ( ! is_string( $json ) || '' === $id ) {
+			return false;
 		}
-		update_option( self::RUN_OPT . $id, $run, false );
+		for ( $try = 0; $try < 2; $try++ ) {
+			$ok = $wpdb->query( $wpdb->prepare( "INSERT INTO $t (id, created, lock_at, data) VALUES (%s, %d, 0, %s) ON DUPLICATE KEY UPDATE data = VALUES(data)", $id, (int) ( $run['created'] ?? time() ), $json ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+			if ( false !== $ok ) {
+				break;
+			}
+			self::maybe_install( true ); // The table is missing: create it and try once more.
+		}
+		if ( false === $ok ) {
+			return false;
+		}
+		if ( 0 === wp_rand( 0, 9 ) ) {
+			$wpdb->query( $wpdb->prepare( "DELETE FROM $t WHERE created < %d", time() - self::RUN_TTL ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		}
 		$back = self::load_run( $id );
 		return is_array( $back ) && ( $back['id'] ?? '' ) === $id;
 	}
 
 	public static function load_run( $id ) {
+		global $wpdb;
 		$id = (string) $id;
 		if ( '' === $id ) {
 			return null;
 		}
-		$run = get_option( self::RUN_OPT . $id );
-		if ( ! is_array( $run ) || (int) ( $run['created'] ?? 0 ) < time() - self::RUN_TTL ) {
-			return null;
-		}
-		return $run;
+		$t   = self::runs_table();
+		$raw = $wpdb->get_var( $wpdb->prepare( "SELECT data FROM $t WHERE id = %s AND created >= %d", $id, time() - self::RUN_TTL ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$run = is_string( $raw ) ? json_decode( $raw, true ) : null;
+		return is_array( $run ) ? $run : null;
 	}
 
 	public static function drop_run( $id ) {
-		$ix = (array) get_option( 'aiww_ccrun_index', array() );
-		unset( $ix[ $id ] );
-		update_option( 'aiww_ccrun_index', $ix, false );
-		delete_option( self::RUN_OPT . $id );
-		delete_option( self::RUN_OPT . 'lock_' . $id );
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM ' . self::runs_table() . ' WHERE id = %s', (string) $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
-	/** add_option fails if the row exists, so only one request can hold the lock. Stale locks clear after 330s. */
+	/** One atomic UPDATE takes the lock, so only one pass runs at a time. A lock older than 330s (a crashed request) can be taken over. */
 	private static function lock( $id ) {
-		$k = self::RUN_OPT . 'lock_' . $id;
-		if ( add_option( $k, time(), '', false ) ) {
-			return true;
-		}
-		if ( (int) get_option( $k ) < time() - 330 ) {
-			update_option( $k, time(), false );
-			return true;
-		}
-		return false;
+		global $wpdb;
+		$now = time();
+		return 1 === (int) $wpdb->query( $wpdb->prepare( 'UPDATE ' . self::runs_table() . ' SET lock_at = %d WHERE id = %s AND lock_at < %d', $now, (string) $id, $now - 330 ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	private static function unlock( $id ) {
-		delete_option( self::RUN_OPT . 'lock_' . $id );
+		global $wpdb;
+		$wpdb->query( $wpdb->prepare( 'UPDATE ' . self::runs_table() . ' SET lock_at = 0 WHERE id = %s', (string) $id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
 	}
 
 	/** Runs started each day, for the admin page (last 30 days kept). */
