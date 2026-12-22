@@ -300,8 +300,8 @@ class AIWW_Employer {
 
 	/**
 	 * How a role's work may change, from its JSA scores:
-	 *  redesign – automation exposure 0.5 or more: a meaningful share of
-	 *             tasks could be done by AI with little human input;
+	 *  redesign – automation exposure 0.5 or more: on average its tasks
+	 *             rate as ones AI could do with little human input;
 	 *  augment  – lower automation but augmentation 0.5 or more: AI is more
 	 *             likely to assist the person than to take tasks over;
 	 *  human    – both below 0.5: mostly hands-on or face-to-face work.
@@ -317,8 +317,8 @@ class AIWW_Employer {
 		return array(
 			'redesign' => array(
 				'label' => __( 'Redesign', 'ai-workwatch' ),
-				'short' => __( 'A meaningful share of tasks could shift to AI', 'ai-workwatch' ),
-				'text'  => __( 'Generative AI could potentially carry out a meaningful share of this work with little human input. The job is likely to change shape: some tasks shrink, review and judgement grow. Plan the redesign before you backfill or restructure.', 'ai-workwatch' ),
+				'short' => __( 'Its tasks rate as more open to automation', 'ai-workwatch' ),
+				'text'  => __( 'Jobs and Skills Australia rates this role\'s tasks, on average, as ones generative AI could potentially do with little human input. The rating does not say how much working time that is. The job is likely to change shape: some tasks shrink, review and judgement grow. Plan the redesign before you backfill or restructure.', 'ai-workwatch' ),
 			),
 			'augment'  => array(
 				'label' => __( 'Augment', 'ai-workwatch' ),
@@ -338,15 +338,15 @@ class AIWW_Employer {
 		$band = self::band( $v );
 		if ( 'auto' === $kind ) {
 			$t = array(
-				'High'     => __( 'AI could potentially do many of this job\'s tasks on its own with current technology.', 'ai-workwatch' ),
-				'Medium'   => __( 'AI could potentially do a meaningful share of this job\'s tasks on its own, while others still need a person.', 'ai-workwatch' ),
+				'High'     => __( 'On average, this job\'s tasks rate highly for what AI could potentially do on its own with current technology.', 'ai-workwatch' ),
+				'Medium'   => __( 'On average, this job\'s tasks get a middling rating for what AI could do on its own. Many still need a person.', 'ai-workwatch' ),
 				'Low'      => __( 'AI could do some tasks on its own, but most of the job still needs a person\'s judgement, contact or physical work.', 'ai-workwatch' ),
 				'Very low' => __( 'Very few of this job\'s tasks could be done by AI on its own.', 'ai-workwatch' ),
 			);
 		} else {
 			$t = array(
-				'High'     => __( 'AI could help with most of this job\'s tasks, making the person faster or better at them.', 'ai-workwatch' ),
-				'Medium'   => __( 'AI could help with a good share of this job\'s tasks, such as drafting, searching, summarising or checking.', 'ai-workwatch' ),
+				'High'     => __( 'On average, this job\'s tasks rate highly for how well AI could help a person do them.', 'ai-workwatch' ),
+				'Medium'   => __( 'On average, this job\'s tasks get a middling rating for AI help, such as drafting, searching, summarising or checking.', 'ai-workwatch' ),
 				'Low'      => __( 'AI could help with some tasks, mostly paperwork and information, but not the core of the job.', 'ai-workwatch' ),
 				'Very low' => __( 'AI offers little help with this job\'s main tasks.', 'ai-workwatch' ),
 			);
@@ -953,7 +953,7 @@ class AIWW_Employer {
 	public static function lead( $tab ) {
 		$t = array(
 			'quick'     => array( '', __( 'Type up to five job titles to see how AI could change the work and what the research says. It is not a prediction of job losses.', 'ai-workwatch' ) ),
-			'workforce' => array( __( 'Quick workforce analysis', 'ai-workwatch' ), __( 'Add your role list to see, in one short report, how much of the work AI could automate and how much it could assist. It is not a prediction of job losses.', 'ai-workwatch' ) ),
+			'workforce' => array( __( 'Quick workforce analysis', 'ai-workwatch' ), __( 'Add your role list to see, in one short report, how exposed their tasks are to AI automation and AI assistance. The scores are ratings, not shares of working hours or predicted job losses.', 'ai-workwatch' ) ),
 			'examples'  => array( __( 'Examples', 'ai-workwatch' ), __( 'See exactly what you get before you start: complete, finished results for four made-up organisations. Free to read, with no sign-in.', 'ai-workwatch' ) ),
 			'planner'   => array( __( 'Detailed workplace planner', 'ai-workwatch' ), __( 'Work through your roles, tasks, costs and AI readiness and get a full plan. Each step can be simple or detailed, and there is help along the way.', 'ai-workwatch' ) ),
 		);
@@ -1151,7 +1151,7 @@ class AIWW_Employer {
 		}
 		$body = self::print_chart( __( 'Automation and augmentation exposure by role', 'ai-workwatch' ), __( 'JSA score from 0 to 1 for the matched occupation', 'ai-workwatch' ), $pts )
 			. '<table><thead><tr><th>' . esc_html__( 'Role', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Matched occupation (ANZSCO)', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Automation', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Augmentation', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Pattern', 'ai-workwatch' ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table>'
-			. '<p class="r-note">' . esc_html__( 'Exposure shows how much of the work AI could potentially change with current technology. It is not the chance that a job will be lost.', 'ai-workwatch' ) . '</p>';
+			. '<p class="r-note">' . esc_html__( 'Exposure rates, from 0 to 1, how strongly AI could affect the tasks in a role with current technology. It is not a share of working hours or the chance that a job will be lost.', 'ai-workwatch' ) . '</p>';
 		$kpis = array( array( __( 'Roles checked', 'ai-workwatch' ), number_format_i18n( count( $read ) + $miss ), '', $miss ? sprintf( __( '%s not matched to an occupation', 'ai-workwatch' ), number_format_i18n( $miss ) ) : __( 'All matched to an occupation', 'ai-workwatch' ) ) );
 		foreach ( $pt as $k => $p ) {
 			$kpis[] = array( $p['label'], number_format_i18n( $n[ $k ] ), 1 === $n[ $k ] ? __( 'role', 'ai-workwatch' ) : __( 'roles', 'ai-workwatch' ), $p['short'] );
@@ -1195,7 +1195,7 @@ class AIWW_Employer {
 	}
 
 	private static function average_note() {
-		return __( 'Averages are weighted by headcount and cover matched roles only. Exposure shows how much of the work AI could potentially change with current technology. It is not the chance that a job will be lost, and many highly exposed roles are also highly augmented.', 'ai-workwatch' );
+		return __( 'Averages are weighted by headcount and cover matched roles only. Exposure rates, from 0 to 1, how strongly AI could affect the tasks in a role with current technology. It is not a share of working hours or the chance that a job will be lost, and many highly exposed roles are also highly augmented.', 'ai-workwatch' );
 	}
 
 	private static function view_quick( $ads ) {
@@ -1359,8 +1359,8 @@ class AIWW_Employer {
 		$h .= '<p>' . esc_html( sprintf( __( '%1$s people in %2$s roles. %3$s of them are in roles matched to an occupation.', 'ai-workwatch' ), self::num( $a['headcount'] ), number_format_i18n( $a['roles'] ), self::pc( $cover ) ) ) . '</p>';
 		if ( null !== $a['auto'] ) {
 			$h .= '<div class="aiww-emp-meters">'
-				. self::meter( 'auto', $a['auto'], self::band( $a['auto'] ), __( 'How much of the work AI could potentially do on its own, averaged across your people.', 'ai-workwatch' ) )
-				. self::meter( 'aug', $a['aug'], self::band( $a['aug'] ), __( 'How much of the work AI could help your people do faster or better, averaged across your people.', 'ai-workwatch' ) ) . '</div>';
+				. self::meter( 'auto', $a['auto'], self::band( $a['auto'] ), __( 'How well AI could potentially do the tasks on its own, rated 0 to 1 and averaged across your people. Not a share of hours.', 'ai-workwatch' ) )
+				. self::meter( 'aug', $a['aug'], self::band( $a['aug'] ), __( 'How well AI could help your people with their tasks, rated 0 to 1 and averaged across your people. Not a share of hours.', 'ai-workwatch' ) ) . '</div>';
 		}
 		if ( $a['matched'] ) {
 			$h .= '<div class="aiww-emp-split" role="img" aria-label="' . esc_attr( implode( ', ', array_map( static function ( $k ) use ( $a, $pt ) {
@@ -1467,8 +1467,8 @@ class AIWW_Employer {
 		$n = count( self::evidence() );
 		return '<details id="aiww-emp-method" class="aiww-panel aiww-emp-more"><summary class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'methodology' ) . esc_html__( 'How this works and what it can tell you', 'ai-workwatch' ) . '</h3></summary><div class="aiww-emp-more-in">' . self::about() . '<dl class="aiww-gloss">'
 			. '<div><dt>' . esc_html__( 'Matching your titles', 'ai-workwatch' ) . '</dt><dd>' . esc_html( sprintf( __( 'Each title is matched to one of %1$s Australian occupations (ANZSCO v1.3 unit groups) using a list of about %2$s common job titles (drafted with AI assistance from the ANZSCO descriptions), then shared words. The match is always shown so you can change it; a four-digit ANZSCO code overrides it.', 'ai-workwatch' ), number_format_i18n( count( self::occupations() ) ), number_format_i18n( round( count( self::titles() ), -2 ) ) ) ) . '</dd></div>'
-			. '<div><dt>' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From Jobs and Skills Australia\'s Generative AI Capacity Study (2025): how much of an occupation\'s tasks generative AI could potentially do on its own, from 0 to 1. JSA calls 0.7 and above high, 0.5 to 0.7 medium, 0.25 to 0.5 low and below 0.25 very low.', 'ai-workwatch' ) . '</dd></div>'
-			. '<div><dt>' . esc_html__( 'Augmentation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From the same study: how much of the work AI could help a person do faster or better, on the same scale.', 'ai-workwatch' ) . '</dd></div>'
+			. '<div><dt>' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From Jobs and Skills Australia\'s Generative AI Capacity Study (2025): how well generative AI could potentially do an occupation\'s tasks on its own, rated from 0 to 1 and averaged over the tasks. It is not a share of tasks or working hours. JSA calls 0.7 and above high, 0.5 to 0.7 medium, 0.25 to 0.5 low and below 0.25 very low.', 'ai-workwatch' ) . '</dd></div>'
+			. '<div><dt>' . esc_html__( 'Augmentation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From the same study: how well AI could help a person with the tasks, on the same scale.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Redesign, Augment, Human-centred', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Our grouping of the two scores: Redesign when automation exposure is 0.5 or more; Augment when automation is lower but augmentation is 0.5 or more; Human-centred when both are below 0.5. It is a planning aid, not a JSA category.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'What exposure is not', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Exposure measures what the technology could do, not what employers will do, and not the chance of losing a job. Studies using national payroll data in Denmark, Finland, the US and Australia find little effect on total employment so far, with clearer effects on hiring of young workers, freelancers and task content.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Link to our own research', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'The results pages read the verdicts of the tracker\'s own hypothesis tests directly, so when a verdict changes, the advice here changes with it. While a test is inconclusive the tools say so and do not treat its estimate as an effect. The Detailed workplace planner also compares a plan\'s time savings with what studies have measured in real workplaces.', 'ai-workwatch' ) . '</dd></div>'

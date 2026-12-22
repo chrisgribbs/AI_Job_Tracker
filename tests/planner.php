@@ -296,6 +296,13 @@ if ( $node ) {
 	ok( array( 'early', 'majority', 'late', 'all' ) === array_slice( $J, 4, 4 ) && null === $J[8] && near( 50, $J[9] ), 'take-up is placed on the adoption curve, weighted by the work AI suits' );
 }
 
+// Checking and rework are inside the savings, so they are never added again as new work.
+if ( $node ) {
+	$code = 'const e=require("' . AIWW_DIR . 'assets/aiww-planner.js");console.log(JSON.stringify([e.addedWork(.2,"check"),e.addedWork(.2,"governance"),e.addedWork(.2,""),e.addedWork(null,""),e.addedWork(undefined,undefined)]))';
+	ok( array( 0, 0.2, 0.2, 0, 0 ) == json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( $code ) ), true ), 'checking or rework entered as new work is not counted twice; other new work is added' );
+}
+ok( false !== strpos( $js, 'engine.addedWork(r.newWork, r.newKind)' ), 'the planner adds new work only through that rule' );
+
 // Task lists: a suggested kind for every task, and shares spread by them.
 $P2 = 'AIWW_Planner';
 ok( 'a' === $P2::suggest_type( 0.7, 0.7 ) && 's' === $P2::suggest_type( 0.7, 0.8 ) && 's' === $P2::suggest_type( 0.69, 0.5 ) && 'p' === $P2::suggest_type( 0.4, 0.49 ), 'a task is sorted by its scores, at the stated cut-offs' );

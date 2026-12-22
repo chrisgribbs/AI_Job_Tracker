@@ -282,7 +282,7 @@ class AIWW_CrossCheck {
 
 	/** Definitions and data vintages every packet carries. */
 	private static function common_facts( callable $add, $ads ) {
-		$add( 'definitions', 'What JSA exposure measures', 'The share of an occupation\'s tasks that generative AI could potentially automate or augment with current technology. It is potential, not adoption, and not a probability of job loss.' );
+		$add( 'definitions', 'What JSA exposure measures', 'A rating from 0 to 1, averaged over an occupation\'s tasks, of how well generative AI could potentially automate or augment them with current technology. It is not a share of tasks or of working hours, not adoption, and not a probability of job loss.' );
 		$add( 'definitions', 'JSA exposure bands', '0.7 and above High; 0.5 to 0.7 Medium; 0.25 to 0.5 Low; below 0.25 Very low' );
 		$add( 'definitions', 'Planning patterns (a WorkWatch planning aid, not a JSA category)', 'Redesign: automation 0.5 or more. Augment: automation below 0.5 and augmentation 0.5 or more. Human-centred: both below 0.5.' );
 		$add( 'definitions', 'What online job ads measure', 'National demand for new hires across the whole economy, not this employer\'s staffing and not employment.' );
@@ -334,26 +334,6 @@ class AIWW_CrossCheck {
 		return false;
 	}
 
-	/** Numbers written as percentages in a text ("63%", "63 per cent"). */
-	public static function percents( $text ) {
-		preg_match_all( '/(?<![\w.])[-+−]?(\d[\d,]*(?:\.\d+)?)\s*(?:%|per\s?cent)/iu', (string) $text, $m );
-		return array_map( static function ( $n ) {
-			return str_replace( ',', '', $n );
-		}, $m[1] );
-	}
-
-	/** A JSA score as a percentage, as people often write it: 0.63 is "63%". Scores between 0 and 1 only. */
-	public static function as_percents( array $pool ) {
-		$out = array();
-		foreach ( $pool as $p ) {
-			if ( false !== strpos( $p, '.' ) && abs( (float) $p ) <= 1 ) {
-				$d     = strlen( substr( strrchr( $p, '.' ), 1 ) );
-				$out[] = (string) round( 100 * abs( (float) $p ), max( 0, $d - 2 ) );
-			}
-		}
-		return $out;
-	}
-
 	/** Words before an overreach phrase that turn it into a caveat: "does not mean roles will be replaced". */
 	const NEGATION = '/\b(?:not|no|never|nor|without|cannot|rather\s+than|instead\s+of)\b[^.;]{0,50}$|n[\'’]t\b[^.;]{0,50}$/i';
 
@@ -403,12 +383,11 @@ class AIWW_CrossCheck {
 				$pool = array_merge( $pool, self::numbers( $by[ $s ]['label'] . ' ' . $by[ $s ]['value'] ) );
 			}
 			$nums     = array_values( array_diff( self::numbers( $c['text'] ?? '' ), self::ALWAYS_OK ) );
-			$pcs      = self::percents( $c['text'] ?? '' );
 			$checked += count( $nums );
 			$added    = array();
 			$notes    = array();
 			foreach ( $nums as $n ) {
-				if ( self::number_in( $n, $pool ) || ( in_array( $n, $pcs, true ) && self::number_in( $n, self::as_percents( $pool ) ) ) ) {
+				if ( self::number_in( $n, $pool ) ) {
 					continue;
 				}
 				// The figure is in the report but the claim cited the wrong fact: code adds the right one, and says so.
@@ -468,7 +447,7 @@ class AIWW_CrossCheck {
 		. "1. The FACTS list is the only source of truth. Use no outside knowledge, no other studies and no other numbers.\n"
 		. "2. Copy every number exactly as it appears in a fact you cite. Do not calculate, add, convert or round new numbers.\n"
 		. "3. Every claim cites the fact ids it rests on in sources. A caveat may cite none.\n"
-		. "4. Exposure is the potential for AI to automate or assist tasks. It is not adoption, not a forecast and not a probability of job loss. Never say jobs will be lost, cut or replaced.\n"
+		. "4. Exposure is the potential for AI to automate or assist tasks. It is an average rating from 0 to 1, not a share or percentage of tasks, work or hours, so never write a score as a percentage. It is not adoption, not a forecast and not a probability of job loss. Never say jobs will be lost, cut or replaced.\n"
 		. "5. Online job ads are national demand for new hires, not this employer's staffing and not employment.\n"
 		. "6. Do not claim cause and effect the facts do not show. Say what the figures show and what they cannot show.\n"
 		. "7. Do not understate either: if a large share of the workforce is in the Redesign pattern, or a study found a large effect, say so plainly.\n"
