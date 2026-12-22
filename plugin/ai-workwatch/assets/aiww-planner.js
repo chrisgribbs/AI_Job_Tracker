@@ -1581,9 +1581,9 @@
 			['Workforce', num(t.baseline, 1) + ' FTE in ' + S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + '. Occupation mapping confirmed for ' + num(100 * mapped / (t.baseline || 1), 0) + '% of FTE.'],
 			['Capacity', modelled ? 'Without AI, ' + num(t.demand, 2) + ' FTE would be needed at the horizon. Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE at full adoption, under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' + (S.sample ? '' : ' ' + (t.signedFte ? num(t.signedNet, 2) + ' FTE of that comes from roles the employer has signed off (' + num(t.signedFte, 1) + ' of ' + num(t.modelled_fte, 1) + ' FTE).' : 'No role has been signed off by the employer, so this is illustrative.')) + (testLevel(t) === 'none' ? ' The adoption and time figures have not been tested.' : '') : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
 			['Cost and ROI', moneyOk ? 'Cumulative net ' + money(Y.cum) + ' over ' + yrs + '. ' + pay + '.' + timeWorth : (ROI ? 'Estimate: time put to use worth ' + money(ROI.worth) + ' against costs of ' + money(ROI.cost) + ' over ' + yrs + '. ' + roiPay + '. This is the value of time, not a cash saving.' : 'Not available until timing and every cost and allocation are entered.')]
-		].concat(sampleRules() ? [[esc(sampleRules().name) + ' limits', esc(sampleRules().find) + ' See section 5.']] : []).concat(named ? [['Everyday examples', esc((sampleEveryday() || { what: 'Policies, website updates, student records, marketing set-up, calls' }).what) + ' and similar work free about ' + num((named.auto + named.aug) * WEEK_HOURS, 1) + ' hours a week at full adoption, worth about ' + money(named.value) + ' a year as staff time, not cash. See section 7.']] : []).concat((moneyOk || ROI) && focusLine(m) ? [['Where to start', focusLine(m)]] : []).concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
+		].concat(sampleRules() ? [[esc(sampleRules().name) + ' limits', esc(sampleRules().find) + ' See section 5.']] : []).concat(named ? [['Everyday examples', esc((sampleEveryday() || { what: 'Policies, website updates, student records, marketing set-up, calls' }).what) + ' and similar work free about ' + num((named.auto + named.aug) * WEEK_HOURS, 1) + ' hours a week at full adoption, worth about ' + money(named.value) + ' a year as staff time, not cash. See section 7.']] : []).concat((moneyOk || ROI) && focusLine(m) ? [['Where to focus', focusLine(m)]] : []).concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
 		h += '<div class="r-first"><h3>' + esc(road[0][0]) + '</h3>' + bullets(road[0][1]) + '</div>';
-		h += '<div class="r-legal"><strong>' + esc(CAVEAT.split('. ')[0]) + '.</strong> ' + esc(CAVEAT.split('. ').slice(1).join('. ')) + '<br>Model ' + esc(boot.model) + ' · Rubric ' + esc(RUBRIC) + '</div></div></div>';
+		h += '<div class="r-legal"><strong>' + esc(boot.notice.short) + '</strong> See section 12.<br><strong>' + esc(CAVEAT.split('. ')[0]) + '.</strong> ' + esc(CAVEAT.split('. ').slice(1).join('. ')) + '<br>Model ' + esc(boot.model) + ' · Rubric ' + esc(RUBRIC) + '</div></div></div>';
 
 		// 1. Profile.
 		var maxFte = Math.max.apply(null, S.roles.map(function (r) { return r.fte || 0; })) || 1, hc = 0, hcAll = true;
@@ -1673,7 +1673,7 @@
 			+ testsReport() + notesReport() + '<h3>Sources</h3><ul class="t">' + boot.vintages.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '<li>' + esc(OSCA.source || '') + '</li><li>Australian Government, Guidance for AI Adoption (AI6), and NIST AI Risk Management Framework (design references only)</li><li>Model ' + esc(boot.model) + '; rubric ' + esc(RUBRIC) + '</li></ul>', true);
 
 		// 12. Limitations.
-		h += repSec(12, 'Limitations', '<p>Published statistics describe their original populations and periods; they do not establish this organisation\'s future requirements. The model is a simplified capacity relationship and may omit fixed staffing, regulated activities, service quality, demand changes, implementation problems, task redistribution and new work. The readiness rubric has not been validated for reliability or prediction. Capacity released is a theoretical unit of workload, not a number of employees who can or should be dismissed. Capacity value is not cash. Results are experimental and indicative, not validated forecasts, employment advice or guarantees. Independent review, consultation with affected staff and organisation-specific verification are needed before consequential decisions.</p>'
+		h += repSec(12, 'Limitations', '<div class="r-call" id="aiww-ex-general"><h3>' + esc(boot.notice.title) + '</h3><p>' + esc(boot.notice.text) + '</p></div><p>Published statistics describe their original populations and periods; they do not establish this organisation\'s future requirements. The model is a simplified capacity relationship and may omit fixed staffing, regulated activities, service quality, demand changes, implementation problems, task redistribution and new work. The readiness rubric has not been validated for reliability or prediction. Capacity released is a theoretical unit of workload, not a number of employees who can or should be dismissed. Capacity value is not cash. Results are experimental and indicative, not validated forecasts, employment advice or guarantees. Independent review, consultation with affected staff and organisation-specific verification are needed before consequential decisions.</p>'
 			+ '<div class="r-call"><h3>Fair Work obligations apply</h3><p>Any change to staff roles, duties, hours or headcount is subject to the Fair Work Act 2009, modern awards and enterprise agreements, including the duty to consult about major workplace change, and to work health and safety law. Obtain your own Fair Work or employment-law advice.</p></div>'
 			+ rNote('Generated in the browser by the ' + esc(boot.brand) + ' planner on ' + esc(boot.site || '') + '. Every figure is computed from the inputs listed; no AI model produced them.'));
 		return h;
@@ -1775,7 +1775,7 @@
 		var share = (own ? F.cashPct + F.avoidPct : roiVal('use')) / 100, seat = (d ? P[d.ai.tool].month : roiVal('tool')) * 12, learn = d ? P.learn.hours : roiVal('train'), again = d ? learnAgain(learn, P.learn.refresh, P.learn.turnover) : learnAgain(learn, roiVal('refresh'), roiVal('turnover'));
 		var active = S.horizon - S.ramp.start + 1, full = 0, y, areas = [], calls = null, extra = 0;
 		for (y = S.ramp.start; y <= S.horizon; y++) { full += engine.ramp(y, S.ramp.start, S.ramp.years); }
-		if (d && d.ai.calls) { calls = { title: 'AI answering routine calls', dept: 'A phone plan, not a licence', calls: true, n: 0, fte: 0, value: 0, year: d.ai.calls * P[d.ai.plan || 'calls'].month * 12, once: 0, more: 0 }; }
+		if (d && d.ai.calls) { calls = { title: 'AI answering routine calls', dept: 'A phone plan, not a licence', calls: true, n: 0, fte: 0, value: 0, auto: 0, aug: 0, year: d.ai.calls * P[d.ai.plan || 'calls'].month * 12, once: 0, more: 0 }; }
 		m.rows.forEach(function (x) {
 			if (!x.c || !isNum(x.r.cost)) { return; }
 			var n = isNum(x.r.hc) && x.r.hc > 0 ? x.r.hc : x.r.fte, fte = x.c.autoCapacity + x.c.augCapacity, phone = 0, v = x.i.raw, items = x.r.tasks && x.r.tasks.items || {};
@@ -1783,8 +1783,8 @@
 			if (calls && d.ai.callsRole === x.r.title) { phone = x.c.autoCapacity; } else if (calls) {
 				Object.keys(items).forEach(function (k) { var it = items[k]; if (it.on && it.tag === 'calls' && it.type === 'auto' && isNum(it.share)) { phone += x.c.demand * it.share / 100 * v.autoAdopt / 100 * v.autoSaving / 100; } });
 			}
-			if (phone) { calls.fte += phone; calls.value += phone * x.r.cost; }
-			areas.push({ title: x.r.title, dept: x.r.dept, n: n, size: x.r.fte, fte: fte - phone, value: (fte - phone) * x.r.cost, year: d && (d.ai.without || []).indexOf(x.r.title) > -1 ? 0 : n * seat, once: share * n * learn * x.r.cost / (52 * WEEK_HOURS), more: share * n * again * x.r.cost / (52 * WEEK_HOURS) });
+			if (phone) { calls.fte += phone; calls.auto += phone; calls.value += phone * x.r.cost; }
+			areas.push({ title: x.r.title, dept: x.r.dept, n: n, size: x.r.fte, r: x.r, auto: x.c.autoCapacity - phone, aug: x.c.augCapacity, fte: fte - phone, value: (fte - phone) * x.r.cost, year: d && (d.ai.without || []).indexOf(x.r.title) > -1 ? 0 : n * seat, once: share * n * learn * x.r.cost / (52 * WEEK_HOURS), more: share * n * again * x.r.cost / (52 * WEEK_HOURS) });
 		});
 		if (calls) { areas.push(calls); }
 		if (!areas.length) { return null; }
@@ -1806,14 +1806,51 @@
 			return o;
 		};
 		var on = areas.filter(function (a) { return a.on; });
-		return { areas: areas, on: on, all: run(areas), focus: on.length ? run(on) : null, compare: !!d || !own, share: share, active: active, sample: !!d };
+		/* Payback as each area is added, the one that gains most first. */
+		var steps = areas.map(function (a, i) { return run(areas.slice(0, i + 1)); });
+		return { areas: areas, on: on, steps: steps, all: run(areas), focus: on.length ? run(on) : null, compare: !!d || !own, share: share, active: active, sample: !!d };
+	}
+	/* Whether AI doing the task (automate) or AI helping with it (augment) frees more of the time. Both when neither is 60%. */
+	function effortOf(auto, aug) { var k = auto + aug > 0 ? auto / (auto + aug) : 0; return k >= 0.6 ? 'auto' : k <= 0.4 ? 'aug' : 'both'; }
+	/* The task of that kind that takes the most time in the role, once its task list has loaded. */
+	function firstTask(a, kind) {
+		var items = a.r.tasks && a.r.tasks.items || {}, list = taskRows(a.r).filter(function (t) { return t.type === kind && t.task && !(kind === 'auto' && a.phone && (items[t.key] || {}).tag === 'calls'); });
+		if (taskShares(a.r)) { list.sort(function (x, y) { return (y.share || 0) - (x.share || 0); }); return list.length ? list[0].task : ''; }
+		/* With no times to rank by, name a task only if it is paperwork or information work, which today's AI tools handle. */
+		list = list.filter(function (t) { return /\b(record|report|document|submission|correspond|writ|draft|filing|files|invoice|statement|campaign|information|schedul|roster|orders|computer)/i.test(t.task); });
+		return list.length ? list[0].task : '';
+	}
+	/* Where to focus: how many roles, what each added role does to payback, and whether to automate or augment. */
+	function whereToFocus(X, yrs, back) {
+		var roles = X.on.filter(function (a) { return !a.calls; }), phone = X.on.length > roles.length, all = X.on.length === X.areas.length, F = X.focus, h = function (v) { return num(v * WEEK_HOURS, 1); };
+		var general = rNote(esc(boot.notice.short) + ' See section 12.');
+		if (!roles.length) { return '<h3 id="aiww-ex-advice">Where to focus</h3>' + general + '<p><strong>The figures do not support rolling AI out yet.</strong> No role saves enough to cover its own AI cost within ' + yrs + '. Get records, rules and skills ready, try a free or low-cost tool with one or two people, and measure the time it saves.</p>'; }
+		var auto = X.on.reduce(function (n, a) { return n + a.auto; }, 0), aug = X.on.reduce(function (n, a) { return n + a.aug; }, 0), e = effortOf(auto, aug), top = Math.round(100 * Math.max(auto, aug) / (auto + aug));
+		var pays = !X.compare ? '' : F.payback && F.payback <= S.horizon ? ' On these figures it pays for itself in year ' + F.payback + '.' : ' Even so, it does not pay for itself within ' + yrs + (F.payback ? '; that takes until year ' + F.payback : '') + '. Start as a small trial, and expand only when measured savings beat the plan.';
+		var N = roles.length + ' role' + (roles.length > 1 ? 's' : '') + (phone ? ' and AI answering routine calls' : '');
+		var out = '<h3 id="aiww-ex-advice">Where to focus</h3>' + general + '<p><strong>' + (all ? 'Use AI across every role in this plan.' : 'Focus on ' + N + ', not the whole organisation.') + '</strong> ' + (all ? 'Each one saves more than its own AI costs.' : (X.areas.length - X.on.length === 1 ? 'The other one does' : 'The other ' + (X.areas.length - X.on.length) + ' do') + ' not save enough to cover ' + (X.areas.length - X.on.length === 1 ? 'its' : 'their') + ' own AI cost yet.') + pays + '</p>'
+			+ '<p><strong>' + (e === 'auto' ? 'Put most effort into automating.' : e === 'aug' ? 'Put most effort into augmenting.' : 'Split the effort between automating and augmenting.') + '</strong> ' + (e === 'both' ? 'Each frees a similar share of the time' : 'It frees ' + top + '% of the time saved') + ' in the areas to start with. ' + (e === 'auto' ? 'That means choosing a few routine tasks, connecting the systems they use, and setting up checks.' : e === 'aug' ? 'That means training, shared examples and time to practise, so people do their own work faster and better.' : 'Set up a few routine tasks for AI to do, and train people to use it in the rest of their work.') + '</p>'
+			+ '<h3>Automate or augment, role by role</h3>' + repTable(['Role', 'Put most effort into', '#Hours AI does', '#Hours AI helps save', 'Start with'], X.on.map(function (a) {
+				var k = effortOf(a.auto, a.aug), t = a.calls ? 'Routine questions, with a person on hand' : firstTask(Object.assign({ phone: phone }, a), k === 'aug' ? 'aug' : 'auto');
+				return ['<strong>' + esc(a.title) + '</strong>', k === 'auto' ? 'Automating' : k === 'aug' ? 'Augmenting' : 'Both', h(a.auto), h(a.aug), t ? esc(t) : '–'];
+			}).concat([marked(['Together', e === 'auto' ? 'Automating' : e === 'aug' ? 'Augmenting' : 'Both', h(auto), h(aug), ''], 'r-tot')]))
+			+ rNote('Automating means AI does the task and a person checks it. Augmenting means a person does the task with AI\'s help. Hours are a week, at full take-up. "Both" means neither frees 60% of the time. The task to start with is the one of that kind that takes the most time in the role' + (roles.some(function (a) { return !taskShares(a.r); }) ? '. Where no times are entered, it is the first piece of paperwork or information work on the role\'s list, and a dash means there is none' : '') + '. Check the rules and risks for it first.');
+		if (X.compare && X.areas.length > 1) {
+			/* Long lists show every step up to where the advice stops, then the last. */
+			var show = X.steps.map(function (o, i) { return i; }).filter(function (i) { return X.steps.length <= 12 || i < 5 || i === X.on.length - 1 || i === X.steps.length - 1 || (i + 1) % 5 === 0; });
+			out += '<h3>Payback as roles are added</h3>' + repTable(['AI for', 'Pays for itself', '#Result after ' + yrs, '#People', '#One-off cost', '#Cost a year, after the first'], show.map(function (i) {
+				var o = X.steps[i], a = X.areas[i];
+				return marked(['<strong>' + (i ? (i + 1) + ' areas' : '1 area') + '</strong><small>' + (i ? (show.indexOf(i - 1) < 0 ? 'up to ' : 'adds ') : '') + esc(a.title) + (i === X.on.length - 1 && i < X.areas.length - 1 ? '. Suggested focus ends here' : '') + '</small>', back(o), money(o.cum), num(o.people, 0), money(o.once), money(o.year + o.more)], i === X.on.length - 1 ? 'r-own' : '');
+			})) + rNote('The area with the biggest gain comes first. The shaded row is where this suggestion stops. Set-up, support and the time to manage AI cost much the same for one role as for several, so a few roles share them better than one.');
+		}
+		return out;
 	}
 	function focusReport(m) {
 		var X = focusPlan(m), yrs = S.horizon + ' year' + (S.horizon > 1 ? 's' : '');
 		if (!X) { return ''; }
 		var back = function (o) { return o.payback ? 'Year ' + o.payback : 'Not within 15 years'; };
 		var line = function (name, o) { return ['<strong>' + name + '</strong>', num(o.people, 0), num((o.fte) * WEEK_HOURS, 1), money(o.once), money(o.year + o.more), money(o.cum), back(o)]; };
-		return '<h3 id="aiww-ex-focus">Where AI pays for itself</h3><p>' + (X.on.length ? 'AI does not have to go to everyone. Each area below is set against what giving it AI would cost over the ' + yrs + ' of this plan.' : 'In this plan, no single area saves enough to cover its own AI cost within ' + yrs + '. A longer plan, a cheaper tool or a faster start could change that.') + '</p>'
+		return whereToFocus(X, yrs, back) + '<h3 id="aiww-ex-focus">Where AI pays for itself</h3><p>' + (X.on.length ? 'AI does not have to go to everyone. Each area below is set against what giving it AI would cost over the ' + yrs + ' of this plan.' : 'In this plan, no single area saves enough to cover its own AI cost within ' + yrs + '. A longer plan, a cheaper tool or a faster start could change that.') + '</p>'
 			+ repTable(['Area', '#People', '#Hours a week freed', '#Savings counted', '#AI cost', 'Verdict'], X.areas.map(function (a) {
 				return marked(['<strong>' + esc(a.title) + '</strong>' + (a.dept ? '<small>' + esc(a.dept) + '</small>' : ''), a.calls ? '–' : num(a.n, 0), num(a.fte * WEEK_HOURS, 1), money(a.money), money(a.cost), a.on ? '<strong>Start here</strong>' : 'Leave out for now'], a.on ? 'r-own' : '');
 			}))
@@ -1843,10 +1880,11 @@
 	/* One line for the summary. */
 	function focusLine(m) {
 		var X = focusPlan(m);
-		if (!X || !X.on.length) { return ''; }
+		if (!X || !X.on.some(function (a) { return !a.calls; })) { return ''; }
 		var top = X.on.slice(0, 4).map(function (a) { return a.calls ? 'routine calls' : a.title; });
 		var some = X.on.length < X.areas.length;
-		return 'AI saves more than it costs in ' + (some ? X.on.length + ' of ' : 'all ') + X.areas.length + ' areas, led by ' + esc(top.join(', ')) + '.' + (X.compare && some ? ' Giving AI only to those areas brings the result over ' + S.horizon + ' year' + (S.horizon > 1 ? 's' : '') + ' to ' + money(X.focus.cum) + ', against ' + money(X.all.cum) + ' for everyone.' : '') + ' See section 8.';
+		var e = effortOf(X.on.reduce(function (n, a) { return n + a.auto; }, 0), X.on.reduce(function (n, a) { return n + a.aug; }, 0));
+		return '<strong>' + (some ? 'Focus on ' + X.on.length + ' of ' + X.areas.length + ' areas' : 'Use AI in all ' + X.areas.length + ' areas') + ', and put most effort into ' + (e === 'auto' ? 'automating' : e === 'aug' ? 'augmenting' : 'both automating and augmenting') + '.</strong> Start with ' + esc(top.join(', ')) + '.' + (X.compare ? ' ' + (some ? 'AI only there' : 'It') + (X.focus.payback ? ' pays for itself in year ' + X.focus.payback : ' does not pay for itself within 15 years') + (!some ? '' : X.all.payback === X.focus.payback ? ', the same as giving AI to everyone' : X.all.payback ? ', against year ' + X.all.payback + ' for everyone' : ', while giving AI to everyone does not within 15 years') + '.' + (X.focus.payback && X.focus.payback <= S.horizon ? '' : ' This plan ends sooner than that, so start as a small trial.') : '') + ' See section 8.';
 	}
 	/* How a sample's AI running cost was worked out, and what other choices would do to it. Samples only. */
 	function aiCostReport(m) {
@@ -1963,7 +2001,7 @@
 	function exportJson() {
 		var m = compute(), R = readinessState(), Y = yearly(m.t), held = returnHeld(R, m.t);
 		if (Y && held) { Y.rows.forEach(function (r) { if (r.fin) { r.fin.roiPct = null; } }); Y.roi_withheld = heldText(held); }
-		download('workforce-assessment.json', 'application/json', JSON.stringify({ model_version: boot.model, rubric_version: RUBRIC, adoption_curve: 'logistic, steepness 6.8', exported: new Date().toISOString(), data_vintages: boot.vintages, inputs: Object.assign({}, S, { acct: undefined }), results: { totals: m.t, readiness: R, yearly: Y, rows: m.rows.map(function (x) { return { role: x.r.title, department: x.r.dept, fte: x.r.fte, inputs: x.i.raw, task_list: listMix(x.r) ? { confirmed: listOk(x.r), kinds: listTypes(x.r) } : null, result: x.c, unmodelled: x.c ? null : (x.err || x.why.join('; ')) }; }) } }, null, 2));
+		download('workforce-assessment.json', 'application/json', JSON.stringify({ notice: boot.notice.title + ' ' + boot.notice.text, model_version: boot.model, rubric_version: RUBRIC, adoption_curve: 'logistic, steepness 6.8', exported: new Date().toISOString(), data_vintages: boot.vintages, inputs: Object.assign({}, S, { acct: undefined }), results: { totals: m.t, readiness: R, yearly: Y, rows: m.rows.map(function (x) { return { role: x.r.title, department: x.r.dept, fte: x.r.fte, inputs: x.i.raw, task_list: listMix(x.r) ? { confirmed: listOk(x.r), kinds: listTypes(x.r) } : null, result: x.c, unmodelled: x.c ? null : (x.err || x.why.join('; ')) }; }) } }, null, 2));
 	}
 	function cell(v) { v = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(v) && !isFinite(Number(v))) { v = "'" + v; } return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 	function exportCsv() {
@@ -1985,7 +2023,7 @@
 		lines.push(['Overall (provisional)', R.overall === null ? 'not available' : R.overall, 'critical review: ' + (R.reviewRequired.join(' ') || 'none')].map(cell).join(','));
 		HR.forEach(function (q) { lines.push([q[0] + ' ' + q[1], hrRated(q[0]), R.hr.some(function (f) { return f.id === q[0]; }) ? 'WARNING: do not count on the savings until this is settled' : ''].map(cell).join(',')); });
 		if (Y) { lines.push(''); lines.push('Year,Share of full adoption,Net released FTE,Capacity value,Costs,Net benefit' + (held ? '' : ',Scenario ROI %')); Y.rows.forEach(function (r) { lines.push([r.y, r.k, r.net, r.value, isNum(r.cost) ? r.cost : '', r.fin && !r.fin.error ? r.fin.net : ''].concat(held ? [] : [r.fin && !r.fin.error && r.fin.roiPct !== null ? r.fin.roiPct : '']).map(cell).join(',')); }); if (held) { lines.push(cell(heldText(held))); } }
-		lines.push(''); lines.push(cell('Model ' + boot.model + '; rubric ' + RUBRIC + '; ' + CAVEAT_SHORT));
+		lines.push(''); lines.push(cell('Model ' + boot.model + '; rubric ' + RUBRIC + '; ' + CAVEAT_SHORT + ' ' + boot.notice.short));
 		download('workforce-assessment.csv', 'text/csv', '\ufeff' + lines.join('\n'));
 	}
 
