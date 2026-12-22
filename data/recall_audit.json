@@ -1,6 +1,6 @@
 {
   "audit_date": "2026-12-23",
-  "method": "Every Australian AI-linked job event listed by the trackers below was checked against this tracker. Each is marked 'in_tracker' (present, whatever its coding), 'excluded' (looked at and left out under the codebook, with the reason) or 'missing' (not yet added). Recall is in_tracker as a share of in_tracker plus missing. Before this audit's additions, 23 of 34 listed events (68%) were in the tracker; six misses were then added from their own sources, so the current figure is higher partly because of the audit itself. 68% is the fairer guide to what the tracker finds unaided. The 23 December refresh read all 25 AI-linked rounds in Changing Careers' table and the Australian rows found in the AI Layoffs Index register, part of which could not be read.",
+  "method": "Every Australian AI-linked job event listed by the trackers below was checked against this tracker. Each is marked 'in_tracker' (present, whatever its coding), 'excluded' (looked at and left out under the codebook, with the reason) or 'missing' (not yet added). Recall is in_tracker as a share of in_tracker plus missing. Before this audit's additions, 26 of 38 listed events (68%) were in the tracker; eight misses were then added from their own sources, so the current figure is higher partly because of the audit itself. 68% is the fairer guide to what the tracker finds unaided. The 23 December refresh read all 25 AI-linked rounds in Changing Careers' table, the 13 AI-linked rounds on Aussie Layoffs, and the Australian rows found in the AI Layoffs Index register, part of which could not be read.",
   "compared_with": [
     {
       "name": "Changing Careers AI redundancy tracker",
@@ -25,6 +25,11 @@
     {
       "name": "AI Layoffs Index register",
       "url": "https://ailayoffs.org/",
+      "checked": "2026-12-23"
+    },
+    {
+      "name": "Aussie Layoffs",
+      "url": "https://aussielayoffs.com/",
       "checked": "2026-12-23"
     }
   ],
@@ -76,7 +81,7 @@
       "period": "Mar 2026",
       "status": "in_tracker",
       "event_key": "atlassian-2026-03-1600-ai-investment",
-      "note": "TEKVA gives 480 Australian jobs of the 1,600. No source found yet states an Australian figure, so the tracker records the global figure only."
+      "note": "The figure of 480 Australian jobs is now recorded: a company spokeswoman confirmed the Australian share to AAP."
     },
     {
       "organisation": "Envato",
@@ -138,14 +143,15 @@
     {
       "organisation": "NAB (170 roles)",
       "period": "Mar 2026",
-      "status": "missing",
-      "note": "Listed by TEKVA. Not yet checked."
+      "status": "in_tracker",
+      "note": "Added from its own source on 23 December 2026, after this audit found it missing. No AI reason in the report, so it is a comparison round.",
+      "event_key": "nab-2026-03-net-170"
     },
     {
       "organisation": "Commonwealth Bank (300 roles)",
       "period": "Feb 2026",
       "status": "missing",
-      "note": "Listed by TEKVA. The tracker has CBA's Future Workforce program from the same week as work redesign, not as cuts; the 300 roles need their own source."
+      "note": "Reports of 24 February 2026 give 300 roles and say the cuts were not specifically linked to AI. Needs a source on the allowed list."
     },
     {
       "organisation": "Block (24 Australian roles)",
@@ -259,6 +265,31 @@
       "period": "Dec 2026",
       "status": "excluded",
       "note": "Concerns about 12,000 offshore contractors; no Australian roles cut."
+    },
+    {
+      "organisation": "Canva (1,271 roles)",
+      "period": "Nov 2026",
+      "status": "in_tracker",
+      "event_key": "canva-2026-11-1271"
+    },
+    {
+      "organisation": "NAB (up to 2,500 roles)",
+      "period": "Oct 2026",
+      "status": "in_tracker",
+      "event_key": "nab-2026-10-up-to-2500"
+    },
+    {
+      "organisation": "Telstra (Accenture data and AI joint venture)",
+      "period": "Feb 2026",
+      "status": "in_tracker",
+      "event_key": "telstra-2026-02-infosys-accenture-650"
+    },
+    {
+      "organisation": "Bendigo and Adelaide Bank (technology roles)",
+      "period": "Sep 2025",
+      "status": "in_tracker",
+      "event_key": "bendigo-2025-09-technology-restructure",
+      "note": "Added from its own source on 23 December 2026, after this audit found it missing."
     }
   ]
 }

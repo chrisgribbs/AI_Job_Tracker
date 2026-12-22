@@ -297,24 +297,24 @@
     },
     {
       "global_jobs": 1600,
-      "au_jobs_min": null,
-      "au_jobs_max": null,
+      "au_jobs_min": 480,
+      "au_jobs_max": 480,
       "effective_date": null,
-      "number_precision": "unknown",
+      "number_precision": "approximate",
       "other_reasons": [
         "investment in enterprise sales"
       ],
       "occupations": [
         "Software developers"
       ],
-      "scope": "global",
+      "scope": "national",
       "source_reliability": "primary",
       "review_status": "pending",
       "change_status": "planned",
       "event_key": "atlassian-2026-03-1600-ai-investment",
       "organisation": "Atlassian",
-      "title": "Atlassian cuts about 1,600 jobs worldwide to self-fund AI investment",
-      "summary": "Sydney-founded Atlassian said it would reduce its team by about 10%, or about 1,600 employees, to self-fund further investment in AI and enterprise sales. No Australian figure was given; the global figure is not shared out to Australia.",
+      "title": "Atlassian cuts about 1,600 jobs worldwide, about 480 in Australia, to self-fund AI investment",
+      "summary": "Sydney-founded Atlassian said it would reduce its team by about 10%, or about 1,600 employees, to self-fund further investment in AI and enterprise sales. A company spokeswoman told AAP that 30% of the affected employees were based in Australia, which AAP gives as 480 jobs (https://aapnews.aap.com.au/news/i-m-sorry-ceo-slashes-jobs-as-atlassian-embraces-ai); the ABC also reports 480. The Australian figure rests on the company's own statement, not on a share worked out by this tracker.",
       "category": "reductions_announced",
       "announcement_date": "2026-03-11",
       "ai_role": "contributing",
@@ -2044,6 +2044,35 @@
       "source_name": "B&T",
       "source_reliability": "secondary",
       "evidence": "100 redundancies would amount to 5 per cent of Foxtel's 2,000-strong workforce.",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "nab-2026-03-net-170",
+      "organisation": "NAB",
+      "title": "NAB proposes changes that cut Australian headcount by a net 170",
+      "summary": "NAB proposed cutting 447 business division roles while creating 277 new jobs in Australia, a net fall of 170, as it builds its teams in India and Vietnam. The net figure is recorded. The report gives no AI reason. Separate from the cut of up to 2,500 jobs announced in October 2026 (nab-2026-10-up-to-2500). Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-03-26",
+      "effective_date": null,
+      "au_jobs_min": 170,
+      "au_jobs_max": 170,
+      "global_jobs": null,
+      "number_precision": "exact",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "growth of teams in India and Vietnam"
+      ],
+      "change_status": "planned",
+      "scope": "national",
+      "industry": "Banking",
+      "occupations": [
+        "Business banking staff"
+      ],
+      "source_url": "https://thenightly.com.au/business/nab-cuts-jobs-in-australia-as-it-increases-overseas-workforce--c-22051722",
+      "source_name": "The Nightly",
+      "source_reliability": "secondary",
+      "evidence": "so its total Australian headcount would fall by 170 under the proposed changes",
       "review_status": "pending"
     }
   ]
