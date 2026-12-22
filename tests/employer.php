@@ -102,7 +102,8 @@ ok( AIWW_Employer::workforce_studies( $a['occupations'] ), 'finds research cover
 // Access.
 ok( AIWW_Employer::access( 'workforce' ), 'everything is free by default' );
 ok( AIWW_Employer::access( 'report' ) && AIWW_Employer::access( 'crosscheck' ), 'the report and cross-check are free while the split is off' );
-$SET['employer_access'] = 'members'; ok( ! AIWW_Employer::access( 'report' ) && ! AIWW_Employer::access( 'crosscheck' ) && AIWW_Employer::access( 'quick' ) && AIWW_Employer::access( 'workforce' ) && AIWW_Employer::access( 'planner' ), 'the split holds back only the report and the cross-check' );
+$SET['employer_access'] = 'members'; ok( AIWW_Employer::access( 'report' ) && AIWW_Employer::access( 'crosscheck' ) && ! AIWW_Employer::split(), 'a site saved as Members before v0.35 stays free after updating' );
+$SET['employer_access'] = 'split'; ok( ! AIWW_Employer::access( 'report' ) && ! AIWW_Employer::access( 'crosscheck' ) && AIWW_Employer::access( 'quick' ) && AIWW_Employer::access( 'workforce' ) && AIWW_Employer::access( 'planner' ), 'the split holds back only the report and the cross-check' );
 $UID = 5; $META = date( 'Y-m-d' ); ok( AIWW_Employer::access( 'report' ) && AIWW_Employer::offer()['report'] && '' === AIWW_Employer::offer()['ended'], 'a plan works up to and including its last day' );
 $META = date( 'Y-m-d', time() - 86400 ); ok( ! AIWW_Employer::access( 'report' ) && '' !== AIWW_Employer::offer()['ended'], 'and stops the day after, saying when it ended' ); $UID = 0; $META = '';
 $CAN = true; ok( AIWW_Employer::access( 'report' ), 'admins always have access' ); $CAN = false; $SET['employer_access'] = 'free';
@@ -134,7 +135,7 @@ $_SERVER['REQUEST_METHOD'] = 'GET'; $_GET = array( 'aiww_roles' => 'Software dev
 ok( 1 === substr_count( $q, 'class="r-hero"' ) && false !== strpos( $q, 'Role exposure check' ) && false === strpos( $q, '<b>x</b>' ), 'role check PDF has one cover and stays escaped' );
 $_GET = array(); ok( false === strpos( AIWW_Employer::view(), 'class="r-hero"' ), 'no cover before anything has been checked' );
 $_GET = array( 'aiww_tab' => 'workforce' ); $_SERVER['REQUEST_METHOD'] = 'POST';
-$SET['employer_access'] = 'members'; $SET['employer_checkout_url'] = 'https://buy.example/x';
+$SET['employer_access'] = 'split'; $SET['employer_checkout_url'] = 'https://buy.example/x';
 $html = AIWW_Employer::view(); ok( false !== strpos( $html, 'Your workforce at a glance' ) && false !== strpos( $html, 'data:text/csv' ), 'with the split on, the quick workforce analysis is still free' );
 ok( strpos( $html, 'come with the Diagnostic (A$490–990)' ) < strpos( $html, 'id="aiww-pro-tool"' ) && false !== strpos( $html, 'come with the Diagnostic' ), 'the price is stated above the tool, before anyone starts' );
 ok( false !== strpos( $html, 'aiww-emp-incl' ) && false !== strpos( $html, 'href="https://buy.example/x">Get the Diagnostic' ) && false !== strpos( $html, 'See a finished example' ), 'the free and paid list, checkout and example are on the page without ticking Show plans' );

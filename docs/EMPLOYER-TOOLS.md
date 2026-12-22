@@ -176,7 +176,7 @@ Only the role, headcount, team and code columns are read; every other column (na
 | Full planner report (PDF) and results file (CSV), as often as wanted while the plan lasts | No | Yes |
 | AI cross-check, with no sign-up form or limit per person (the daily limits still apply) | No | Yes |
 
-- `AIWW_Employer::access( $feature )` is the single gate (`PAID` lists what it holds back) and `included()` is the single list people see. The setting's stored value for on is still `members`.
+- `AIWW_Employer::access( $feature )` is the single gate (`PAID` lists what it holds back) and `included()` is the single list people see. The stored value for on is `split`. The older value `members` counts as off, so updating never makes anything paid.
 - Every employer page says the price above the tool and shows the table below it. In place of a held-back button people see what it is, the price, a finished example, and a way to buy or sign in.
 - *Giving a plan:* Users → the person → **Paid until**. They need an account first, which they make by signing in on the planner page. The date is user meta `aiww_employer_until` (YYYY-MM-DD) and its last day counts, by the site's clock. A payment webhook can call `AIWW_Employer::grant( $user_id, '2027-12-31' )`; `revoke()` ends it. Admins always have access, and the `aiww_employer_allowed` filter can override the decision.
 - *How firm it is:* the server refuses a cross-check without a plan. The report is drawn in the browser by the same script the free Examples tab uses, so its gate is in the page: it stops ordinary use, not someone who edits the page's code. Moving the report to the server would mean sending it people's plans, which the privacy promise rules out.

@@ -16,7 +16,8 @@
  * the optional cross-check, AIWW_CrossCheck, when the visitor starts it); every
  * figure comes from the JSA data already on the site and is computed here.
  *
- * Everything is free until Employer access is set to "members" in Settings.
+ * Everything is free until Employer access is set to "split" in Settings.
+ * ("members", from before v0.35, is ignored, so an update never turns it on.)
  * That turns on the split: every tool stays free on screen, and the planner's
  * full report, its results file and the AI cross-check need an account with an
  * active plan (user meta aiww_employer_until, set on the user's profile page or
@@ -754,7 +755,7 @@ class AIWW_Employer {
 
 	/** Whether the free and paid split is switched on. */
 	public static function split() {
-		return 'members' === AIWW_Settings::get( 'employer_access' );
+		return 'split' === AIWW_Settings::get( 'employer_access' );
 	}
 
 	/** Whether the visitor can use a feature. */

@@ -67,9 +67,9 @@ class AIWW_Settings {
 			'panel_schedule'      => 'off', // off | monthly.
 			// ABS series: one per line "label|dataflow|key|unit".
 			'abs_series'          => '',
-			// Employer tools (WorkWatch Pro). 'members' turns on the free and paid split (AIWW_Employer::access()).
+			// Employer tools (WorkWatch Pro). 'split' turns on the free and paid split (AIWW_Employer::access()).
 			'employer_brand'        => 'WorkWatch Pro',
-			'employer_access'       => 'free', // free | members.
+			'employer_access'       => 'free', // free | split.
 			'employer_show_pricing' => 0,
 			'employer_plans'        => "Free tools | Free | The research tracker, the quick role check, the quick workforce analysis and the detailed workplace planner on screen\nWorkforce Diagnostic | A$750 one-off | The full planner report for your organisation, re-runs for 12 months as your plans, the data and the method change, and the AI cross-check\nRefresh edition | After 12 months | An updated diagnostic on the latest data and method, for past buyers (price to be set)\nConsultancy add-on | A$7,000 | Optional: pre-work and pre-conversations, a day on site, and follow-up, built on your diagnostic",
 			'employer_checkout_url' => '',

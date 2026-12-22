@@ -1095,7 +1095,7 @@ class AIWW_Admin {
 		echo '</table><h2>Employer tools</h2><table class="form-table">';
 		$text( 'employer_brand', 'Product name', 'Shown on the For employers section, kept separate from the research tracker\'s name.' );
 		echo '<tr><th>Free and paid split</th><td><select name="s[employer_access]">';
-		foreach ( array( 'free' => 'Off: everything is free (preview)', 'members' => 'On: full report and cross-check paid' ) as $k => $l ) {
+		foreach ( array( 'free' => 'Off: everything is free (preview)', 'split' => 'On: full report and cross-check paid' ) as $k => $l ) {
 			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['employer_access'], $k, false ) . '>' . esc_html( $l ) . '</option>';
 		}
 		echo '</select><p class="description">When on, the full planner report, its results file, re-runs and the AI cross-check need an account with a plan. Everything else stays free, and every employer page lists what is free and what is paid. To give someone a plan, set <strong>Paid until</strong> on their profile in <a href="' . esc_url( admin_url( 'users.php' ) ) . '">Users</a>.</p>';
@@ -1156,7 +1156,7 @@ class AIWW_Admin {
 		if ( isset( $out['full_update_time'] ) && ! preg_match( '/^([01]?\d|2[0-3]):[0-5]\d$/', $out['full_update_time'] ) ) {
 			$out['full_update_time'] = '06:00';
 		}
-		if ( isset( $out['employer_access'] ) && ! in_array( $out['employer_access'], array( 'free', 'members' ), true ) ) {
+		if ( isset( $out['employer_access'] ) && ! in_array( $out['employer_access'], array( 'free', 'split' ), true ) ) {
 			$out['employer_access'] = 'free';
 		}
 		foreach ( array( 'employer_checkout_url', 'employer_contact_url' ) as $k ) {

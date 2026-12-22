@@ -178,7 +178,7 @@ $CAN = true; ok( 99 === AIWW_CrossCheck::runs_left( array( 'runs' => 5 ) ), 'adm
 ok( AIWW_CrossCheck::allowed(), 'everyone can run it by default' );
 $SET['crosscheck_access'] = 'admins'; ok( ! AIWW_CrossCheck::allowed() && false !== strpos( AIWW_CrossCheck::unavailable(), 'administrators' ), 'admins-only mode' );
 $SET['crosscheck_access'] = 'members'; ok( ! AIWW_CrossCheck::allowed(), 'members mode needs a plan' );
-$SET['crosscheck_access'] = 'everyone'; $SET['employer_access'] = 'members'; ok( ! AIWW_CrossCheck::allowed() && false !== strpos( AIWW_CrossCheck::unavailable(), 'comes with the Workforce Diagnostic (A$750 one-off)' ), 'with the free and paid split on, "everyone" needs a plan too and is told the price' ); $SET['employer_access'] = 'free';
+$SET['crosscheck_access'] = 'everyone'; $SET['employer_access'] = 'split'; ok( ! AIWW_CrossCheck::allowed() && false !== strpos( AIWW_CrossCheck::unavailable(), 'comes with the Workforce Diagnostic (A$750 one-off)' ), 'with the free and paid split on, "everyone" needs a plan too and is told the price' ); $SET['employer_access'] = 'free';
 $SET['crosscheck_access'] = 'everyone';
 $cs = AIWW_CrossCheck::clean_settings( array( 'crosscheck_access' => 'hack', 'crosscheck_daily_budget' => '5.555', 'crosscheck_runs_per_person' => '0', 'crosscheck_model_draft' => 'anthropic/claude-sonnet-5.5', 'crosscheck_model_review1' => 'bad model id', 'crosscheck_contact_name' => '<i>Chris</i>' ) );
 ok( 'everyone' === $cs['crosscheck_access'] && 5.56 === $cs['crosscheck_daily_budget'] && 1 === $cs['crosscheck_runs_per_person'] && 'anthropic/claude-sonnet-5.5' === $cs['crosscheck_model_draft'] && '' === $cs['crosscheck_model_review1'] && 'Chris' === $cs['crosscheck_contact_name'], 'cleans admin settings' );
