@@ -2,6 +2,24 @@
  "note": "Rigorous studies linked to occupations for the employer tools. Only peer-reviewed papers, randomised trials, administrative-data studies and official reports; no news. Each 'applies' entry is an ANZSCO v1.3 code prefix, or * for economy-wide studies. Summaries written with AI assistance and checked against the source pages in December 2026.",
  "checked": "2026-12-21",
  "benchmarks": {
+  "skills": {
+    "note": "Shown with each role's skills outlook. Never used in a calculation. Checked against the source pages in December 2026.",
+    "build": {
+      "text": "In a survey of 319 knowledge workers, using generative AI shifted critical thinking towards checking information and fitting AI's output into the work. People who trusted AI more reported thinking critically less.",
+      "name": "Lee and others, CHI 2025",
+      "url": "https://doi.org/10.1145/3706598.3713778"
+    },
+    "keep": {
+      "text": "In a randomised experiment with 758 consultants, those using AI on a task outside its capability were 19 percentage points less likely to reach the right answer.",
+      "name": "Dell'Acqua and others, Organization Science 2026",
+      "url": "https://doi.org/10.1287/orsc.2025.21838"
+    },
+    "hand": {
+      "text": "At four Polish clinics, experienced doctors' detection rate when working without AI fell from 28.4% to 22.4% in the three months after AI was brought in. It is an observational study in medicine, so treat it as a warning, not proof for other work.",
+      "name": "Budzyń and others, Lancet Gastroenterology & Hepatology 2025",
+      "url": "https://doi.org/10.1016/S2468-1253(25)00133-5"
+    }
+  },
   "people": {
    "note": "Shown with the purpose and trust warnings. Survey associations, not proof of cause, and never used in a calculation. Checked against the source pages in December 2026.",
    "HR1": {"text": "In a 2024 US survey of about 21,500 workers, those who strongly agreed their employer had a clear AI plan were 4.7 times as likely to feel comfortable using AI at work.", "name": "Gallup", "url": "https://www.gallup.com/workplace/651203/ai-workplace-productivity-leaders-need-know.aspx"},

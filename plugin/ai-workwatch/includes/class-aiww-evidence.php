@@ -135,6 +135,7 @@ class AIWW_Evidence {
 		$d = AIWW_Employer::benchmark_data();
 		return array(
 			'people' => array_filter( (array) ( $d['people'] ?? array() ), 'is_array' ),
+			'skills' => array_filter( (array) ( $d['skills'] ?? array() ), 'is_array' ),
 			'time' => $add( (array) ( $d['time_saved'] ?? array() ) ),
 			'gain' => array_values( array_filter( array_map( $add, (array) ( $d['output_gain'] ?? array() ) ) ) ),
 		);

@@ -149,3 +149,13 @@
 .aiww-rep.aiww-rep .r-short .r-hero dl{margin-top:5mm}
 .aiww-rep.aiww-rep .r-short .r-cbody{padding-top:6mm}
 .aiww-rep.aiww-rep td>svg{max-width:44mm}
+.aiww-rep.aiww-rep .r-role{margin:5mm 0 0}
+.aiww-rep.aiww-rep .r-role h3{margin:0 0 2mm!important;break-after:avoid}
+.aiww-rep.aiww-rep .r-role h3 small{font-weight:400;color:var(--r-mute,#5b6b80);font-size:8.5pt!important}
+.aiww-rep.aiww-rep .r-ol{display:grid;grid-template-columns:22mm minmax(0,1fr);gap:3mm;border-top:.3mm solid var(--r-line);padding:1.5mm 0;break-inside:avoid;font-size:8.5pt!important}
+.aiww-rep.aiww-rep .r-ol>strong{border-left:1mm solid #66748a;padding-left:2mm;color:var(--r-navy);align-self:start}
+.aiww-rep.aiww-rep .r-ol.is-auto>strong{border-color:var(--r-amber)}
+.aiww-rep.aiww-rep .r-ol.is-aug>strong{border-color:var(--r-blue)}
+.aiww-rep.aiww-rep .r-ol ul{columns:2;column-gap:6mm}
+.aiww-rep.aiww-rep .r-ol li{break-inside:avoid}
+@media screen and (max-width:640px){.aiww-rep.aiww-rep .r-ol{grid-template-columns:1fr;gap:1.5mm}.aiww-rep.aiww-rep .r-ol ul{columns:1}}
