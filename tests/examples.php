@@ -108,6 +108,9 @@ foreach ( array_unique( $m[1] ) as $x ) {
 }
 $all = file_get_contents( AIWW_DIR . 'assets/aiww-planner.js' );
 ok( false !== strpos( $all, 'a.on = a.money > a.cost' ) && 2 === substr_count( $all, '+ focusReport(m)' ), 'costs: reports show where AI pays for itself, for examples and for customers' );
+ok( 1 === preg_match( '/learn: \{ hours: 4, refresh: 4, turnover: [\d.]+, turnoverSrc: \[/', $prices ) && false !== strpos( $all, 'y > S.ramp.start ? F.learning' ) && false !== strpos( $all, 'y > S.ramp.start ? again' ), 'costs: induction and ongoing learning are charged every year after the first' );
+$wait = substr( $all, strpos( $all, 'function waitReport(m)' ), 6500 );
+ok( false !== strpos( $wait, 'What the evidence says' ) && strpos( $wait, 'Our judgement' ) > strpos( $wait, 'What the evidence says' ) && 6 === substr_count( $wait, ', \'https://' ), 'start now or wait: evidence with sources comes first, judgement apart' );
 // The NDIS provider: care, support decisions and incident decisions stay with people, and every role is timed.
 $ndis = substr( $js, strpos( $js, "\t\tndis: {" ) );
 ok( 1 === preg_match( "/'Disability support worker': \{\s+set: \{([^}]*)\}/", $ndis, $m ) && 9 === substr_count( $m[1], "'human'" ), 'ndis: all direct support is kept for people' );

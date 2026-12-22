@@ -774,6 +774,8 @@
 		return { start: 1, years: 1, why: 'readiness is demonstrated, though each use case still needs its own review' };
 	}
 
+	/* Hours of AI learning per person in each year after the first: ongoing learning, and induction for the share who are new. */
+	function learnAgain(first, refresh, turnover) { return refresh + first * turnover / 100; }
 	/* Year-by-year capacity and money, from the deployment ramp. */
 	function yearly(t) {
 		if (!isNum(S.ramp.start) || !isNum(S.ramp.years)) { return null; }
@@ -785,7 +787,7 @@
 			var k = engine.ramp(y, S.ramp.start, S.ramp.years), net = t.net * k, value = t.value * k, row = { y: y, k: k, net: net, value: value, fin: null };
 			if (!missing.length && alloc <= 100.0001) {
 				var pos = Math.max(0, value);
-				var cost = (y === S.ramp.start ? F.oneOff + F.training : 0) + (y >= S.ramp.start ? F.ongoing : 0) + (y === 1 ? F.advice : 0) + Math.max(0, -value);
+				var cost = (y === S.ramp.start ? F.oneOff + F.training : 0) + (y >= S.ramp.start ? F.ongoing : 0) + (y > S.ramp.start ? F.learning || 0 : 0) + (y === 1 ? F.advice : 0) + Math.max(0, -value);
 				row.cash = pos * F.cashPct / 100; row.avoided = pos * F.avoidPct / 100; row.margin = F.margin * k; row.other = F.other * k; row.cost = cost;
 				row.fin = engine.financial({ cashSavings: row.cash, avoidedCost: row.avoided, incrementalMargin: row.margin, otherBenefit: row.other, cost: cost });
 				if (row.fin && !row.fin.error) { cum += row.fin.net; row.cum = cum; if (payback === null && cum >= 0 && y >= S.ramp.start) { payback = y; } }
@@ -1298,16 +1300,16 @@
 	function roi() {
 		var m = compute(), t = m.t;
 		if (!isNum(S.ramp.start) || !isNum(S.ramp.years) || !t.costFte) { return null; }
-		var staff = 0, train = 0, out = { rows: [], worth: 0, cost: 0, payback: null, time: t.value, left: t.modelled_fte - t.costFte };
+		var staff = 0, train = 0, again = 0, out = { rows: [], worth: 0, cost: 0, payback: null, time: t.value, left: t.modelled_fte - t.costFte };
 		m.rows.forEach(function (x) {
 			if (!x.c || !isNum(x.r.cost)) { return; }
 			var n = isNum(x.r.hc) && x.r.hc > 0 ? x.r.hc : x.r.fte;
-			staff += n; train += n * roiVal('train') * x.r.cost / (52 * WEEK_HOURS);
+			staff += n; train += n * roiVal('train') * x.r.cost / (52 * WEEK_HOURS); again += n * learnAgain(roiVal('train'), roiVal('refresh'), roiVal('turnover')) * x.r.cost / (52 * WEEK_HOURS);
 		});
-		out.tools = staff * roiVal('tool') * 12; out.train = train; out.setup = roiVal('setup'); out.staff = staff;
+		out.tools = staff * roiVal('tool') * 12; out.train = train; out.learning = again; out.setup = roiVal('setup'); out.staff = staff;
 		for (var y = 1; y <= S.horizon; y++) {
 			var worth = Math.max(0, t.value) * engine.ramp(y, S.ramp.start, S.ramp.years) * roiVal('use') / 100;
-			var cost = (y === S.ramp.start ? out.setup + train : 0) + (y >= S.ramp.start ? out.tools : 0) + Math.max(0, -t.value) * engine.ramp(y, S.ramp.start, S.ramp.years);
+			var cost = (y === S.ramp.start ? out.setup + train : 0) + (y >= S.ramp.start ? out.tools : 0) + (y > S.ramp.start ? again : 0) + Math.max(0, -t.value) * engine.ramp(y, S.ramp.start, S.ramp.years);
 			out.worth += worth; out.cost += cost;
 			if (out.payback === null && y >= S.ramp.start && out.worth >= out.cost) { out.payback = y; }
 			out.rows.push({ y: y, worth: worth, cost: cost, cum: out.worth - out.cost });
@@ -1339,7 +1341,7 @@
 		['other', 'Other evidenced benefit a year at full adoption', 'A$', 'Only if separately evidenced and not overlapping the above.'],
 		['oneOff', 'One-off implementation cost', 'A$', 'Integration, setup and staff time, in the start year. Use quotes or your own estimates. Leave out staff time already entered as new AI work.'],
 		['training', 'One-off training cost', 'A$', 'Courses, supervised practice and staff time, in the start year. Leave out staff time already entered as new AI work.'],
-		['ongoing', 'Ongoing cost a year', 'A$', 'Subscriptions, support and monitoring, from the start year. Leave out staff time spent checking or fixing AI\'s work (already taken off the savings) or entered as new AI work.'],
+		['ongoing', 'Ongoing cost a year', 'A$', 'Subscriptions, support, monitoring, and AI training for new starters and existing staff, from the start year. Leave out staff time spent checking or fixing AI\'s work (already taken off the savings) or entered as new AI work.'],
 		['advice', 'Report and advice cost', 'A$', 'This report and any professional advice, in year 1.']
 	];
 	function moneyPanel() {
@@ -1540,7 +1542,7 @@
 			+ repTable(['Year', '#Value of time put to use', '#Costs', '#Running total'], X.rows.map(function (r) { return ['Year ' + r.y, money(r.worth), money(r.cost), money(r.cum)]; }).concat([marked(['Total', money(X.worth), money(X.cost), money(X.net)], 'r-tot')]))
 			+ '<h3>What it rests on</h3>' + repTable(['Input', '#Value', 'Where it came from'], [
 				['Freed time put to good use', pct(roiVal('use')), ex('use')], ['AI tools, per person a month', 'A$' + num(roiVal('tool'), 2), isNum(S.iv.roi.tool) ? 'Entered' : 'Example: ' + esc(boot.interview.roi.toolSource)],
-				['Training, hours per person', num(roiVal('train'), 1), ex('train')], ['Setup and advice, once', money(roiVal('setup')), ex('setup')], ['Super and on-costs on top of pay', pct(roiVal('on')), isNum(S.iv.roi.on) ? 'Entered' : esc(boot.interview.roi.onSource)]
+				['Training, hours per person', num(roiVal('train'), 1), ex('train')], ['Ongoing AI learning, hours per person each later year', num(roiVal('refresh'), 1), ex('refresh')], ['Staff who are new each year, trained at induction', num(roiVal('turnover'), 1) + '%', isNum(S.iv.roi.turnover) ? 'Entered' : 'Example: ' + esc(boot.interview.roi.turnoverSource)], ['Setup and advice, once', money(roiVal('setup')), ex('setup')], ['Super and on-costs on top of pay', pct(roiVal('on')), isNum(S.iv.roi.on) ? 'Entered' : esc(boot.interview.roi.onSource)]
 			]) + rNote(esc(pay + '. ' + payNote()) + (X.left > 0.001 ? ' ' + num(X.left, 1) + ' FTE have no pay entered and are left out.' : '')) + payTable();
 	}
 	/* Where each pay figure from the web check came from. */
@@ -1652,7 +1654,7 @@
 			+ rNote(pay + '. ' + (held ? heldText(held) : 'Scenario ROI, not realised ROI; it may be negative.') + (payNote() ? ' ' + esc(payNote()) : '')) + focusReport(m) + aiCostReport(m) + payTable() : (ROI ? roiReport(ROI, roiPay) + focusReport(m) : '<p>Not available: deployment timing, allocations or costs are incomplete.</p>')), moneyOk || !!ROI);
 
 		// 9–10. Roadmap and advice.
-		h += repSec(9, 'Implementation roadmap', roadChart() + repTable(['Horizon', 'Focus', 'Evidence of completion'], road.map(function (r, i) { return ['<strong class="r-nw">' + esc(r[0]) + '</strong><small>' + ROAD_SHORT[i] + '</small>', bullets(r[1]), esc(r[2])]; })) + rNote('Suggested planning horizons, not predicted dates.'), true);
+		h += repSec(9, 'Implementation roadmap', waitReport(m) + '<h3>The steps</h3>' + roadChart() + repTable(['Horizon', 'Focus', 'Evidence of completion'], road.map(function (r, i) { return ['<strong class="r-nw">' + esc(r[0]) + '</strong><small>' + ROAD_SHORT[i] + '</small>', bullets(r[1]), esc(r[2])]; })) + rNote('Suggested planning horizons, not predicted dates.'), true);
 		h += repSec(10, 'Who to involve', repTable(['Adviser', 'What for', 'Related readiness domain', '#Score of 100'], adviceRouting(R).map(function (a) {
 			var p = /^(.*?)(?: \((.*)\)| ((?:for|to) .*))$/.exec(a.who), what = p ? p[2] || p[3] : '';
 			return ['<strong>' + esc(p ? p[1] : a.who) + '</strong>', esc(a.domain ? what.charAt(0).toUpperCase() + what.slice(1) : a.why), a.domain ? esc(a.domain) : 'Applies to any staff change', a.domain ? (a.score === null ? 'Not scored' : Math.round(a.score)) : '–'];
@@ -1770,10 +1772,10 @@
 	function focusPlan(m) {
 		var d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')], P = AI_PRICES, F = S.fin, own = isNum(F.cashPct) && isNum(F.avoidPct);
 		if (!isNum(S.ramp.start) || !isNum(S.ramp.years) || S.ramp.start > S.horizon) { return null; }
-		var share = (own ? F.cashPct + F.avoidPct : roiVal('use')) / 100, seat = (d ? P[d.ai.tool].month : roiVal('tool')) * 12, learn = d ? P.learn.hours : roiVal('train');
+		var share = (own ? F.cashPct + F.avoidPct : roiVal('use')) / 100, seat = (d ? P[d.ai.tool].month : roiVal('tool')) * 12, learn = d ? P.learn.hours : roiVal('train'), again = d ? learnAgain(learn, P.learn.refresh, P.learn.turnover) : learnAgain(learn, roiVal('refresh'), roiVal('turnover'));
 		var active = S.horizon - S.ramp.start + 1, full = 0, y, areas = [], calls = null, extra = 0;
 		for (y = S.ramp.start; y <= S.horizon; y++) { full += engine.ramp(y, S.ramp.start, S.ramp.years); }
-		if (d && d.ai.calls) { calls = { title: 'AI answering routine calls', dept: 'A phone plan, not a licence', calls: true, n: 0, fte: 0, value: 0, year: d.ai.calls * P[d.ai.plan || 'calls'].month * 12, once: 0 }; }
+		if (d && d.ai.calls) { calls = { title: 'AI answering routine calls', dept: 'A phone plan, not a licence', calls: true, n: 0, fte: 0, value: 0, year: d.ai.calls * P[d.ai.plan || 'calls'].month * 12, once: 0, more: 0 }; }
 		m.rows.forEach(function (x) {
 			if (!x.c || !isNum(x.r.cost)) { return; }
 			var n = isNum(x.r.hc) && x.r.hc > 0 ? x.r.hc : x.r.fte, fte = x.c.autoCapacity + x.c.augCapacity, phone = 0, v = x.i.raw, items = x.r.tasks && x.r.tasks.items || {};
@@ -1782,21 +1784,21 @@
 				Object.keys(items).forEach(function (k) { var it = items[k]; if (it.on && it.tag === 'calls' && it.type === 'auto' && isNum(it.share)) { phone += x.c.demand * it.share / 100 * v.autoAdopt / 100 * v.autoSaving / 100; } });
 			}
 			if (phone) { calls.fte += phone; calls.value += phone * x.r.cost; }
-			areas.push({ title: x.r.title, dept: x.r.dept, n: n, size: x.r.fte, fte: fte - phone, value: (fte - phone) * x.r.cost, year: d && (d.ai.without || []).indexOf(x.r.title) > -1 ? 0 : n * seat, once: n * learn * x.r.cost / (52 * WEEK_HOURS) });
+			areas.push({ title: x.r.title, dept: x.r.dept, n: n, size: x.r.fte, fte: fte - phone, value: (fte - phone) * x.r.cost, year: d && (d.ai.without || []).indexOf(x.r.title) > -1 ? 0 : n * seat, once: n * learn * x.r.cost / (52 * WEEK_HOURS), more: n * again * x.r.cost / (52 * WEEK_HOURS) });
 		});
 		if (calls) { areas.push(calls); }
 		if (!areas.length) { return null; }
-		areas.forEach(function (a) { a.money = a.value * share * full; a.cost = a.year * active + a.once; a.on = a.money > a.cost; });
+		areas.forEach(function (a) { a.money = a.value * share * full; a.cost = a.year * active + a.once + a.more * (active - 1); a.on = a.money > a.cost; });
 		areas.sort(function (a, b) { return (b.money - b.cost) - (a.money - a.cost); });
 		/* The result of giving AI to some of the areas, run on for up to 15 years to find the payback. */
 		var run = function (list) {
-			var o = { people: 0, year: d ? d.ai.help * P.help : 0, once: 0, fte: 0, value: -extra, cum: 0, payback: null }, size = 0, sum = 0, once = d ? setupCost(d) : null, advice = d ? once.advice : 0;
-			list.forEach(function (a) { o.people += a.n; o.year += a.year; o.once += a.once; o.fte += a.fte; o.value += a.value; size += a.size || 0; });
+			var o = { people: 0, more: 0, year: d ? d.ai.help * P.help : 0, once: 0, fte: 0, value: -extra, cum: 0, payback: null }, size = 0, sum = 0, once = d ? setupCost(d) : null, advice = d ? once.advice : 0;
+			list.forEach(function (a) { o.people += a.n; o.year += a.year; o.once += a.once; o.more += a.more; o.fte += a.fte; o.value += a.value; size += a.size || 0; });
 			o.once += d ? (d.setup.by === 'pilot' && o.people <= P.pilotSmall.upTo ? P.pilotSmall.price : once.outside) + once.own : isNum(S.iv.roi.setup) ? S.iv.roi.setup : Math.round(Math.max(boot.interview.roi.setupMin, boot.interview.roi.setupFte * size) / 100) * 100;
-			o.year = Math.round(o.year); o.once = Math.round(o.once);
+			o.year = Math.round(o.year); o.more = Math.round(o.more); o.once = Math.round(o.once);
 			for (var i = 1; i <= 15; i++) {
 				var k = engine.ramp(i, S.ramp.start, S.ramp.years);
-				sum += Math.max(0, o.value) * k * share + (d ? (F.margin + F.other) * k : 0) - (i === S.ramp.start ? o.once : 0) - (i >= S.ramp.start ? o.year : 0) - (i === 1 ? advice : 0) - Math.max(0, -o.value) * k;
+				sum += Math.max(0, o.value) * k * share + (d ? (F.margin + F.other) * k : 0) - (i === S.ramp.start ? o.once : 0) - (i >= S.ramp.start ? o.year : 0) - (i > S.ramp.start ? o.more : 0) - (i === 1 ? advice : 0) - Math.max(0, -o.value) * k;
 				if (i === S.horizon) { o.cum = sum; }
 				if (sum < 0) { o.payback = null; } else if (o.payback === null && i >= S.ramp.start) { o.payback = i; }
 			}
@@ -1810,14 +1812,33 @@
 		var X = focusPlan(m), yrs = S.horizon + ' year' + (S.horizon > 1 ? 's' : '');
 		if (!X) { return ''; }
 		var back = function (o) { return o.payback ? 'Year ' + o.payback : 'Not within 15 years'; };
-		var line = function (name, o) { return ['<strong>' + name + '</strong>', num(o.people, 0), num((o.fte) * WEEK_HOURS, 1), money(o.once), money(o.year), money(o.cum), back(o)]; };
+		var line = function (name, o) { return ['<strong>' + name + '</strong>', num(o.people, 0), num((o.fte) * WEEK_HOURS, 1), money(o.once), money(o.year + o.more), money(o.cum), back(o)]; };
 		return '<h3 id="aiww-ex-focus">Where AI pays for itself</h3><p>' + (X.on.length ? 'AI does not have to go to everyone. Each area below is set against what giving it AI would cost over the ' + yrs + ' of this plan.' : 'In this plan, no single area saves enough to cover its own AI cost within ' + yrs + '. A longer plan, a cheaper tool or a faster start could change that.') + '</p>'
 			+ repTable(['Area', '#People', '#Hours a week freed', '#Savings counted', '#AI cost', 'Verdict'], X.areas.map(function (a) {
 				return marked(['<strong>' + esc(a.title) + '</strong>' + (a.dept ? '<small>' + esc(a.dept) + '</small>' : ''), a.calls ? '–' : num(a.n, 0), num(a.fte * WEEK_HOURS, 1), money(a.money), money(a.cost), a.on ? '<strong>Start here</strong>' : 'Leave out for now'], a.on ? 'r-own' : '');
 			}))
-			+ rNote('Savings counted are ' + pct(Math.round(X.share * 100)) + ' of the value of freed time, building up as people take AI up. AI cost is licences for ' + X.active + ' year' + (X.active > 1 ? 's' : '') + ' of use, and learning time' + (X.sample ? '' : ', at the example price and hours unless you entered your own') + '. An area is left out when its savings do not cover that. Its work carries on as it does now.')
-			+ (X.compare && X.focus && X.on.length < X.areas.length ? '<h3>A focused plan against AI for everyone</h3>' + repTable(['Plan', '#People with AI', '#Hours a week freed', '#One-off cost', '#Cost a year', '#Result after ' + yrs, 'Pays for itself'], [line('Everyone', X.all), marked(line('Only where it pays', X.focus), 'r-own')])
+			+ rNote('Savings counted are ' + pct(Math.round(X.share * 100)) + ' of the value of freed time, building up as people take AI up. AI cost is licences for ' + X.active + ' year' + (X.active > 1 ? 's' : '') + ' of use, first training, and then induction for new starters and ongoing learning' + (X.sample ? '' : ', at the example price and hours unless you entered your own') + '. An area is left out when its savings do not cover that. Its work carries on as it does now.')
+			+ (X.compare && X.focus && X.on.length < X.areas.length ? '<h3>A focused plan against AI for everyone</h3>' + repTable(['Plan', '#People with AI', '#Hours a week freed', '#One-off cost', '#Cost a year, after the first', '#Result after ' + yrs, 'Pays for itself'], [line('Everyone', X.all), marked(line('Only where it pays', X.focus), 'r-own')])
 				+ rNote('Hours are at full take-up, before new work to manage AI. Both plans carry the same yearly cost for that new work' + (X.sample ? ', outside support and advice' : '') + '. Results include it.') : '');
+	}
+	/* Start now or wait: evidence on each side, then our judgement, kept apart. */
+	function waitReport(m) {
+		var X = focusPlan(m), on = X ? X.on.filter(function (a) { return !a.calls; }) : [], a = function (t, u) { return '<a href="' + u + '" target="_blank" rel="noopener">' + t + '</a>'; };
+		/* Two lists, not two columns: a column can sit off the edge of a phone screen. */
+		var list = function (x) { return '<ul class="t"><li>' + x.join('</li><li>') + '</li></ul>'; };
+		var here = !X ? '' : on.length ? '<p>In this plan, the place to start is with <strong>' + esc(on.slice(0, 3).map(function (x) { return x.title; }).join(', ')) + '</strong>' + (on.length > 3 ? ' and ' + (on.length - 3) + ' more role' + (on.length > 4 ? 's' : '') : '') + '. Section 8 shows why.</p>' : '<p>No role covers its own AI cost in this plan yet. That is a reason to prepare people and records now, and to buy later.</p>';
+		return '<h3 id="aiww-ex-wait">Start now or wait?</h3><p>Starting too early can waste money on tools that do not last. Starting too late can leave an organisation without the skills to use the ones that do. The payback figures count neither.</p>' + here
+			+ '<h3>What the evidence says</h3><p><strong>For starting now</strong></p>' + list([
+				'<strong>Earlier adopters often do better later, after a dip.</strong> Among US manufacturers, AI hurt productivity and profit at first. Earlier adopters then grew more strongly, if they survived. ' + a('US Census Bureau', 'https://www.census.gov/library/working-papers/2025/adrm/CES-WP-25-27.html'),
+				'<strong>A lead can last.</strong> Spanish savings banks that adopted cash machines early earned higher returns for years, even after others had as many machines. ' + a('MIS Quarterly', 'https://aisel.aisnet.org/misq/vol48/iss3/7'),
+				'<strong>Skill seems to build with use.</strong> People who had used Claude for six months or more succeeded about 3 to 5 percentage points more often. Some of that may be who they are, not what they learned. ' + a('Anthropic, which makes Claude', 'https://anthropic.com/research/economic-index-march-2026-report')
+			]) + '<p><strong>For waiting</strong></p>' + list([
+				'<strong>The second wave can do better than the first.</strong> Among 6,254 very small UK firms, those that took up AI second were more likely to launch new products. The very first showed no clear gain. ' + a('Small Business Economics', 'https://link.springer.com/content/pdf/10.1007/s11187-023-00779-x.pdf'),
+				'<strong>The technology gets cheaper.</strong> The price of a given level of AI performance has fallen at least ninefold a year. Subscription prices do not always follow. ' + a('Epoch AI', 'https://epoch.ai/data-insights/ai-inference-price-trends'),
+				'<strong>Many early projects are dropped.</strong> In a 2025 survey in North America and Europe, 42% of businesses had scrapped most of their AI projects. ' + a('S&amp;P Global, reported by CIO Dive', 'https://www.ciodive.com/news/AI-project-fail-data-SPGlobal/742590/')
+			]) + rNote('These studies cover other industries and countries, and some cover older technology. We found no study showing that catching up later costs more.')
+			+ '<h3>Our judgement</h3><p>AI looks likely to stay, though many of today\'s tools will not. Tools get cheaper and get replaced, so waiting to buy one costs little. Skills, clean records, clear rules and better ways of working take time to build and carry over to the next tool, so waiting on those is the bigger risk.</p>'
+			+ bullets(['Start small, where AI already pays.', 'Put more effort into people and ways of working than into any one product.', 'Make AI part of induction, and give everyone who uses it time each year to keep up.', 'Avoid long contracts, and keep your data easy to move.', 'Review every 6 to 12 months. Expand what is proven and stop what is not.'].join('; '));
 	}
 	/* One line for the summary. */
 	function focusLine(m) {
@@ -1845,14 +1866,16 @@
 			['<strong>Licences</strong><small>' + esc(T.name) + '</small>', c.seats + ' of ' + all + ' staff × A$' + num(c.month, 2) + ' × 12 months (' + esc(T.how) + '). ' + esc(d.ai.why || 'Everyone has one, because the plan counts some time saved in every role.'), money(c.licences), links(T)]
 		].concat(c.calls ? [['<strong>AI for routine calls</strong>', (d.ai.calls > 1 ? d.ai.calls + ' plans' : 'One plan') + ' × A$' + calls.month + ' × 12 months (' + esc(calls.how) + ')', money(c.calls), links(calls)]] : [], [
 			['<strong>Outside support</strong>', d.ai.help + ' hours × A$' + P.help + '. Both are our guess', money(c.help), '–'],
-			marked(['Total, before GST', '', money(c.total), ''], 'r-tot')
+			marked(['Total in the first year of use, before GST', '', money(c.total), ''], 'r-tot'),
+			['<strong>Learning, every later year</strong><small>Induction and keeping up</small>', P.learn.refresh + ' hours a year for each of ' + all + ' staff, because AI keeps changing, and the first ' + P.learn.hours + ' hours for new starters (' + num(P.learn.turnover, 1) + '% of staff a year, the average across Australian employers in late 2026). The ' + P.learn.refresh + ' hours are our guess', money(once.learning), links({ src: P.learn.turnoverSrc })],
+			marked(['Total in each later year, before GST', '', money(c.total + once.learning), ''], 'r-tot')
 		])) + '<h3>How the one-off costs were worked out</h3>' + repTable(['Cost', 'How it was worked out', '#Once', 'Price from'], [
 			['<strong>Outside help to start</strong><small>' + esc(by.name) + '</small>', esc(by.how.charAt(0).toUpperCase() + by.how.slice(1)), money(once.outside), links(by)],
 			['<strong>Staff time to set it up</strong>', d.setup.own + ' hours × A$' + num(once.hour, 0) + ', this example\'s average staff cost. The hours are our guess', money(once.own), '–'],
 			['<strong>Staff time to learn it</strong>', P.learn.hours + ' hours for each of ' + all + ' staff, at their own pay: a free 2.5-hour course and 1.5 hours of practice', money(once.training), links(P.learn)],
 			['<strong>Privacy and legal advice</strong>', d.setup.advice + ' hours × A$' + P.advice.hour + '. The hours are our guess, and the rate is one consultant\'s. A lawyer may charge more', money(once.advice), links(P.advice)],
 			marked(['Total, before GST', '', money(once.total), ''], 'r-tot')
-		]) + '<h3>What other choices would cost</h3>' + repTable(['Choice', '#AI running cost a year', 'Pays for itself in money'], other.map(function (o, i) { return marked([esc(o[0]), money(o[1].total), years(o[1].total)], i ? '' : 'r-own'); }))
+		]) + '<h3>What other choices would cost</h3>' + repTable(['Choice', '#Cost in each later year', 'Pays for itself in money'], other.map(function (o, i) { return marked([esc(o[0]), money(o[1].total + once.learning), years(o[1].total)], i ? '' : 'r-own'); }))
 			+ rNote('Prices checked ' + P.checked + ', before GST, on yearly billing. They can change at renewal. They are examples, not quotes. Staff time spent checking and managing AI is already taken off the savings, so it is not repeated here. Charities may get discounts, which are not counted. The payback column runs this plan on past its ' + S.horizon + ' years, with the same yearly savings and costs once AI is fully in use.');
 	}
 	function sampleNotes(x) {
@@ -2034,8 +2057,8 @@
 		pilotSmall: { name: 'The same pilot for up to 20 staff', price: 5500, upTo: 20, src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
 		sprint: { name: '90-day project with a consultant', price: 45000, how: 'middle of one firm\'s published A$40,000 to A$50,000', src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
 		advice: { hour: 200, src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
-		/* Hours of learning for each person: a free course of 2.5 hours, and 1.5 hours of practice. */
-		learn: { hours: 4, src: [['Free course', 'https://www.nsw.gov.au/media-releases/one-million-introduction-to-ai-scholarships-available-to-australians']] }
+		/* Hours of learning for each person: a free course of 2.5 hours, and 1.5 hours of practice. Then, each later year, refresh hours for everyone and the first course again for new starters. */
+		learn: { hours: 4, refresh: 4, turnover: 13.6, turnoverSrc: [['AHRI staff turnover', 'https://www.ahri.com.au/wp-content/uploads/AHRI-WorkOutlook-Report-December-2026.pdf']], src: [['Free course', 'https://www.nsw.gov.au/media-releases/one-million-introduction-to-ai-scholarships-available-to-australians']] }
 	};
 	/* A sample's yearly AI running cost. ai: tool, without (roles needing no licence), why, calls (phone plans), help (outside support, hours a year). */
 	function aiCost(d, month, everyone) {
@@ -2048,12 +2071,13 @@
 	}
 	/* A sample's one-off costs. setup: by (outside help), own (staff hours setting it up), advice (hours of privacy and legal advice). */
 	function setupCost(d) {
-		var a = d.setup, P = AI_PRICES, fte = 0, pay = 0, learn = 0, c = {};
-		d.roles.forEach(function (x) { fte += x[3]; pay += x[3] * x[5]; learn += x[4] * P.learn.hours * x[5] / (52 * WEEK_HOURS); });
+		var a = d.setup, P = AI_PRICES, fte = 0, pay = 0, learn = 0, again = 0, c = {};
+		d.roles.forEach(function (x) { fte += x[3]; pay += x[3] * x[5]; learn += x[4] * P.learn.hours * x[5] / (52 * WEEK_HOURS); again += x[4] * learnAgain(P.learn.hours, P.learn.refresh, P.learn.turnover) * x[5] / (52 * WEEK_HOURS); });
 		c.hour = pay / fte / (52 * WEEK_HOURS);
 		c.outside = P[a.by].price;
 		c.own = Math.round(a.own * c.hour);
 		c.training = Math.round(learn);
+		c.learning = Math.round(again);
 		c.advice = a.advice * P.advice.hour;
 		c.total = c.outside + c.own + c.training + c.advice;
 		return c;
@@ -2310,7 +2334,7 @@
 		d.systems.forEach(function (s) { S.systems.push(Object.assign({ id: 's' + (S.seq++) }, s)); });
 		S.cap.depts = JSON.parse(JSON.stringify(d.cap));
 		var once = setupCost(d);
-		S.fin = Object.assign({ ongoing: aiCost(d).total, oneOff: once.outside + once.own, training: once.training, advice: once.advice }, d.fin);
+		S.fin = Object.assign({ ongoing: aiCost(d).total, oneOff: once.outside + once.own, training: once.training, advice: once.advice, learning: once.learning }, d.fin);
 	}
 
 	/* A sample role whose task list, times or sign-off differ from the starting suggestion. */
