@@ -106,6 +106,8 @@ ok( 6 === preg_match_all( "/^\t{3}setup: \{ by: '(\w+)', own: \d+, advice: \d+ \
 foreach ( array_unique( $m[1] ) as $x ) {
 	ok( 1 === preg_match( "/^\t\t$x: \{.*price: \d+.*src: \[\['[^']+', 'https:/m", $prices ), "costs: $x has a price and a source" );
 }
+$all = file_get_contents( AIWW_DIR . 'assets/aiww-planner.js' );
+ok( false !== strpos( $all, 'a.on = a.money > a.cost' ) && 2 === substr_count( $all, '+ focusReport(m)' ), 'costs: reports show where AI pays for itself, for examples and for customers' );
 // The NDIS provider: care, support decisions and incident decisions stay with people, and every role is timed.
 $ndis = substr( $js, strpos( $js, "\t\tndis: {" ) );
 ok( 1 === preg_match( "/'Disability support worker': \{\s+set: \{([^}]*)\}/", $ndis, $m ) && 9 === substr_count( $m[1], "'human'" ), 'ndis: all direct support is kept for people' );

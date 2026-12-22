@@ -1579,7 +1579,7 @@
 			['Workforce', num(t.baseline, 1) + ' FTE in ' + S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + '. Occupation mapping confirmed for ' + num(100 * mapped / (t.baseline || 1), 0) + '% of FTE.'],
 			['Capacity', modelled ? 'Without AI, ' + num(t.demand, 2) + ' FTE would be needed at the horizon. Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE at full adoption, under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' + (S.sample ? '' : ' ' + (t.signedFte ? num(t.signedNet, 2) + ' FTE of that comes from roles the employer has signed off (' + num(t.signedFte, 1) + ' of ' + num(t.modelled_fte, 1) + ' FTE).' : 'No role has been signed off by the employer, so this is illustrative.')) + (testLevel(t) === 'none' ? ' The adoption and time figures have not been tested.' : '') : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
 			['Cost and ROI', moneyOk ? 'Cumulative net ' + money(Y.cum) + ' over ' + yrs + '. ' + pay + '.' + timeWorth : (ROI ? 'Estimate: time put to use worth ' + money(ROI.worth) + ' against costs of ' + money(ROI.cost) + ' over ' + yrs + '. ' + roiPay + '. This is the value of time, not a cash saving.' : 'Not available until timing and every cost and allocation are entered.')]
-		].concat(sampleRules() ? [[esc(sampleRules().name) + ' limits', esc(sampleRules().find) + ' See section 5.']] : []).concat(named ? [['Everyday examples', esc((sampleEveryday() || { what: 'Policies, website updates, student records, marketing set-up, calls' }).what) + ' and similar work free about ' + num((named.auto + named.aug) * WEEK_HOURS, 1) + ' hours a week at full adoption, worth about ' + money(named.value) + ' a year as staff time, not cash. See section 7.']] : []).concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
+		].concat(sampleRules() ? [[esc(sampleRules().name) + ' limits', esc(sampleRules().find) + ' See section 5.']] : []).concat(named ? [['Everyday examples', esc((sampleEveryday() || { what: 'Policies, website updates, student records, marketing set-up, calls' }).what) + ' and similar work free about ' + num((named.auto + named.aug) * WEEK_HOURS, 1) + ' hours a week at full adoption, worth about ' + money(named.value) + ' a year as staff time, not cash. See section 7.']] : []).concat((moneyOk || ROI) && focusLine(m) ? [['Where to start', focusLine(m)]] : []).concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
 		h += '<div class="r-first"><h3>' + esc(road[0][0]) + '</h3>' + bullets(road[0][1]) + '</div>';
 		h += '<div class="r-legal"><strong>' + esc(CAVEAT.split('. ')[0]) + '.</strong> ' + esc(CAVEAT.split('. ').slice(1).join('. ')) + '<br>Model ' + esc(boot.model) + ' · Rubric ' + esc(RUBRIC) + '</div></div></div>';
 
@@ -1649,7 +1649,7 @@
 		h += repSec(8, 'Costs and ROI scenario', (moneyOk || ROI ? warn : '') + (moneyOk ? fig('Net result each year and running total', 'Benefits counted in the scenario minus costs. Cumulative net reaches ' + money(Y.cum) + ' by year ' + S.horizon + '.', moneyChart(Y.rows), figKey([['Net for the year', RC.blue], ['Cumulative net', RC.amber]]))
 			+ repTable(['Year', '#Capacity value', '#Cash', '#Avoided hiring', '#Margin', '#Other', '#Costs', '#Net', '#Cumulative'].concat(held ? [] : ['#Scenario ROI']), Y.rows.map(function (r) { return ['Year ' + r.y].concat([r.value, r.cash, r.avoided, r.margin, r.other, r.cost].map(money), ['<strong>' + money(r.fin.net) + '</strong>', money(r.cum)], held ? [] : [r.fin.roiPct === null ? 'Unavailable' : num(r.fin.roiPct, 0).replace('-', '−') + '%']); }), 'r-money')
 			+ '<h3>How released capacity is allocated</h3>' + repTable(['Cash', 'Avoided hiring', 'Service', 'Unrealised'], [[pct(S.fin.cashPct), pct(S.fin.avoidPct), pct(S.fin.servicePct), num(100 - Y.alloc, 0) + '%']])
-			+ rNote(pay + '. ' + (held ? heldText(held) : 'Scenario ROI, not realised ROI; it may be negative.') + (payNote() ? ' ' + esc(payNote()) : '')) + aiCostReport(m) + payTable() : (ROI ? roiReport(ROI, roiPay) : '<p>Not available: deployment timing, allocations or costs are incomplete.</p>')), moneyOk || !!ROI);
+			+ rNote(pay + '. ' + (held ? heldText(held) : 'Scenario ROI, not realised ROI; it may be negative.') + (payNote() ? ' ' + esc(payNote()) : '')) + focusReport(m) + aiCostReport(m) + payTable() : (ROI ? roiReport(ROI, roiPay) + focusReport(m) : '<p>Not available: deployment timing, allocations or costs are incomplete.</p>')), moneyOk || !!ROI);
 
 		// 9–10. Roadmap and advice.
 		h += repSec(9, 'Implementation roadmap', roadChart() + repTable(['Horizon', 'Focus', 'Evidence of completion'], road.map(function (r, i) { return ['<strong class="r-nw">' + esc(r[0]) + '</strong><small>' + ROAD_SHORT[i] + '</small>', bullets(r[1]), esc(r[2])]; })) + rNote('Suggested planning horizons, not predicted dates.'), true);
@@ -1762,9 +1762,74 @@
 			+ rNote('Hours include planned growth, and are at full take-up, when AI is used for ' + num(S.defaults.autoAdopt, 0) + '% of the work it suits. New work takes ' + h(t.newWork) + ' hours a week, which leaves ' + h(t.net) + ' hours. Task times are best guesses.')
 			+ sampleNotes(x);
 	}
+	/*
+	 * A focused plan: AI only for the areas whose counted savings beat what giving them AI costs
+	 * (licences and learning time) within the horizon. Everyone else gets no licence and no saving.
+	 * A sample uses its own prices; anyone else's plan uses the ROI estimate's price and hours per person.
+	 */
+	function focusPlan(m) {
+		var d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')], P = AI_PRICES, F = S.fin, own = isNum(F.cashPct) && isNum(F.avoidPct);
+		if (!isNum(S.ramp.start) || !isNum(S.ramp.years) || S.ramp.start > S.horizon) { return null; }
+		var share = (own ? F.cashPct + F.avoidPct : roiVal('use')) / 100, seat = (d ? P[d.ai.tool].month : roiVal('tool')) * 12, learn = d ? P.learn.hours : roiVal('train');
+		var active = S.horizon - S.ramp.start + 1, full = 0, y, areas = [], calls = null, extra = 0;
+		for (y = S.ramp.start; y <= S.horizon; y++) { full += engine.ramp(y, S.ramp.start, S.ramp.years); }
+		if (d && d.ai.calls) { calls = { title: 'AI answering routine calls', dept: 'A phone plan, not a licence', calls: true, n: 0, fte: 0, value: 0, year: d.ai.calls * P[d.ai.plan || 'calls'].month * 12, once: 0 }; }
+		m.rows.forEach(function (x) {
+			if (!x.c || !isNum(x.r.cost)) { return; }
+			var n = isNum(x.r.hc) && x.r.hc > 0 ? x.r.hc : x.r.fte, fte = x.c.autoCapacity + x.c.augCapacity, phone = 0, v = x.i.raw, items = x.r.tasks && x.r.tasks.items || {};
+			extra += x.c.newDemand * x.r.cost;
+			if (calls && d.ai.callsRole === x.r.title) { phone = x.c.autoCapacity; } else if (calls) {
+				Object.keys(items).forEach(function (k) { var it = items[k]; if (it.on && it.tag === 'calls' && it.type === 'auto' && isNum(it.share)) { phone += x.c.demand * it.share / 100 * v.autoAdopt / 100 * v.autoSaving / 100; } });
+			}
+			if (phone) { calls.fte += phone; calls.value += phone * x.r.cost; }
+			areas.push({ title: x.r.title, dept: x.r.dept, n: n, size: x.r.fte, fte: fte - phone, value: (fte - phone) * x.r.cost, year: d && (d.ai.without || []).indexOf(x.r.title) > -1 ? 0 : n * seat, once: n * learn * x.r.cost / (52 * WEEK_HOURS) });
+		});
+		if (calls) { areas.push(calls); }
+		if (!areas.length) { return null; }
+		areas.forEach(function (a) { a.money = a.value * share * full; a.cost = a.year * active + a.once; a.on = a.money > a.cost; });
+		areas.sort(function (a, b) { return (b.money - b.cost) - (a.money - a.cost); });
+		/* The result of giving AI to some of the areas, run on for up to 15 years to find the payback. */
+		var run = function (list) {
+			var o = { people: 0, year: d ? d.ai.help * P.help : 0, once: 0, fte: 0, value: -extra, cum: 0, payback: null }, size = 0, sum = 0, once = d ? setupCost(d) : null, advice = d ? once.advice : 0;
+			list.forEach(function (a) { o.people += a.n; o.year += a.year; o.once += a.once; o.fte += a.fte; o.value += a.value; size += a.size || 0; });
+			o.once += d ? (d.setup.by === 'pilot' && o.people <= P.pilotSmall.upTo ? P.pilotSmall.price : once.outside) + once.own : isNum(S.iv.roi.setup) ? S.iv.roi.setup : Math.round(Math.max(boot.interview.roi.setupMin, boot.interview.roi.setupFte * size) / 100) * 100;
+			o.year = Math.round(o.year); o.once = Math.round(o.once);
+			for (var i = 1; i <= 15; i++) {
+				var k = engine.ramp(i, S.ramp.start, S.ramp.years);
+				sum += Math.max(0, o.value) * k * share + (d ? (F.margin + F.other) * k : 0) - (i === S.ramp.start ? o.once : 0) - (i >= S.ramp.start ? o.year : 0) - (i === 1 ? advice : 0) - Math.max(0, -o.value) * k;
+				if (i === S.horizon) { o.cum = sum; }
+				if (sum < 0) { o.payback = null; } else if (o.payback === null && i >= S.ramp.start) { o.payback = i; }
+			}
+			o.once += advice;
+			return o;
+		};
+		var on = areas.filter(function (a) { return a.on; });
+		return { areas: areas, on: on, all: run(areas), focus: on.length ? run(on) : null, compare: !!d || !own, share: share, active: active, sample: !!d };
+	}
+	function focusReport(m) {
+		var X = focusPlan(m), yrs = S.horizon + ' year' + (S.horizon > 1 ? 's' : '');
+		if (!X) { return ''; }
+		var back = function (o) { return o.payback ? 'Year ' + o.payback : 'Not within 15 years'; };
+		var line = function (name, o) { return ['<strong>' + name + '</strong>', num(o.people, 0), num((o.fte) * WEEK_HOURS, 1), money(o.once), money(o.year), money(o.cum), back(o)]; };
+		return '<h3 id="aiww-ex-focus">Where AI pays for itself</h3><p>' + (X.on.length ? 'AI does not have to go to everyone. Each area below is set against what giving it AI would cost over the ' + yrs + ' of this plan.' : 'In this plan, no single area saves enough to cover its own AI cost within ' + yrs + '. A longer plan, a cheaper tool or a faster start could change that.') + '</p>'
+			+ repTable(['Area', '#People', '#Hours a week freed', '#Savings counted', '#AI cost', 'Verdict'], X.areas.map(function (a) {
+				return marked(['<strong>' + esc(a.title) + '</strong>' + (a.dept ? '<small>' + esc(a.dept) + '</small>' : ''), a.calls ? '–' : num(a.n, 0), num(a.fte * WEEK_HOURS, 1), money(a.money), money(a.cost), a.on ? '<strong>Start here</strong>' : 'Leave out for now'], a.on ? 'r-own' : '');
+			}))
+			+ rNote('Savings counted are ' + pct(Math.round(X.share * 100)) + ' of the value of freed time, building up as people take AI up. AI cost is licences for ' + X.active + ' year' + (X.active > 1 ? 's' : '') + ' of use, and learning time' + (X.sample ? '' : ', at the example price and hours unless you entered your own') + '. An area is left out when its savings do not cover that. Its work carries on as it does now.')
+			+ (X.compare && X.focus && X.on.length < X.areas.length ? '<h3>A focused plan against AI for everyone</h3>' + repTable(['Plan', '#People with AI', '#Hours a week freed', '#One-off cost', '#Cost a year', '#Result after ' + yrs, 'Pays for itself'], [line('Everyone', X.all), marked(line('Only where it pays', X.focus), 'r-own')])
+				+ rNote('Hours are at full take-up, before new work to manage AI. Both plans carry the same yearly cost for that new work' + (X.sample ? ', outside support and advice' : '') + '. Results include it.') : '');
+	}
+	/* One line for the summary. */
+	function focusLine(m) {
+		var X = focusPlan(m);
+		if (!X || !X.on.length) { return ''; }
+		var top = X.on.slice(0, 4).map(function (a) { return a.calls ? 'routine calls' : a.title; });
+		var some = X.on.length < X.areas.length;
+		return 'AI saves more than it costs in ' + (some ? X.on.length + ' of ' : 'all ') + X.areas.length + ' areas, led by ' + esc(top.join(', ')) + '.' + (X.compare && some ? ' Giving AI only to those areas brings the result over ' + S.horizon + ' year' + (S.horizon > 1 ? 's' : '') + ' to ' + money(X.focus.cum) + ', against ' + money(X.all.cum) + ' for everyone.' : '') + ' See section 8.';
+	}
 	/* How a sample's AI running cost was worked out, and what other choices would do to it. Samples only. */
 	function aiCostReport(m) {
-		var t = m.t, x = sampleEveryday(), d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')], P = AI_PRICES;
+		var t = m.t, d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')], P = AI_PRICES;
 		if (!d) { return ''; }
 		var c = aiCost(d), once = setupCost(d), by = P[d.setup.by], calls = P[d.ai.plan || 'calls'], T = P[d.ai.tool], all = d.roles.reduce(function (n, x) { return n + x[4]; }, 0), links = function (x) { return x.src.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>'; }).join('<br>'); };
 		/* The same plan, run on until it pays for itself in money. */
@@ -1776,8 +1841,7 @@
 			return y && y.payback ? 'Year ' + y.payback : 'Not within 15 years';
 		};
 		var other = [['This example', c]].concat(c.seats < all ? [['A licence for all ' + all + ' staff', aiCost(d, null, true)]] : [], [['No extra licences, if software already paid for includes enough AI', aiCost(d, 0)], ['The dearer way: ' + P.addon.name + ', at A$' + num(P.addon.month, 2) + ' a month', aiCost(d, P.addon.month)]]);
-		return (x ? '<h3>Where the savings happen</h3><p>' + topKinds(x, namedSavings(m), m.rows.reduce(function (a, r) { return a + (r.c ? (r.c.autoCapacity + r.c.augCapacity) * (r.r.cost || 0) : 0); }, 0)) + ' Section 7 lists every kind of work and each team.</p>' : '')
-			+ '<h3 id="aiww-ex-aicost">How the yearly cost of AI was worked out</h3>' + repTable(['Cost', 'How it was worked out', '#A year', 'Price from'], [
+		return '<h3 id="aiww-ex-aicost">How the yearly cost of AI was worked out</h3>' + repTable(['Cost', 'How it was worked out', '#A year', 'Price from'], [
 			['<strong>Licences</strong><small>' + esc(T.name) + '</small>', c.seats + ' of ' + all + ' staff × A$' + num(c.month, 2) + ' × 12 months (' + esc(T.how) + '). ' + esc(d.ai.why || 'Everyone has one, because the plan counts some time saved in every role.'), money(c.licences), links(T)]
 		].concat(c.calls ? [['<strong>AI for routine calls</strong>', (d.ai.calls > 1 ? d.ai.calls + ' plans' : 'One plan') + ' × A$' + calls.month + ' × 12 months (' + esc(calls.how) + ')', money(c.calls), links(calls)]] : [], [
 			['<strong>Outside support</strong>', d.ai.help + ' hours × A$' + P.help + '. Both are our guess', money(c.help), '–'],
@@ -1967,6 +2031,7 @@
 		help: 180,
 		check: { name: 'AI opportunity assessment', price: 990, how: 'one consultant\'s published price. Staff then do the set-up themselves', src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
 		pilot: { name: '90-day pilot with a consultant', price: 8500, how: 'one consultant\'s published starting price for 20 to 50 staff', src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
+		pilotSmall: { name: 'The same pilot for up to 20 staff', price: 5500, upTo: 20, src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
 		sprint: { name: '90-day project with a consultant', price: 45000, how: 'middle of one firm\'s published A$40,000 to A$50,000', src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
 		advice: { hour: 200, src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
 		/* Hours of learning for each person: a free course of 2.5 hours, and 1.5 hours of practice. */
@@ -2034,7 +2099,7 @@
 			roles: [['Case manager', 'Client services', '2725', 18, 20, 98000], ['Disability support worker', 'Client services', '4231', 42, 58, 76000], ['Counsellor', 'Client services', '2721', 6, 8, 102000], ['Intake officer', 'Client services', '5411', 5, 6, 74000], ['Accounts officer', 'Finance', '5511', 3, 3, 78000], ['Accountant', 'Finance', '2211', 2, 2, 110000], ['Payroll officer', 'Finance', '5513', 1.6, 2, 80000], ['HR advisor', 'People and culture', '2231', 2, 2, 105000], ['Administration officer', 'Operations', '5311', 6.5, 8, 72000], ['Communications officer', 'Operations', '2253', 1.5, 2, 92000], ['Rostering coordinator', 'Operations', '5111', 2, 2, 82000]],
 			systems: [sys('core', 'Client management system', 'Client services', 'sensitive', 'none', '', 'Progress notes and funder reporting', 'Note summaries with human review', 'Vendor confirmation and privacy review'), sys('hr', 'Employment Hero', 'People and culture, rostering', 'personal', 'none', '', 'Manual roster changes', 'Assisted rostering suggestions', 'Confirm features for our plan'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'unofficial', '', 'Unapproved AI use by some staff', 'Approved assistant with rules', 'Policy and training first')],
 			cap: { 'Client services': { ev: 'survey', v: { digital: 2, ai: 1, practical: 1, data: 1, critical: 1, redesign: 1, change: 2, oversight: 2 } }, Finance: { ev: 'manager', v: { digital: 3, ai: 2, practical: 1, data: 3, critical: 2, redesign: 2, change: 2, oversight: 2 } }, Operations: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } } },
-			ai: { tool: 'm365', without: ['Disability support worker'], why: 'Support workers need no licence, because this example assumes the care software already in use includes help with notes. Some products include it on every plan.', calls: 3, help: 24 },
+			ai: { tool: 'm365', without: ['Disability support worker'], why: 'Support workers need no licence, because this example assumes the care software already in use includes help with notes. Some products include it on every plan.', calls: 3, callsRole: 'Intake officer', help: 24 },
 			setup: { by: 'sprint', own: 80, advice: 30 },
 			fin: { cashPct: 10, avoidPct: 50, servicePct: 40, margin: 0, other: 0 }
 		},
