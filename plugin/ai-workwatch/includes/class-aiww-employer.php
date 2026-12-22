@@ -1055,7 +1055,7 @@ class AIWW_Employer {
 		$t = array(
 			'examples'  => array(
 				'label'    => __( 'Examples', 'ai-workwatch' ),
-				'desc'     => __( 'See finished reports for four made-up organisations before you start your own', 'ai-workwatch' ),
+				'desc'     => __( 'See finished reports for five made-up organisations before you start your own', 'ai-workwatch' ),
 				'icon'     => 'briefings',
 				'includes' => array(),
 			),
@@ -1124,7 +1124,7 @@ class AIWW_Employer {
 		$t = array(
 			'quick'     => array( '', __( 'Type up to five job titles to see how AI could change the work and what the research says. It is not a prediction of job losses.', 'ai-workwatch' ) ),
 			'workforce' => array( __( 'Quick workforce analysis', 'ai-workwatch' ), __( 'Add your role list to see, in one short report, how exposed their tasks are to AI automation and AI assistance. The scores are ratings, not shares of working hours or predicted job losses.', 'ai-workwatch' ) ),
-			'examples'  => array( __( 'Examples', 'ai-workwatch' ), __( 'See exactly what you get before you start: complete, finished results for four made-up organisations. Free to read, with no sign-in.', 'ai-workwatch' ) ),
+			'examples'  => array( __( 'Examples', 'ai-workwatch' ), __( 'See exactly what you get before you start: complete, finished results for five made-up organisations. Free to read, with no sign-in.', 'ai-workwatch' ) ),
 			'planner'   => array( __( 'Detailed workplace planner', 'ai-workwatch' ), __( 'Work through your roles, tasks, costs and AI readiness and get a full plan. Each step can be simple or detailed, and there is help along the way.', 'ai-workwatch' ) ),
 		);
 		return $t[ $tab ] ?? $t['quick'];

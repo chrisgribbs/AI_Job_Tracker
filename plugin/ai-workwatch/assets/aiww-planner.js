@@ -207,7 +207,7 @@
 		autoShare: 'Time where AI could perform a defined part of the work (for example preparing an order from validated information). Must not overlap the augmentation share.',
 		augShare: 'Time where a person stays responsible and AI helps (for example comparing suppliers). Must not overlap the automation share; the two together cannot exceed 100%.',
 		autoAdopt: 'How much of the automation work is actually done with AI by the horizon.',
-		autoSaving: 'Time saved on that adopted work after checking and fixing it. Because checking and rework are already taken off here, don\'t enter them again as new AI work or as a cost. Enter a minus figure if the tool adds time.',
+		autoSaving: 'Time saved on that adopted work after checking and fixing it. Count only people\'s own time: minutes when AI works and the person does something else are not a cost. Because checking and rework are already taken off here, don\'t enter them again as new AI work or as a cost. Enter a minus figure if the tool adds time.',
 		augAdopt: 'How much of the augmentation work is actually done with AI by the horizon.',
 		augGain: 'Extra useful output per hour at equal quality, after checking and fixing what AI produced. A 25% gain saves 20% of time for the same output (q ÷ (1 + q)). If it raises quality or output instead, report that separately and set this to 0. Enter a minus figure if people get less done.'
 	};
@@ -1557,6 +1557,11 @@
 		var est = estimated(false), estAi = estimated(true), estR = R.evidence.assumed, modelled = t.modelled_fte > 0, road = roadmap(), nd = depts().length;
 		var pay = !moneyOk ? '' : (Y.payback ? 'Cumulative net turns positive in year ' + Y.payback : 'No payback within the horizon');
 		var ROI = moneyOk ? null : roi(), yrs = S.horizon + ' year' + (S.horizon > 1 ? 's' : '');
+		/* The money figures leave out time reused for service, so the report says how much that is. */
+		var named = (namedSavings(m) || {}).sum, inCash = (S.fin.cashPct || 0) + (S.fin.avoidPct || 0), timeWorth = moneyOk && t.value > 0 && inCash < 100 ? ' This counts only the ' + num(inCash, 0) + '% of freed time expected to turn into money. All of the freed time is worth about ' + money(t.value) + ' a year at full adoption, as time and not cash.' : '';
+		/* A plan can end before take-up is complete, so the last year and the total fall short of the full-adoption figures. */
+		var last = Y && Y.rows[Y.rows.length - 1], partWay = last && last.k < 0.995 ? ', ' + hours(last.net) + ' in year ' + last.y : '';
+		if (timeWorth && Y.rows.some(function (r) { return r.k < 0.995; })) { timeWorth += ' Take-up builds over time, so the ' + yrs + ' here add up to about ' + num(Y.rows.reduce(function (a, r) { return a + r.k; }, 0), 1) + ' years of the full saving.'; }
 		var held = returnHeld(R, t), roiPay = !ROI ? '' : (ROI.payback ? 'Pays for itself in year ' + ROI.payback : 'Doesn\'t pay for itself within ' + yrs);
 		var kpi = function (l, v, n) { return '<div class="r-kpi"><div class="l">' + l + '</div><b>' + v + '</b>' + n + '</div>'; }, kn = function (x) { return '<div class="n">' + x + '</div>'; };
 
@@ -1567,14 +1572,14 @@
 		h += '<h2>Executive summary</h2><div class="r-kpis">'
 			+ kpi('Workforce', num(t.baseline, 1) + ' <small>FTE</small>', kn(S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + ' across ' + nd + ' department' + (nd > 1 ? 's' : '')))
 			+ (R.overall === null ? kpi('AI readiness', '–', kn('Not available yet: ' + Math.round(100 * R.coverage) + '% of items answered')) : kpi('AI readiness', Math.round(R.overall) + ' <small>of 100</small>', '<div class="r-meter"><i style="width:' + Math.round(R.overall) + '%"></i></div>' + kn(stage(R.overall) + ' stage, provisional')))
-			+ (modelled ? kpi('Net capacity released', num(t.net, 2) + ' <small>FTE</small>', kn('About ' + hours(t.net) + ' hours a week at the horizon')) : kpi('Net capacity released', '–', kn('Assumptions not complete')))
-			+ (held && (moneyOk || ROI) ? kpi('Payback', (moneyOk ? Y.payback : ROI.payback) ? 'Year ' + (moneyOk ? Y.payback : ROI.payback) : 'None <small>in ' + yrs + '</small>', kn('Net ' + money(moneyOk ? Y.cum : ROI.net) + ' over ' + yrs + (moneyOk ? '' : ', in time not cash') + '. ' + heldWhy(held).replace(/^./, function (x) { return x.toUpperCase(); }))) : moneyOk ? kpi('Cumulative net', money(Y.cum), kn('Over ' + yrs + '. ' + pay)) : (ROI ? kpi('Estimated net value', money(ROI.net), kn('Over ' + yrs + ', in time not cash. ' + roiPay)) : kpi('Cumulative net', '–', kn('Timing, costs or allocations not complete')))) + '</div>';
+			+ (modelled ? kpi('Net capacity released', num(t.net, 2) + ' <small>FTE</small>', kn('About ' + hours(t.net) + ' hours a week at full adoption' + partWay)) : kpi('Net capacity released', '–', kn('Assumptions not complete')))
+			+ (held && (moneyOk || ROI) ? kpi(moneyOk ? 'Payback in money' : 'Payback', (moneyOk ? Y.payback : ROI.payback) ? 'Year ' + (moneyOk ? Y.payback : ROI.payback) : 'None <small>in ' + yrs + '</small>', kn('Net ' + money(moneyOk ? Y.cum : ROI.net) + ' over ' + yrs + (moneyOk ? '' : ', in time not cash') + '. ' + heldWhy(held).replace(/^./, function (x) { return x.toUpperCase(); }))) : moneyOk ? kpi('Cumulative net', money(Y.cum), kn('Over ' + yrs + '. ' + pay)) : (ROI ? kpi('Estimated net value', money(ROI.net), kn('Over ' + yrs + ', in time not cash. ' + roiPay)) : kpi('Cumulative net', '–', kn('Timing, costs or allocations not complete')))) + '</div>';
 		h += warn;
 		h += '<table class="r-find r-plain"><tbody>' + [
 			['Workforce', num(t.baseline, 1) + ' FTE in ' + S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + '. Occupation mapping confirmed for ' + num(100 * mapped / (t.baseline || 1), 0) + '% of FTE.'],
-			['Capacity', modelled ? 'Without AI, ' + num(t.demand, 2) + ' FTE would be needed at the horizon. Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' + (S.sample ? '' : ' ' + (t.signedFte ? num(t.signedNet, 2) + ' FTE of that comes from roles the employer has signed off (' + num(t.signedFte, 1) + ' of ' + num(t.modelled_fte, 1) + ' FTE).' : 'No role has been signed off by the employer, so this is illustrative.')) + (testLevel(t) === 'none' ? ' The adoption and time figures have not been tested.' : '') : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
-			['Cost and ROI', moneyOk ? 'Cumulative net ' + money(Y.cum) + ' over ' + yrs + '. ' + pay + '.' : (ROI ? 'Estimate: time put to use worth ' + money(ROI.worth) + ' against costs of ' + money(ROI.cost) + ' over ' + yrs + '. ' + roiPay + '. This is the value of time, not a cash saving.' : 'Not available until timing and every cost and allocation are entered.')]
-		].concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
+			['Capacity', modelled ? 'Without AI, ' + num(t.demand, 2) + ' FTE would be needed at the horizon. Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE at full adoption, under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' + (S.sample ? '' : ' ' + (t.signedFte ? num(t.signedNet, 2) + ' FTE of that comes from roles the employer has signed off (' + num(t.signedFte, 1) + ' of ' + num(t.modelled_fte, 1) + ' FTE).' : 'No role has been signed off by the employer, so this is illustrative.')) + (testLevel(t) === 'none' ? ' The adoption and time figures have not been tested.' : '') : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
+			['Cost and ROI', moneyOk ? 'Cumulative net ' + money(Y.cum) + ' over ' + yrs + '. ' + pay + '.' + timeWorth : (ROI ? 'Estimate: time put to use worth ' + money(ROI.worth) + ' against costs of ' + money(ROI.cost) + ' over ' + yrs + '. ' + roiPay + '. This is the value of time, not a cash saving.' : 'Not available until timing and every cost and allocation are entered.')]
+		].concat(sampleRules() ? [[esc(sampleRules().name) + ' limits', esc(sampleRules().find) + ' See section 5.']] : []).concat(named ? [['Everyday examples', 'Policies, website updates, student records, marketing set-up, calls and similar work free about ' + num((named.auto + named.aug) * WEEK_HOURS, 1) + ' hours a week at full adoption, worth about ' + money(named.value) + ' a year as staff time, not cash. See section 7.']] : []).concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
 		h += '<div class="r-first"><h3>' + esc(road[0][0]) + '</h3>' + bullets(road[0][1]) + '</div>';
 		h += '<div class="r-legal"><strong>' + esc(CAVEAT.split('. ')[0]) + '.</strong> ' + esc(CAVEAT.split('. ').slice(1).join('. ')) + '<br>Model ' + esc(boot.model) + ' · Rubric ' + esc(RUBRIC) + '</div></div></div>';
 
@@ -1605,7 +1610,7 @@
 		h += repSec(4, 'Workforce capability and training priorities', capabilityReport());
 
 		// 5. Tasks and skills.
-		h += repSec(5, 'Tasks and skills outlook by role', skillsReport(m), true);
+		h += repSec(5, 'Tasks and skills outlook by role', rulesReport() + skillsReport(m), true);
 
 		// 6. Readiness.
 		var dom = engine.DOMAIN_IDS.map(function (d) { return { id: d, name: DOMAINS[d].name, score: R.domains[d].score, answered: R.domains[d].answered }; });
@@ -1631,7 +1636,7 @@
 		if (Y && modelled) { charts += fig('Hours released a week, by year', 'Your assumptions', hoursChart(Y.rows)); }
 		h += repSec(7, 'Capacity scenarios', (modelled ? warnings(R) : '') + (modelled ? '<div class="r-flow">' + step(t.unmodelled_fte ? 'FTE now (modelled)' : 'FTE now', num(t.modelled_fte, 1)) + step('Without AI', num(t.demand, 2)) + step('Automation', (t.auto < 0 ? '+' : '−') + num(Math.abs(t.auto), 2), 'op') + step('Augmentation', (t.aug < 0 ? '+' : '−') + num(Math.abs(t.aug), 2), 'op') + step('New work', '+' + num(t.newWork, 2), 'op') + step('With AI', num(t.projected, 2), 'end') + '</div>' : '')
 			+ (charts ? '<div class="r-two">' + charts + '</div>' : '')
-			+ (modelled && t.gross > 0 ? '<h3>Against the evidence</h3>' + benchmarkHtml(m) : '')
+			+ (modelled && t.gross > 0 ? '<h3>Against the evidence</h3>' + benchmarkHtml(m) : '') + experienceReport(m)
 			+ '<h3>By role (FTE)</h3>' + repTable(['Role', 'Department', '#Now', '#Without AI', '#Automation', '#Augmentation', '#New work', '#With AI'], m.rows.map(function (x) {
 				var c = x.c, a = ['<strong>' + esc(x.r.title) + '</strong>' + (c ? '' : '<small>Unmodelled: ' + esc(x.err || x.why.join(', ')) + '</small>'), esc(x.r.dept || 'Unassigned'), num(x.r.fte, 1)];
 				return a.concat(c ? [num(c.demand, 2), num(c.autoCapacity, 2), num(c.augCapacity, 2), num(c.newDemand, 2), num(c.projected, 2)] : ['–', '–', '–', '–', '–']);
@@ -1672,6 +1677,64 @@
 		return h;
 	}
 
+	/* What a sample's regulator requires, kept apart from its guidance and from the example's own choices. Samples only. */
+	function sampleRules() { var d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')]; return d && d.rules || null; }
+	function rulesReport() {
+		var x = sampleRules();
+		if (!x) { return ''; }
+		return '<h3 id="aiww-ex-rules">What ' + esc(x.name) + ' limits</h3><p>' + esc(x.lead) + '</p>'
+			+ repTable(['Work', 'Required', esc(x.name) + ' guidance', 'In this example', 'Source'], x.rows.map(function (r) {
+				return ['<strong>' + esc(r[0]) + '</strong>', esc(r[2]), esc(r[3]) || '–', esc(r[1]), r[4].map(function (k) { return '<a href="' + esc(x.sources[k][1]) + '" target="_blank" rel="noopener">' + esc(x.sources[k][0]) + '</a>'; }).join('<br>')];
+			})) + rNote(esc(x.note) + ' Checked ' + esc(x.checked) + '.');
+	}
+	function sampleExperience() { var d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')]; return d && d.experience || null; }
+	/*
+	 * The modelled saving split by the kinds of work a practitioner named. Uses the same
+	 * inputs as roleCapacity, so the kinds, the other work and the new work add to the net result.
+	 */
+	function namedSavings(m) {
+		var x = sampleExperience(), sum = { fte: 0, auto: 0, aug: 0, value: 0 }, by = {};
+		if (!x) { return null; }
+		Object.keys(x.kinds).forEach(function (k) { by[k] = { fte: 0, auto: 0, aug: 0, value: 0 }; });
+		m.rows.forEach(function (row) {
+			var items = row.r.tasks && row.r.tasks.items || {}, v = row.i.raw, q = v.augGain / 100;
+			if (!row.c) { return; }
+			Object.keys(items).forEach(function (key) {
+				var it = items[key], o = by[it.tag], fte = row.c.demand * it.share / 100;
+				if (!o || !it.on || !isNum(it.share)) { return; }
+				var auto = it.type === 'auto' ? fte * v.autoAdopt / 100 * v.autoSaving / 100 : 0, aug = it.type === 'aug' ? fte * v.augAdopt / 100 * q / (1 + q) : 0;
+				[o, sum].forEach(function (a) { a.fte += fte; a.auto += auto; a.aug += aug; a.value += (auto + aug) * (row.r.cost || 0); });
+			});
+		});
+		return { by: by, sum: sum };
+	}
+	function namedReport(m, monthly) {
+		var x = sampleExperience(), n = namedSavings(m), t = m.t, h = function (v) { return num(v * WEEK_HOURS, 1); }, timed = 0;
+		var newValue = m.rows.reduce(function (a, r) { return a + (r.c ? r.c.newDemand * (r.r.cost || 0) : 0); }, 0);
+		var rows = Object.keys(x.kinds).map(function (k) {
+			var d = x.kinds[k], o = n.by[k];
+			timed += d[1] ? 1 : 0;
+			return ['<strong>' + esc(d[0]) + '</strong>' + (d[2] ? '<small>' + esc(d[2]) + '</small>' : ''), h(o.fte), h(o.auto), h(o.aug), money(o.value), d[1] ? num(monthly, 1) : esc(d[3] || 'No time given')];
+		});
+		return '<h3 id="aiww-ex-named">Savings from the examples one practitioner gave</h3><p>' + esc(x.who) + ' named the kinds of work below. In this example they free about <strong>' + h(n.sum.auto + n.sum.aug) + ' of the ' + h(t.gross) + ' hours a week</strong> that AI frees across the organisation, before ' + h(t.newWork) + ' hours of new work. The money is the value of staff time freed. It is not cash saved.</p>'
+			+ repTable(['Work', '#Hours a week', '#Freed: AI does it', '#Freed: AI helps', '#Worth a year', '#Freed on their times'], rows.concat([
+				marked(['Subtotal, their examples', h(n.sum.fte), h(n.sum.auto), h(n.sum.aug), money(n.sum.value), num(timed * monthly, 1)], 'r-tot'),
+				['All other work', h(t.demand - n.sum.fte), h(t.auto - n.sum.auto), h(t.aug - n.sum.aug), money(t.value + newValue - n.sum.value), '–'],
+				['Less new work to manage AI', '–', '–', '–', money(-newValue), '–'],
+				marked(['Whole organisation', h(t.demand), h(t.auto), h(t.aug), money(t.value), '–'], 'r-tot')
+			]))
+			+ rNote('Hours include planned growth, and are at full take-up, when AI is used for ' + num(S.defaults.autoAdopt, 0) + '% of the work it suits. New work takes ' + h(t.newWork) + ' hours a week, which leaves ' + h(t.net) + ' hours. Task times are best guesses. The last column uses their recalled times, with each kind of job done once a month. It is not added to the others.');
+	}
+	/* What a practitioner's own before and after times would mean at different frequencies. Changes no figure. */
+	function experienceReport(m) {
+		var x = sampleExperience(), t = m.t;
+		if (!x || !(t.costFte > 0)) { return ''; }
+		var pay = S.roles.reduce(function (a, r) { return a + (isNum(r.cost) ? r.cost * r.fte : 0); }, 0) / t.costFte / (52 * WEEK_HOURS), saved = x.before - x.after - x.check, slow = x.before - x.after - x.slow;
+		return namedReport(m, 12 * saved / 52) + '<h3>What their own times would mean</h3><p>They recalled that ' + esc(x.what) + ' fell from about ' + num(x.before, 0) + ' hours each to about ' + num(60 * x.after, 0) + ' minutes with AI. They could do other work while the AI ran. They said the jobs come up at least once a month and need minimal checking. That could mean once a month overall or for each kind of job, so the table shows both, then busier months.</p>'
+			+ repTable(['Jobs a month, whole team', '#Hours saved a week, ' + num(60 * x.check, 0) + ' minutes of checking', '#Hours saved a week, ' + num(x.slow, 0) + ' hour of checking', '#Worth a year with ' + num(60 * x.check, 0) + ' minutes of checking, as time'], x.perMonth.map(function (n) { return ['<strong>' + n[0] + '</strong>' + (n[1] ? '<small>' + esc(n[1]) + '</small>' : ''), num(n[0] * 12 * saved / 52, 1), num(n[0] * 12 * slow / 52, 1), money(n[0] * 12 * saved * pay)]; }))
+			+ rNote('One person\'s recollection, not a measurement. We read minimal checking as ' + num(60 * x.check, 0) + ' minutes, and show an hour in case it takes longer. This table changes no other figure. Do not add it to the results above, because they already count some time saved on the same work. Time is valued at this example\'s average staff cost, ' + money(pay) + ' an hour.')
+			+ x.notes.map(function (n) { return '<p><strong>' + esc(n[0]) + '</strong> ' + esc(n[1]) + (n[2].length ? ' Sources: ' + n[2].map(function (s) { return '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>'; }).join(', ') + '.' : '') + '</p>'; }).join('');
+	}
 	/* Each study once, with the roles it is about. */
 	function roleStudies(rows) {
 		var by = {};
@@ -1818,7 +1881,7 @@
 	function ans(S5, W5, G5, P5, L5) { var o = {}; [['S', S5], ['W', W5], ['G', G5], ['P', P5], ['L', L5]].forEach(function (d) { d[1].forEach(function (v, i) { o[d[0] + (i + 1)] = v; }); }); return o; }
 	function sys(cat, name, usedBy, sens, ai, integ, constraint, opportunity, next) { return { cat: cat, name: name, usedBy: usedBy, sens: sens, ai: ai, integ: integ, constraint: constraint, opportunity: opportunity, next: next }; }
 	var SAMPLE_OSCA = {
-		'Accountant': '211131', 'Accounts officer': '541131', 'Administration and finance officer': '561131', 'Administration officer': '561131', 'Bookkeeper': '542131', 'Case manager': '261331', 'Communications officer': '221231',
+		'Accountant': '211131', 'Accounts officer': '541131', 'Chief executive officer': '121131', 'Compliance and quality manager': '111631', 'Enrolments and administration officer': '561131', 'Learning resource developer': '222431', 'Marketing and student recruitment coordinator': '221534', 'Student support officer': '259933', 'Trainer and assessor': '252231', 'Training manager': '141499', 'Administration and finance officer': '561131', 'Administration officer': '561131', 'Bookkeeper': '542131', 'Case manager': '261331', 'Communications officer': '221231',
 		'Community support worker': '411232', 'Counsellor': '261131', 'Delivery driver': '712231', 'Disability support worker': '422231', 'Executive officer': '141335', 'Fundraising and communications officer': '221231', 'HR advisor': '222131',
 		'Intake officer': '551131', 'Online store and social media coordinator': '221534', 'Owner-manager': '162131', 'Parts interpreter': '631432', 'Payroll officer': '541331', 'Retail sales assistant': '631131', 'Rostering coordinator': '511231',
 		'Sales assistant': '631131', 'Small engine mechanic': '351437', 'Store manager': '162131', 'Storeperson': '721131', 'Visual merchandiser': '619135', 'Youth worker': '411636'
@@ -1859,6 +1922,91 @@
 			systems: [sys('core', 'Client management system', 'Client services', 'sensitive', 'none', '', 'Progress notes and funder reporting', 'Note summaries with human review', 'Vendor confirmation and privacy review'), sys('hr', 'Employment Hero', 'People and culture, rostering', 'personal', 'none', '', 'Manual roster changes', 'Assisted rostering suggestions', 'Confirm features for our plan'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'unofficial', '', 'Unapproved AI use by some staff', 'Approved assistant with rules', 'Policy and training first')],
 			cap: { 'Client services': { ev: 'survey', v: { digital: 2, ai: 1, practical: 1, data: 1, critical: 1, redesign: 1, change: 2, oversight: 2 } }, Finance: { ev: 'manager', v: { digital: 3, ai: 2, practical: 1, data: 3, critical: 2, redesign: 2, change: 2, oversight: 2 } }, Operations: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } } },
 			fin: { cashPct: 10, avoidPct: 50, servicePct: 40, margin: 0, other: 0, oneOff: 40000, training: 25000, ongoing: 30000, advice: 7750 }
+		},
+		rto: {
+			label: 'Registered training organisation (20 staff)', org: 'Sample: registered training organisation (fictional)', profile: { sector: 'Vocational education and training', size: 'medium', service: 'Community services, early childhood and business qualifications' },
+			defaults: { growth: 5, autoShare: 5, augShare: 25, autoAdopt: 40, autoSaving: 50, augAdopt: 40, augGain: 20 }, depts: { Compliance: { autoShare: 0, augShare: 20 }, 'Student services': { autoShare: 15, augShare: 25 } }, ramp: { start: 2, years: 3 },
+			ready: ans([2, 2, 2, 2, 1], [3, 2, 1, 2, 2], [2, 1, 1, 1, 1], [1, 1, 2, 2, 2], [2, 2, 2, 2, 1]),
+			roles: [['Chief executive officer', 'Management', '1111', 1, 1, 170000], ['Training manager', 'Training', '1344', 1, 1, 135000], ['Trainer and assessor', 'Training', '2422', 7.2, 9, 112000], ['Learning resource developer', 'Training', '2233', 0.8, 1, 110000], ['Compliance and quality manager', 'Compliance', '1399', 1, 1, 130000], ['Student support officer', 'Student services', '2721', 1.6, 2, 88000], ['Enrolments and administration officer', 'Student services', '5311', 2.6, 3, 76000], ['Marketing and student recruitment coordinator', 'Marketing', '2251', 0.8, 1, 95000], ['Accounts officer', 'Finance', '5511', 0.6, 1, 80000]],
+			/* What this organisation changed on its task lists. set: official task number to kind. own: tasks it added. time: percent of working time. tags, or a fourth part in own: the kind of work in experience.kinds. */
+			lists: {
+				'Chief executive officer': {
+					set: { 0: 'human', 1: 'human', 2: 'human', 3: 'aug', 4: 'human', 5: 'aug', 6: 'human', 7: 'human', 8: 'human' }, time: { 0: 12, 1: 20, 2: 8, 3: 10, 4: 12, 5: 10, 6: 14, 7: 4, 8: 4 }, basis: 'assumed',
+					own: [['aug', 'Draft tenders, funding submissions and board papers', 6]]
+				},
+				'Training manager': {
+					set: { 0: 'human', 1: 'aug', 2: 'human', 3: 'human', 4: 'human', 5: 'human', 6: 'aug', 7: 'aug', 8: 'aug' }, time: { 0: 18, 1: 6, 2: 8, 3: 8, 4: 14, 5: 6, 6: 4, 7: 6, 8: 6 }, tags: { 1: 'policies' }, basis: 'assumed',
+					own: [['human', 'Decide who may train and assess, and who works under direction', 6], ['human', 'Arrange work placements with host employers', 10], ['aug', 'Draft timetables, trainer rosters and placement paperwork', 8]]
+				},
+				'Trainer and assessor': {
+					set: { 3: 'human', 4: 'human', 5: 'human', 6: 'soft', 7: 'human' }, time: { 0: 5, 1: 4, 2: 10, 3: 4, 4: 32, 5: 14, 6: 6, 7: 3 },
+					own: [['aug', 'Draft the wording of feedback after the assessor has made the judgement', 6], ['human', 'Check that assessment evidence is the student\'s own work, and question the student where unsure', 5], ['human', 'Observe students\' practical skills in class and on work placement', 6], ['human', 'Assess recognition of prior learning', 3], ['human', 'Take part in assessment validation', 2]],
+					basis: 'agreed', ref: 'Agreed at a training team meeting (fictional)', sign: ['Fictional manager', 'Training manager']
+				},
+				'Learning resource developer': {
+					set: { 1: 'off', 2: 'aug', 3: 'off', 4: 'off', 5: 'off', 7: 'aug', 8: 'off' }, time: { 0: 6, 2: 36, 6: 10, 7: 12 }, basis: 'assumed',
+					own: [['aug', 'Draft assessment tools and check them against the unit of competency', 16], ['human', 'Test materials with trainers and industry', 8], ['human', 'Approve training and assessment materials before students use them', 12]]
+				},
+				'Compliance and quality manager': {
+					set: { 0: 'off', 1: 'off', 2: 'off', 3: 'human', 4: 'off' }, time: { 3: 18 }, basis: 'assumed', newWork: [0.1, 'governance'],
+					own: [['aug', 'Write and update policies and procedures', 20, 'policies'], ['aug', 'Summarise changes to the Standards and compare policies with them', 8], ['aug', 'Prepare papers and samples for assessment validation', 8], ['human', 'Check student files and training records against the Standards', 20], ['human', 'Settle validation outcomes with qualified validators', 10], ['human', 'Approve AI tools, check how they are used and keep the AI register', 4], ['human', 'Answer ASQA and sign off compliance declarations', 12]]
+				},
+				'Student support officer': {
+					set: { 0: 'human', 1: 'aug', 2: 'off', 3: 'off', 4: 'off', 5: 'off', 6: 'off', 7: 'human', 8: 'off' }, time: { 0: 16, 1: 5, 7: 14 }, basis: 'assumed',
+					own: [['human', 'Decide on support and reasonable adjustments with the student and trainer', 14], ['human', 'Handle complaints and appeals', 6], ['human', 'Talk with students who are struggling or may leave', 15], ['auto', 'Answer routine student questions about dates, logins and forms, with a hand-over to a person', 10, 'calls'], ['aug', 'Draft reminders and general study information', 10], ['aug', 'Write up contact notes and list students to follow up', 10]]
+				},
+				'Accounts officer': {
+					set: { 0: 'auto', 1: 'soft', 2: 'aug', 3: 'soft', 4: 'auto', 5: 'soft', 6: 'off', 7: 'off', 8: 'aug', 9: 'off', 10: 'aug', 11: 'off' }, time: { 0: 14, 1: 10, 2: 4, 3: 10, 4: 6, 5: 6, 8: 6, 10: 6 }, basis: 'assumed',
+					own: [['human', 'Set up payment plans and talk with students about overdue fees', 14], ['human', 'Approve payments and refunds', 8], ['human', 'Check funding claims against student records', 10], ['aug', 'Draft fee reminders and answers to billing questions', 6]]
+				},
+				'Enrolments and administration officer': {
+					set: { 1: 'soft', 2: 'off', 3: 'soft', 4: 'off', 5: 'auto', 6: 'off', 7: 'aug', 8: 'human' }, time: { 0: 10, 1: 2, 3: 4, 5: 5, 7: 10, 8: 4 }, tags: { 5: 'calls', 7: 'calls', 8: 'calls' }, basis: 'assumed',
+					own: [['soft', 'Update student details that arrive through online forms, with no retyping', 6, 'details'], ['auto', 'Turn emailed or scanned student details into a record update for a person to check', 8, 'details'], ['auto', 'Add student cohorts in bulk and allocate them to courses and trainers, for a person to check', 6, 'cohorts'], ['auto', 'Answer routine calls and messages about dates, fees and forms, with a hand-over to a person', 7, 'calls'], ['human', 'Take complex, upset or sensitive calls', 6, 'calls'], ['human', 'Advise each applicant whether a course suits them', 12], ['human', 'Check an assessor has signed off every unit before a certificate is issued', 8], ['soft', 'Produce certificates in bulk by mail merge from the student management system', 8, 'certificates'], ['soft', 'Check and lodge national training data', 4]]
+				},
+				'Marketing and student recruitment coordinator': {
+					set: { 0: 'human', 1: 'off', 3: 'aug', 4: 'off', 5: 'off', 6: 'human', 7: 'off', 8: 'off' }, time: { 0: 8, 2: 6, 3: 6, 6: 8 }, tags: { 2: 'marketing' }, basis: 'assumed',
+					own: [['aug', 'Write and update website pages and course details', 18, 'website'], ['aug', 'Set up campaigns, audiences, enquiry forms and email sequences', 10, 'marketing'], ['aug', 'Draft advertisements, emails and social media posts', 10, 'marketing'], ['soft', 'Publish approved pages and send scheduled posts', 4], ['human', 'Talk with prospective students and partners', 22], ['human', 'Check every course claim against the scope of registration before it is published', 8]]
+				}
+			},
+			rules: {
+				name: 'ASQA', checked: '23 December 2026',
+				find: 'ASQA does not ban AI, but the Standards require qualified assessors to make every assessment judgement. In this example no assessment, validation or student support decision is counted as work AI could do or help with.',
+				lead: 'The Australian Skills Quality Authority (ASQA) does not ban AI or publish a list of banned tasks. Its AI principles of 30 July 2026 say they "do not introduce new regulatory requirements". The firm limits come from the 2025 Standards for RTOs, which do not mention AI but say who must make certain decisions. The tasks in this example were sorted to fit.',
+				rows: [
+					['Deciding whether a student is competent', 'Kept for people. A qualified assessor makes and records every judgement. AI may help word feedback afterwards.', 'Assessors must make individual judgements justified by the rules of evidence (Standard 1.4).', 'ASQA treats relying only on AI for an assessment judgement as misuse to detect.', ['out', 'ai']],
+					['Staff working under direction', 'Kept for people. They may help gather evidence, but not judge it, with or without AI.', 'They must not make assessment judgements (Standard 3.2).', '', ['out']],
+					['Checking the work is the student\'s own', 'Kept for people. Students declare any AI use, and assessors ask questions or watch the skill being done. No one relies on an AI detector alone.', 'The assessor must be assured the evidence is the student\'s own genuine work (Standard 1.4).', 'Ask students to declare AI use, and design tasks so that AI cannot replace the skill being assessed.', ['out', 'assess']],
+					['Validating assessment', 'The outcome is kept for people. AI may help prepare papers.', 'Validators need set skills and credentials, and the outcome cannot rest only with whoever designed or delivered the training or assessment (Standard 1.5).', 'Include assessments involving AI in the sample.', ['out', 'assess']],
+					['Writing training and assessment materials', 'AI may draft. A qualified person checks each draft against the unit of competency before use.', 'Assessment must be fit for purpose and consistent with the training product (Standard 1.3).', 'Review, tailor and verify anything AI produces.', ['out', 'ai']],
+					['Entry advice, support, adjustments, complaints and appeals', 'Decisions are kept for people. AI may draft reminders and general information.', 'Students must get advice on whether the course suits them, support and reasonable adjustments (Standards 2.2 to 2.4), and fair complaints and appeals (2.7 and 2.8).', 'Qualified staff stay responsible for decisions that affect students.', ['out', 'ai']],
+					['Using students\' personal information', 'Online forms update most student details with ordinary software. AI may read emailed forms or add cohorts in bulk only in an approved tool that has passed a privacy check, and a person checks each update.', 'Personal information must be handled under privacy law (Compliance Requirements, section 20).', 'Plan how to get students\' written consent before an AI system processes their personal information.', ['comp', 'ai']],
+					['Writing policies and procedures', 'AI may draft and compare versions. The compliance manager checks and approves each policy.', 'Roles must be clear, risks managed, and performance monitored and improved (Standards 4.2 to 4.4).', 'Be clear who is accountable for AI use, and verify what it produces.', ['out', 'ai']],
+					['Answering calls and enquiries', 'AI may answer routine questions from approved information and take messages. Callers are told it is AI and can reach a person. Course advice, complaints and upset callers go to people.', 'Information must be clear and accurate (Standard 2.1), and students must get advice on whether the course suits them before they enrol (Standard 2.2).', '', ['out']],
+					['Website, course information, advertising and campaign set-up', 'AI may draft pages and help set up campaigns and emails. A person checks every claim before it is published or sent.', 'Information must be clear and accurate (Standard 2.1), and advertising must represent services accurately (Compliance Requirements, section 7).', '', ['out', 'comp']],
+					['Issuing certificates and keeping records', 'A person first confirms an assessor has signed off every unit for each student. A mail merge, which is ordinary software, then produces hundreds at once. AI may help set up the merge, but never decides who is eligible.', 'Certificates go only to students assessed as meeting the requirements, within 30 days of finishing if fees are paid (Compliance Requirements, section 9). Student assessments are kept for 2 years after completion (section 10).', 'Decide how records made by AI will be kept.', ['comp', 'ai']]
+				],
+				note: 'Marking multiple-choice questions by a fixed answer key is automation, not AI, in ASQA\'s guidance. The "In this example" column is our own cautious choice, and is stricter than the wording of the rules in places. The Standards are paraphrased. This covers providers registered with ASQA: those registered with the Victorian or Western Australian regulator, and those teaching overseas students, have other rules to check. It is not legal or compliance advice.',
+				sources: {
+					ai: ['ASQA: Responsible use of AI in VET', 'https://www.asqa.gov.au/for-providers/guidance-and-resources-providers/artificial-intelligence-ai-use-in-vocational-education-training-vet/responsible-use'],
+					assess: ['ASQA: Assessment Practice Guide, version 2.0', 'https://www.asqa.gov.au/sites/default/files/2026-10/Practice%20Guide%20-%20Assessment.pdf'],
+					out: ['Outcome Standards for RTOs 2025', 'https://www.legislation.gov.au/F2025L00354/asmade/text'],
+					comp: ['Compliance Requirements 2025', 'https://www.legislation.gov.au/F2025L00355/asmade/2025-03-14/text/original/pdf']
+				}
+			},
+			/* One practitioner's recollection. Shown beside the result, never fed into it. Times in hours. */
+			experience: {
+				who: 'One person who works in a training organisation', what: 'jobs such as adding student cohorts in bulk and allocating them, updating student details, website changes and policies',
+				/* The work they named. true: they gave before and after times for it. */
+				kinds: { policies: ['Policies and procedures', true], website: ['Website updates', true], details: ['Updating student details', true], cohorts: ['Adding and allocating student cohorts', true], marketing: ['Marketing set-up and drafts', false], calls: ['Calls, enquiries and reception', false], certificates: ['Certificates in bulk', false, 'Mail merge is ordinary software, so not an AI saving', 'Minutes, not hours'] },
+				notes: [
+					['Calls and reception.', 'The same person expects this work to become highly automated. The evidence is more mixed. In a trial on a large online shopping platform, AI settled 35% of the chats it handled with no help from the person supervising it, but only 6% of all chats suited it, and customers rated those lower. Those were typed chats, not phone calls. In one firm\'s support centre, AI that helped staff raised the number of problems solved an hour by about 15%. Commonwealth Bank dropped plans to cut 45 roles after bringing in a voice bot, and called the plan an error. So in this example AI does the routine questions and messages, helps with other enquiries, and leaves complex calls and the front desk to people.', [['Shopping platform trial', 'https://chuanzhu.site/papers/Agentic%20AI%20and%20Human-in-the-Loop%20Interventions_2026-0511_corrected-original.pdf'], ['Support centre study', 'https://doi.org/10.1093/qje/qjae044'], ['Commonwealth Bank report', 'https://ia.acs.org.au/article/2025/cba-reverses-ai-driven-job-cuts--admits--error-.html']]],
+					['Savings from ordinary software.', 'They also produced 400 to 500 certificates by mail merge in minutes instead of hours. That is a real saving, but mail merge is ordinary software, so it is not counted as an AI saving here. AI would earn credit only for a part it did, such as preparing the data.', []]
+				],
+				before: 4, after: 0.25, check: 0.25, slow: 1, perMonth: [[1, 'the least they described'], [4, 'if each of the four kinds comes up monthly'], [8, ''], [16, '']]
+			},
+			systems: [sys('core', 'Student management system', 'Student services, training', 'sensitive', 'none', '', 'Enrolment details keyed twice', 'Standard reports and reminders, without AI', 'Ask the vendor which AI features exist and where data is stored'), sys('core', 'Learning management system', 'Training, students', 'personal', 'none', '', 'Feedback typed from scratch for each student', 'Draft feedback wording after the assessor has decided', 'Keep any AI marking feature switched off'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'none', '', 'Policies and validation papers written by hand', 'Drafting with human review', 'Privacy check before any student data is used'), sys('ai', 'ChatGPT (personal accounts)', 'Some trainers', 'personal', 'unofficial', '', 'Student work may have been pasted in', 'One approved tool for drafting session plans', 'Stop student data going in, then set rules')],
+			cap: { Training: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 1, critical: 2, redesign: 1, change: 2, oversight: 2 } }, Compliance: { ev: 'manager', v: { digital: 3, ai: 2, practical: 1, data: 3, critical: 3, redesign: 2, change: 2, oversight: 2 } }, 'Student services': { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } } },
+			fin: { cashPct: 0, avoidPct: 30, servicePct: 60, margin: 0, other: 0, oneOff: 10000, training: 8000, ongoing: 7000, advice: 4000 }
 		}
 	};
 	function sample(kind) {
@@ -1870,10 +2018,22 @@
 		S.depts = JSON.parse(JSON.stringify(d.depts));
 		S.ramp = Object.assign({}, d.ramp);
 		d.roles.forEach(function (x) { S.roles.push({ id: 'r' + (S.seq++), title: x[0], dept: x[1], code: x[2], status: 'confirmed', fte: x[3], hc: isNum(x[4]) ? x[4] : null, cost: isNum(x[5]) ? x[5] : null, newWork: null, ov: {}, list: { set: {}, ok: true }, osca: { c: SAMPLE_OSCA[x[0]], ok: true } }); });
+		S.roles.forEach(function (r) { if (d.lists && d.lists[r.title]) { sampleList(r, d.lists[r.title]); } });
 		S.ready.answers = Object.assign({ HR1: 2, HR2: 1 }, d.ready);
 		d.systems.forEach(function (s) { S.systems.push(Object.assign({ id: 's' + (S.seq++) }, s)); });
 		S.cap.depts = JSON.parse(JSON.stringify(d.cap));
 		S.fin = Object.assign({}, d.fin);
+	}
+
+	/* A sample role whose task list, times or sign-off differ from the starting suggestion. */
+	function sampleList(r, x) {
+		var put = function (key, share, more, tag) { r.tasks.items[key] = Object.assign({ on: true }, tag ? { tag: tag } : {}, isNum(share) ? { share: share, basis: x.basis, ref: x.ref } : {}, more); };
+		r.list.set = Object.assign({}, x.set);
+		r.tasks = { items: {}, extra: [] };
+		if (x.time) { listTypes(r).forEach(function (type, i) { if (type !== 'off') { put(r.code + ':' + i, x.time[i], { type: type }, (x.tags || {})[i]); } }); }
+		(x.own || []).forEach(function (o) { put('own:' + (S.seq++), o[2], { type: o[0], text: o[1] }, o[3]); });
+		if (x.newWork) { r.newWork = x.newWork[0]; r.newKind = x.newWork[1]; }
+		if (x.sign) { r.sign = { name: x.sign[0], pos: x.sign[1], date: S.baseline_date }; r.sign.sig = signSig(r); }
 	}
 
 	/* A new plan in the same view, for when someone starts their own from the sample. */
