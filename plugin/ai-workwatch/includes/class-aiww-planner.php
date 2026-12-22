@@ -14,7 +14,7 @@
  * (assets/aiww-interview.js, data/planner-interview.json) with a quick
  * path from one tick and a detailed path; the full form is still there.
  *
- * Model capacity-v3 follows the AI Readiness and Transformation addendum:
+ * Model capacity-v4 follows the AI Readiness and Transformation addendum:
  * automation and augmentation are separate (role_capacity), readiness is a
  * five-domain diagnostic with critical gates that never scales capacity
  * (readiness), and money is a separate scenario (financial). The earlier
@@ -44,7 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class AIWW_Planner {
 
-	const MODEL_VERSION = 'capacity-v3';
+	const MODEL_VERSION = 'capacity-v4';
 	const TASKS_FILE    = 'role-tasks.json';
 
 	private static $tasks     = null;
@@ -64,6 +64,19 @@ class AIWW_Planner {
 					return new WP_Error( 'aiww_no_tasks', 'No tasks for this occupation.', array( 'status' => 404 ) );
 				}
 				$r = rest_ensure_response( array( 'code' => (string) $req['code'], 'source' => self::task_source(), 'tasks' => $t ) );
+				$r->header( 'Cache-Control', 'public, max-age=86400' );
+				return $r;
+			},
+		) );
+		register_rest_route( 'aiww/v1', '/osca/(?P<code>\d{6})', array(
+			'methods'             => 'GET',
+			'permission_callback' => '__return_true',
+			'callback'            => static function ( $req ) {
+				$o = AIWW_Employer::osca( (string) $req['code'] );
+				if ( null === $o ) {
+					return new WP_Error( 'aiww_no_osca', 'No OSCA occupation has this code.', array( 'status' => 404 ) );
+				}
+				$r = rest_ensure_response( $o );
 				$r->header( 'Cache-Control', 'public, max-age=86400' );
 				return $r;
 			},
@@ -291,14 +304,14 @@ class AIWW_Planner {
 		$auto  = 0.0;
 		$aug   = 0.0;
 		foreach ( $automation as $t ) {
-			if ( ! self::finite( $t['share'] ?? null, 0, 1 ) || ! self::finite( $t['adoption'] ?? null, 0, 1 ) || ! self::finite( $t['netSaving'] ?? null, 0, 1 ) ) {
+			if ( ! self::finite( $t['share'] ?? null, 0, 1 ) || ! self::finite( $t['adoption'] ?? null, 0, 1 ) || ! self::finite( $t['netSaving'] ?? null, -1, 1 ) ) {
 				return array( 'error' => 'Invalid automation input' );
 			}
 			$share += $t['share'];
 			$auto  += $t['share'] * $t['adoption'] * $t['netSaving'];
 		}
 		foreach ( $augmentation as $t ) {
-			if ( ! self::finite( $t['share'] ?? null, 0, 1 ) || ! self::finite( $t['adoption'] ?? null, 0, 1 ) || ! self::finite( $t['outputGain'] ?? null, 0 ) ) {
+			if ( ! self::finite( $t['share'] ?? null, 0, 1 ) || ! self::finite( $t['adoption'] ?? null, 0, 1 ) || ! self::finite( $t['outputGain'] ?? null, -0.5, 4 ) ) {
 				return array( 'error' => 'Invalid augmentation input' );
 			}
 			$share += $t['share'];
@@ -388,6 +401,8 @@ class AIWW_Planner {
 			'occ'       => $list,
 			'titles'    => AIWW_Employer::titles(),
 			'studies'   => (object) $studies,
+			'osca'      => AIWW_Employer::osca_index(),
+			'oscaUrl'   => rest_url( 'aiww/v1/osca/' ),
 			'taskSource' => self::task_source(),
 			'tasksUrl'  => rest_url( 'aiww/v1/tasks/' ),
 			'checkUrl'  => AIWW_App::url( 'employers' ),

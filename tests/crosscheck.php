@@ -96,7 +96,7 @@ $v2 = AIWW_CrossCheck::verify( array(
 	array( 'id' => 'P6', 'kind' => 'finding', 'text' => 'Exposure of 63 means most work is automated.', 'sources' => array( 'F3' ) ),
 ), $fx2 );
 $o2 = array_column( $v2['claims'], 'ok', 'id' );
-ok( $o2['P1'], 'a 0 to 1 score written as a percentage (0.63 as 63%) passes' );
+ok( ! $o2['P1'], 'an exposure score written as a percentage of tasks (0.63 as 63%) fails: it is a rating, not a share' );
 ok( $o2['P2'] && $o2['P3'], '"certain tasks" and negated phrases ("does not mean ... will be replaced") are not overreach' );
 ok( $o2['P4'] && array( 'F4' ) === $v2['claims'][3]['added'] && $v2['claims'][3]['repairs'], 'a real figure cited from the wrong fact is repaired by code and says so, not failed' );
 ok( ! $o2['P5'] && ! $o2['P6'], 'a number in no figure still fails, and 63 without % is not taken for 0.63' );

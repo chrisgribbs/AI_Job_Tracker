@@ -183,7 +183,7 @@
 				return;
 			}
 			var src = data.exposure_source || {};
-			desc.textContent = 'Occupations ranked by automation exposure, ' + (state.asc ? 'lowest' : 'highest') + ' first' + ' (Jobs and Skills Australia' + (src.updated ? ', ' + src.updated : '') + ')' + '. Exposure shows how much of an occupation\'s tasks AI could change; it is not the chance of losing a job.';
+			desc.textContent = 'Occupations ranked by automation exposure, ' + (state.asc ? 'lowest' : 'highest') + ' first' + ' (Jobs and Skills Australia' + (src.updated ? ', ' + src.updated : '') + ')' + '. Exposure rates how strongly AI could affect an occupation\'s tasks; it is not a share of hours or the chance of losing a job.';
 			setLegend([['is-expo', 'Automation exposure'], ['is-aug', 'Augmentation exposure']]);
 			var rows = exposure.filter(function (o) {
 				return !q || [o.name, o.code, o.group, o.alias].join(' ').toLowerCase().indexOf(q) >= 0;

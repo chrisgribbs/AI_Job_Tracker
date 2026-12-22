@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-22T03:30:00+10:00",
+  "generated": "2026-12-23T04:50:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -446,7 +446,8 @@
       "number_precision": "upper_bound",
       "other_reasons": [
         "simplifying operations",
-        "cost reduction"
+        "cost reduction",
+        "rapid technological change"
       ],
       "occupations": [],
       "scope": "national",
@@ -456,15 +457,15 @@
       "event_key": "nab-2026-10-up-to-2500",
       "organisation": "NAB",
       "title": "NAB to cut up to 2,500 jobs over the next year",
-      "summary": "National Australia Bank said in October 2026 it would cut up to 2,500 jobs, about 6% of its workforce, to simplify operations and cut costs. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated. The announcement date is the Reuters round-up date; check the exact day before verifying.",
+      "summary": "National Australia Bank announced on 20 October 2026 that it would cut up to 2,500 jobs, about 6% of its workforce, by mid-2027, with up to 1,500 to go before the end of 2026. It cited rapid technological change but did not name AI. Update: HR Leader reported on 4 November 2026 that, according to the Finance Sector Union, no one will be forced out before Christmas and involuntary terminations are delayed to 27 January 2027; the cuts themselves still stand (https://www.hrleader.com.au/business/28871-nab-backs-down-on-redundancies-before-christmas-delays-to-2027). Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
       "category": "reductions_not_ai",
-      "announcement_date": "2026-11-18",
+      "announcement_date": "2026-10-20",
       "ai_role": "unconfirmed",
       "attribution": "unconfirmed",
       "industry": "Banking",
-      "source_url": "https://allwork.space/2026/11/job-cuts-mount-across-corporate-australia-in-2026/",
-      "source_name": "Reuters (via Allwork.Space)",
-      "evidence": "National Australia Bank said in October it would cut up to 2,500 jobs, or about 6% of its workforce, over the next year"
+      "source_url": "https://www.abc.net.au/news/2026-10-20/nab-slashes-jobs-in-massive-restructure/107286316",
+      "source_name": "ABC News",
+      "evidence": "up to 2,500 jobs ... actions to simplify its operating model ... rapid technological change"
     },
     {
       "global_jobs": null,
@@ -1333,6 +1334,103 @@
       "source_name": "Information Age (ACS)",
       "source_reliability": "secondary",
       "evidence": "We regularly review these to ensure we are accessing the best global capabilities and lowering our costs,",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "cue-2026-12-closure",
+      "organisation": "Cue Clothing Co",
+      "title": "Cue and Veronika Maine to close all stores after rescue deal fails",
+      "summary": "Receivers from FTI Consulting told staff that Cue Clothing Co will close for good on 31 January 2027 after a rescue deal fell through. First reported on 22 December 2026. AAP reports more than 350 staff were told; The Nightly reports the failed deal would have saved 373 jobs. The business operated in Australia and New Zealand and no report gives an Australian-only figure, so the number is recorded as company-wide. Earlier store closures followed its receivership on 15 September 2026. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-12-22",
+      "effective_date": "2027-01-31",
+      "au_jobs_min": null,
+      "au_jobs_max": null,
+      "global_jobs": 350,
+      "number_precision": "unknown",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "receivership",
+        "rescue deal lost its funding",
+        "rising overhead costs",
+        "debts of about $50 million"
+      ],
+      "change_status": "planned",
+      "scope": "global",
+      "industry": "Retail",
+      "occupations": [
+        "Retail workers"
+      ],
+      "source_url": "https://thenightly.com.au/business/cue-clothing-co-rescue-bid-falls-through-for-womenswear-brand-including-veronika-maine-c-23330229",
+      "source_name": "The Nightly",
+      "source_reliability": "secondary",
+      "evidence": "All Cue and Veronika Maine stores will close on January 31 next year",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "albemarle-2026-12-kemerton-closure",
+      "organisation": "Albemarle",
+      "title": "Albemarle to close Kemerton lithium refinery for good; last 100 workers to go",
+      "summary": "Albemarle said it will not restart its Kemerton lithium refinery in Western Australia, idled in February 2026. The ABC reported on 8 December 2026 that the remaining 100 workers' jobs will end from February 2027, and that up to 275 jobs are lost at the site in total, including those already gone since the refinery was idled. Only the remaining 100 are recorded here. The company's release is dated 7 December in the United States. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-12-08",
+      "effective_date": "2027-02-01",
+      "au_jobs_min": 100,
+      "au_jobs_max": 100,
+      "global_jobs": null,
+      "number_precision": "approximate",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "lithium price volatility",
+        "insufficient market demand and commercial support",
+        "restart not financially viable"
+      ],
+      "change_status": "planned",
+      "scope": "WA",
+      "industry": "Mining and minerals processing",
+      "occupations": [
+        "Refinery workers"
+      ],
+      "source_url": "https://www.abc.net.au/news/2026-12-08/albemarle-to-shut-down-kemerton-lithium-refinery-permanently/107474170",
+      "source_name": "ABC News",
+      "source_reliability": "secondary",
+      "evidence": "The end to employment of the remaining 100 workers at the refinery will occur from February next year.",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "telstra-2026-02-infosys-accenture-650",
+      "organisation": "Telstra",
+      "title": "Telstra proposes up to 650 role cuts, moving work to Infosys and its Accenture joint venture",
+      "summary": "Telstra told staff on 10 February 2026 it proposed changes under which about 442 roles would no longer be required as work moves to Infosys, and up to 209 more would go from its data and AI joint venture with Accenture. The ABC reported that some of the joint venture's work will be taken over by AI. Telstra told Information Age it had not proposed that any of the roles be replaced by AI (https://ia.acs.org.au/article/2026/telstra-to-axe-800-more-jobs--move-some-roles-to-india.html). The reports do not say how many of the roles are in Australia, so 650 is recorded as a company-wide ceiling and is not counted. Separate from the roles Telstra cut in the second half of 2025 (telstra-2025-h2-1000-roles).",
+      "category": "reductions_announced",
+      "announcement_date": "2026-02-10",
+      "effective_date": null,
+      "au_jobs_min": null,
+      "au_jobs_max": null,
+      "global_jobs": 650,
+      "number_precision": "unknown",
+      "ai_role": "unconfirmed",
+      "attribution": "reported_inference",
+      "other_reasons": [
+        "outsourcing to Infosys",
+        "offshoring to India",
+        "reducing complexity",
+        "duplicated work",
+        "cost efficiency"
+      ],
+      "change_status": "planned",
+      "scope": "global",
+      "industry": "Telecommunications",
+      "occupations": [
+        "Telstra Enterprise staff",
+        "Data and AI joint venture staff"
+      ],
+      "source_url": "https://www.abc.net.au/news/2026-02-11/telstra-axes-600-roles-in-redundancy-round-outsourcing-to-india/106331708",
+      "source_name": "ABC News",
+      "source_reliability": "secondary",
+      "evidence": "up to 650 jobs could go ... taken over by AI",
       "review_status": "pending"
     }
   ]

@@ -67,6 +67,52 @@ class AIWW_Employer {
 		return self::$titles;
 	}
 
+	private static $osca = null;
+
+	/** The ABS's OSCA 2024 v1.0 occupations and their links to ANZSCO, from data/osca.json (analysis/osca_codes.py). */
+	private static function osca_data() {
+		if ( null === self::$osca ) {
+			self::$osca = self::json( 'osca.json' );
+		}
+		return self::$osca;
+	}
+
+	/** One six-digit OSCA occupation with its description, or null. */
+	public static function osca( $code ) {
+		$o = self::osca_data()['occ'][ $code ] ?? null;
+		return $o ? array( 'code' => (string) $code, 'title' => $o[0], 'lead' => $o[2], 'tasks' => $o[3] ) : null;
+	}
+
+	/** Titles and links only, for the planner page. */
+	public static function osca_index() {
+		$d = self::osca_data();
+		return array(
+			'source' => $d['source'] ?? '',
+			'occ'    => (object) array_map( static function ( $o ) {
+				return array( $o[0], $o[1] );
+			}, $d['occ'] ?? array() ),
+			'map'    => (object) ( $d['map'] ?? array() ),
+		);
+	}
+
+	/** OSCA occupations an ANZSCO unit group moved to: code => title. */
+	public static function osca_for( $anzsco ) {
+		$d   = self::osca_data();
+		$out = array();
+		foreach ( $d['map'][ $anzsco ] ?? array() as $c ) {
+			$out[ (string) $c ] = $d['occ'][ $c ][0];
+		}
+		return $out;
+	}
+
+	/** The ANZSCO unit group for an OSCA code, or '' where it draws on more than one. */
+	public static function anzsco_for( $osca ) {
+		$hit = array_keys( array_filter( self::osca_data()['map'] ?? array(), static function ( $l ) use ( $osca ) {
+			return in_array( (string) $osca, $l, true );
+		} ) );
+		return 1 === count( $hit ) ? (string) $hit[0] : '';
+	}
+
 	/** Studies with the occupations they cover, from data/role-evidence.json. */
 	public static function evidence() {
 		if ( null === self::$evidence ) {
@@ -302,8 +348,8 @@ class AIWW_Employer {
 
 	/**
 	 * How a role's work may change, from its JSA scores:
-	 *  redesign – automation exposure 0.5 or more: a meaningful share of
-	 *             tasks could be done by AI with little human input;
+	 *  redesign – automation exposure 0.5 or more: on average its tasks
+	 *             rate as ones AI could do with little human input;
 	 *  augment  – lower automation but augmentation 0.5 or more: AI is more
 	 *             likely to assist the person than to take tasks over;
 	 *  human    – both below 0.5: mostly hands-on or face-to-face work.
@@ -319,8 +365,8 @@ class AIWW_Employer {
 		return array(
 			'redesign' => array(
 				'label' => __( 'Redesign', 'ai-workwatch' ),
-				'short' => __( 'A meaningful share of tasks could shift to AI', 'ai-workwatch' ),
-				'text'  => __( 'Generative AI could potentially carry out a meaningful share of this work with little human input. The job is likely to change shape: some tasks shrink, review and judgement grow. Plan the redesign before you backfill or restructure.', 'ai-workwatch' ),
+				'short' => __( 'Its tasks rate as more open to automation', 'ai-workwatch' ),
+				'text'  => __( 'Jobs and Skills Australia rates this role\'s tasks, on average, as ones generative AI could potentially do with little human input. The rating does not say how much working time that is. The job is likely to change shape: some tasks shrink, review and judgement grow. Plan the redesign before you backfill or restructure.', 'ai-workwatch' ),
 			),
 			'augment'  => array(
 				'label' => __( 'Augment', 'ai-workwatch' ),
@@ -340,15 +386,15 @@ class AIWW_Employer {
 		$band = self::band( $v );
 		if ( 'auto' === $kind ) {
 			$t = array(
-				'High'     => __( 'AI could potentially do many of this job\'s tasks on its own with current technology.', 'ai-workwatch' ),
-				'Medium'   => __( 'AI could potentially do a meaningful share of this job\'s tasks on its own, while others still need a person.', 'ai-workwatch' ),
+				'High'     => __( 'On average, this job\'s tasks rate highly for what AI could potentially do on its own with current technology.', 'ai-workwatch' ),
+				'Medium'   => __( 'On average, this job\'s tasks get a middling rating for what AI could do on its own. Many still need a person.', 'ai-workwatch' ),
 				'Low'      => __( 'AI could do some tasks on its own, but most of the job still needs a person\'s judgement, contact or physical work.', 'ai-workwatch' ),
 				'Very low' => __( 'Very few of this job\'s tasks could be done by AI on its own.', 'ai-workwatch' ),
 			);
 		} else {
 			$t = array(
-				'High'     => __( 'AI could help with most of this job\'s tasks, making the person faster or better at them.', 'ai-workwatch' ),
-				'Medium'   => __( 'AI could help with a good share of this job\'s tasks, such as drafting, searching, summarising or checking.', 'ai-workwatch' ),
+				'High'     => __( 'On average, this job\'s tasks rate highly for how well AI could help a person do them.', 'ai-workwatch' ),
+				'Medium'   => __( 'On average, this job\'s tasks get a middling rating for AI help, such as drafting, searching, summarising or checking.', 'ai-workwatch' ),
 				'Low'      => __( 'AI could help with some tasks, mostly paperwork and information, but not the core of the job.', 'ai-workwatch' ),
 				'Very low' => __( 'AI offers little help with this job\'s main tasks.', 'ai-workwatch' ),
 			);
@@ -463,14 +509,15 @@ class AIWW_Employer {
 			return $out;
 		}
 		$delim = substr_count( $lines[0], "\t" ) > 0 ? "\t" : ( substr_count( $lines[0], ';' ) > substr_count( $lines[0], ',' ) ? ';' : ',' );
-		$cols  = array( 'role' => 0, 'count' => 1, 'team' => 2, 'code' => -1 );
+		$cols  = array( 'role' => 0, 'count' => 1, 'team' => 2, 'code' => -1, 'osca' => -1 );
 		$first = array_map( 'trim', str_getcsv( $lines[0], $delim, '"', '\\' ) );
 		$found = array();
 		$keys  = array(
 			'role'  => '/^(job ?title|title|role|role ?title|position|position ?title|occupation|job)$/',
 			'count' => '/^(headcount|head ?count|count|number|no\.?|fte|staff|employees|people|qty|quantity|n)$/',
 			'team'  => '/^(team|department|dept|unit|business ?unit|division|function|group|area|location|site)$/',
-			'code'  => '/^(code|anzsco|anzsco ?code|occupation ?code|osca)$/',
+			'code'  => '/^(code|anzsco|anzsco ?code|occupation ?code)$/',
+			'osca'  => '/^(osca|osca ?code)$/',
 		);
 		foreach ( $first as $i => $h ) {
 			$h = strtolower( trim( $h ) );
@@ -485,7 +532,7 @@ class AIWW_Employer {
 			}
 		}
 		if ( isset( $found['role'] ) ) {
-			$cols = array( 'role' => $found['role'], 'count' => $found['count'] ?? -1, 'team' => $found['team'] ?? -1, 'code' => $found['code'] ?? -1 );
+			$cols = array( 'role' => $found['role'], 'count' => $found['count'] ?? -1, 'team' => $found['team'] ?? -1, 'code' => $found['code'] ?? -1, 'osca' => $found['osca'] ?? -1 );
 			array_shift( $lines );
 		} else {
 			$out['ignored'] = array();
@@ -506,6 +553,9 @@ class AIWW_Employer {
 			}
 			$team = $cols['team'] >= 0 ? sanitize_text_field( $c[ $cols['team'] ] ?? '' ) : '';
 			$code = $cols['code'] >= 0 ? preg_replace( '/\D/', '', (string) ( $c[ $cols['code'] ] ?? '' ) ) : '';
+			if ( '' === $code && $cols['osca'] >= 0 ) {
+				$code = self::anzsco_for( preg_replace( '/\D/', '', (string) ( $c[ $cols['osca'] ] ?? '' ) ) );
+			}
 			$key  = strtolower( $role ) . '|' . strtolower( $team ) . '|' . $code;
 			if ( ! isset( $agg[ $key ] ) ) {
 				if ( count( $agg ) >= self::ROSTER_MAX ) {
@@ -660,18 +710,30 @@ class AIWW_Employer {
 		return array_values( $out );
 	}
 
+	/** The current OSCA codes this ANZSCO group moved to, for a person to choose from. */
+	public static function osca_note( $anzsco ) {
+		$list = array();
+		foreach ( self::osca_for( $anzsco ) as $c => $t ) {
+			$list[] = $c . ' ' . $t;
+		}
+		if ( ! $list ) {
+			return '';
+		}
+		return '<p class="aiww-note">' . esc_html( ( 1 === count( $list ) ? __( 'OSCA 2024 occupation:', 'ai-workwatch' ) : __( 'OSCA 2024 occupations to choose from:', 'ai-workwatch' ) ) . ' ' . implode( '; ', $list ) . '. ' . __( 'The JSA scores are for the wider ANZSCO group.', 'ai-workwatch' ) ) . '</p>';
+	}
+
 	/** CSV of the role-by-role reading, for download. */
 	public static function csv( array $a ) {
 		$occ = self::occupations();
 		$pt  = self::patterns();
 		$f   = fopen( 'php://temp', 'r+' );
-		fputcsv( $f, array( 'Role', 'Team', 'Headcount', 'ANZSCO code', 'Matched occupation', 'Match', 'Automation exposure', 'Automation band', 'Augmentation exposure', 'Augmentation band', 'Pattern', 'Rate of skill change', 'Entry-level share of ads (%)', 'Junior pipeline flag', 'Training priority flag' ), ',', '"', '\\' );
+		fputcsv( $f, array( 'Role', 'Team', 'Headcount', 'ANZSCO code', 'Matched occupation', 'Match', 'Automation exposure', 'Automation band', 'Augmentation exposure', 'Augmentation band', 'Pattern', 'Rate of skill change', 'Entry-level share of ads (%)', 'Junior pipeline flag', 'Training priority flag', 'Possible OSCA 2024 codes' ), ',', '"', '\\' );
 		foreach ( $a['rows'] as $r ) {
 			$o = $occ[ $r['code'] ];
-			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], $r['code'], $o['name'], $r['confidence'], $o['auto'], $o['auto_band'], $o['aug'], $o['aug_band'], $pt[ $r['pattern'] ]['label'], $o['skills'], $o['entry'], $r['junior'] ? 'yes' : '', $r['fast'] ? 'yes' : '' ) ), ',', '"', '\\' );
+			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], $r['code'], $o['name'], $r['confidence'], $o['auto'], $o['auto_band'], $o['aug'], $o['aug_band'], $pt[ $r['pattern'] ]['label'], $o['skills'], $o['entry'], $r['junior'] ? 'yes' : '', $r['fast'] ? 'yes' : '', implode( '; ', array_keys( self::osca_for( $r['code'] ) ) ) ) ), ',', '"', '\\' );
 		}
 		foreach ( $a['unmatched'] as $r ) {
-			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], '', '', 'not matched', '', '', '', '', '', '', '', '', '' ) ), ',', '"', '\\' );
+			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], '', '', 'not matched', '', '', '', '', '', '', '', '', '', '' ) ), ',', '"', '\\' );
 		}
 		rewind( $f );
 		$csv = stream_get_contents( $f );
@@ -906,7 +968,7 @@ class AIWW_Employer {
 		$o  = $occ[ $m['code'] ];
 		$p  = self::pattern( $o );
 		$pt = self::patterns()[ $p ];
-		$h .= '<h3 class="aiww-emp-occ"><span>' . esc_html( $o['name'] ) . '</span> <small>ANZSCO ' . esc_html( $o['code'] ) . '</small></h3>';
+		$h .= '<h3 class="aiww-emp-occ"><span>' . esc_html( $o['name'] ) . '</span> <small>ANZSCO ' . esc_html( $o['code'] ) . '</small></h3>' . self::osca_note( $o['code'] );
 		$h .= '<p class="aiww-emp-tags">' . self::conf( $m['confidence'] ) . self::badge( $p ) . '<span class="aiww-emp-short">' . esc_html( $pt['short'] ) . '</span></p>';
 		$h .= self::alternatives( $entered, $m['alternatives'], $alt_url );
 		$h .= '<div class="aiww-emp-meters">' . self::meter( 'auto', $o['auto'], $o['auto_band'] ) . self::meter( 'aug', $o['aug'], $o['aug_band'] ) . '</div>';
@@ -1060,7 +1122,7 @@ class AIWW_Employer {
 	public static function lead( $tab ) {
 		$t = array(
 			'quick'     => array( '', __( 'Type up to five job titles to see how AI could change the work and what the research says. It is not a prediction of job losses.', 'ai-workwatch' ) ),
-			'workforce' => array( __( 'Quick workforce analysis', 'ai-workwatch' ), __( 'Add your role list to see, in one short report, how much of the work AI could automate and how much it could assist. It is not a prediction of job losses.', 'ai-workwatch' ) ),
+			'workforce' => array( __( 'Quick workforce analysis', 'ai-workwatch' ), __( 'Add your role list to see, in one short report, how exposed their tasks are to AI automation and AI assistance. The scores are ratings, not shares of working hours or predicted job losses.', 'ai-workwatch' ) ),
 			'examples'  => array( __( 'Examples', 'ai-workwatch' ), __( 'See exactly what you get before you start: complete, finished results for four made-up organisations. Free to read, with no sign-in.', 'ai-workwatch' ) ),
 			'planner'   => array( __( 'Detailed workplace planner', 'ai-workwatch' ), __( 'Work through your roles, tasks, costs and AI readiness and get a full plan. Each step can be simple or detailed, and there is help along the way.', 'ai-workwatch' ) ),
 		);
@@ -1258,7 +1320,7 @@ class AIWW_Employer {
 		}
 		$body = self::print_chart( __( 'Automation and augmentation exposure by role', 'ai-workwatch' ), __( 'JSA score from 0 to 1 for the matched occupation', 'ai-workwatch' ), $pts )
 			. '<table><thead><tr><th>' . esc_html__( 'Role', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Matched occupation (ANZSCO)', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Automation', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Augmentation', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Pattern', 'ai-workwatch' ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table>'
-			. '<p class="r-note">' . esc_html__( 'Exposure shows how much of the work AI could potentially change with current technology. It is not the chance that a job will be lost.', 'ai-workwatch' ) . '</p>';
+			. '<p class="r-note">' . esc_html__( 'Exposure rates, from 0 to 1, how strongly AI could affect the tasks in a role with current technology. It is not a share of working hours or the chance that a job will be lost.', 'ai-workwatch' ) . '</p>';
 		$kpis = array( array( __( 'Roles checked', 'ai-workwatch' ), number_format_i18n( count( $read ) + $miss ), '', $miss ? sprintf( __( '%s not matched to an occupation', 'ai-workwatch' ), number_format_i18n( $miss ) ) : __( 'All matched to an occupation', 'ai-workwatch' ) ) );
 		foreach ( $pt as $k => $p ) {
 			$kpis[] = array( $p['label'], number_format_i18n( $n[ $k ] ), 1 === $n[ $k ] ? __( 'role', 'ai-workwatch' ) : __( 'roles', 'ai-workwatch' ), $p['short'] );
@@ -1302,7 +1364,7 @@ class AIWW_Employer {
 	}
 
 	private static function average_note() {
-		return __( 'Averages are weighted by headcount and cover matched roles only. Exposure shows how much of the work AI could potentially change with current technology. It is not the chance that a job will be lost, and many highly exposed roles are also highly augmented.', 'ai-workwatch' );
+		return __( 'Averages are weighted by headcount and cover matched roles only. Exposure rates, from 0 to 1, how strongly AI could affect the tasks in a role with current technology. It is not a share of working hours or the chance that a job will be lost, and many highly exposed roles are also highly augmented.', 'ai-workwatch' );
 	}
 
 	private static function view_quick( $ads ) {
@@ -1463,8 +1525,8 @@ class AIWW_Employer {
 		$h .= '<p>' . esc_html( sprintf( __( '%1$s people in %2$s roles. %3$s of them are in roles matched to an occupation.', 'ai-workwatch' ), self::num( $a['headcount'] ), number_format_i18n( $a['roles'] ), self::pc( $cover ) ) ) . '</p>';
 		if ( null !== $a['auto'] ) {
 			$h .= '<div class="aiww-emp-meters">'
-				. self::meter( 'auto', $a['auto'], self::band( $a['auto'] ), __( 'How much of the work AI could potentially do on its own, averaged across your people.', 'ai-workwatch' ) )
-				. self::meter( 'aug', $a['aug'], self::band( $a['aug'] ), __( 'How much of the work AI could help your people do faster or better, averaged across your people.', 'ai-workwatch' ) ) . '</div>';
+				. self::meter( 'auto', $a['auto'], self::band( $a['auto'] ), __( 'How well AI could potentially do the tasks on its own, rated 0 to 1 and averaged across your people. Not a share of hours.', 'ai-workwatch' ) )
+				. self::meter( 'aug', $a['aug'], self::band( $a['aug'] ), __( 'How well AI could help your people with their tasks, rated 0 to 1 and averaged across your people. Not a share of hours.', 'ai-workwatch' ) ) . '</div>';
 		}
 		if ( $a['matched'] ) {
 			$h .= '<div class="aiww-emp-split" role="img" aria-label="' . esc_attr( implode( ', ', array_map( static function ( $k ) use ( $a, $pt ) {
@@ -1556,8 +1618,8 @@ class AIWW_Employer {
 		$n = count( self::evidence() );
 		return '<details id="aiww-emp-method" class="aiww-panel aiww-emp-more"><summary class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'methodology' ) . esc_html__( 'How this works and what it can tell you', 'ai-workwatch' ) . '</h3></summary><div class="aiww-emp-more-in">' . self::about() . '<dl class="aiww-gloss">'
 			. '<div><dt>' . esc_html__( 'Matching your titles', 'ai-workwatch' ) . '</dt><dd>' . esc_html( sprintf( __( 'Each title is matched to one of %1$s Australian occupations (ANZSCO v1.3 unit groups) using a list of about %2$s common job titles (drafted with AI assistance from the ANZSCO descriptions), then shared words. The match is always shown so you can change it; a four-digit ANZSCO code overrides it.', 'ai-workwatch' ), number_format_i18n( count( self::occupations() ) ), number_format_i18n( round( count( self::titles() ), -2 ) ) ) ) . '</dd></div>'
-			. '<div><dt>' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From Jobs and Skills Australia\'s Generative AI Capacity Study (2025): how much of an occupation\'s tasks generative AI could potentially do on its own, from 0 to 1. JSA calls 0.7 and above high, 0.5 to 0.7 medium, 0.25 to 0.5 low and below 0.25 very low.', 'ai-workwatch' ) . '</dd></div>'
-			. '<div><dt>' . esc_html__( 'Augmentation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From the same study: how much of the work AI could help a person do faster or better, on the same scale.', 'ai-workwatch' ) . '</dd></div>'
+			. '<div><dt>' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From Jobs and Skills Australia\'s Generative AI Capacity Study (2025): how well generative AI could potentially do an occupation\'s tasks on its own, rated from 0 to 1 and averaged over the tasks. It is not a share of tasks or working hours. JSA calls 0.7 and above high, 0.5 to 0.7 medium, 0.25 to 0.5 low and below 0.25 very low.', 'ai-workwatch' ) . '</dd></div>'
+			. '<div><dt>' . esc_html__( 'Augmentation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From the same study: how well AI could help a person with the tasks, on the same scale.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Redesign, Augment, Human-centred', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Our grouping of the two scores: Redesign when automation exposure is 0.5 or more; Augment when automation is lower but augmentation is 0.5 or more; Human-centred when both are below 0.5. It is a planning aid, not a JSA category.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'What exposure is not', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Exposure measures what the technology could do, not what employers will do, and not the chance of losing a job. Studies using national payroll data in Denmark, Finland, the US and Australia find little effect on total employment so far, with clearer effects on hiring of young workers, freelancers and task content.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Link to our own research', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'The results pages read the verdicts of the tracker\'s own hypothesis tests directly, so when a verdict changes, the advice here changes with it. While a test is inconclusive the tools say so and do not treat its estimate as an effect. The Detailed workplace planner also compares a plan\'s time savings with what studies have measured in real workplaces.', 'ai-workwatch' ) . '</dd></div>'

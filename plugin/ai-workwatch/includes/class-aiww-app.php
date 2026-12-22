@@ -564,7 +564,7 @@ class AIWW_App {
 				__( 'New jobs are harder to count than cuts, so read the note at the end of the page before comparing the two.', 'ai-workwatch' ),
 			),
 			'occupations' => array(
-				__( 'Automation exposure is the share of an occupation\'s tasks AI could potentially do. Augmentation exposure is the share where AI could help a worker. Both run from 0 to 1.', 'ai-workwatch' ),
+				__( 'Automation exposure is a rating, averaged over an occupation\'s tasks, of how well AI could do them. Augmentation exposure rates how well AI could help a worker with them. Both run from 0 to 1. Neither is a share of tasks or of working hours.', 'ai-workwatch' ),
 				__( 'Select a column heading to sort. Search by job title, alias or group.', 'ai-workwatch' ),
 				__( 'Exposure is not the chance of losing a job: many highly exposed jobs are also highly augmented.', 'ai-workwatch' ),
 			),
@@ -615,8 +615,8 @@ class AIWW_App {
 			__( 'Linked by others', 'ai-workwatch' )        => __( 'Cuts that journalists, unions or analysts connected to AI but the employer did not. They are listed for transparency and never counted.', 'ai-workwatch' ),
 			__( 'Verified', 'ai-workwatch' )                => __( 'An editor has checked the event against its source. Nothing appears on the site until it is verified.', 'ai-workwatch' ),
 			__( 'Comparison round', 'ai-workwatch' )        => __( 'A redundancy round with no AI link, logged so the tracker can show what share of all rounds cite AI.', 'ai-workwatch' ),
-			__( 'Automation exposure', 'ai-workwatch' )     => __( 'From Jobs and Skills Australia: the share of an occupation\'s tasks that generative AI could potentially do, from 0 to 1. Not the chance of losing a job.', 'ai-workwatch' ),
-			__( 'Augmentation exposure', 'ai-workwatch' )   => __( 'The share of tasks where AI could assist a worker rather than replace the task, from 0 to 1.', 'ai-workwatch' ),
+			__( 'Automation exposure', 'ai-workwatch' )     => __( 'From Jobs and Skills Australia: a rating from 0 to 1, averaged over an occupation\'s tasks, of how well generative AI could do them. Not a share of tasks or hours, and not the chance of losing a job.', 'ai-workwatch' ),
+			__( 'Augmentation exposure', 'ai-workwatch' )   => __( 'A rating from 0 to 1, averaged over an occupation\'s tasks, of how well AI could assist a worker with them. Not a share of tasks or hours.', 'ai-workwatch' ),
 			__( 'Method version', 'ai-workwatch' )          => __( 'The version of the counting rules behind the figures. When the rules change, the version changes.', 'ai-workwatch' ),
 		);
 		$faq = array(
@@ -928,7 +928,7 @@ class AIWW_App {
 			. '</div>';
 		$h  .= '<p class="aiww-note">' . sprintf(
 			/* translators: 1: source link. */
-			esc_html__( 'Score: the share of an occupation\'s tasks that generative AI could automate, 0 to 1, from %s. It measures exposure, not the chance of losing the job.', 'ai-workwatch' ),
+			esc_html__( 'Score: how well generative AI could do an occupation\'s tasks, rated 0 to 1 and averaged, from %s. It is not a share of tasks or hours, or the chance of losing the job.', 'ai-workwatch' ),
 			$src
 		) . ( $ads ? ' ' . esc_html( sprintf( __( 'Job ads: change in online job ads from %1$s to %2$s (JSA Internet Vacancy Index), across all of the economy\'s ups and downs, not only AI.', 'ai-workwatch' ), $since, AIWW_Public::period( $ads['latest'] ) ) ) : '' ) . '</p>';
 		return $h . '</section>';
@@ -1050,7 +1050,7 @@ class AIWW_App {
 	}
 
 	private static function view_occupations() {
-		return self::intro( __( 'Occupations and AI exposure', 'ai-workwatch' ), __( 'How much of each occupation\'s tasks AI could change, from published Australian research, beside official employment figures.', 'ai-workwatch' ) )
+		return self::intro( __( 'Occupations and AI exposure', 'ai-workwatch' ), __( 'How strongly AI could affect each occupation\'s tasks, from published Australian research, beside official employment figures.', 'ai-workwatch' ) )
 			. '<div class="aiww-panel">' . AIWW_Public::occupations( array( 'wrap' => 0 ) ) . '</div>';
 	}
 

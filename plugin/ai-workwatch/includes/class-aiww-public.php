@@ -663,7 +663,7 @@ class AIWW_Public {
 		$h .= $sec( __( '1. What is measured (relevance)', 'ai-workwatch' ), array(
 			__( 'The counter records Australian job cuts that the employer itself has linked to AI, as documented in verified public reports. It measures what employers say, not what caused the cuts: companies can blame AI for cuts made for other reasons, and researchers call this "AI washing".', 'ai-workwatch' ),
 			__( 'It is not an estimate of all jobs lost to AI. Research that measures AI\'s effect on employment compares occupations more and less exposed to AI over time; see "What the research says".', 'ai-workwatch' ),
-			__( 'Exposure scores show how much of an occupation\'s tasks AI could change. They are not the probability that workers will lose their jobs.', 'ai-workwatch' ),
+			__( 'Exposure scores rate how strongly AI could affect an occupation\'s tasks. They are not a share of tasks or working hours, or the probability that workers will lose their jobs.', 'ai-workwatch' ),
 			__( 'Online job advertisement data (such as the Internet Vacancy Index) measures recruitment demand, not job losses.', 'ai-workwatch' ),
 			__( 'Worry about AI and jobs runs well ahead of measured losses. The University of Sydney\'s 2027 Skills Horizon found media talk of layoffs up 129% from 2021 to mid-2026, and cites a Stanford survey in which 73% of AI experts but 23% of the public expect AI to help jobs. That gap is one reason this tracker counts only what employers themselves say and checks it against official statistics.', 'ai-workwatch' ),
 		) );
