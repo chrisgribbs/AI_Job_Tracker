@@ -1,5 +1,5 @@
 /*
- * WorkWatch workforce planner: saving plans to an account.
+ * WorkWatch Detailed workplace planner: saving plans to an account.
  *
  * The planner always keeps the open plan in this browser. Here a person can also
  * keep it in a WordPress user account (AIWW_Planner_Accounts), signing in with a

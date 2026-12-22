@@ -1,6 +1,6 @@
 <?php
 /**
- * Workforce planner: the capacity engine against the planner brief's
+ * Detailed workplace planner: the capacity engine against the planner brief's
  * fixtures (PHP and the JavaScript copy), the JSA task data, and the page.
  * Run: php tests/planner.php
  */
@@ -158,14 +158,14 @@ $_GET = array( 'aiww_tab' => 'planner' );
 $html = AIWW_Employer::view();
 ok( false !== strpos( $html, 'id="aiww-planner"' ) && in_array( 'aiww-planner', $ENQ, true ), 'planner tab renders its mount point and script' );
 ok( false !== strpos( $html, 'Experimental decision-support tool: indicative results only.' ) && false !== strpos( $html, 'Fair Work obligations apply' ) && false !== strpos( $html, 'stays in this browser' ), 'planner shows the brief\'s notice, the Fair Work note and the privacy note' );
-ok( 1 === substr_count( $html, 'aria-current="page"' ) && preg_match( '#<a class="aiww-pro-tool" href="[^"]*aiww_tab=planner" aria-current="page">.*?<span>Workforce planner</span>#', $html ), 'planner tab is marked current' );
+ok( 1 === substr_count( $html, 'aria-current="page"' ) && preg_match( '#<a class="aiww-pro-tool" href="[^"]*aiww_tab=planner" aria-current="page">.*?<span>Detailed workplace planner</span>#', $html ), 'planner tab is marked current' );
 preg_match( '#<script type="application/json" id="aiww-planner-data">(.*?)</script>#s', $html, $m );
 $boot = json_decode( $m[1] ?? '', true );
 ok( $boot && 'capacity-v2' === $boot['model'] && count( $boot['occ'] ) === count( $occ ) && isset( $boot['titles']['software developer'] ) && $boot['vintages'], 'boot data: model version, every occupation, titles and vintages' );
 ok( false === strpos( $m[1] ?? '', '</' ), 'boot JSON cannot close its script tag' );
 $_GET = array( 'aiww_tab' => 'workforce' ); $_SERVER['REQUEST_METHOD'] = 'POST'; $_POST = array( 'aiww_roster_go' => 1, 'aiww_roster' => "role,headcount,team\nSoftware developer,10,Tech\nZorblax wrangler,2,Ops" );
 $html = AIWW_Employer::view();
-ok( false !== strpos( $html, 'Model scenarios in the planner' ) && false !== strpos( $html, 'aiww_tab=planner' ) && false !== strpos( $html, 'Zorblax wrangler' ), 'workforce report hands its roles to the planner, unmatched ones included' );
+ok( false !== strpos( $html, 'Open these roles in the Detailed workplace planner' ) && false !== strpos( $html, 'aiww_tab=planner' ) && false !== strpos( $html, 'Zorblax wrangler' ), 'workforce report hands its roles to the planner, unmatched ones included' );
 
 // Guided interview: its data.
 $iv = AIWW_Planner::interview();

@@ -70,7 +70,7 @@ class AIWW_Settings {
 			'employer_brand'        => 'WorkWatch Pro',
 			'employer_access'       => 'free', // free | members.
 			'employer_show_pricing' => 0,
-			'employer_plans'        => "Free tools | Free | The research tracker, the quick role check for up to five roles, and the workforce planner to try scenarios\nWorkforce Diagnostic | A$750 one-off | Whole-workforce diagnostic and readiness report for your organisation, stamped with its method version, with free re-runs for 12 months as the research and method improve\nRefresh edition | After 12 months | An updated diagnostic on the latest data and method, for past buyers (price to be set)\nConsultancy add-on | A$7,000 | Optional: pre-work and pre-conversations, a day on site, and follow-up, built on your diagnostic",
+			'employer_plans'        => "Free tools | Free | The research tracker, the quick role check for up to five roles, and the detailed workplace planner\nWorkforce Diagnostic | A$750 one-off | Whole-workforce diagnostic and readiness report for your organisation, stamped with its method version, with free re-runs for 12 months as the research and method improve\nRefresh edition | After 12 months | An updated diagnostic on the latest data and method, for past buyers (price to be set)\nConsultancy add-on | A$7,000 | Optional: pre-work and pre-conversations, a day on site, and follow-up, built on your diagnostic",
 			'employer_checkout_url' => '',
 			'employer_contact_url'  => '',
 			'employer_contact_text' => 'Join the pilot group shaping WorkWatch Pro, or ask a question about the Workforce Diagnostic.',

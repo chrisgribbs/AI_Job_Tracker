@@ -1,5 +1,5 @@
 /*
- * WorkWatch workforce planner: the guided interview.
+ * WorkWatch Detailed workplace planner: the guided interview.
  *
  * One plain question at a time over the planner's own state and model
  * (aiww-planner.js). Two ways through it:

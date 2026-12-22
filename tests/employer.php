@@ -119,13 +119,14 @@ $TRANS = array(); for ( $i = 0; $i < AIWW_Employer::QUICK_PER_DAY; $i++ ) { AIWW
 $_GET = array( 'aiww_roles' => 'Nurse' ); ok( false !== strpos( AIWW_Employer::view(), 'limit of free checks' ), 'daily limit per visitor' ); $TRANS = array();
 $_GET = array( 'aiww_tab' => 'workforce' ); $_SERVER['REQUEST_METHOD'] = 'POST'; $_POST = array( 'aiww_roster_go' => 1, 'aiww_roster' => "role,headcount,team,name\nSoftware developer,10,Tech,Ann\nCustomer service officer,20,Service,Bo\nElectrician,4,Facilities,Cy" );
 $html = AIWW_Employer::view();
-ok( false !== strpos( $html, 'Your workforce at a glance' ) && false !== strpos( $html, 'data:text/csv' ) && false !== strpos( $html, 'Print or save as PDF' ) && false !== strpos( $html, 'By team' ) && false !== strpos( $html, 'Research that applies to your workforce' ), 'workforce report renders summary, CSV, print, teams and research' );
+ok( false !== strpos( $html, 'Your workforce at a glance' ) && false !== strpos( $html, 'data:text/csv' ) && false !== strpos( $html, 'Print or save as PDF' ) && 2 === substr_count( $html, 'class="aiww-emp-meter ' ) && false !== strpos( $html, 'Every role' ), 'workforce report renders the automation and augmentation split, every role, CSV and print' );
+ok( ! preg_match( '/By team|Roles to redesign first|Protect the junior pipeline|Training priorities|Research that applies|Role by role/', $html ) && false !== strpos( $html, 'Open these roles in the Detailed workplace planner' ), 'workforce report stays basic and points to the planner for detail' );
 ok( false !== strpos( $html, 'Fair Work obligations apply' ), 'workforce report carries the Fair Work notice' );
 ok( false === strpos( $html, 'Ann' ) && false !== strpos( $html, 'Columns ignored and not read: name' ), 'names never reach the page' );
 // Printed report (PDF): cover, chart, page furniture and tables.
 $gen = strpos( $html, '@page{' ); $cov = strpos( $html, '@page cover' );
 ok( false !== $gen && $cov > $gen, 'print rules: the cover page rule follows the general one, or Chrome ignores it' );
-ok( 1 === substr_count( $html, 'class="r-hero"' ) && false !== strpos( $html, 'Workforce AI exposure analysis' ) && false !== strpos( $html, '<svg' ), 'workforce PDF has one cover and a chart' );
+ok( 1 === substr_count( $html, 'class="r-hero"' ) && false !== strpos( $html, '<h1>Quick workforce analysis</h1>' ) && false !== strpos( $html, 'r-split' ), 'workforce PDF has one cover, named after the tool' );
 $_SERVER['REQUEST_METHOD'] = 'GET'; $_GET = array( 'aiww_roles' => 'Software developer, <b>x</b>' ); $q = AIWW_Employer::view();
 ok( 1 === substr_count( $q, 'class="r-hero"' ) && false !== strpos( $q, 'Role exposure check' ) && false === strpos( $q, '<b>x</b>' ), 'role check PDF has one cover and stays escaped' );
 $_GET = array(); ok( false === strpos( AIWW_Employer::view(), 'class="r-hero"' ), 'no cover before anything has been checked' );

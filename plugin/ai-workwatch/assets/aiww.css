@@ -682,7 +682,7 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-app .aiww-emp-card h3.aiww-emp-occ{--aiww-hs:1.35rem;--aiww-hf:var(--aiww-sans);--aiww-hc:var(--aiww-fg);--aiww-hl:-.01em;--aiww-ht:none;--aiww-hw:700;--aiww-hm:.3em 0 .35em}
 .aiww-app .aiww-emp-card h4,.aiww-app .aiww-emp-plan h4{--aiww-hs:1rem;--aiww-hf:var(--aiww-sans);--aiww-hc:var(--aiww-fg);--aiww-ht:none;--aiww-hl:0;--aiww-hw:700;--aiww-hm:1.1em 0 .45em}
 .aiww-emp-legal{border-left:3px solid var(--aiww-neg);background:color-mix(in srgb,var(--aiww-neg) 8%,transparent);border-radius:6px;padding:8px 12px;font-size:.85rem;margin:12px 0 0}
-/* ---------- Workforce planner ---------- */
+/* ---------- Detailed workplace planner ---------- */
 .aiww-plan-notice{border-left:3px solid var(--aiww-neg)}
 .aiww-plan-notice p{margin:0 0 8px;font-size:.9rem}
 .aiww-plan-steps{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
@@ -734,7 +734,6 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-plan-ack input{margin-top:4px}
 .aiww-app .aiww-plan-sec h4{--aiww-hs:1rem;--aiww-hf:var(--aiww-sans);--aiww-hc:var(--aiww-fg);--aiww-ht:none;--aiww-hl:0;--aiww-hw:700;--aiww-hm:1.1em 0 .45em}
 .aiww-plan-report[hidden]{display:none}
-.aiww-emp-toplan{font-family:var(--aiww-mono);font-size:.76rem;display:inline-flex;align-items:center;gap:5px}
 @media (max-width:640px){.aiww-plan-add{flex-direction:column;align-items:stretch}.aiww-plan-add input[name=title]{min-width:0}}
 .aiww-plan-samp{display:inline-flex;gap:6px;align-items:center}
 .aiww-plan-samp select{font:inherit;font-size:.85rem;padding:7px 9px;border-radius:8px;border:1px solid var(--aiww-line);background:var(--aiww-bg,transparent);color:var(--aiww-fg)}

@@ -1,6 +1,6 @@
 <?php
 /**
- * Accounts for the workforce planner: people can save plans to a WordPress
+ * Accounts for the Detailed workplace planner: people can save plans to a WordPress
  * user account and open them on another device.
  *
  * Accounts are ordinary WordPress users with the role "WorkWatch member",
@@ -266,12 +266,12 @@ class AIWW_Planner_Accounts {
 		$nice   = substr( $code, 0, 4 ) . ' ' . substr( $code, 4 );
 		if ( $ok ) {
 			$subject = sprintf( __( 'Your %1$s code is %2$s', 'ai-workwatch' ), $brand, $nice );
-			$body    = sprintf( __( "Your code is %1\$s\n\nType it into the workforce planner to %2\$s. It works for %3\$d minutes, on the device where you asked for it.\n\nIf you didn't ask for this, you can ignore this email. Nobody can sign in without the code, so please don't share it.\n\n%4\$s", 'ai-workwatch' ), $nice, $user ? __( 'sign in', 'ai-workwatch' ) : __( 'create your account', 'ai-workwatch' ), self::CODE_MINS, self::page_url() );
+			$body    = sprintf( __( "Your code is %1\$s\n\nType it into the Detailed workplace planner to %2\$s. It works for %3\$d minutes, on the device where you asked for it.\n\nIf you didn't ask for this, you can ignore this email. Nobody can sign in without the code, so please don't share it.\n\n%4\$s", 'ai-workwatch' ), $nice, $user ? __( 'sign in', 'ai-workwatch' ) : __( 'create your account', 'ai-workwatch' ), self::CODE_MINS, self::page_url() );
 		} else {
 			$subject = sprintf( __( 'Signing in to %s', 'ai-workwatch' ), $brand );
-			$body    = $banned ? sprintf( __( "Someone, probably you, asked for a code to sign in to the workforce planner with this address.\n\nThis account has been closed by the site, so it can't be used to sign in. You can still use the planner without an account:\n\n%s", 'ai-workwatch' ), self::page_url() ) : ( $user
-				? sprintf( __( "Someone, probably you, asked for a code to sign in to the workforce planner with this address.\n\nThis address belongs to an account that helps run the website, so it can't be signed in to with a code. Log in to WordPress the way you usually do, then open the planner:\n\n%s", 'ai-workwatch' ), self::page_url() )
-				: sprintf( __( "Someone, probably you, asked for a code to sign in to the workforce planner with this address.\n\nThere is no account for this address, and new accounts are closed at the moment. You can still use the planner without one:\n\n%s", 'ai-workwatch' ), self::page_url() ) );
+			$body    = $banned ? sprintf( __( "Someone, probably you, asked for a code to sign in to the Detailed workplace planner with this address.\n\nThis account has been closed by the site, so it can't be used to sign in. You can still use the planner without an account:\n\n%s", 'ai-workwatch' ), self::page_url() ) : ( $user
+				? sprintf( __( "Someone, probably you, asked for a code to sign in to the Detailed workplace planner with this address.\n\nThis address belongs to an account that helps run the website, so it can't be signed in to with a code. Log in to WordPress the way you usually do, then open the planner:\n\n%s", 'ai-workwatch' ), self::page_url() )
+				: sprintf( __( "Someone, probably you, asked for a code to sign in to the Detailed workplace planner with this address.\n\nThere is no account for this address, and new accounts are closed at the moment. You can still use the planner without one:\n\n%s", 'ai-workwatch' ), self::page_url() ) );
 		}
 		set_transient( self::ticket_key( $ticket ), array( 'email' => $email, 'hash' => $ok ? self::code_hash( $code, $email ) : '', 'tries' => 0, 'until' => time() + self::CODE_MINS * MINUTE_IN_SECONDS ), self::CODE_MINS * MINUTE_IN_SECONDS );
 		if ( ! wp_mail( $email, $subject, $body ) ) {
