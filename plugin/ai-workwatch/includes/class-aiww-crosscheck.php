@@ -286,6 +286,10 @@ class AIWW_CrossCheck {
 		$add( 'definitions', 'JSA exposure bands', '0.7 and above High; 0.5 to 0.7 Medium; 0.25 to 0.5 Low; below 0.25 Very low' );
 		$add( 'definitions', 'Planning patterns (a WorkWatch planning aid, not a JSA category)', 'Redesign: automation 0.5 or more. Augment: automation below 0.5 and augmentation 0.5 or more. Human-centred: both below 0.5.' );
 		$add( 'definitions', 'What online job ads measure', 'National demand for new hires across the whole economy, not this employer\'s staffing and not employment.' );
+		// The tracker's own tests, so commentary cannot claim more than they show.
+		foreach ( AIWW_Evidence::tests() as $t ) {
+			$add( 'research', '[' . $t['id'] . '] WorkWatch\'s own Australian test: ' . $t['ask'], 'Verdict: ' . $t['label'] . '. For planning: ' . $t['means'] . ( '' !== $t['estimate'] ? ' Figures: ' . $t['estimate'] : '' ) );
+		}
 		foreach ( AIWW_Employer::vintages( $ads ) as $v ) {
 			$add( 'sources', 'Data vintage', $v );
 		}

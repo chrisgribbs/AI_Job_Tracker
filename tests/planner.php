@@ -30,6 +30,7 @@ function wp_enqueue_script( $h ) { global $ENQ; $ENQ[] = $h; }
 function rest_url( $p ) { return '/wp-json/' . $p; } function home_url() { return 'https://example.org'; } function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $k ) ); }
 require AIWW_DIR . 'includes/class-aiww-icons.php';
+require AIWW_DIR . 'includes/class-aiww-evidence.php';
 require AIWW_DIR . 'includes/class-aiww-employer.php';
 require AIWW_DIR . 'includes/class-aiww-planner.php';
 require AIWW_DIR . 'includes/class-aiww-planner-chat.php';
@@ -271,4 +272,24 @@ $good = array( 'found' => true, 'low' => 28.5, 'high' => 28.5, 'per' => 'hour', 
 ok( 56300 === $A::pay_reply( 'award', $good, $src )['low'], 'an hourly award rate becomes a full-time year in code' );
 ok( null === $A::pay_reply( 'award', array( 'low' => 30, 'high' => 30 ) + $good, $src ) && null === $A::pay_reply( 'award', $good, array() ) && null === $A::pay_reply( 'market', $good, $src ) && null === $A::pay_reply( 'award', array( 'per' => 'week' ) + $good, $src ), 'a figure not on a returned page, from the wrong kind of site or out of range is dropped' );
 ok( ! $A::allowed( 'award', 'https://fairwork.gov.au.evil.com/' ) && ! $A::allowed( 'award', 'http://fairwork.gov.au/' ) && $A::allowed( 'award', 'https://calculate.fairwork.gov.au/' ), 'only the listed sites count as sources' );
+if ( $node ) {
+	$code = 'const e=require(' . escapeshellarg( realpath( AIWW_DIR . 'assets/aiww-planner.js' ) ) . '),b=' . json_encode( AIWW_Evidence::benchmarks() ) . ';console.log(JSON.stringify([e.benchmark(1.5,10,[40,10],b),e.benchmark(0.3,10,[26],b),e.benchmark(1,0,[],b),e.benchmark(1,10,[],null)]))';
+	$J = json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( str_replace( "'", '"', $code ) ) ), true );
+	ok( near( 15, $J[0]['pct'] ) && near( 5, $J[0]['times'] ) && $J[0]['above'] && near( 0.3, $J[0]['atMeasured'] ) && $J[0]['gainAbove'], 'a plan above the measured savings is flagged, with the measured equivalent' );
+	ok( ! $J[1]['above'] && ! $J[1]['gainAbove'] && null === $J[2] && null === $J[3], 'a plan at the measured level is not flagged; no comparison without demand or data' );
+}
+
+// HR readiness: purpose and trust in the technology. A warning, never a figure.
+$b = AIWW_Evidence::benchmarks()['people'];
+ok( array( 'HR1', 'HR2' ) === $iv['hr'] && isset( $q['HR1'], $q['HR2'], $b['HR1']['url'], $b['HR2']['url'], $b['backing']['url'] ) && ! array_intersect( $iv['hr'], $iv['check'] ), 'purpose and trust each have a question and a source, apart from the scored items' );
+ok( ! array_intersect( $iv['hr'], array_keys( $A::choices( 'check' ) ) ), 'AI is never asked to guess purpose or trust' );
+ok( 1 === substr_count( $js, 'engine.hrFlags(' ) && false === strpos( $js, 'R.hr *' ), 'HR readiness only feeds the warnings' );
+if ( $node ) {
+	$code = 'const e=require(' . escapeshellarg( realpath( AIWW_DIR . 'assets/aiww-planner.js' ) ) . '),r={};["S","W","G","P","L"].forEach(d=>{for(let i=1;i<6;i++)r[d+i]=3;});const a=e.readiness(r),b=e.readiness(Object.assign({HR1:0,HR2:0},r));'
+		. 'const t=(p)=>e.takeup([{demand:2,autoShare:10,augShare:20,autoAdopt:p,augAdopt:p}]);console.log(JSON.stringify([e.hrFlags({}),e.hrFlags({HR1:2,HR2:"u"}),e.hrFlags({HR1:3,HR2:4}),JSON.stringify(a)===JSON.stringify(b),t(16).stage,t(50).stage,t(80).stage,t(90).stage,e.takeup([]),e.takeup([{demand:1,autoShare:10,augShare:30,autoAdopt:20,augAdopt:60}]).pct]))';
+	$J = json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( str_replace( "'", '"', $code ) ) ), true );
+	ok( 2 === count( $J[0] ) && ! $J[0][0]['known'] && 2 === count( $J[1] ) && $J[1][0]['known'] && ! $J[1][1]['known'] && ! $J[2], 'weak, not known and unanswered all warn; "in place" clears the warning' );
+	ok( true === $J[3], 'HR answers leave the 25-item score and its critical checks unchanged' );
+	ok( array( 'early', 'majority', 'late', 'all' ) === array_slice( $J, 4, 4 ) && null === $J[8] && near( 50, $J[9] ), 'take-up is placed on the adoption curve, weighted by the work AI suits' );
+}
 exit( $f ? 1 : 0 );

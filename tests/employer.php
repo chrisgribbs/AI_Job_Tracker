@@ -24,6 +24,7 @@ class AIWW_Settings { static function get( $k ) { global $SET; return $SET[ $k ]
 class AIWW_App { const QUERY_VAR = 'aiww_view'; static function url( $v = 'overview', $args = array() ) { return '/ai-jobs-tracker/' . $v . '/'; } }
 class AIWW_Public { static function period( $p ) { return (string) $p; } }
 require AIWW_DIR . 'includes/class-aiww-icons.php';
+require AIWW_DIR . 'includes/class-aiww-evidence.php';
 require AIWW_DIR . 'includes/class-aiww-employer.php';
 
 $f = 0;
@@ -133,4 +134,21 @@ $SET['employer_access'] = 'members'; $SET['employer_checkout_url'] = 'https://bu
 $html = AIWW_Employer::view(); ok( false !== strpos( $html, 'Choose a plan' ) && false === strpos( $html, 'Your workforce at a glance' ), 'members mode shows plans instead of the analysis' );
 $SET['employer_access'] = 'free'; $SET['employer_show_pricing'] = 1; $_SERVER['REQUEST_METHOD'] = 'GET'; $_POST = $_GET = array();
 ok( false !== strpos( AIWW_Employer::view(), 'free while the employer tools are in preview' ), 'pricing can be shown while still free' );
+
+// The link to the research tracker: verdicts drive the wording.
+class AIWW_Panel { static $h = array(); static function questions() { return array( 'hypotheses' => self::$h ); } }
+$real = json_decode( file_get_contents( __DIR__ . '/../data/hypotheses.json' ), true )['hypotheses'];
+$with = static function ( array $v ) use ( $real ) { foreach ( $real as &$h ) { if ( isset( $v[ $h['id'] ] ) ) { $h['result']['verdict'] = $v[ $h['id'] ]; } } return $real; };
+$SET['employer_show_pricing'] = 0; $_GET = array( 'aiww_roles' => 'Payroll officer' );
+ok( '' === AIWW_Evidence::panel() && '' === AIWW_Evidence::line( 'H4' ), 'nothing is claimed before the test results have loaded' );
+AIWW_Panel::$h = $real; $html = AIWW_Employer::view();
+ok( array( 'H1', 'H2', 'H4', 'H5', 'H8' ) === array_keys( AIWW_Evidence::tests() ) && false !== strpos( $html, 'What our own Australian tests show so far' ), 'role check shows the tracker\'s own tests, H8 included' );
+ok( false !== strpos( $html, 'Our own Australian test of job ads is inconclusive.' ) && false === strpos( $html, 'slows before employment falls' ), 'hiring advice says the Australian test is inconclusive' );
+AIWW_Panel::$h = $with( array( 'H4' => 'supported' ) ); $t = AIWW_Evidence::tests()['H4'];
+ok( 'unproven' === $t['verdict'] && false !== strpos( $t['means'], 'Not established' ) && false !== strpos( AIWW_Evidence::line( 'H4' ), 'inconclusive' ), 'a Supported result is held back while the placebo check (H6) has not passed' );
+AIWW_Panel::$h = $with( array( 'H4' => 'supported', 'H6' => 'rejected' ) );
+ok( 'supported' === AIWW_Evidence::tests()['H4']['verdict'] && false !== strpos( AIWW_Employer::view(), 'Our own Australian test of job ads supports this.' ), 'when a verdict changes, the advice changes with it' );
+$b = AIWW_Evidence::benchmarks(); $find = array_column( AIWW_Employer::evidence(), 'finding', 'id' ); $d = AIWW_Employer::benchmark_data(); $bad = array();
+foreach ( array_merge( array( $d['time_saved'] ), $d['output_gain'] ) as $x ) { if ( false === strpos( $find[ $x['study'] ] ?? '', 'about ' . $x['pct'] . '%' ) ) { $bad[] = $x['study']; } }
+ok( ! $bad && 3.0 === $b['time']['pct'] && 2 === count( $b['gain'] ), 'every benchmark figure appears in the finding of the study it cites ' . implode( ', ', $bad ) );
 exit( $f ? 1 : 0 );

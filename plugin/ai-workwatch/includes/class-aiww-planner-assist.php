@@ -72,7 +72,8 @@ class AIWW_Planner_Assist {
 		$out = array();
 		if ( 'check' === $step ) {
 			foreach ( $iv['questions'] as $id => $q ) {
-				if ( 'rating' === $q['type'] ) {
+				// Purpose and trust in the technology are for the person to judge, never for AI to guess.
+				if ( 'rating' === $q['type'] && ! in_array( $id, $iv['hr'], true ) ) {
 					$out[ $id ] = array_column( $iv['ratings'], 1, 0 );
 				}
 			}
