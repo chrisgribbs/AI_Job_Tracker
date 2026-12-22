@@ -737,7 +737,7 @@
 		var FINTEXT = {
 			cashPct: ['Spend less', 'Only where a cost really goes away, such as not renewing a contract.'], avoidPct: ['Avoid hiring someone', 'Only where you\'d otherwise have hired.'], servicePct: ['Do more or better work', 'Shown as time, not dollars.'],
 			margin: ['Extra income a year, after the cost of delivering it', ''], other: ['Any other yearly benefit you can show', ''],
-			oneOff: ['Setting it up, once', 'Setup, connecting systems and staff time.'], training: ['Training, once', 'Courses, practice and the time it takes.'], ongoing: ['Running it, each year', 'Subscriptions, support and someone keeping an eye on it.'], advice: ['Professional advice, once', 'Such as privacy, IT or Fair Work advice.']
+			oneOff: ['Setting it up, once', 'Setup, connecting systems and staff time.'], training: ['Training, once', 'Courses, practice and the time it takes.'], ongoing: ['Running it, each year', 'Subscriptions, support and monitoring. Leave out time spent checking AI\'s work: your savings already allow for it.'], advice: ['Professional advice, once', 'Such as privacy, IT or Fair Work advice.']
 		};
 		function fin_(step, q) {
 			var F = S().fin, h = '<div class="aiww-iv-ovs is-fin">' + q.fields.map(function (k) { var p = P.FIN.filter(function (f) { return f[0] === k; })[0][2] === '%'; return '<label><span>' + esc(FINTEXT[k][0]) + (S().iv.ai['fin:' + k] ? '<small>From what you wrote. Check it</small>' : FINTEXT[k][1] ? '<small>' + esc(FINTEXT[k][1]) + '</small>' : '') + '</span><span>' + (p ? '' : 'A$') + '<input type="number" data-fin="' + k + '" step="any"' + (k === 'margin' ? '' : ' min="0"') + (p ? ' max="100"' : '') + ' value="' + (isNum(F[k]) ? F[k] : '') + '">' + (p ? '%' : '') + '</span></label>'; }).join('') + '</div>';

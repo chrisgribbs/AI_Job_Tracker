@@ -58,6 +58,11 @@
 			var mean = fte > 0 ? sum / fte : 0, scale = mean > 0 ? Math.min(1, share / mean) : 0;
 			return rows.map(function (r) { return r.frac * scale; });
 		},
+		/*
+		 * New work (FTE) to add for a role. Savings are entered after checking and rework, so
+		 * new work described as checking or rework is already counted and adds nothing.
+		 */
+		addedWork: function (fte, kind) { return !finite(fte, 0) || kind === 'check' ? 0 : fte; },
 		cumulative: function (annual, years) {
 			return Math.pow(1 + annual, years) - 1;
 		},
@@ -196,9 +201,9 @@
 		autoShare: 'Time where AI could perform a defined part of the work (for example preparing an order from validated information). Must not overlap the augmentation share.',
 		augShare: 'Time where a person stays responsible and AI helps (for example comparing suppliers). Must not overlap the automation share; the two together cannot exceed 100%.',
 		autoAdopt: 'How much of the automation work is actually done with AI by the horizon.',
-		autoSaving: 'Time saved on that adopted work after checking, rework and oversight.',
+		autoSaving: 'Time saved on that adopted work after checking and fixing it. Because checking and rework are already taken off here, don\'t enter them again as new AI work or as a cost.',
 		augAdopt: 'How much of the augmentation work is actually done with AI by the horizon.',
-		augGain: 'Extra useful output per hour at equal quality. A 25% gain saves 20% of time for the same output (q ÷ (1 + q)). If it raises quality or output instead, report that separately and set this to 0.'
+		augGain: 'Extra useful output per hour at equal quality, after checking and fixing what AI produced. A 25% gain saves 20% of time for the same output (q ÷ (1 + q)). If it raises quality or output instead, report that separately and set this to 0.'
 	};
 	var MAXV = { growth: 100, autoShare: 100, augShare: 100, autoAdopt: 100, autoSaving: 100, augAdopt: 100, augGain: 100 };
 	var PRESETS = {
@@ -283,6 +288,9 @@
 	var SENS = { '': 'Not known', low: 'No personal data', personal: 'Personal information', sensitive: 'Sensitive (health, client, financial)' };
 	var AIUSE = { '': 'Not known', none: 'No AI use', unofficial: 'Unofficial use by staff', approved: 'Approved AI feature or tool' };
 	var INTEG = { '': 'Unknown: requires vendor or technical confirmation', docs: 'Vendor documentation checked for our edition', tested: 'Tested in our environment', none: 'No supported integration' };
+
+	/* What a role's new AI work is. Checking and rework are inside the savings, so 'check' is never added. */
+	var NEWKIND = { '': 'What is it?', governance: 'Governance and monitoring', training: 'Training', setup: 'Setting up and disruption', other: 'Other new work', check: 'Checking or fixing AI\'s work' };
 
 	var taskCache = Object.assign({}, boot.tasks || {});
 	var ui = { scope: 'org', open: null, search: '', searchFor: null, msg: '', closed: { review: true, systems: true, cap: true, ready: true, assume: true, results: true, money: true, report: true } };
@@ -454,7 +462,7 @@
 		var a = p(v.autoShare), u = p(v.augShare);
 		var automation = a === 0 ? [] : (a !== null && isNum(v.autoAdopt) && isNum(v.autoSaving) ? [{ share: a, adoption: v.autoAdopt / 100, netSaving: v.autoSaving / 100 }] : null);
 		var augmentation = u === 0 ? [] : (u !== null && isNum(v.augAdopt) && isNum(v.augGain) ? [{ share: u, adoption: v.augAdopt / 100, outputGain: v.augGain / 100 }] : null);
-		return { fte: isNum(r.fte) ? r.fte : null, growth: growthProp(v.growth), automation: automation, augmentation: augmentation, newDemand: isNum(r.newWork) ? r.newWork : 0, raw: v };
+		return { fte: isNum(r.fte) ? r.fte : null, growth: growthProp(v.growth), automation: automation, augmentation: augmentation, newDemand: engine.addedWork(r.newWork, r.newKind), raw: v };
 	}
 	function compute(preset) {
 		pools = null;
@@ -813,18 +821,25 @@
 				+ '<td class="num"><input type="number" data-f="fte" min="0" step="any" value="' + (isNum(r.fte) ? r.fte : '') + '" aria-label="FTE"></td>'
 				+ '<td class="num"><input type="number" data-f="hc" min="0" step="1" value="' + (isNum(r.hc) ? r.hc : '') + '" aria-label="Headcount"></td>'
 				+ '<td class="num"><input type="number" data-f="cost" min="0" step="any" value="' + (isNum(r.cost) ? Math.round(r.cost) : '') + '" aria-label="Fully loaded annual cost per FTE">' + (r.costEst ? '<small>' + (payGuess(r) ? 'Estimate from ABS data' : 'ABS average') + '</small>' : (r.payFrom ? '<small>AI pay check</small>' : '')) + '</td>'
-				+ '<td class="num"><input type="number" data-f="newWork" min="0" step="any" value="' + (isNum(r.newWork) ? r.newWork : '') + '" placeholder="0" aria-label="Additional FTE for new AI-related work such as oversight"></td>'
+				+ '<td class="num"><input type="number" data-f="newWork" min="0" step="any" value="' + (isNum(r.newWork) ? r.newWork : '') + '" placeholder="0" aria-label="Additional FTE for new AI-related work, not checking or rework">'
+				+ (r.newWork > 0 ? '<select data-f="newKind" aria-label="What the new AI work is">' + opts(NEWKIND, r.newKind || '') + '</select>' + (r.newKind === 'check' ? '<small class="aiww-plan-warn">Not added: your time savings already allow for this.</small>' : (r.newKind ? '' : '<small class="aiww-plan-warn">Say what this covers, so it isn\'t counted twice.</small>')) : '') + '</td>'
 				+ '<td><button type="button" class="aiww-linkbtn" data-a="remove" aria-label="Remove ' + esc(r.title) + '">Remove</button></td></tr>';
 			if (ui.searchFor === r.id) { h += '<tr class="aiww-plan-sub"><td colspan="8">' + mapper(r) + '</td></tr>'; }
 			if (ui.open === r.id) { h += '<tr class="aiww-plan-sub"><td colspan="8">' + taskPanel(r) + '</td></tr>'; }
 		});
-		h += '</tbody></table></div><p class="aiww-note">Cost per FTE is the organisation\'s own fully loaded figure, never inferred. New AI work is genuinely additional work such as oversight or support that is not already netted out of your time-saving assumptions; leave it blank for none.</p>';
+		h += '</tbody></table></div><p class="aiww-note">Cost per FTE is the organisation\'s own fully loaded figure, never inferred. New AI work is extra work such as governance, training or support. Leave out checking and fixing AI\'s output: your time savings already allow for those. Leave it blank for none.</p>';
 		if (S.roles.some(function (r) { return r.status === 'suggested'; })) { h += '<p><button type="button" class="aiww-btn" data-a="confirm-all">Confirm all suggested occupations</button></p>'; }
 		var open = S.roles.filter(function (r) { return listMix(r) && !listOk(r); }).length;
 		if (open) { h += '<p><button type="button" class="aiww-btn aiww-btn-quiet" data-a="lists-ok">Confirm all ' + open + ' task lists</button></p><p class="aiww-note">Open each task list first and change what doesn\'t fit. A list changes no figure until you confirm it. Confirmed roles then share your automation and augmentation figures by their mix of tasks.</p>'; }
 		return h;
 	}
 
+	/* What the new work in the report covers, and any left out because the savings already allow for it. */
+	function newWorkNote(m) {
+		var on = m.rows.filter(function (x) { return x.r.newWork > 0; }), say = function (x) { return esc(x.r.title) + ' (' + num(x.r.newWork, 2) + ' FTE: ' + (x.r.newKind ? lc(NEWKIND[x.r.newKind]) : 'not described') + ')'; };
+		var add = on.filter(function (x) { return x.r.newKind !== 'check'; }), out = on.filter(function (x) { return x.r.newKind === 'check'; });
+		return (add.length ? ' New work: ' + add.map(say).join('; ') + '.' : '') + (out.length ? ' Left out, to avoid counting it twice: ' + out.map(say).join('; ') + '.' : '');
+	}
 	function mixText(r) { var m = listMix(r); return m.n + ' tasks: ' + m.auto + ' automation, ' + m.aug + ' augmentation, ' + m.human + ' people' + (m.unknown ? ', ' + m.unknown + ' not known' : ''); }
 	var TTYPES = { '': 'Not classified', auto: 'Automation', aug: 'Augmentation', human: 'Human-led', unknown: 'Unknown' };
 	function taskPanel(r) {
@@ -1190,9 +1205,9 @@
 		['servicePct', 'Share used for better service or quality', '%', 'Reported as capacity, not money.'],
 		['margin', 'Incremental contribution margin a year at full adoption', 'A$', 'Extra revenue minus its variable costs, never gross revenue. May be negative.'],
 		['other', 'Other evidenced benefit a year at full adoption', 'A$', 'Only if separately evidenced and not overlapping the above.'],
-		['oneOff', 'One-off implementation cost', 'A$', 'Integration, setup and staff time, in the start year. Use quotes or your own estimates.'],
-		['training', 'One-off training cost', 'A$', 'Courses, supervised practice and staff time, in the start year.'],
-		['ongoing', 'Ongoing cost a year', 'A$', 'Subscriptions, support, monitoring and oversight, from the start year.'],
+		['oneOff', 'One-off implementation cost', 'A$', 'Integration, setup and staff time, in the start year. Use quotes or your own estimates. Leave out staff time already entered as new AI work.'],
+		['training', 'One-off training cost', 'A$', 'Courses, supervised practice and staff time, in the start year. Leave out staff time already entered as new AI work.'],
+		['ongoing', 'Ongoing cost a year', 'A$', 'Subscriptions, support and monitoring, from the start year. Leave out staff time spent checking or fixing AI\'s work (already taken off the savings) or entered as new AI work.'],
 		['advice', 'Report and advice cost', 'A$', 'This report and any professional advice, in year 1.']
 	];
 	function moneyPanel() {
@@ -1203,6 +1218,7 @@
 		FIN.forEach(function (f) { var v = S.fin[f[0]]; h += '<label>' + esc(f[1]) + ' <span class="aiww-plan-val">' + (f[2] === 'A$' ? 'A$' : '') + '<input type="number" data-fin="' + f[0] + '" step="any"' + (f[2] === '%' ? ' min="0" max="100"' : (f[0] === 'margin' ? '' : ' min="0"')) + ' value="' + (isNum(v) ? v : '') + '" placeholder="not set">' + (f[2] === '%' ? '%' : '') + '</span><small>' + esc(f[3]) + '</small></label>'; });
 		h += '</div>';
 		if (!t.costFte) { h += '<p class="aiww-stale">No role has a cost per FTE, so capacity value is zero. Add fully loaded costs in step 1.</p>'; } else if (t.costFte < t.modelled_fte) { h += '<p class="aiww-note">Cost per FTE covers ' + num(100 * t.costFte / t.modelled_fte, 0) + '% of modelled FTE; the rest has no capacity value.</p>'; }
+		if (t.newWork > 0) { h += '<p class="aiww-stale">You entered ' + num(t.newWork, 2) + ' FTE of new AI work. It already lowers the capacity value, so leave that staff time out of the costs above.</p>'; }
 		if (!Y) { return h + '<p class="aiww-note">Set the deployment timing in step 6 to calculate the ROI scenario.</p>'; }
 		if (Y.alloc > 100.0001) { return h + '<p class="aiww-plan-warn" role="alert">The allocation shares add to ' + num(Y.alloc, 0) + '%. They cannot exceed 100%, because the same hour cannot be counted twice.</p>'; }
 		if (Y.missing.length) { return h + '<p class="aiww-note">ROI is unavailable until every amount is entered (enter 0 where none applies). Missing: ' + Y.missing.map(function (k) { return FIN.filter(function (f) { return f[0] === k; })[0][1].toLowerCase(); }).join('; ') + '.</p>'; }
@@ -1477,7 +1493,7 @@
 				var c = x.c, a = ['<strong>' + esc(x.r.title) + '</strong>' + (c ? '' : '<small>Unmodelled: ' + esc(x.err || x.why.join(', ')) + '</small>'), esc(x.r.dept || 'Unassigned'), num(x.r.fte, 1)];
 				return a.concat(c ? [num(c.demand, 2), num(c.autoCapacity, 2), num(c.augCapacity, 2), num(c.newDemand, 2), num(c.projected, 2)] : ['–', '–', '–', '–', '–']);
 			}).concat(modelled ? [marked([t.unmodelled_fte ? 'Total, modelled roles' : 'Total', '', num(t.modelled_fte, 1), num(t.demand, 2), num(t.auto, 2), num(t.aug, 2), num(t.newWork, 2), num(t.projected, 2)], 'r-tot')] : []))
-			+ rNote('Figures are rounded, so rows may not add exactly to totals.')
+			+ rNote('Figures are rounded, so rows may not add exactly to totals. Savings are after checking and rework, so new work leaves those out.' + newWorkNote(m))
 			+ '<h3>Scenarios (FTE)</h3>' + repTable(['Scenario', '#Adoption / saving · adoption / gain', '#Modelled', '#Without AI', '#Gross released', '#Net released', '#With AI'], scen.map(function (s, i) { return marked([esc(s.name), esc(s.set)].concat(s.t.modelled_fte > 0 ? [num(s.t.modelled_fte, 1), num(s.t.demand, 2), num(s.t.gross, 2), num(s.t.net, 2), num(s.t.projected, 2)] : ['–', '–', '–', '–', '–']), i ? '' : 'r-own'); }))
 			+ (Y ? '<h3>Year by year</h3>' + repTable(['Year', '#Share of full adoption', '#Net released (FTE)', '#Hours a week'], Y.rows.map(function (r) { return ['Year ' + r.y, num(100 * r.k, 0) + '%', num(r.net, 2), hours(r.net)]; })) + rNote('Take-up follows the usual S-shaped adoption curve: slow while early adopters try it, faster as most people join, then levelling off. A planning assumption, not a measured path.') : ''), true);
 
@@ -1575,7 +1591,7 @@
 		var lines = [['Role', 'Department', 'ANZSCO', 'Occupation', 'Mapping', 'FTE now'].concat(FIELDS.map(function (f) { return LABEL[f] + ' %'; })).concat(['New work FTE', 'Without AI', 'Automation', 'Augmentation', 'With AI', 'Net released', 'Tasks AI could do', 'Tasks AI could help with', 'Tasks people keep', 'Task list', 'Note']).join(',')];
 		m.rows.forEach(function (x) {
 			var r = x.r, o = r.code ? OCC[r.code] : null, k = listMix(r), tl = k ? [k.auto, k.aug, k.human, listOk(r) ? 'confirmed' : 'suggested estimate'] : ['', '', '', 'none'];
-			lines.push([r.title, r.dept, r.code || '', o ? o.n : '', r.status, r.fte].concat(FIELDS.map(function (f) { var v = eff(r, f).v; return isNum(v) ? Math.round(v * 100) / 100 : v; })).concat([r.newWork]).concat(x.c ? [x.c.demand, x.c.autoCapacity, x.c.augCapacity, x.c.projected, x.c.netReleased] : ['', '', '', '', '']).concat(tl).concat(x.c ? [''] : ['Unmodelled: ' + (x.err || x.why.join('; '))]).map(cell).join(','));
+			lines.push([r.title, r.dept, r.code || '', o ? o.n : '', r.status, r.fte].concat(FIELDS.map(function (f) { var v = eff(r, f).v; return isNum(v) ? Math.round(v * 100) / 100 : v; })).concat([x.i.newDemand]).concat(x.c ? [x.c.demand, x.c.autoCapacity, x.c.augCapacity, x.c.projected, x.c.netReleased] : ['', '', '', '', '']).concat(tl).concat(x.c ? [''] : ['Unmodelled: ' + (x.err || x.why.join('; '))]).map(cell).join(','));
 		});
 		lines.push('');
 		lines.push(['Readiness domain', 'Score of 100', 'Answered of 5'].join(','));
@@ -1870,7 +1886,7 @@
 		if (tr && t.hasAttribute('data-f')) {
 			var r = rowById(tr.getAttribute('data-row')), f = t.getAttribute('data-f');
 			if (f === 'title' && r.look) { delete r.look; if (r.payFrom) { avgPay(r); } }
-			if (f === 'title' || f === 'dept') { r[f] = t.value.trim().slice(0, f === 'title' ? 150 : 80); } else { var v = parseNum(t.value); r[f] = isNum(v) && v >= 0 ? v : null; if (f === 'fte') { r.fteCheck = false; } if (f === 'cost') { r.payFrom = ''; r.costEst = false; r.pay = null; r.costOff = r.cost === null; } }
+			if (f === 'newKind') { r.newKind = NEWKIND[t.value] ? t.value : ''; } else if (f === 'title' || f === 'dept') { r[f] = t.value.trim().slice(0, f === 'title' ? 150 : 80); } else { var v = parseNum(t.value); r[f] = isNum(v) && v >= 0 ? v : null; if (f === 'fte') { r.fteCheck = false; } if (f === 'cost') { r.payFrom = ''; r.costEst = false; r.pay = null; r.costOff = r.cost === null; } }
 			render(); return;
 		}
 		var task = t.closest('[data-task]');

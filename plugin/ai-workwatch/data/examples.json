@@ -185,7 +185,7 @@
      "id": "F25",
      "group": "definitions",
      "label": "What JSA exposure measures",
-     "value": "The share of an occupation's tasks that generative AI could potentially automate or augment with current technology. It is potential, not adoption, and not a probability of job loss."
+     "value": "A rating from 0 to 1, averaged over an occupation's tasks, of how well generative AI could potentially automate or augment them with current technology. It is not a share of tasks or of working hours, not adoption, and not a probability of job loss."
     },
     {
      "id": "F26",
@@ -884,7 +884,7 @@
      "id": "F24",
      "group": "definitions",
      "label": "What JSA exposure measures",
-     "value": "The share of an occupation's tasks that generative AI could potentially automate or augment with current technology. It is potential, not adoption, and not a probability of job loss."
+     "value": "A rating from 0 to 1, averaged over an occupation's tasks, of how well generative AI could potentially automate or augment them with current technology. It is not a share of tasks or of working hours, not adoption, and not a probability of job loss."
     },
     {
      "id": "F25",
@@ -1586,7 +1586,7 @@
      "id": "F28",
      "group": "definitions",
      "label": "What JSA exposure measures",
-     "value": "The share of an occupation's tasks that generative AI could potentially automate or augment with current technology. It is potential, not adoption, and not a probability of job loss."
+     "value": "A rating from 0 to 1, averaged over an occupation's tasks, of how well generative AI could potentially automate or augment them with current technology. It is not a share of tasks or of working hours, not adoption, and not a probability of job loss."
     },
     {
      "id": "F29",
@@ -2349,7 +2349,7 @@
      "id": "F34",
      "group": "definitions",
      "label": "What JSA exposure measures",
-     "value": "The share of an occupation's tasks that generative AI could potentially automate or augment with current technology. It is potential, not adoption, and not a probability of job loss."
+     "value": "A rating from 0 to 1, averaged over an occupation's tasks, of how well generative AI could potentially automate or augment them with current technology. It is not a share of tasks or of working hours, not adoption, and not a probability of job loss."
     },
     {
      "id": "F35",
