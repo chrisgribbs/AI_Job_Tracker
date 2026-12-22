@@ -23,7 +23,7 @@ function current_user_can() { return false; } function is_user_logged_in() { ret
 function get_transient( $k ) { return false; } function set_transient() {} function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); }
 function add_query_arg( $a, $b = null ) { if ( ! is_array( $a ) ) { $a = array( $a => $b ); $b = func_get_args()[2] ?? ''; } return $b . ( strpos( $b, '?' ) === false ? '?' : '&' ) . http_build_query( $a ); }
 function shortcode_atts( $d, $a ) { return array_merge( $d, (array) $a ); } function wp_enqueue_style() {} function wp_enqueue_script() {} function get_the_ID() { return 7; } function is_page() { return true; }
-function get_query_var( $k ) { global $QV; return $QV; } function home_url( $p = '' ) { return 'https://ex.com' . $p; } function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
+function get_query_var( $k ) { global $QV; return is_array( $QV ) ? ( $QV[ $k ] ?? '' ) : ( 'aiww_view' === $k ? $QV : '' ); } function home_url( $p = '' ) { return 'https://ex.com' . $p; } function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function get_permalink() { return 'https://ex.com/ai-jobs-tracker/'; } function trailingslashit( $s ) { return rtrim( $s, '/' ) . '/'; } function rest_url( $p ) { return 'https://ex.com/wp-json/' . $p; }
 class AIWW_Settings { static function get( $k ) { global $SET; return $SET[ $k ] ?? null; } }
 class AIWW_Public { static function period( $p ) { return (string) $p; } static function briefing() { return '<p>briefings</p>'; } static function methodology() { return '<p>method</p>'; } }
@@ -99,10 +99,70 @@ foreach ( $orgs as $k ) {
 	ok( ( 'rto' === $k ) === ( false !== strpos( AIWW_App::render( array() ), 'do not know ASQA' ) ), "$k: the regulator warning shows only where it applies" );
 }
 $_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => '../x' );
-ok( 'ngo' === AIWW_Examples::current(), 'an unknown example falls back to the first' );
+ok( '' === AIWW_Examples::current(), 'an unknown example shows the list' );
+$_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => 'ngo' );
 $SET['crosscheck_access'] = 'off';
 $h = AIWW_App::render( array() );
 ok( false === strpos( $h, 'AI cross-check</a>' ) && false === strpos( $h, 'data-example=' ) && false !== strpos( $h, 'id="aiww-emp-results"' ), 'no example cross-check when the site has it switched off' );
 ok( false === strpos( file_get_contents( AIWW_DIR . 'assets/aiww-planner.js' ) . file_get_contents( AIWW_DIR . 'assets/aiww-interview.js' ), 'sample-kind' ), 'the planner no longer loads examples over someone\'s plan' );
+
+// Search: every example has its own address, copy, structured data and sitemap entry, and says it is fictional.
+function get_bloginfo() { return 'Dr Chris Gribble'; } function get_post_status() { return 'publish'; } function is_admin() { return false; }
+function get_page_uri() { return 'ai-jobs-tracker'; } function get_page_by_path() { return null; } function flush_rewrite_rules() {} function mysql2date( $f, $t ) { return $t; }
+$RULES = array(); function add_rewrite_rule( $r, $q ) { global $RULES; $RULES[ $r ] = $q; }
+require AIWW_DIR . 'includes/class-aiww-seo.php';
+$base = 'https://ex.com/ai-jobs-tracker/employers/examples/';
+$seen = array( 'slug' => array(), 'title' => array(), 'desc' => array(), 'h1' => array(), 'intro' => array() );
+foreach ( AIWW_Examples::orgs() as $k => $o ) {
+	ok( ! array_diff( array( 0, 1, 'slug', 'title', 'h1', 'desc', 'intro', 'updated' ), array_keys( $o ) ), "$k: has everything its page needs" );
+	ok( 1 === preg_match( '/^[a-z0-9]+(-[a-z0-9]+)*$/', $o['slug'] ) && 'index' !== $o['slug'] && 1 === preg_match( '/^\d{4}-\d\d-\d\d$/', $o['updated'] ), "$k: slug and date are well formed" );
+	ok( mb_strlen( $o['title'] ) <= 65 && mb_strlen( $o['desc'] ) >= 70 && mb_strlen( $o['desc'] ) <= 160, "$k: title and description fit a search result (" . mb_strlen( $o['title'] ) . ', ' . mb_strlen( $o['desc'] ) . ')' );
+	ok( false !== stripos( $o['title'], 'fictional' ) && false !== stripos( $o['h1'], 'fictional' ) && false !== stripos( $o['desc'], 'fictional' ) && false !== stripos( $o['intro'], 'made-up' ), "$k: title, heading, description and introduction all say it is made up" );
+	ok( is_readable( AIWW_DIR . "assets/share/$k.png" ), "$k: has a link preview image (node tools/share-images.js)" );
+	foreach ( $seen as $f2 => $x ) { $seen[ $f2 ][] = $o[ $f2 ]; }
+}
+foreach ( $seen as $f2 => $x ) { ok( count( $x ) === count( array_unique( $x ) ), "$f2 is different for every example" ); }
+
+AIWW_App::rewrites();
+$_GET = array();
+foreach ( array_merge( array( '' => 'index' ), array_combine( array_keys( AIWW_Examples::orgs() ), $seen['slug'] ) ) as $k => $slug ) {
+	$k    = (string) $k;
+	$path = 'ai-jobs-tracker/employers/examples' . ( '' === $k ? '' : "/$slug" );
+	$hit  = array_filter( $RULES, static function ( $q, $r ) use ( $path ) { return preg_match( "#$r#", "$path/" ); }, ARRAY_FILTER_USE_BOTH );
+	ok( array( "index.php?pagename=ai-jobs-tracker&aiww_view=employers&aiww_ex=$slug" ) === array_values( $hit ), "$slug: its address has one rule" );
+	$wp = (object) array( 'request' => $path );
+	$v  = AIWW_App::request( array( 'pagename' => $path, 'error' => '404' ) );
+	ok( array( 'pagename' => 'ai-jobs-tracker', 'aiww_view' => 'employers', 'aiww_ex' => $slug ) === $v, "$slug: served even without the rule" );
+	$QV  = array( 'aiww_view' => 'employers', 'aiww_ex' => $slug );
+	$url = $base . ( '' === $k ? '' : "$slug/" );
+	ok( 'examples' === AIWW_Employer::tab() && $k === AIWW_Examples::current() && $url === AIWW_App::here() && $url === AIWW_SEO::seo_url( 'x' ), "$slug: canonical address is its own" );
+	$h = AIWW_App::render( array() );
+	$c = AIWW_Examples::copy( $k );
+	ok( false !== strpos( $h, '<div class="aiww-intro"><h1>' . esc_html( $c['h1'] ) . '</h1><p>' . esc_html( $c['intro'] ) ), "$slug: own heading and introduction in the page itself" );
+	foreach ( $seen['slug'] as $other ) { if ( false === strpos( $h, 'href="' . $base . $other . '/"' ) ) { ok( false, "$slug: links to $other" ); } }
+	ok( ( '' === $k ) === ( false === strpos( $h, 'id="aiww-planner-data"' ) ), "$slug: the report's data is only on the examples, not the list" );
+	ob_start(); AIWW_SEO::head(); $head = ob_get_clean();
+	ok( false !== strpos( $head, '<meta name="description" content="' . esc_attr( $c['desc'] ) . '"' ) && array( 'title' => $c['title'] ) === AIWW_SEO::title_parts( array( 'title' => 'x' ) ), "$slug: own title and description" );
+	preg_match( '#ld\+json">(.*)</script>#', $head, $m );
+	$j = json_decode( $m[1], true )['@graph'];
+	ok( $url === $j[0]['url'] && false === strpos( $m[1], '"Organization"' ) && ( '' === $k ? count( $orgs ) === count( $j[0]['mainEntity']['itemListElement'] ) : 'Fictional worked example' === $j[0]['mainEntity']['genre'] ), "$slug: structured data describes a page, never a real organisation" );
+	$last = end( $j[1]['itemListElement'] );
+	ok( ( '' === $k ? 4 : 5 ) === $last['position'] && $url === $last['item'], "$slug: breadcrumb ends at the page" );
+	$t = AIWW_SEO::jetpack_tags( array( 'og:image' => 'icon.jpg' ) );
+	ok( $url === $t['og:url'] && 1 === preg_match( '#/assets/share/' . ( '' === $k ? 'examples' : $k ) . '\.png#', $t['og:image'] ) && $t['og:image'] === $t['twitter:image'], "$slug: own link preview" );
+	ok( isset( AIWW_SEO::sitemap_urls()[ $url ] ), "$slug: in the sitemap" );
+}
+$wp = (object) array( 'request' => 'ai-jobs-tracker/employers/examples/nothing' );
+ok( array( 'pagename' => $wp->request ) === AIWW_App::request( array( 'pagename' => $wp->request ) ), 'an address with no example is left to be a 404' );
+$QV = array( 'aiww_view' => 'employers' );
+ok( 'https://ex.com/ai-jobs-tracker/employers/' === AIWW_App::here() && AIWW_SEO::get( 'title', 'employers' ) === AIWW_SEO::get( 'title' ), 'the other employer tools keep the section\'s address and title' );
+$_SERVER['REQUEST_METHOD'] = 'GET';
+$_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => 'rto', 'utm_source' => 'news' );
+ok( $base . 'registered-training-organisation-rto/?utm_source=news' === AIWW_Examples::moved_to(), 'an old address moves to the new one and keeps its campaign tag' );
+$_GET = array( 'aiww_tab' => 'planner' );
+ok( '' === AIWW_Examples::moved_to(), 'the other tools do not move' );
+$OPT['permalink_structure'] = '';
+$_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => 'rto' );
+ok( '' === AIWW_Examples::moved_to() && 'rto' === AIWW_Examples::current() && false !== strpos( AIWW_App::here(), 'aiww_example=rto' ), 'with plain permalinks the examples stay on their ?aiww_example= addresses' );
 echo $f ? "\n$f failed\n" : "\nAll passed\n";
 exit( $f ? 1 : 0 );
