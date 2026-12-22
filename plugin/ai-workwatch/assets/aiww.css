@@ -1257,3 +1257,11 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-app .aiww-iv .aiww-iv-res h4{margin-top:22px}
 .aiww-app .aiww-iv .aiww-iv-go{margin-top:22px}
 .aiww-iv-results .aiww-iv-chips{display:flex;margin-bottom:6px}
+
+/* Cross-check: Cancel / Start again bar (v0.29.2) */
+.aiww-cc-ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin:0 0 .9rem;padding:.65rem .9rem;border:1px solid rgba(148,163,184,.25);border-radius:10px;background:rgba(148,163,184,.06)}
+.aiww-cc-ctrl[data-state="stopped"]{border-color:#f59e0b;background:rgba(245,158,11,.08)}
+.aiww-cc-ctrlmsg{flex:1 1 18rem;font-size:.95rem}
+.aiww-cc-ctrl .aiww-btn{margin:0}
+.aiww-cc-ctrl [hidden]{display:none}
+.aiww-cc-ctrl .aiww-cc-cancel{background:transparent;color:inherit;border:1px solid rgba(148,163,184,.5)}

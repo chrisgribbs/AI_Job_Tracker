@@ -1000,6 +1000,11 @@ class AIWW_CrossCheck {
 			'permission_callback' => array( __CLASS__, 'allowed' ),
 			'callback'            => array( __CLASS__, 'rest_signup' ),
 		) );
+		register_rest_route( 'aiww/v1', '/crosscheck/cancel', array(
+			'methods'             => 'POST',
+			'permission_callback' => array( __CLASS__, 'allowed' ),
+			'callback'            => array( __CLASS__, 'rest_cancel' ),
+		) );
 		register_rest_route( 'aiww/v1', '/crosscheck/step', array(
 			'methods'             => 'POST',
 			'permission_callback' => array( __CLASS__, 'allowed' ),
@@ -1035,29 +1040,25 @@ class AIWW_CrossCheck {
 		if ( AIWW_Employer::limited( 'crosscheck', max( 1, (int) AIWW_Settings::get( 'crosscheck_per_day' ) ) ) ) {
 			return new WP_Error( 'aiww_cc', __( 'This connection has reached today\'s limit of cross-checks. Please try again tomorrow.', 'ai-workwatch' ), array( 'status' => 429 ) );
 		}
-		if ( $signup ) {
-			global $wpdb;
-			$t = self::table();
-			$wpdb->query( $wpdb->prepare( "UPDATE $t SET runs = runs + 1, last_run_at = %s WHERE id = %d", current_time( 'mysql', true ), $signup['id'] ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		}
 		self::count_run();
-		$run = self::new_run( $facts );
-		set_transient( 'aiww_cc_' . $run['id'], $run, self::RUN_TTL );
+		$run           = self::new_run( $facts );
+		$run['signup'] = $signup ? (int) $signup['id'] : 0;
+		if ( ! self::save_run( $run ) ) {
+			return new WP_Error( 'aiww_cc', __( 'The cross-check could not be saved on the server. Please try again.', 'ai-workwatch' ), array( 'status' => 500 ) );
+		}
 		return self::public_run( $run );
 	}
 
 	public static function rest_step( $req ) {
 		$id  = preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $req->get_param( 'run' ) ) );
-		$run = '' !== $id ? get_transient( 'aiww_cc_' . $id ) : false;
-		if ( ! is_array( $run ) ) {
-			return new WP_Error( 'aiww_cc', __( 'This cross-check has expired. Start it again.', 'ai-workwatch' ), array( 'status' => 404 ) );
+		$run = self::load_run( $id );
+		if ( ! $run ) {
+			return new WP_Error( 'aiww_cc_gone', __( 'This cross-check could not be found on the server (it may have been cancelled or left for over an hour). Start it again: an unfinished run does not use up your free cross-check.', 'ai-workwatch' ), array( 'status' => 404 ) );
 		}
 		// One pass at a time per run, even if the page sends the request twice.
-		$lock = 'aiww_cc_lock_' . $id;
-		if ( get_transient( $lock ) ) {
+		if ( ! self::lock( $id ) ) {
 			return new WP_Error( 'aiww_cc', __( 'This pass is still running.', 'ai-workwatch' ), array( 'status' => 409 ) );
 		}
-		set_transient( $lock, 1, 300 );
 		if ( function_exists( 'set_time_limit' ) ) {
 			@set_time_limit( 330 ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
 		}
@@ -1066,10 +1067,98 @@ class AIWW_CrossCheck {
 		} );
 		if ( null === self::next_stage( $run ) ) {
 			self::record( $run );
+			if ( null !== $run['final'] ) {
+				self::charge( (int) ( $run['signup'] ?? 0 ) );
+			}
 		}
-		set_transient( 'aiww_cc_' . $id, $run, self::RUN_TTL );
-		delete_transient( $lock );
+		if ( self::load_run( $id ) ) { // Not cancelled while this pass ran.
+			self::save_run( $run );
+		}
+		self::unlock( $id );
 		return self::public_run( $run );
+	}
+
+	/** Stop a run: the page's Cancel button. Nothing is charged for an unfinished run. */
+	public static function rest_cancel( $req ) {
+		$id = preg_replace( '/[^a-z0-9]/', '', strtolower( (string) $req->get_param( 'run' ) ) );
+		if ( '' !== $id ) {
+			self::drop_run( $id );
+		}
+		return array( 'cancelled' => true );
+	}
+
+	/** A finished run uses up one of the person's free runs. Failed or cancelled runs do not. */
+	private static function charge( $signup_id ) {
+		if ( $signup_id <= 0 ) {
+			return;
+		}
+		global $wpdb;
+		$t = self::table();
+		$wpdb->query( $wpdb->prepare( "UPDATE $t SET runs = runs + 1, last_run_at = %s WHERE id = %d", current_time( 'mysql', true ), $signup_id ) ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+	}
+
+	/*
+	 * Runs are kept as options (not autoloaded), not transients: on hosts with an
+	 * object cache, transients live only in that cache and can vanish between two
+	 * requests, which ended runs with "expired" on the first pass. An index of
+	 * run ids and start times is used only to clear old runs after RUN_TTL.
+	 */
+	const RUN_OPT = 'aiww_ccrun_';
+
+	public static function save_run( array $run ) {
+		$id = (string) $run['id'];
+		$ix = (array) get_option( 'aiww_ccrun_index', array() );
+		if ( ! isset( $ix[ $id ] ) ) {
+			foreach ( $ix as $old => $t ) {
+				if ( (int) $t < time() - self::RUN_TTL ) {
+					delete_option( self::RUN_OPT . $old );
+					delete_option( self::RUN_OPT . 'lock_' . $old );
+					unset( $ix[ $old ] );
+				}
+			}
+			$ix[ $id ] = time();
+			update_option( 'aiww_ccrun_index', $ix, false );
+		}
+		update_option( self::RUN_OPT . $id, $run, false );
+		$back = self::load_run( $id );
+		return is_array( $back ) && ( $back['id'] ?? '' ) === $id;
+	}
+
+	public static function load_run( $id ) {
+		$id = (string) $id;
+		if ( '' === $id ) {
+			return null;
+		}
+		$run = get_option( self::RUN_OPT . $id );
+		if ( ! is_array( $run ) || (int) ( $run['created'] ?? 0 ) < time() - self::RUN_TTL ) {
+			return null;
+		}
+		return $run;
+	}
+
+	public static function drop_run( $id ) {
+		$ix = (array) get_option( 'aiww_ccrun_index', array() );
+		unset( $ix[ $id ] );
+		update_option( 'aiww_ccrun_index', $ix, false );
+		delete_option( self::RUN_OPT . $id );
+		delete_option( self::RUN_OPT . 'lock_' . $id );
+	}
+
+	/** add_option fails if the row exists, so only one request can hold the lock. Stale locks clear after 330s. */
+	private static function lock( $id ) {
+		$k = self::RUN_OPT . 'lock_' . $id;
+		if ( add_option( $k, time(), '', false ) ) {
+			return true;
+		}
+		if ( (int) get_option( $k ) < time() - 330 ) {
+			update_option( $k, time(), false );
+			return true;
+		}
+		return false;
+	}
+
+	private static function unlock( $id ) {
+		delete_option( self::RUN_OPT . 'lock_' . $id );
 	}
 
 	/** Runs started each day, for the admin page (last 30 days kept). */

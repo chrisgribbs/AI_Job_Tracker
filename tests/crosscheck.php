@@ -16,7 +16,7 @@ function __( $s ) { return $s; } function esc_html__( $s ) { return htmlspecialc
 function esc_html( $s ) { return htmlspecialchars( (string) $s ); } function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function sanitize_text_field( $s ) { return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $s ) ) ); } function wp_strip_all_tags( $s ) { return strip_tags( (string) $s ); } function wp_unslash( $s ) { return $s; }
 function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); } function wp_date( $f, $t = null ) { return date( $f, $t ?? time() ); }
-function get_option( $k, $d = false ) { global $OPT; return $OPT[ $k ] ?? $d; } function apply_filters( $h, $v ) { return $v; } function add_action() {}
+function get_option( $k, $d = false ) { global $OPT; return $OPT[ $k ] ?? $d; } function update_option( $k, $v ) { global $OPT; $OPT[ $k ] = $v; return true; } function add_option( $k, $v = '' ) { global $OPT; if ( isset( $OPT[ $k ] ) ) { return false; } $OPT[ $k ] = $v; return true; } function delete_option( $k ) { global $OPT; unset( $OPT[ $k ] ); return true; } function apply_filters( $h, $v ) { return $v; } function add_action() {}
 function current_user_can() { global $CAN; return $CAN; } function get_current_user_id() { return 0; } function get_user_meta() { return ''; } function wp_salt() { return 'salt'; }
 function get_transient( $k ) { global $TRANS; return $TRANS[ $k ] ?? false; } function set_transient( $k, $v ) { global $TRANS; $TRANS[ $k ] = $v; }
 function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); } function is_wp_error( $v ) { return $v instanceof WP_Error; }
@@ -210,5 +210,28 @@ $sent = html_entity_decode( $mm[1] ?? '', ENT_QUOTES );
 ok( '' !== $sent && false === stripos( $sent, 'vibes' ) && false === stripos( $sent, 'Zorblax' ) && false === stripos( $sent, 'Payroll officer' ), 'typed job titles never reach the facts sent to the models' );
 $_GET = array( 'aiww_roles' => 'Zorblax wrangler' );
 ok( false === strpos( AIWW_Employer::view(), 'class="aiww-panel aiww-cc"' ), 'no cross-check when nothing matched' );
+
+// Runs are kept as options, so a host's object cache cannot drop them between passes (Chris hit "expired" on pass 1).
+class Req { public $p; function __construct( $p ) { $this->p = $p; } function get_param( $k ) { return $this->p[ $k ] ?? null; } }
+$sr = AIWW_CrossCheck::new_run( $facts ); $sr['id'] = 'runstore1'; $sr['signup'] = 7;
+ok( AIWW_CrossCheck::save_run( $sr ) && 'runstore1' === AIWW_CrossCheck::load_run( 'runstore1' )['id'] && isset( $OPT['aiww_ccrun_index']['runstore1'] ), 'a run is saved as an option and read back' );
+ok( ! isset( AIWW_CrossCheck::public_run( $sr )['signup'] ), 'the sign-up id is not sent to the page' );
+$lk = new ReflectionMethod( 'AIWW_CrossCheck', 'lock' ); $lk->setAccessible( true ); $ul = new ReflectionMethod( 'AIWW_CrossCheck', 'unlock' ); $ul->setAccessible( true );
+ok( $lk->invoke( null, 'runstore1' ) && ! $lk->invoke( null, 'runstore1' ), 'only one pass at a time can hold a run' );
+$OPT['aiww_ccrun_lock_runstore1'] = time() - 400;
+ok( $lk->invoke( null, 'runstore1' ), 'a stale lock from a crashed request clears after 330 seconds' ); $ul->invoke( null, 'runstore1' );
+$cr = AIWW_CrossCheck::rest_cancel( new Req( array( 'run' => 'runstore1' ) ) );
+ok( ! empty( $cr['cancelled'] ) && null === AIWW_CrossCheck::load_run( 'runstore1' ) && ! isset( $OPT['aiww_ccrun_index']['runstore1'] ), 'Cancel removes the run from the server' );
+$gone = AIWW_CrossCheck::rest_step( new Req( array( 'run' => 'runstore1' ) ) );
+ok( $gone instanceof WP_Error && 'aiww_cc_gone' === $gone->get_error_code() && false !== strpos( $gone->get_error_message(), 'does not use up your free cross-check' ), 'a missing run says so and that restarting is free' );
+$old = AIWW_CrossCheck::new_run( $facts ); $old['id'] = 'oldrun1'; $old['created'] = time() - 4000; AIWW_CrossCheck::save_run( $old );
+$OPT['aiww_ccrun_index']['oldrun1'] = time() - 4000;
+ok( null === AIWW_CrossCheck::load_run( 'oldrun1' ), 'runs older than an hour are not resumed' );
+$nw = AIWW_CrossCheck::new_run( $facts ); $nw['id'] = 'newrun1'; AIWW_CrossCheck::save_run( $nw );
+ok( ! isset( $OPT['aiww_ccrun_oldrun1'] ) && isset( $OPT['aiww_ccrun_newrun1'] ), 'old runs are cleared when a new one starts' );
+$src = file_get_contents( AIWW_DIR . 'includes/class-aiww-crosscheck.php' );
+ok( false === strpos( $src, 'set_transient( \'aiww_cc_' ) && preg_match( '/null !== \$run\[\'final\'\]\s*\)\s*\{\s*self::charge/', $src ), 'runs are not stored as transients, and only a finished run uses up the free run' );
+$js = file_get_contents( AIWW_DIR . 'assets/aiww-crosscheck.js' );
+ok( false !== strpos( $js, "'Cancel'" ) && false !== strpos( $js, "'Start again'" ) && false !== strpos( $js, "post('cancel'" ), 'the page has Cancel and Start again buttons' );
 $_GET = array();
 exit( $f ? 1 : 0 );

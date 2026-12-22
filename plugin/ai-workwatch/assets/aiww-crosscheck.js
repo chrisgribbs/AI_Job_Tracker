@@ -79,6 +79,8 @@
 		this.btn = root.querySelector('.aiww-cc-go');
 		this.order = Object.keys(this.meta.stages || {});
 		this.run = null;
+		this.gen = 0;
+		this.aborter = null;
 		this.form = root.querySelector('.aiww-cc-signup');
 		this.goWrap = root.querySelector('.aiww-cc-gowrap');
 		this.admin = root.getAttribute('data-admin') === '1';
@@ -127,10 +129,12 @@
 			.catch(function (e) { b.disabled = false; msg.textContent = e.message; });
 	};
 
-	CrossCheck.prototype.post = function (path, body) {
+	CrossCheck.prototype.post = function (path, body, signal) {
 		var headers = { 'Content-Type': 'application/json' };
 		if (this.nonce) { headers['X-WP-Nonce'] = this.nonce; }
-		return fetch(this.api + path, { method: 'POST', credentials: 'same-origin', headers: headers, body: JSON.stringify(body) })
+		var opts = { method: 'POST', credentials: 'same-origin', headers: headers, body: JSON.stringify(body) };
+		if (signal) { opts.signal = signal; }
+		return fetch(this.api + path, opts)
 			.then(function (r) {
 				return r.json().catch(function () { return {}; }).then(function (j) {
 					if (!r.ok) { var err = new Error(j.message || ('The server answered ' + r.status)); err.code = j.code; throw err; }
@@ -144,6 +148,20 @@
 	CrossCheck.prototype.build = function () {
 		var self = this, dims = this.meta.dims;
 		this.live.innerHTML = '';
+		// Cancel while running; Start again once stopped. Always at the top, next to the passes.
+		this.ctrl = el('div', 'aiww-cc-ctrl');
+		this.ctrlMsg = el('span', 'aiww-cc-ctrlmsg', 'The cross-check is running.');
+		this.cancelBtn = el('button', 'aiww-btn aiww-cc-cancel', 'Cancel');
+		this.cancelBtn.type = 'button';
+		this.cancelBtn.addEventListener('click', function () { self.cancel(); });
+		this.againBtn = el('button', 'aiww-btn aiww-cc-again', 'Start again');
+		this.againBtn.type = 'button';
+		this.againBtn.hidden = true;
+		this.againBtn.addEventListener('click', function () { self.start(); });
+		this.ctrl.appendChild(this.ctrlMsg);
+		this.ctrl.appendChild(this.cancelBtn);
+		this.ctrl.appendChild(this.againBtn);
+		this.live.appendChild(this.ctrl);
 		// Progress bar across the four passes.
 		this.bar = el('div', 'aiww-cc-bar');
 		this.barFill = el('span');
@@ -254,13 +272,18 @@
 	/* ---------- Running ---------- */
 
 	CrossCheck.prototype.start = function () {
-		var self = this;
-		this.btn.disabled = true;
-		this.btn.textContent = 'Cross-check running…';
+		var self = this, gen = ++this.gen;
+		if (this.aborter) { this.aborter.abort(); }
+		this.aborter = window.AbortController ? new window.AbortController() : null;
+		clearInterval(this.tick);
+		this.run = null;
+		this.order.forEach(function (k) { self.setStage(k, 'waiting', 'Waiting'); });
+		if (this.btn) { this.btn.disabled = true; this.btn.textContent = 'Cross-check running…'; }
 		this.build();
 		this.note('Sending ' + plural(this.facts.length, 'report figure', 'report figures') + ' (summary figures, occupation names and research summaries only).');
-		this.post('start', { facts: JSON.stringify(this.facts), sig: this.sig, token: this.token })
+		this.post('start', { facts: JSON.stringify(this.facts), sig: this.sig, token: this.token }, this.signal())
 			.then(function (run) {
+				if (gen !== self.gen) { return; }
 				self.run = run;
 				self.note('Cross-check started. Four passes, one after another.');
 				self.step();
@@ -273,8 +296,42 @@
 					self.form.querySelector('button').disabled = false;
 					if (self.goWrap) { self.goWrap.hidden = true; }
 				}
-				self.fail(null, e.message);
+				if (gen !== self.gen || e.name === 'AbortError') { return; }
+				self.fail(null, e.message, e.code === 'aiww_cc_signup');
 			});
+	};
+
+	CrossCheck.prototype.signal = function () { return this.aborter ? this.aborter.signal : undefined; };
+
+	/* Stop the run here and on the server. An unfinished run does not use up the person's free run. */
+	CrossCheck.prototype.cancel = function () {
+		var self = this, k = this.run && this.run.next;
+		this.gen++;
+		if (this.aborter) { this.aborter.abort(); }
+		clearInterval(this.tick);
+		if (this.run && this.run.id) { this.post('cancel', { run: this.run.id }).catch(function () { /* best effort */ }); }
+		this.order.forEach(function (kk) {
+			var st = self.run && self.run.stages[kk];
+			if (!st || st.status !== 'done') { self.setStage(kk, 'waiting', kk === k ? 'Cancelled' : 'Not run'); }
+		});
+		if (this.now) {
+			this.now.innerHTML = '';
+			this.now.appendChild(el('strong', null, 'You cancelled the cross-check.'));
+			this.now.appendChild(el('p', null, 'Nothing unchecked is shown as final, and a cancelled run does not use up your free cross-check.'));
+		}
+		this.note('Cancelled.', 'bad');
+		this.stopped('Cancelled. Start again whenever you are ready: it will not use up your free cross-check.', true);
+	};
+
+	/* Swap Cancel for Start again, with a short message, and bring it into view. */
+	CrossCheck.prototype.stopped = function (msg, canRestart) {
+		if (this.btn) { this.btn.disabled = false; this.btn.textContent = 'Run the cross-check again'; }
+		if (!this.ctrl) { return; }
+		this.ctrl.setAttribute('data-state', 'stopped');
+		this.ctrlMsg.textContent = msg;
+		this.cancelBtn.hidden = true;
+		this.againBtn.hidden = !canRestart;
+		if (this.ctrl.scrollIntoView) { this.ctrl.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
 	};
 
 	CrossCheck.prototype.working = function (k) {
@@ -323,12 +380,13 @@
 	};
 
 	CrossCheck.prototype.step = function () {
-		var self = this, k = this.run.next;
+		var self = this, k = this.run.next, gen = this.gen;
 		this.progress();
 		if (!k) { return this.finish(); }
 		this.working(k);
-		this.post('step', { run: this.run.id })
+		this.post('step', { run: this.run.id }, this.signal())
 			.then(function (run) {
+				if (gen !== self.gen) { return; }
 				clearInterval(self.tick);
 				self.run = run;
 				var st = run.stages[k];
@@ -336,7 +394,11 @@
 				self.done(k, st);
 				self.step();
 			})
-			.catch(function (e) { clearInterval(self.tick); self.fail(k, e.message); });
+			.catch(function (e) {
+				if (gen !== self.gen || e.name === 'AbortError') { return; }
+				clearInterval(self.tick);
+				self.fail(k, e.message);
+			});
 	};
 
 	CrossCheck.prototype.progress = function () {
@@ -767,7 +829,8 @@
 		if (h4) { h4.textContent = 'Tracked changes: what the final pass changed'; }
 		var dn = this.doc.querySelector('.aiww-note');
 		if (dn) { dn.textContent = 'The clean final commentary is at the top of this section. This is the record of the last revision, with every change marked; the table below compares the first draft with the final.'; }
-		this.btn.textContent = 'Cross-check complete';
+		if (this.btn) { this.btn.textContent = 'Cross-check complete'; }
+		if (this.ctrl) { this.ctrl.hidden = true; }
 		if (!f) { return; }
 		this.note('Final commentary: ' + plural(f.claims.length, 'claim', 'claims') + ' published, ' + plural(f.blocked.length, 'claim', 'claims') + ' blocked by the code check.', f.blocked.length ? 'bad' : 'ok');
 		var r = this.result;
@@ -894,7 +957,7 @@
 		return d;
 	};
 
-	CrossCheck.prototype.fail = function (k, msg) {
+	CrossCheck.prototype.fail = function (k, msg, signup) {
 		if (k) { this.setStage(k, 'failed', 'Failed: ' + msg); }
 		if (this.log) { this.note((k ? 'Pass stopped: ' : '') + msg, 'bad'); }
 		if (this.now) {
@@ -902,7 +965,8 @@
 			this.now.appendChild(el('strong', null, 'The cross-check stopped.'));
 			this.now.appendChild(el('p', null, msg + ' Nothing unchecked is shown as final.'));
 		}
-		if (this.btn) { this.btn.disabled = false; this.btn.textContent = 'Try the cross-check again'; }
+		var more = /free cross-check/.test(msg) ? '' : ' Start again to rerun all four passes; a run that does not finish does not use up your free cross-check.';
+		this.stopped(signup ? msg : 'The cross-check stopped: ' + msg + more, !signup);
 	};
 
 	function boot() {
