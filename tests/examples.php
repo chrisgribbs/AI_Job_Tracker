@@ -82,10 +82,17 @@ ok( 1 === preg_match( "/'Trainer and assessor': \{\s+set: \{([^}]*)\}/", $rto, $
 foreach ( array( "own work, and question", 'Take part in assessment validation', 'Settle validation outcomes', 'Decide on support and reasonable adjustments', 'Advise each applicant', 'Handle complaints' ) as $x ) {
 	ok( 1 === preg_match( "/\['human', '[^\]]*" . preg_quote( $x, '/' ) . '/', $rto ), "rto: kept for people: $x" );
 }
-preg_match( '/time: \{([^}]*)\}/', $rto, $m );
-preg_match_all( '/\d+: (\d+)/', $m[1], $a );
-preg_match_all( "/\['\w+', '(?:[^'\\\\]|\\\\.)*', (\d+)\]/", $rto, $b );
-ok( 100 === array_sum( $a[1] ) + array_sum( $b[1] ), 'rto: the trainer\'s task times add to 100%' );
+preg_match_all( '/^\t{4}\'([^\']+)\': \{\n(.*?)^\t{4}\}/ms', $rto, $roles, PREG_SET_ORDER );
+ok( 5 === count( $roles ), 'rto: five roles have task times' );
+foreach ( $roles as $r ) {
+	preg_match( '/time: \{([^}]*)\}/', $r[2], $m );
+	preg_match_all( '/\d+: (\d+)/', $m[1], $a );
+	preg_match_all( "/', (\d+)\]/", $r[2], $b );
+	ok( 100 === array_sum( $a[1] ) + array_sum( $b[1] ), "rto: {$r[1]}: task times add to 100%" );
+}
+foreach ( array( "'aug', 'Write and update policies", "'aug', 'Write and update website pages", "'soft', 'Update student details that arrive through online forms", "'auto', 'Turn emailed or scanned student details", "'auto', 'Set up student groups" ) as $x ) {
+	ok( false !== strpos( $rto, $x ), "rto: counted: $x" );
+}
 ok( false !== strpos( $rto, 'does not ban AI' ) && false !== strpos( $rto, 'asqa.gov.au' ) && false !== strpos( $rto, 'legislation.gov.au' ), 'rto: requirements and guidance have their sources' );
 foreach ( $orgs as $k ) {
 	$_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => $k );
