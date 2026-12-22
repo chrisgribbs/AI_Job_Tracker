@@ -1579,7 +1579,7 @@
 			['Workforce', num(t.baseline, 1) + ' FTE in ' + S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + '. Occupation mapping confirmed for ' + num(100 * mapped / (t.baseline || 1), 0) + '% of FTE.'],
 			['Capacity', modelled ? 'Without AI, ' + num(t.demand, 2) + ' FTE would be needed at the horizon. Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE at full adoption, under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' + (S.sample ? '' : ' ' + (t.signedFte ? num(t.signedNet, 2) + ' FTE of that comes from roles the employer has signed off (' + num(t.signedFte, 1) + ' of ' + num(t.modelled_fte, 1) + ' FTE).' : 'No role has been signed off by the employer, so this is illustrative.')) + (testLevel(t) === 'none' ? ' The adoption and time figures have not been tested.' : '') : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
 			['Cost and ROI', moneyOk ? 'Cumulative net ' + money(Y.cum) + ' over ' + yrs + '. ' + pay + '.' + timeWorth : (ROI ? 'Estimate: time put to use worth ' + money(ROI.worth) + ' against costs of ' + money(ROI.cost) + ' over ' + yrs + '. ' + roiPay + '. This is the value of time, not a cash saving.' : 'Not available until timing and every cost and allocation are entered.')]
-		].concat(sampleRules() ? [[esc(sampleRules().name) + ' limits', esc(sampleRules().find) + ' See section 5.']] : []).concat(named ? [['Everyday examples', 'Policies, website updates, student records, marketing set-up, calls and similar work free about ' + num((named.auto + named.aug) * WEEK_HOURS, 1) + ' hours a week at full adoption, worth about ' + money(named.value) + ' a year as staff time, not cash. See section 7.']] : []).concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
+		].concat(sampleRules() ? [[esc(sampleRules().name) + ' limits', esc(sampleRules().find) + ' See section 5.']] : []).concat(named ? [['Everyday examples', esc((sampleEveryday() || { what: 'Policies, website updates, student records, marketing set-up, calls' }).what) + ' and similar work free about ' + num((named.auto + named.aug) * WEEK_HOURS, 1) + ' hours a week at full adoption, worth about ' + money(named.value) + ' a year as staff time, not cash. See section 7.']] : []).concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
 		h += '<div class="r-first"><h3>' + esc(road[0][0]) + '</h3>' + bullets(road[0][1]) + '</div>';
 		h += '<div class="r-legal"><strong>' + esc(CAVEAT.split('. ')[0]) + '.</strong> ' + esc(CAVEAT.split('. ').slice(1).join('. ')) + '<br>Model ' + esc(boot.model) + ' · Rubric ' + esc(RUBRIC) + '</div></div></div>';
 
@@ -1636,7 +1636,7 @@
 		if (Y && modelled) { charts += fig('Hours released a week, by year', 'Your assumptions', hoursChart(Y.rows)); }
 		h += repSec(7, 'Capacity scenarios', (modelled ? warnings(R) : '') + (modelled ? '<div class="r-flow">' + step(t.unmodelled_fte ? 'FTE now (modelled)' : 'FTE now', num(t.modelled_fte, 1)) + step('Without AI', num(t.demand, 2)) + step('Automation', (t.auto < 0 ? '+' : '−') + num(Math.abs(t.auto), 2), 'op') + step('Augmentation', (t.aug < 0 ? '+' : '−') + num(Math.abs(t.aug), 2), 'op') + step('New work', '+' + num(t.newWork, 2), 'op') + step('With AI', num(t.projected, 2), 'end') + '</div>' : '')
 			+ (charts ? '<div class="r-two">' + charts + '</div>' : '')
-			+ (modelled && t.gross > 0 ? '<h3>Against the evidence</h3>' + benchmarkHtml(m) : '') + experienceReport(m)
+			+ (modelled && t.gross > 0 ? '<h3>Against the evidence</h3>' + benchmarkHtml(m) : '') + experienceReport(m) + everydayReport(m)
 			+ '<h3>By role (FTE)</h3>' + repTable(['Role', 'Department', '#Now', '#Without AI', '#Automation', '#Augmentation', '#New work', '#With AI'], m.rows.map(function (x) {
 				var c = x.c, a = ['<strong>' + esc(x.r.title) + '</strong>' + (c ? '' : '<small>Unmodelled: ' + esc(x.err || x.why.join(', ')) + '</small>'), esc(x.r.dept || 'Unassigned'), num(x.r.fte, 1)];
 				return a.concat(c ? [num(c.demand, 2), num(c.autoCapacity, 2), num(c.augCapacity, 2), num(c.newDemand, 2), num(c.projected, 2)] : ['–', '–', '–', '–', '–']);
@@ -1682,18 +1682,20 @@
 	function rulesReport() {
 		var x = sampleRules();
 		if (!x) { return ''; }
-		return '<h3 id="aiww-ex-rules">What ' + esc(x.name) + ' limits</h3><p>' + esc(x.lead) + '</p>'
-			+ repTable(['Work', 'Required', esc(x.name) + ' guidance', 'In this example', 'Source'], x.rows.map(function (r) {
+		return '<h3 id="aiww-ex-rules">' + esc(x.heading || 'What ' + x.name + ' limits') + '</h3><p>' + esc(x.lead) + '</p>'
+			+ repTable(['Work', 'Required', esc(x.guide || x.name + ' guidance'), 'In this example', 'Source'], x.rows.map(function (r) {
 				return ['<strong>' + esc(r[0]) + '</strong>', esc(r[2]), esc(r[3]) || '–', esc(r[1]), r[4].map(function (k) { return '<a href="' + esc(x.sources[k][1]) + '" target="_blank" rel="noopener">' + esc(x.sources[k][0]) + '</a>'; }).join('<br>')];
 			})) + rNote(esc(x.note) + ' Checked ' + esc(x.checked) + '.');
 	}
 	function sampleExperience() { var d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')]; return d && d.experience || null; }
+	/* A sample's everyday admin, when no practitioner gave examples of it. */
+	function sampleEveryday() { var d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')]; return d && d.everyday || null; }
 	/*
-	 * The modelled saving split by the kinds of work a practitioner named. Uses the same
+	 * The modelled saving split by the kinds of work a practitioner named, or by everyday admin. Uses the same
 	 * inputs as roleCapacity, so the kinds, the other work and the new work add to the net result.
 	 */
 	function namedSavings(m) {
-		var x = sampleExperience(), sum = { fte: 0, auto: 0, aug: 0, value: 0 }, by = {};
+		var x = sampleExperience() || sampleEveryday(), sum = { fte: 0, auto: 0, aug: 0, value: 0 }, by = {};
 		if (!x) { return null; }
 		Object.keys(x.kinds).forEach(function (k) { by[k] = { fte: 0, auto: 0, aug: 0, value: 0 }; });
 		m.rows.forEach(function (row) {
@@ -1725,6 +1727,27 @@
 			]))
 			+ rNote('Hours include planned growth, and are at full take-up, when AI is used for ' + num(S.defaults.autoAdopt, 0) + '% of the work it suits. New work takes ' + h(t.newWork) + ' hours a week, which leaves ' + h(t.net) + ' hours. Task times are best guesses. The last column uses their recalled times, with each kind of job done once a month. It is not added to the others.');
 	}
+	/* The same split for everyday admin, with no practitioner's times beside it. */
+	function everydayReport(m) {
+		var x = sampleEveryday(), n = namedSavings(m), t = m.t, h = function (v) { return num(v * WEEK_HOURS, 1); };
+		if (!x || !(t.demand > 0)) { return ''; }
+		var newValue = m.rows.reduce(function (a, r) { return a + (r.c ? r.c.newDemand * (r.r.cost || 0) : 0); }, 0);
+		return '<h3 id="aiww-ex-named">Savings from everyday admin</h3><p>In this example, everyday admin accounts for about <strong>' + h(n.sum.auto + n.sum.aug) + ' of the ' + h(t.gross) + ' hours a week</strong> that AI frees across the organisation, before ' + h(t.newWork) + ' hours of new work. The money is the value of staff time freed. It is not cash saved.</p>'
+			+ repTable(['Work', '#Hours a week', '#Freed: AI does it', '#Freed: AI helps', '#Worth a year'], Object.keys(x.kinds).map(function (k) {
+				var d = x.kinds[k], o = n.by[k];
+				return ['<strong>' + esc(d[0]) + '</strong>' + (d[1] ? '<small>' + esc(d[1]) + '</small>' : ''), h(o.fte), h(o.auto), h(o.aug), money(o.value)];
+			}).concat([
+				marked(['Subtotal, everyday admin', h(n.sum.fte), h(n.sum.auto), h(n.sum.aug), money(n.sum.value)], 'r-tot'),
+				['All other work', h(t.demand - n.sum.fte), h(t.auto - n.sum.auto), h(t.aug - n.sum.aug), money(t.value + newValue - n.sum.value)],
+				['Less new work to manage AI', '–', '–', '–', money(-newValue)],
+				marked(['Whole organisation', h(t.demand), h(t.auto), h(t.aug), money(t.value)], 'r-tot')
+			]))
+			+ rNote('Hours include planned growth, and are at full take-up, when AI is used for ' + num(S.defaults.autoAdopt, 0) + '% of the work it suits. New work takes ' + h(t.newWork) + ' hours a week, which leaves ' + h(t.net) + ' hours. Task times are best guesses.')
+			+ sampleNotes(x);
+	}
+	function sampleNotes(x) {
+		return x.notes.map(function (n) { return '<p><strong>' + esc(n[0]) + '</strong> ' + esc(n[1]) + (n[2].length ? ' Sources: ' + n[2].map(function (s) { return '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>'; }).join(', ') + '.' : '') + '</p>'; }).join('');
+	}
 	/* What a practitioner's own before and after times would mean at different frequencies. Changes no figure. */
 	function experienceReport(m) {
 		var x = sampleExperience(), t = m.t;
@@ -1733,7 +1756,7 @@
 		return namedReport(m, 12 * saved / 52) + '<h3>What their own times would mean</h3><p>They recalled that ' + esc(x.what) + ' fell from about ' + num(x.before, 0) + ' hours each to about ' + num(60 * x.after, 0) + ' minutes with AI. They could do other work while the AI ran. They said the jobs come up at least once a month and need minimal checking. That could mean once a month overall or for each kind of job, so the table shows both, then busier months.</p>'
 			+ repTable(['Jobs a month, whole team', '#Hours saved a week, ' + num(60 * x.check, 0) + ' minutes of checking', '#Hours saved a week, ' + num(x.slow, 0) + ' hour of checking', '#Worth a year with ' + num(60 * x.check, 0) + ' minutes of checking, as time'], x.perMonth.map(function (n) { return ['<strong>' + n[0] + '</strong>' + (n[1] ? '<small>' + esc(n[1]) + '</small>' : ''), num(n[0] * 12 * saved / 52, 1), num(n[0] * 12 * slow / 52, 1), money(n[0] * 12 * saved * pay)]; }))
 			+ rNote('One person\'s recollection, not a measurement. We read minimal checking as ' + num(60 * x.check, 0) + ' minutes, and show an hour in case it takes longer. This table changes no other figure. Do not add it to the results above, because they already count some time saved on the same work. Time is valued at this example\'s average staff cost, ' + money(pay) + ' an hour.')
-			+ x.notes.map(function (n) { return '<p><strong>' + esc(n[0]) + '</strong> ' + esc(n[1]) + (n[2].length ? ' Sources: ' + n[2].map(function (s) { return '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>'; }).join(', ') + '.' : '') + '</p>'; }).join('');
+			+ sampleNotes(x);
 	}
 	/* Each study once, with the roles it is about. */
 	function roleStudies(rows) {
@@ -1884,7 +1907,8 @@
 		'Accountant': '211131', 'Accounts officer': '541131', 'Chief executive officer': '121131', 'Compliance and quality manager': '111631', 'Enrolments and administration officer': '561131', 'Learning resource developer': '222431', 'Marketing and student recruitment coordinator': '221534', 'Student support officer': '259933', 'Trainer and assessor': '252231', 'Training manager': '141499', 'Administration and finance officer': '561131', 'Administration officer': '561131', 'Bookkeeper': '542131', 'Case manager': '261331', 'Communications officer': '221231',
 		'Community support worker': '411232', 'Counsellor': '261131', 'Delivery driver': '712231', 'Disability support worker': '422231', 'Executive officer': '141335', 'Fundraising and communications officer': '221231', 'HR advisor': '222131',
 		'Intake officer': '551131', 'Online store and social media coordinator': '221534', 'Owner-manager': '162131', 'Parts interpreter': '631432', 'Payroll officer': '541331', 'Retail sales assistant': '631131', 'Rostering coordinator': '511231',
-		'Sales assistant': '631131', 'Small engine mechanic': '351437', 'Store manager': '162131', 'Storeperson': '721131', 'Visual merchandiser': '619135', 'Youth worker': '411636'
+		'Sales assistant': '631131', 'Small engine mechanic': '351437', 'Store manager': '162131', 'Storeperson': '721131', 'Visual merchandiser': '619135', 'Youth worker': '411636',
+		'Director': '121131', 'Disability support team leader': '422131', 'HR and recruitment officer': '222131', 'Intake and administration officer': '561131', 'Marketing and community engagement officer': '221534', 'NDIS claims and payroll officer': '541131', 'Operations manager': '141399', 'Quality and compliance manager': '111631', 'Support coordinator': '411232'
 	};
 	var SAMPLES = {
 		ngo: {
@@ -2007,6 +2031,108 @@
 			systems: [sys('core', 'Student management system', 'Student services, training', 'sensitive', 'none', '', 'Enrolment details keyed twice', 'Standard reports and reminders, without AI', 'Ask the vendor which AI features exist and where data is stored'), sys('core', 'Learning management system', 'Training, students', 'personal', 'none', '', 'Feedback typed from scratch for each student', 'Draft feedback wording after the assessor has decided', 'Keep any AI marking feature switched off'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'none', '', 'Policies and validation papers written by hand', 'Drafting with human review', 'Privacy check before any student data is used'), sys('ai', 'ChatGPT (personal accounts)', 'Some trainers', 'personal', 'unofficial', '', 'Student work may have been pasted in', 'One approved tool for drafting session plans', 'Stop student data going in, then set rules')],
 			cap: { Training: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 1, critical: 2, redesign: 1, change: 2, oversight: 2 } }, Compliance: { ev: 'manager', v: { digital: 3, ai: 2, practical: 1, data: 3, critical: 3, redesign: 2, change: 2, oversight: 2 } }, 'Student services': { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } } },
 			fin: { cashPct: 0, avoidPct: 30, servicePct: 60, margin: 0, other: 0, oneOff: 10000, training: 8000, ongoing: 7000, advice: 4000 }
+		},
+		ndis: {
+			label: 'NDIS provider (25 staff)', org: 'Sample: NDIS provider (fictional)', profile: { sector: 'Disability support', size: 'medium', service: 'In-home and community support, one shared home, and support coordination' },
+			defaults: { growth: 5, autoShare: 5, augShare: 15, autoAdopt: 40, autoSaving: 50, augAdopt: 40, augGain: 20 }, depts: { Support: { autoShare: 0, augShare: 10 }, Office: { autoShare: 15, augShare: 20 } }, ramp: { start: 2, years: 3 },
+			ready: ans([2, 2, 1, 2, 1], [3, 1, 1, 2, 2], [1, 1, 1, 1, 1], [1, 1, 1, 2, 2], [1, 2, 2, 2, 1]),
+			roles: [['Director', 'Management', '1111', 1, 1, 172000], ['Operations manager', 'Management', '1342', 1, 1, 145000], ['Quality and compliance manager', 'Quality', '1399', 0.8, 1, 135000], ['Disability support team leader', 'Support', '4117', 2, 2, 105000], ['Disability support worker', 'Support', '4231', 8.4, 12, 88000], ['Support coordinator', 'Support coordination', '4117', 1.8, 2, 102000], ['Rostering coordinator', 'Office', '5111', 1, 1, 88000], ['Intake and administration officer', 'Office', '5311', 1.6, 2, 80000], ['NDIS claims and payroll officer', 'Office', '5511', 1, 1, 86000], ['HR and recruitment officer', 'Office', '2231', 0.6, 1, 105000], ['Marketing and community engagement officer', 'Office', '2251', 0.4, 1, 98000]],
+			lists: {
+				'Director': {
+					set: { 0: 'human', 1: 'human', 2: 'human', 3: 'aug', 4: 'human', 5: 'aug', 6: 'human', 7: 'human', 8: 'human' }, time: { 0: 12, 1: 18, 2: 8, 3: 10, 4: 12, 5: 10, 6: 14, 7: 5, 8: 5 }, basis: 'assumed',
+					own: [['aug', 'Draft board papers, letters and business cases', 6]]
+				},
+				'Operations manager': {
+					set: { 0: 'human', 1: 'aug', 2: 'human', 3: 'aug', 4: 'aug', 5: 'human', 6: 'off', 7: 'human', 8: 'human' }, time: { 0: 16, 1: 6, 2: 14, 3: 6, 4: 10, 5: 8, 7: 4, 8: 12 }, tags: { 1: 'policies' }, basis: 'assumed',
+					own: [['human', 'Be on call for incidents and urgent staffing decisions', 12], ['human', 'Meet participants, families and guardians', 6], ['aug', 'Draft reports for the director and gather evidence for audits', 6]]
+				},
+				'Quality and compliance manager': {
+					set: { 0: 'off', 1: 'off', 2: 'off', 3: 'human', 4: 'off' }, time: { 3: 16 }, basis: 'assumed', newWork: [0.1, 'governance'],
+					own: [['aug', 'Write and update policies and procedures', 18, 'policies'], ['aug', 'Summarise changes to NDIS rules and compare policies with them', 8, 'policies'], ['aug', 'Draft incident and complaint paperwork once the facts are recorded', 8, 'incidents'], ['aug', 'Summarise incident and complaint trends with names taken out', 6, 'incidents'], ['human', 'Decide whether an incident is reportable, and notify the NDIS Commission', 8, 'incidents'], ['human', 'Look into incidents and complaints with the people affected', 14, 'incidents'], ['human', 'Check participant files, worker screening and training records', 14], ['human', 'Approve AI tools, check how they are used and keep the AI register', 4], ['human', 'Answer auditors and the NDIS Commission', 4]]
+				},
+				'Disability support team leader': {
+					set: { 0: 'human', 1: 'human', 2: 'aug', 3: 'human', 4: 'off', 5: 'human', 6: 'human', 7: 'off', 8: 'off', 9: 'off' }, time: { 0: 10, 1: 6, 2: 8, 3: 2, 5: 5, 6: 26 }, tags: { 2: 'notes' }, basis: 'assumed',
+					own: [['human', 'Decide on risks and changes to supports with the participant', 10], ['aug', 'Write up support plans once the participant has agreed what they want', 8, 'plans'], ['human', 'Supervise, coach and debrief support workers', 14], ['aug', 'Draft shift handovers, team updates and meeting notes', 6, 'notes'], ['human', 'Respond to incidents and check incident reports', 5, 'incidents']]
+				},
+				'Disability support worker': {
+					set: { 0: 'human', 1: 'human', 2: 'human', 3: 'human', 4: 'human', 5: 'human', 6: 'human', 7: 'human', 8: 'human' }, time: { 0: 22, 1: 10, 2: 10, 3: 6, 4: 10, 5: 14, 6: 10, 7: 5, 8: 4 },
+					own: [['aug', 'Write shift progress notes, typed or dictated, and check them before saving', 5, 'notes'], ['human', 'Record medication and support at the time it is given', 2], ['human', 'Report incidents and concerns straight away', 1, 'incidents'], ['soft', 'Clock on and off and read the roster in the rostering app', 1, 'rostering']],
+					basis: 'agreed', ref: 'Agreed at a support team meeting (fictional)', sign: ['Fictional manager', 'Operations manager']
+				},
+				'Support coordinator': {
+					set: { 0: 'human', 1: 'human', 2: 'aug', 3: 'human', 4: 'off', 5: 'human', 6: 'off', 7: 'off', 8: 'off', 9: 'aug' }, time: { 0: 14, 1: 12, 2: 8, 3: 12, 5: 12, 9: 10 }, tags: { 2: 'notes', 9: 'notes' }, basis: 'assumed',
+					own: [['human', 'Help participants compare and choose providers, and explain any conflict of interest', 12], ['aug', 'Write up contact notes and draft emails to providers', 10, 'notes'], ['aug', 'Research local services from public information', 5], ['soft', 'Track plan budgets and hours in the client management system', 5]]
+				},
+				'Rostering coordinator': {
+					set: { 0: 'off', 1: 'human', 2: 'soft', 3: 'off', 4: 'human', 5: 'off', 6: 'off', 7: 'aug', 8: 'off' }, time: { 1: 14, 2: 8, 4: 6, 7: 6 }, basis: 'assumed',
+					own: [['soft', 'Build repeating rosters and list available, screened and qualified workers', 18, 'rostering'], ['auto', 'Read sick calls and messages, suggest cover and draft shift offers, for the coordinator to choose and send', 14, 'rostering'], ['aug', 'Draft roster change notices for workers and participants', 8, 'rostering'], ['human', 'Match workers with participants, and agree changes with the participant', 16, 'rostering'], ['human', 'Handle urgent gaps, fatigue and safety concerns by phone', 10, 'rostering']]
+				},
+				'Intake and administration officer': {
+					set: { 1: 'soft', 2: 'off', 3: 'soft', 4: 'off', 5: 'auto', 6: 'off', 7: 'aug', 8: 'human' }, time: { 0: 10, 1: 2, 3: 4, 5: 6, 7: 8, 8: 6 }, tags: { 0: 'records', 5: 'calls', 7: 'calls', 8: 'calls' }, basis: 'assumed',
+					own: [['human', 'Talk with new participants and families about what they need', 14], ['human', 'Decide with the operations manager whether the service can support someone', 6], ['auto', 'Answer routine calls and messages about visits, hours and services, with a hand-over to a person', 6, 'calls'], ['human', 'Take complex, upset or urgent calls', 8, 'calls'], ['soft', 'Update participant details that arrive through online forms, with no retyping', 4, 'records'], ['auto', 'Turn emailed or scanned referrals into a draft record for a person to check', 8, 'records'], ['aug', 'Draft service agreements and easy-read information from approved wording', 8, 'plans'], ['human', 'Explain service agreements and ask for consent', 6, 'plans'], ['soft', 'Send reminders for expiring plans, consents and agreements', 4, 'records']]
+				},
+				'NDIS claims and payroll officer': {
+					set: { 0: 'auto', 1: 'soft', 2: 'off', 3: 'soft', 4: 'auto', 5: 'soft', 6: 'off', 7: 'off', 8: 'aug', 9: 'off', 10: 'aug', 11: 'off' }, time: { 0: 10, 1: 8, 3: 6, 4: 5, 5: 4, 8: 4, 10: 4 }, tags: { 0: 'claims' }, basis: 'assumed',
+					own: [['soft', 'Create NDIS claims in bulk from approved rosters and timesheets', 12, 'claims'], ['auto', 'Compare claims with shift notes and flag mismatches for a person to check', 8, 'claims'], ['human', 'Confirm supports were delivered, fix rejected claims and approve each batch', 14, 'claims'], ['aug', 'Draft replies to plan managers and overdue invoice reminders', 8, 'claims'], ['soft', 'Run payroll with award rules built in', 10], ['human', 'Approve payments and pay runs', 7]]
+				},
+				'HR and recruitment officer': {
+					set: { 0: 'human', 1: 'soft', 2: 'human', 3: 'aug', 4: 'off', 5: 'off', 6: 'human', 7: 'aug', 8: 'off', 9: 'off' }, time: { 0: 14, 1: 10, 2: 8, 3: 8, 6: 6, 7: 6 }, basis: 'assumed',
+					own: [['aug', 'Draft job advertisements, interview questions and contracts from approved wording', 12], ['soft', 'Track expiry dates for worker screening, first aid and training', 10], ['human', 'Check worker screening, identity and references', 14], ['aug', 'Draft induction guides and training materials', 12]]
+				},
+				'Marketing and community engagement officer': {
+					set: { 0: 'human', 1: 'off', 3: 'aug', 4: 'off', 5: 'off', 6: 'human', 7: 'off', 8: 'off' }, time: { 0: 8, 2: 8, 3: 6, 6: 10 }, tags: { 2: 'marketing' }, basis: 'assumed',
+					own: [['aug', 'Write and update website pages', 16, 'marketing'], ['aug', 'Draft newsletters, social media posts and event flyers', 14, 'marketing'], ['soft', 'Publish approved pages and send scheduled posts', 4, 'marketing'], ['human', 'Meet families, support coordinators and community groups', 26], ['human', 'Get consent for participants\' photos and stories, and check every claim', 8, 'marketing']]
+				}
+			},
+			rules: {
+				name: 'NDIS', heading: 'What the NDIS rules mean for AI', guide: 'Official guidance', checked: '23 December 2026',
+				find: 'The NDIS rules we checked do not ban AI or mention it, but privacy, safety and record-keeping duties still apply to anything AI touches. In this example no personal care, support decision, incident decision or complaint is counted as work AI could do or help decide.',
+				lead: 'We found no NDIS rule that bans AI, and none that mentions it. The firm limits come from rules that apply to all of a provider\'s work: the NDIS Code of Conduct, the Practice Standards, the rules on incidents, complaints, behaviour support and worker screening, and the Privacy Act. The NDIS Quality and Safeguards Commission has said something specific about AI only for behaviour support. In a February 2026 position statement it "does not endorse or approve" AI tools for behaviour support plans. We found no NDIS Commission guidance on using AI for progress notes, rostering or claims. The tasks in this example were sorted to fit.',
+				rows: [
+					['Personal care and daily support', 'Kept for people. No support worker\'s time with a participant is counted as AI work.', 'Supports must be provided safely and competently, with care and skill (Code of Conduct, section 6), by workers competent for the role (Practice Standards, Schedule 1, clause 15).', '', ['code', 'std']],
+					['Support plans, risk assessments and choice of provider', 'Decisions are kept for the participant and staff. AI may tidy the wording after they have agreed what they want.', 'Support plans must reflect the participant\'s needs, preferences and goals (clause 19). Providers must respect people\'s right to make their own decisions (Code of Conduct, section 6).', 'Auditors look for the participant being actively involved in their plan (Quality Indicators, section 20).', ['std', 'code', 'qi']],
+					['Behaviour support plans and restrictive practices', 'No AI at all. This provider does not write these plans, and staff do not put them into AI tools.', 'A plan that includes a regulated restrictive practice must be developed by an NDIS behaviour support practitioner, and use of the practice must be reported to the Commission every month (Behaviour Support Rules, sections 14 and 18).', 'The Commission does not endorse or approve AI for these plans. If AI is used, it expects information to be de-identified and no participant\'s personal information to go into the AI system.', ['bsp', 'ai']],
+					['Participants\' personal and health information', 'Only in an approved tool that has passed a privacy check, and only with the participant\'s consent. Never in a public chatbot or a personal account.', 'Respect people\'s privacy (Code of Conduct, section 6). Keep their information accurate, current and confidential (clause 12). The Privacy Act covers disability providers of any size that handle health information, and collecting it usually needs consent.', 'The privacy regulator (OAIC) recommends never entering personal information, above all sensitive information, into public AI chatbots.', ['code', 'std', 'health', 'oaic']],
+					['Progress notes', 'The worker types or dictates the note, and AI may tidy it. The worker checks it against what happened before saving it. AI never fills a gap.', 'Each participant\'s information must be accurately recorded and current (clause 12).', 'The NDIA says case notes should describe the activity and how it relates to the support and the person\'s goals. The OAIC says to check AI output for accuracy and record that AI was used.', ['std', 'rec', 'oaic']],
+					['Incidents', 'People respond, decide whether it is reportable, and notify. AI may help word paperwork once the facts are recorded, and only in the approved tool.', 'The Commission must be told of deaths, serious injuries, abuse, neglect and other listed incidents within 24 hours, and of other reportable incidents within 5 business days. Each incident must be assessed, taking in the views of the people affected, and records kept for 7 years (Incident Rules, sections 10, 12, 20 and 21).', '', ['inc']],
+					['Complaints', 'Kept for people. AI may help word a reply after a person has decided the outcome.', 'Complaints must be handled fairly, promptly and in confidence, with help for the person complaining, and records kept for 7 years (Complaints Rules, sections 8 to 10).', '', ['com']],
+					['Intake and who gets a service first', 'Kept for people. AI may turn a referral into a draft record, but does not score or rank anyone.', 'From 10 December 2026, if a computer program makes, or substantially helps make, a decision that could significantly affect someone, the provider\'s privacy policy must say so (Privacy Act, APP 1.7 to 1.9).', 'The OAIC lists programs that prioritise people for health or disability services as an example.', ['adm']],
+					['Rostering', 'Ordinary rostering software applies the rules on availability, qualifications and screening. AI may read messages and suggest cover. The coordinator chooses, and agrees changes with the participant.', 'Only a worker with an NDIS worker screening clearance may work in a risk assessed role, with limited exceptions (Worker Screening Rules, section 13). Workers must be competent for the role (clause 15).', '', ['scr', 'std']],
+					['NDIS claims and invoices', 'Ordinary software builds claims from approved rosters and timesheets. AI may flag a claim that does not match the shift notes. A person confirms the support was delivered and approves each batch.', 'The NDIA requires claims to be complete, truthful and accurate, with records to back them. Since 1 December 2026 a claim made more than 90 days after the support is not paid unless exceptional circumstances apply.', '', ['rec', 'late']],
+					['Service agreements and easy-read information', 'AI may draft from approved wording. A person checks it, explains it and asks for consent.', 'Participants must have a clear understanding of the supports they have chosen and how they will be provided (clause 20).', 'Use the language and way of communicating the participant is most likely to understand (Quality Indicators, section 9).', ['std', 'qi']],
+					['Answering calls and enquiries', 'AI may answer routine questions from approved information and take messages. Callers are told it is AI and can reach a person. Anyone upset, unsafe or reporting an incident goes straight to a person.', 'Act with integrity, honesty and transparency, and act promptly on safety concerns (Code of Conduct, section 6).', 'The OAIC says chatbots should be clearly identified as AI.', ['code', 'oaic']],
+					['Policies, website and marketing', 'AI may draft. The quality manager approves each policy. A person checks every public claim, and no participant\'s photo or story is used without consent.', 'Act with integrity, honesty and transparency, and respect people\'s privacy (Code of Conduct, section 6).', '', ['code']]
+				],
+				note: 'The "In this example" column is our own cautious choice, and is stricter than the rules in places. The rules are paraphrased. Clause numbers are from Schedule 1 of the Practice Standards rules. Those standards, and most of the rules on incidents, complaints and worker screening, are for registered providers. The Code of Conduct applies to registered and unregistered providers and their workers. Supported independent living providers must be registered from 1 July 2026 and meet extra standards. State and territory rules, and funding agreements, may add more. It is not legal or compliance advice.',
+				sources: {
+					ai: ['NDIS Commission: AI in behaviour support plans (February 2026)', 'https://www.ndiscommission.gov.au/sites/default/files/2026-02/Position%20statement%20-%20Use%20of%20artificial%20intelligence%20in%20development%20of%20behaviour%20support%20plans.pdf'],
+					code: ['NDIS Code of Conduct Rules', 'https://www.legislation.gov.au/F2018L00629/2023-12-19/2023-12-19/text/original/epub/OEBPS/document_1/document_1.html'],
+					std: ['NDIS Practice Standards Rules (July 2026)', 'https://www.legislation.gov.au/F2018L00631/2026-07-01/2026-07-01/text/original/epub/OEBPS/document_1/document_1.html'],
+					qi: ['NDIS Quality Indicators', 'https://www.legislation.gov.au/F2018N00041/2024-07-05/2024-07-05/text/original/epub/OEBPS/document_1/document_1.html'],
+					bsp: ['NDIS Behaviour Support Rules', 'https://www.legislation.gov.au/F2018L00632/2020-12-01/2020-12-01/text/original/epub/OEBPS/document_1/document_1.html'],
+					inc: ['NDIS Incident Rules', 'https://www.legislation.gov.au/F2018L00633/asmade/2018-05-18/text/original/pdf'],
+					com: ['NDIS Complaints Rules', 'https://www.legislation.gov.au/F2018L00634/asmade/2018-05-18/text/original/pdf'],
+					scr: ['NDIS Worker Screening Rules', 'https://www.legislation.gov.au/F2018L00887/2020-12-01/2020-12-01/text/original/pdf'],
+					rec: ['NDIA: Record keeping', 'https://www.ndis.gov.au/print/pdf/node/11385'],
+					late: ['NDIA: 90-day claiming timeframe', 'https://www.ndis.gov.au/news/11764-new-90-day-claiming-timeframe-starts-1-december-2026'],
+					oaic: ['OAIC: Using commercial AI products', 'https://www.oaic.gov.au/privacy/privacy-guidance-for-organisations-and-government-agencies/guidance-on-privacy-and-the-use-of-commercially-available-ai-products'],
+					health: ['OAIC: What is a health service provider?', 'https://www.oaic.gov.au/privacy/your-privacy-rights/health-information/what-is-a-health-service-provider'],
+					adm: ['OAIC: Automated decisions fact sheet', 'https://www.oaic.gov.au/__data/assets/pdf_file/0021/269013/APP-1.7-1.9-Transparency-Obligation-Fact-Sheet.PDF']
+				}
+			},
+			/* Everyday admin, shown as a subtotal of the result. kinds: name, then an optional note. */
+			everyday: {
+				what: 'Rostering, progress notes, claims, records, policies, incident paperwork, calls, marketing',
+				kinds: { rostering: ['Rostering', 'The rostering software\'s own work is not counted as an AI saving'], notes: ['Progress notes, handovers and reports'], claims: ['NDIS claims and invoicing', 'Bulk claiming is ordinary software, so not an AI saving'], records: ['Participant records and referrals', 'Online forms and reminders are ordinary software'], policies: ['Policies and procedures'], incidents: ['Incident and complaint paperwork', 'Only wording and summaries. People respond, decide and notify'], plans: ['Support plans, agreements and easy-read information', 'Only the writing up'], calls: ['Calls, enquiries and reception'], marketing: ['Website and marketing'] },
+				notes: [
+					['Progress notes.', 'The evidence is mixed, and we found no controlled study of disability support workers. In a randomised trial of 238 doctors at one US health service, one AI note-taking tool cut the time spent on each note by about 10% more than usual care, and the other made no clear difference. Doctors reported that important mistakes happened occasionally. An evaluation at an English council reported 48% less time writing up social care assessments, but it relied largely on staff reports and mentions no comparison group. This example assumes much less than that.', [['US randomised trial', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12768499/'], ['English council evaluation', 'https://healthinnovation-kss.com/ai-scribe-reduces-admin-time-by-almost-50-in-adult-social-care-assessments-independent-evaluation/']]],
+					['Support workers.', 'They are the largest group here, and nearly all their time is spent with participants. That is why the saving is small for the size of the team. Time freed from notes is a few minutes a shift, so it is unlikely to become money.', []]
+				]
+			},
+			systems: [sys('core', 'Client management system', 'Support, support coordination, office', 'sensitive', 'none', '', 'Notes finished after the shift, and referrals retyped', 'Draft wording for notes, with the worker checking', 'Ask the vendor which AI features exist and where data is stored'), sys('hr', 'Rostering and payroll software', 'Office, support', 'personal', 'none', '', 'Sick calls handled one by one by phone', 'Standard availability and screening rules first, then suggested cover', 'Switch on the features already paid for'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'none', '', 'Policies and incident paperwork written from scratch', 'Drafting with human review', 'Privacy check before any participant data is used'), sys('ai', 'ChatGPT (personal accounts)', 'Some support workers', 'sensitive', 'unofficial', '', 'Participant details may have been pasted in', 'One approved tool with clear rules', 'Stop participant data going in, then set rules')],
+			cap: { Support: { ev: 'manager', v: { digital: 2, ai: 1, practical: 1, data: 1, critical: 1, redesign: 1, change: 2, oversight: 2 } }, 'Support coordination': { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 2, redesign: 1, change: 2, oversight: 2 } }, Office: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } } },
+			/* Same money shares as the training organisation, and its costs scaled by staff numbers. */
+			fin: { cashPct: 0, avoidPct: 30, servicePct: 60, margin: 0, other: 0, oneOff: 12500, training: 10000, ongoing: 8750, advice: 5000 }
 		}
 	};
 	function sample(kind) {
