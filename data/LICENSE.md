@@ -2,7 +2,7 @@
 
 The data files in this folder (`events.json`, `briefings.json`, `recall_audit.json`, `context.json`, `research.json`, `creation.json`, `guidance.json`, `hypotheses.json`) and the verified-event export served by the plugin at `/wp-json/aiww/v1/events` are licensed under the [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 
-Cite as: *AI WorkWatch Australia: documented AI-attributed job changes*, method version as stated in the download, with the URL you used. See `CITATION.cff` in the repository root.
+Cite as: Gribble, C., *AI WorkWatch Australia: documented AI-attributed job changes*, method version as stated in the download, with the URL you used. See `CITATION.cff` in the repository root.
 
 `occupations.json` reproduces Jobs and Skills Australia's Generative AI Capacity Study occupation tables. It stays under JSA's own terms; attribute JSA as the source.
 

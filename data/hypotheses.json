@@ -168,7 +168,7 @@
     "title": "Checks added after the literature review",
     "summary": "We reviewed 20 peer-reviewed studies of AI and jobs. They showed two weak points in our test: one slope across all exposure levels assumes more than we had stated, and a single placebo check can miss a broken trend. We added a check for each, after the main tests were run, and kept the original results beside the new ones.",
     "findings": [
-      "Most of the employment gap opened before ChatGPT. Against the year just before it, employment in more exposed occupations has moved −0.3% per step up in exposure since (95% range −3.6% to +3.0%). The −3.7% in H1 mostly reflects a shift between 2019 and 2022, which is why the fake-date check (H6) could not be passed.",
+      "Most of the employment gap opened before ChatGPT was released publicly on 30 November 2022. Against the ABS surveys of February, May and August 2022, employment in more exposed occupations has moved −0.3% per step up in exposure since (95% range −3.6% to +3.0%). The −3.7% in H1 mostly reflects a shift between 2019 and 2022, which is why the fake-date check (H6) could not be passed.",
       "Job ads are the only measure with a gap since 2022: −7.1% against the year before ChatGPT (−14.9% to +0.7%). It is still not conclusive, and it sits inside the range found at fake dates before AI.",
       "Split into fifths by exposure, the most exposed fifth of job ads is 27% below the least exposed fifth, but the fifths do not fall in a steady line and this comparison was not fixed in advance. It is a lead for the next test, not a finding.",
       "Hours per worker show no gap by exposure on any check."
@@ -181,7 +181,7 @@
     "url": "https://github.com/chrisgribbs/ai_job_tracker/blob/main/docs/LITERATURE-REVIEW.md"
   },
   "leading": [
-    "Most of the employment gap opened before ChatGPT. Against the year just before ChatGPT, employment in more AI-exposed occupations has moved −0.3% per step up in exposure since (95% range −3.6% to +3.0%). The −3.7% gap against each occupation's 2014 to 2019 path mostly opened between 2019 and 2022.",
+    "Most of the employment gap opened before ChatGPT was released publicly on 30 November 2022. Against the ABS surveys of February, May and August 2022, the last three before the release that the test uses as its starting point, employment in more AI-exposed occupations has moved −0.3% per step up in exposure since (95% range −3.6% to +3.0%). The −3.7% gap against each occupation's 2014 to 2019 path mostly opened between 2019 and 2022.",
     "Job ads are the only measure with a gap since ChatGPT: −7.1% per step against the year before it (95% range −14.9% to +0.7%). That is inside the range found at fake dates before ChatGPT, so it is not yet evidence of an AI effect."
   ],
   "amendment": {

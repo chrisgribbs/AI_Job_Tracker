@@ -3,7 +3,9 @@ message: "If you use the AI WorkWatch Australia event data or analysis code, ple
 title: "AI WorkWatch Australia: documented AI-attributed job changes and exposure-gradient monitor"
 type: dataset
 authors:
-  - name: "AI WorkWatch Australia"
+  - family-names: "Gribble"
+    given-names: "Chris"
+    affiliation: "AI WorkWatch Australia"
 repository-code: "https://github.com/chrisgribbs/ai_job_tracker"
 url: "https://chrisgribble.com/ai-jobs-tracker/"
 license: CC-BY-4.0
