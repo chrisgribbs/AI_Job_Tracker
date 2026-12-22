@@ -78,6 +78,7 @@ foreach ( $orgs as $k ) {
 }
 // The training organisation: ASQA's limits shape the task lists, and the page says where they stop.
 $rto = substr( $js, strpos( $js, "\t\trto: {" ) );
+$rto = substr( $rto, 0, strpos( $rto, "\t\tndis: {" ) );
 ok( 1 === preg_match( "/'Trainer and assessor': \{\s+set: \{([^}]*)\}/", $rto, $m ) && false !== strpos( $m[1], "5: 'human'" ), 'rto: marking and grading is kept for people' );
 foreach ( array( "own work, and question", 'Take part in assessment validation', 'Settle validation outcomes', 'Decide on support and reasonable adjustments', 'Advise each applicant', 'Handle complaints', 'Assess recognition of prior learning', 'Take complex, upset or sensitive calls' ) as $x ) {
 	ok( 1 === preg_match( "/\['human', '[^\]]*" . preg_quote( $x, '/' ) . '/', $rto ), "rto: kept for people: $x" );
@@ -94,9 +95,56 @@ foreach ( array( "'aug', 'Write and update policies", "'aug', 'Write and update 
 	ok( false !== strpos( $rto, $x ), "rto: counted: $x" );
 }
 ok( false !== strpos( $rto, 'does not ban AI' ) && false !== strpos( $rto, 'asqa.gov.au' ) && false !== strpos( $rto, 'legislation.gov.au' ), 'rto: requirements and guidance have their sources' );
+// AI running costs are worked out from published prices, never typed in as a lump sum.
+ok( ! preg_match( '/fin: \{[^}]*ongoing/', $js ) && 6 === preg_match_all( "/^\t{3}ai: \{ tool: '(\w+)'.*help: \d+ \},$/m", $js, $m ), 'costs: every example works out its AI running cost' );
+$prices = strstr( file_get_contents( AIWW_DIR . 'assets/aiww-planner.js' ), 'var AI_PRICES = {' );
+foreach ( array_unique( $m[1] ) as $x ) {
+	ok( 1 === preg_match( "/^\t\t$x: \{.*month: [\d.]+.*src: \[\['[^']+', 'https:/m", $prices ), "costs: $x has a price and a source" );
+}
+ok( 1 === preg_match( "/checked: '\d+ \w+ 20\d\d'/", $prices ), 'costs: the prices say when they were checked' );
+// The NDIS provider: care, support decisions and incident decisions stay with people, and every role is timed.
+$ndis = substr( $js, strpos( $js, "\t\tndis: {" ) );
+ok( 1 === preg_match( "/'Disability support worker': \{\s+set: \{([^}]*)\}/", $ndis, $m ) && 9 === substr_count( $m[1], "'human'" ), 'ndis: all direct support is kept for people' );
+foreach ( array( 'Decide whether an incident is reportable', 'Look into incidents and complaints', 'Decide on risks and changes to supports', 'Decide with the operations manager whether', 'Help participants compare and choose providers', 'Confirm supports were delivered', 'Match workers with participants', 'Take complex, upset or urgent calls', 'Check worker screening' ) as $x ) {
+	ok( 1 === preg_match( "/\['human', '[^\]]*" . preg_quote( $x, '/' ) . '/', $ndis ), "ndis: kept for people: $x" );
+}
+foreach ( array( "'soft', 'Create NDIS claims in bulk", "'soft', 'Build repeating rosters", "'soft', 'Run payroll", "'aug', 'Write shift progress notes", "'aug', 'Write and update policies", "'auto', 'Turn emailed or scanned referrals", "'auto', 'Answer routine calls", "'aug', 'Draft incident and complaint paperwork", "'aug', 'Draft newsletters" ) as $x ) {
+	ok( false !== strpos( $ndis, $x ), "ndis: counted: $x" );
+}
+$lists = substr( $ndis, 0, strpos( $ndis, "\t\t\trules: {" ) );
+preg_match( '/roles: \[(.*)\],$/m', $ndis, $m );
+preg_match_all( "/\['([^']+)', '[^']+', '(\d+)'/", $m[1], $want, PREG_SET_ORDER );
+preg_match_all( '/^\t{4}\'([^\']+)\': \{\n(.*?)^\t{4}\}/ms', $lists, $roles, PREG_SET_ORDER );
+ok( 11 === count( $roles ) && array_column( $roles, 1 ) === array_column( $want, 1 ), 'ndis: all eleven roles have task times' );
+$codes = array_column( $want, 2, 1 );
+foreach ( $roles as $r ) {
+	preg_match( '/time: \{([^}]*)\}/', $r[2], $m );
+	preg_match_all( '/(\d+): (\d+)/', $m[1], $a );
+	preg_match( '/set: \{([^}]*)\}/', $r[2], $m );
+	preg_match_all( "/(\d+): 'off'/", $m[1], $off );
+	preg_match_all( "/', (\d+)(?:, '\w+')?\]/", $r[2], $b );
+	ok( 100 === array_sum( $a[2] ) + array_sum( $b[1] ), "ndis: {$r[1]}: task times add to 100%" );
+	$on = array_values( array_diff( array_keys( AIWW_Planner::tasks_for( $codes[ $r[1] ] ) ), array_map( 'intval', $off[1] ) ) );
+	ok( $on === array_map( 'intval', $a[1] ), "ndis: {$r[1]}: every official task it keeps has a time" );
+}
+preg_match( '/^\t{4}kinds: \{(.*)\},$/m', $ndis, $m );
+preg_match_all( '/(\w+): \[/', $m[1], $kinds );
+preg_match_all( "/', \d+, '(\w+)'\]/", $lists, $own );
+preg_match_all( '/tags: \{([^}]*)\}/', $lists, $set );
+preg_match_all( "/\d+: '(\w+)'/", implode( ' ', $set[1] ), $set );
+$tags = array_unique( array_merge( $own[1], $set[1] ) );
+sort( $tags );
+sort( $kinds[1] );
+ok( $tags && $tags === $kinds[1], 'ndis: every kind of everyday admin is linked to tasks, and no tag is left over' );
+preg_match( '/^\t{4}sources: \{\n(.*?)^\t{4}\}/ms', $ndis, $m );
+preg_match_all( '/^\t{5}(\w+): \[/m', $m[1], $src );
+preg_match_all( "/\[((?:'\w+'(?:, )?)+)\]\],?$/m", $ndis, $used );
+preg_match_all( "/'(\w+)'/", implode( ' ', $used[1] ), $used );
+ok( ! array_diff( $used[1], $src[1] ) && ! array_diff( $src[1], $used[1] ), 'ndis: every rule links to a listed source, and every source is used' );
 foreach ( $orgs as $k ) {
 	$_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => $k );
-	ok( ( 'rto' === $k ) === ( false !== strpos( AIWW_App::render( array() ), 'do not know ASQA' ) ), "$k: the regulator warning shows only where it applies" );
+	$h    = AIWW_App::render( array() );
+	ok( ( 'rto' === $k ) === ( false !== strpos( $h, 'do not know ASQA' ) ) && ( 'ndis' === $k ) === ( false !== strpos( $h, 'do not know the NDIS rules' ) ), "$k: the warning about its sector's rules shows only where it applies" );
 }
 $_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => '../x' );
 ok( '' === AIWW_Examples::current(), 'an unknown example shows the list' );

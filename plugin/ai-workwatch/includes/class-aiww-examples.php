@@ -23,8 +23,14 @@ class AIWW_Examples {
 
 	private static $data = null;
 
-	/** Organisations whose report includes their regulator's limits on AI, and that regulator's short name. */
-	const REGULATED = array( 'rto' => 'ASQA' );
+	/** Organisations whose report includes their sector's limits on AI: the link to them, and a warning for the parts that leave them out. */
+	private static function limits( $org ) {
+		$l = array(
+			'rto'  => array( __( 'What ASQA limits', 'ai-workwatch' ), __( "These two parts do not know ASQA's rules.", 'ai-workwatch' ) ),
+			'ndis' => array( __( 'What the NDIS rules mean for AI', 'ai-workwatch' ), __( 'These two parts do not know the NDIS rules.', 'ai-workwatch' ) ),
+		);
+		return $l[ $org ] ?? null;
+	}
 
 	/** Query variable set by the clean addresses: 'index' for the list, or an example's slug. */
 	const QUERY_VAR = 'aiww_ex';
@@ -87,6 +93,16 @@ class AIWW_Examples {
 				'h1' => __( 'How could an RTO use AI within ASQA\'s limits? A fictional example', 'ai-workwatch' ),
 				'desc' => __( 'A finished AI plan for a fictional registered training organisation with 20 staff: what ASQA\'s rules mean for assessment, enrolments, policies and calls.', 'ai-workwatch' ),
 				'intro' => __( 'A made-up registered training organisation with 20 staff. See which work AI might take on or speed up, such as enrolments, policies and routine calls, and which work this example keeps for people, such as assessment judgements. It separates what the Standards require, what is ASQA guidance and what was simply a cautious choice.', 'ai-workwatch' ),
+				'updated' => '2026-12-23',
+			),
+			'ndis' => array(
+				__( 'NDIS provider', 'ai-workwatch' ),
+				__( '25 staff. Disability support, rostering and claims, with NDIS limits.', 'ai-workwatch' ),
+				'slug'    => 'ndis-provider',
+				'title'   => __( 'AI for NDIS providers: a fictional 25-staff example', 'ai-workwatch' ),
+				'h1'      => __( 'How AI could change work at a fictional NDIS provider', 'ai-workwatch' ),
+				'desc'    => __( 'A fictional NDIS provider with 25 staff: what AI could do for rostering, progress notes and claims, what people must keep, and what it costs.', 'ai-workwatch' ),
+				'intro'   => __( 'This made-up provider has 25 staff who give in-home and community support, run one shared home and coordinate supports. The example goes through every role and shows where AI could save office time, where ordinary software is enough, and which work stays with people. It sets out the NDIS and privacy rules behind each choice, so an owner or manager can compare it with their own service.', 'ai-workwatch' ),
 				'updated' => '2026-12-23',
 			),
 		);
@@ -249,7 +265,7 @@ class AIWW_Examples {
 		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array(), AIWW_VERSION, true );
 		// The planner's own data, without the parts that belong to someone's own plan.
 		$boot = array_merge( AIWW_Planner::boot_data(), array( 'titles' => (object) array(), 'chat' => '', 'fill' => '', 'payCheck' => '', 'account' => null, 'offer' => null ) );
-		$reg  = self::REGULATED[ $cur ] ?? '';
+		$reg  = self::limits( $cur );
 		// Task lists come with the page here, because the report is drawn in one go.
 		$boot['tasks'] = array();
 		foreach ( array_unique( array_column( self::data()[ $cur ]['roster'], 2 ) ) as $c ) {
@@ -271,7 +287,7 @@ class AIWW_Examples {
 			. '<p>' . esc_html__( 'This organisation is made up, and so are its staff numbers, costs and ratings. The results are complete: these are the same pages made for a real organisation. Nothing here can be changed, and any plan you have started is not touched.', 'ai-workwatch' ) . '</p><ul>'
 			. '<li><a href="#aiww-ex-summary">' . esc_html__( 'One-page summary', 'ai-workwatch' ) . '</a>' . $tag( 'report' ) . '</li>'
 			. '<li><a href="#aiww-ex-report">' . esc_html__( 'Full report', 'ai-workwatch' ) . '</a> ' . esc_html__( 'from the Detailed workplace planner, all 12 sections', 'ai-workwatch' ) . $tag( 'report' ) . '</li>'
-			. ( $reg ? '<li><a href="#aiww-ex-rules">' . esc_html( sprintf( /* translators: %s: regulator's short name */ __( 'What %s limits', 'ai-workwatch' ), $reg ) ) . '</a> ' . esc_html__( 'and how each limit changed the task lists', 'ai-workwatch' ) . $tag( 'report' ) . '</li>' : '' )
+			. ( $reg ? '<li><a href="#aiww-ex-rules">' . esc_html( $reg[0] ) . '</a> ' . esc_html__( 'and how each limit changed the task lists', 'ai-workwatch' ) . $tag( 'report' ) . '</li>' : '' )
 			. '<li><a href="#aiww-ex-analysis">' . esc_html__( 'Quick workforce analysis', 'ai-workwatch' ) . '</a>' . $tag( 'workforce' ) . '</li>'
 			. ( $cc ? '<li><a href="#aiww-cc">' . esc_html__( 'AI cross-check', 'ai-workwatch' ) . '</a> ' . esc_html__( 'by Claude, ChatGPT and Gemini (illustrative wording)', 'ai-workwatch' ) . $tag( 'crosscheck' ) . '</li>' : '' )
 			. '</ul><p class="aiww-ex-do"><button type="button" class="aiww-btn" data-ex-do="pdf" hidden>' . esc_html__( 'Print or save the full report as PDF', 'ai-workwatch' ) . '</button>'
@@ -282,7 +298,7 @@ class AIWW_Examples {
 		$h   .= '<h2 class="aiww-ex-h" id="aiww-ex-summary">' . esc_html__( 'One-page summary', 'ai-workwatch' ) . '</h2><p class="aiww-ex-sub">' . esc_html__( 'The front page of the report.', 'ai-workwatch' ) . '</p><div class="aiww-ex-paper" data-ex="summary">' . $wait . '</div>';
 		$h   .= '<h2 class="aiww-ex-h" id="aiww-ex-report">' . esc_html__( 'Full report', 'ai-workwatch' ) . '</h2><p class="aiww-ex-sub">' . esc_html__( 'Everything behind the summary, as it appears in the PDF. Go to a section:', 'ai-workwatch' ) . '</p><ol class="aiww-ex-toc" data-ex="toc"></ol><div class="aiww-ex-paper" data-ex="report">' . $wait . '</div>';
 		$h   .= '<h2 class="aiww-ex-h" id="aiww-ex-analysis">' . ( $cc ? esc_html__( 'Quick workforce analysis and AI cross-check', 'ai-workwatch' ) : esc_html__( 'Quick workforce analysis', 'ai-workwatch' ) ) . '</h2><p class="aiww-ex-sub">' . esc_html__( 'What the shorter tool gives for the same role list, counted in people instead of full-time jobs.', 'ai-workwatch' ) . '</p>'
-			. ( $reg ? '<p class="aiww-stale"><strong>' . esc_html( sprintf( /* translators: %s: regulator's short name */ __( 'These two parts do not know %s\'s rules.', 'ai-workwatch' ), $reg ) ) . '</strong> ' . esc_html__( 'They use national exposure scores for each occupation, so a high score here does not mean the work may be given to AI.', 'ai-workwatch' ) . ' <a href="#aiww-ex-rules">' . esc_html__( 'Check the limits first', 'ai-workwatch' ) . '</a>.</p>' : '' )
+			. ( $reg ? '<p class="aiww-stale"><strong>' . esc_html( $reg[1] ) . '</strong> ' . esc_html__( 'They use national exposure scores for each occupation, so a high score here does not mean the work may be given to AI.', 'ai-workwatch' ) . ' <a href="#aiww-ex-rules">' . esc_html__( 'Check the limits first', 'ai-workwatch' ) . '</a>.</p>' : '' )
 			. self::analysis( $cur );
 		$h   .= '</div>' . self::start_panel();
 		return $h . '<script type="application/json" id="aiww-planner-data">' . wp_json_encode( $boot, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
