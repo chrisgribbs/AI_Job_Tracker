@@ -224,6 +224,8 @@ $_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => 'rto' );
 ok( '' === AIWW_Examples::moved_to() && 'rto' === AIWW_Examples::current() && false !== strpos( AIWW_App::here(), 'aiww_example=rto' ), 'with plain permalinks the examples stay on their ?aiww_example= addresses' );
 $n = AIWW_Employer::general_notice();
 ok( false !== strpos( $n['text'], 'Australian Consumer Law' ) && false !== strpos( $n['short'], 'As far as the law allows' ) && false === stripos( $n['text'] . $n['short'], 'no liability whatsoever' ), 'the notice limits liability only as far as the law allows and keeps consumer rights' );
+$SET['employer_access'] = 'split'; ok( false === stripos( implode( ' ', AIWW_Employer::general_notice() ), 'provided free' ), 'with the paid split on, the notice does not say it is free' );
+$SET['employer_access'] = 'free'; $n = AIWW_Employer::general_notice();
 ok( ! AIWW_Employer::split() && false !== strpos( $n['text'], 'free, for general interest and education' ) && false !== strpos( $n['short'], 'free, for general interest and education' ), 'while nothing is charged, the notice says it is free and for interest and education' );
 ok( false !== strpos( AIWW_Employer::fair_work(), esc_html( $n['text'] ) ) && $n === ( AIWW_Planner::boot_data()['notice'] ?? null ), 'the tools and the report share one general-information notice' );
 $pl = file_get_contents( __DIR__ . '/../plugin/ai-workwatch/assets/aiww-planner.js' );
