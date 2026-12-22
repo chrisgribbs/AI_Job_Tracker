@@ -1,6 +1,20 @@
 {
   "briefings": [
     {
+      "date": "2026-12-23",
+      "title": "Cue to close all stores; Albemarle, Telstra and NAB records added or updated",
+      "body": "<p>Cue Clothing Co, which owns Cue and Veronika Maine, will close all stores on 31 January 2027 after a rescue deal fell through. AAP reports more than 350 staff were told by email. The business also operated in New Zealand and no Australian-only figure was given.</p><p>The tracker also adds two rounds it had missed. Albemarle said in December it will not restart its Kemerton lithium refinery in Western Australia; the ABC reports the remaining 100 workers' jobs will end from February 2027. In February, Telstra proposed cutting up to 650 roles as work moves to Infosys and its Accenture joint venture. The ABC reported some of that work will be taken over by AI; Telstra said it had not proposed that any of the roles be replaced by AI, so the round is not counted.</p><p>NAB's record now has its actual announcement date, 20 October. HR Leader reported in November that, according to the Finance Sector Union, forced redundancies are delayed until 27 January 2027. The plan to cut up to 2,500 jobs still stands.</p>",
+      "sources": [
+        "https://thenightly.com.au/business/cue-clothing-co-rescue-bid-falls-through-for-womenswear-brand-including-veronika-maine-c-23330229",
+        "https://michaelwest.com.au/no-buyer-no-christmas-cheer-for-fashion-house-staff-aap/",
+        "https://www.abc.net.au/news/2026-12-08/albemarle-to-shut-down-kemerton-lithium-refinery-permanently/107474170",
+        "https://www.abc.net.au/news/2026-02-11/telstra-axes-600-roles-in-redundancy-round-outsourcing-to-india/106331708",
+        "https://ia.acs.org.au/article/2026/telstra-to-axe-800-more-jobs--move-some-roles-to-india.html",
+        "https://www.abc.net.au/news/2026-10-20/nab-slashes-jobs-in-massive-restructure/107286316",
+        "https://www.hrleader.com.au/business/28871-nab-backs-down-on-redundancies-before-christmas-delays-to-2027"
+      ]
+    },
+    {
       "date": "2026-12-22",
       "title": "Ferrari Formalwear collapses; Woolworths offshoring round added",
       "body": "<p>Ferrari Formalwear's administrators, Worrells, were appointed on 15 December and ceased trading at all stores with immediate effect. Mediaweek reports the administrator confirmed all 196 employees, including a significant casual workforce, have lost their jobs. The administrators cited rising operating costs, low consumer confidence and reduced discretionary spending.</p><p>The tracker also adds a round it had missed: on 10 June Woolworths began consulting corporate IT staff about moving roles offshore through managed service partners. Information Age reports hundreds of roles are expected to go; Woolworths did not give a number and said it was lowering costs. Neither employer linked the cuts to AI; both are logged as comparison rounds.</p>",

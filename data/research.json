@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release in late 2022. Peer-reviewed studies using national data, in Finland, the US and Australia, find no clear effect on employment yet; clear effects appear only in narrow settings such as freelance platforms and single firms. Evidence that young workers in exposed jobs are hit hardest comes from working papers so far. Ours is not the first Australian test of this kind: the Department of Employment and Workplace Relations (DEWR) published a similar statistical model in July 2026, before our tests were run. Each study is labelled peer-reviewed, working paper, report or news, and the summaries were written with AI assistance: follow the links to the originals.",
   "studies": [
     {
@@ -42,6 +42,20 @@
       "limitations": "Forecast modelling, not observed job losses: the 147,000 is a gap between two forecasts, not layoffs. Only the press release is public (the full report is by subscription), the 86 occupations are not listed publicly, and gains in enhanced occupations depend on work being redesigned.",
       "url": "https://www.deloitte.com/au/en/about/press-room/deloitte-access-economics-employment-forecasts.html",
       "compare": "A forecast, so not directly testable yet. Its 'little evidence so far' matches our H1. Its early-career finding is in line with the sign of our H2b job-ad check (−4.5%), which is inconclusive.",
+      "evidence": "report"
+    },
+    {
+      "title": "The employment impact of AI: Evidence from the 2026 OECD AI Surveys of Employers and Workers",
+      "authors": "OECD",
+      "published": "November 2026",
+      "country": "13 OECD countries including Australia, plus Japan",
+      "type": "descriptive",
+      "data": "2026 OECD AI Surveys of Employers and Workers: more than 8,000 employers and more than 22,000 workers",
+      "method": "Employers and workers were asked about AI use, headcount changes over the past year and the part AI played in them, and what they expect next",
+      "finding": "No widespread AI-driven job displacement so far. 11% of employers using AI cut headcount in the past year, against 12% of those not using it. Of the AI users that cut, 9% said AI played a major role, 24% a minor role and 64% none. Where AI played a role, 47% said early-career staff were more affected and 9% said advanced-career staff were. 16% of workers were very or extremely worried about losing their job to AI within a year.",
+      "limitations": "Self-reported and descriptive: it records what employers say, not a measured effect of AI. Firms that closed are not covered. The early-career figure rests on the small group of employers reporting AI-related cuts. Japan's employer survey used a different method. The figures here are for all countries surveyed, not Australia alone, and were taken from published summaries of the brief.",
+      "url": "https://www.oecd.org/en/publications/the-employment-impact-of-ai_2d7de510-en.html",
+      "compare": "Consistent with our tests, which find no statistically clear effect on employment yet (H1). It measures something different: employers' own accounts, not occupation-level employment.",
       "evidence": "report"
     },
     {
