@@ -15,7 +15,7 @@ WorkWatch Pro is kept visibly apart from the research tracker. It is reached fro
 
 | Part | What the employer gets |
 |---|---|
-| **Examples** | Complete, finished results for four fictional organisations, free and read-only, so people see the whole product first. See *Examples tab* below. |
+| **Examples** | Complete, finished results for five fictional organisations, free and read-only, so people see the whole product first. See *Examples tab* below. |
 | **Quick role check** | Up to five job titles at a time. Each is matched to an ANZSCO v1.3 unit group and shown with its JSA automation and augmentation exposure in plain English, a planning pattern (Redesign, Augment or Human-centred), rate of skill change, entry-level share of job ads, change in online job ads (once IVI history is loaded), what it may mean for hiring, training and job design, and the research that covers that kind of work. |
 | **Quick workforce analysis** | Paste or upload a CSV of roles (role, headcount, team, optional ANZSCO code). From v0.29.0 the report is kept basic: headcount-weighted automation and augmentation exposure, the share of people in each pattern with a sensitivity range, a table of every role, unmatched roles, CSV download and a print or save-as-PDF layout. A link hands the roles to the Detailed workplace planner. The team, skill-change and hiring flags are still worked out for the CSV and the cross-check's facts, but the report no longer lists priorities, teams, research or role-by-role detail. |
 | **Detailed workplace planner** | An in-browser scenario tool built to the Workforce Planner Implementation Brief. Build the workforce (roles, departments, FTE, optional headcount and cost; CSV import with suggested occupations to confirm), review composition and coverage, set assumptions for the organisation, a department or a single role, see capacity with and without AI by role and department, compare example scenarios, and create a printable report or export JSON and CSV. Roles can be built from JSA's official ANZSCO tasks (custom roles). |
@@ -138,12 +138,13 @@ Models are set under WorkWatch → Cross-check; all four run through the site's 
 
 ## Examples tab (v0.30.0)
 
-`?aiww_tab=examples`, with `&aiww_example=` `ngo`, `mower`, `fashion` or `community`. Code: `includes/class-aiww-examples.php`; tests: `tests/examples.php`.
+`?aiww_tab=examples`, with `&aiww_example=` `ngo`, `mower`, `fashion`, `community` or `rto`. Code: `includes/class-aiww-examples.php`; tests: `tests/examples.php`.
 
 - **The whole product, not a preview.** Each organisation shows the one-page summary, all 12 sections of the planner report, the PDF, CSV and JSON downloads, the quick workforce analysis and a finished AI cross-check. It all goes through the code that makes the real results, so when the product changes the examples change with it. It stays open to everyone whatever access the tools need.
 - **Read-only.** The planner script draws the report from its own `SAMPLES` and never reads or writes the visitor's saved plan. The planner's example dropdown is gone; the planner links here instead.
 - **The cross-check is illustrative and says so.** The four passes in `data/examples.json` were written with Claude; ChatGPT and Gemini took no part. The facts are real output for the role list, frozen on the date in the file, and the code check runs on the text each time. No model is called. To use a real run instead, replace `facts` and `passes` with those from its audit file and change the label in `AIWW_CrossCheck::panel()`.
 - **Adding an organisation.** Add it to `SAMPLES` in `assets/aiww-planner.js`, to `AIWW_Examples::orgs()` and to `data/examples.json`. The test fails if the role lists differ.
+- **The training organisation and ASQA (v0.36.0).** `rto` is a fictional RTO with 20 staff; its mix of roles follows the public team pages of several real RTOs, none of them named. Its sample has two extra parts. `lists` holds changed task types, added tasks, task times and a sign-off. `rules` holds the regulator's limits, shown at the start of section 5 and on the summary, with columns for what is required, what is ASQA guidance and what the example chose. ASQA does not ban AI, and its principles of 30 July 2026 add no new requirements; the firm limits come from the 2025 Standards. Assessment judgements, authenticity checks, validation outcomes and student support decisions are therefore marked as work people keep. Check the sources again, and change `checked`, whenever ASQA updates its guidance. The quick analysis and cross-check use occupation scores only, so the page warns that they do not know these rules.
 
 ## Workplace law
 

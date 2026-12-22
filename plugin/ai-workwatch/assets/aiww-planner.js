@@ -1574,7 +1574,7 @@
 			['Workforce', num(t.baseline, 1) + ' FTE in ' + S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + '. Occupation mapping confirmed for ' + num(100 * mapped / (t.baseline || 1), 0) + '% of FTE.'],
 			['Capacity', modelled ? 'Without AI, ' + num(t.demand, 2) + ' FTE would be needed at the horizon. Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' + (S.sample ? '' : ' ' + (t.signedFte ? num(t.signedNet, 2) + ' FTE of that comes from roles the employer has signed off (' + num(t.signedFte, 1) + ' of ' + num(t.modelled_fte, 1) + ' FTE).' : 'No role has been signed off by the employer, so this is illustrative.')) + (testLevel(t) === 'none' ? ' The adoption and time figures have not been tested.' : '') : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
 			['Cost and ROI', moneyOk ? 'Cumulative net ' + money(Y.cum) + ' over ' + yrs + '. ' + pay + '.' : (ROI ? 'Estimate: time put to use worth ' + money(ROI.worth) + ' against costs of ' + money(ROI.cost) + ' over ' + yrs + '. ' + roiPay + '. This is the value of time, not a cash saving.' : 'Not available until timing and every cost and allocation are entered.')]
-		].concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
+		].concat(sampleRules() ? [[esc(sampleRules().name) + ' limits', esc(sampleRules().find) + ' See section 5.']] : []).concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
 		h += '<div class="r-first"><h3>' + esc(road[0][0]) + '</h3>' + bullets(road[0][1]) + '</div>';
 		h += '<div class="r-legal"><strong>' + esc(CAVEAT.split('. ')[0]) + '.</strong> ' + esc(CAVEAT.split('. ').slice(1).join('. ')) + '<br>Model ' + esc(boot.model) + ' · Rubric ' + esc(RUBRIC) + '</div></div></div>';
 
@@ -1605,7 +1605,7 @@
 		h += repSec(4, 'Workforce capability and training priorities', capabilityReport());
 
 		// 5. Tasks and skills.
-		h += repSec(5, 'Tasks and skills outlook by role', skillsReport(m), true);
+		h += repSec(5, 'Tasks and skills outlook by role', rulesReport() + skillsReport(m), true);
 
 		// 6. Readiness.
 		var dom = engine.DOMAIN_IDS.map(function (d) { return { id: d, name: DOMAINS[d].name, score: R.domains[d].score, answered: R.domains[d].answered }; });
@@ -1672,6 +1672,16 @@
 		return h;
 	}
 
+	/* What a sample's regulator requires, kept apart from its guidance and from the example's own choices. Samples only. */
+	function sampleRules() { var d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')]; return d && d.rules || null; }
+	function rulesReport() {
+		var x = sampleRules();
+		if (!x) { return ''; }
+		return '<h3 id="aiww-ex-rules">What ' + esc(x.name) + ' limits</h3><p>' + esc(x.lead) + '</p>'
+			+ repTable(['Work', 'Required', esc(x.name) + ' guidance', 'In this example', 'Source'], x.rows.map(function (r) {
+				return ['<strong>' + esc(r[0]) + '</strong>', esc(r[2]), esc(r[3]) || '–', esc(r[1]), r[4].map(function (k) { return '<a href="' + esc(x.sources[k][1]) + '" target="_blank" rel="noopener">' + esc(x.sources[k][0]) + '</a>'; }).join('<br>')];
+			})) + rNote(esc(x.note) + ' Checked ' + esc(x.checked) + '.');
+	}
 	/* Each study once, with the roles it is about. */
 	function roleStudies(rows) {
 		var by = {};
@@ -1818,7 +1828,7 @@
 	function ans(S5, W5, G5, P5, L5) { var o = {}; [['S', S5], ['W', W5], ['G', G5], ['P', P5], ['L', L5]].forEach(function (d) { d[1].forEach(function (v, i) { o[d[0] + (i + 1)] = v; }); }); return o; }
 	function sys(cat, name, usedBy, sens, ai, integ, constraint, opportunity, next) { return { cat: cat, name: name, usedBy: usedBy, sens: sens, ai: ai, integ: integ, constraint: constraint, opportunity: opportunity, next: next }; }
 	var SAMPLE_OSCA = {
-		'Accountant': '211131', 'Accounts officer': '541131', 'Administration and finance officer': '561131', 'Administration officer': '561131', 'Bookkeeper': '542131', 'Case manager': '261331', 'Communications officer': '221231',
+		'Accountant': '211131', 'Accounts officer': '541131', 'Chief executive officer': '121131', 'Compliance and quality manager': '111631', 'Enrolments and administration officer': '561131', 'Learning resource developer': '222431', 'Marketing and student recruitment coordinator': '221534', 'Student support officer': '259933', 'Trainer and assessor': '252231', 'Training manager': '141499', 'Administration and finance officer': '561131', 'Administration officer': '561131', 'Bookkeeper': '542131', 'Case manager': '261331', 'Communications officer': '221231',
 		'Community support worker': '411232', 'Counsellor': '261131', 'Delivery driver': '712231', 'Disability support worker': '422231', 'Executive officer': '141335', 'Fundraising and communications officer': '221231', 'HR advisor': '222131',
 		'Intake officer': '551131', 'Online store and social media coordinator': '221534', 'Owner-manager': '162131', 'Parts interpreter': '631432', 'Payroll officer': '541331', 'Retail sales assistant': '631131', 'Rostering coordinator': '511231',
 		'Sales assistant': '631131', 'Small engine mechanic': '351437', 'Store manager': '162131', 'Storeperson': '721131', 'Visual merchandiser': '619135', 'Youth worker': '411636'
@@ -1859,6 +1869,53 @@
 			systems: [sys('core', 'Client management system', 'Client services', 'sensitive', 'none', '', 'Progress notes and funder reporting', 'Note summaries with human review', 'Vendor confirmation and privacy review'), sys('hr', 'Employment Hero', 'People and culture, rostering', 'personal', 'none', '', 'Manual roster changes', 'Assisted rostering suggestions', 'Confirm features for our plan'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'unofficial', '', 'Unapproved AI use by some staff', 'Approved assistant with rules', 'Policy and training first')],
 			cap: { 'Client services': { ev: 'survey', v: { digital: 2, ai: 1, practical: 1, data: 1, critical: 1, redesign: 1, change: 2, oversight: 2 } }, Finance: { ev: 'manager', v: { digital: 3, ai: 2, practical: 1, data: 3, critical: 2, redesign: 2, change: 2, oversight: 2 } }, Operations: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } } },
 			fin: { cashPct: 10, avoidPct: 50, servicePct: 40, margin: 0, other: 0, oneOff: 40000, training: 25000, ongoing: 30000, advice: 7750 }
+		},
+		rto: {
+			label: 'Registered training organisation (20 staff)', org: 'Sample: registered training organisation (fictional)', profile: { sector: 'Vocational education and training', size: 'medium', service: 'Community services, early childhood and business qualifications' },
+			defaults: { growth: 5, autoShare: 5, augShare: 25, autoAdopt: 40, autoSaving: 50, augAdopt: 40, augGain: 20 }, depts: { Compliance: { autoShare: 0, augShare: 20 }, 'Student services': { autoShare: 15, augShare: 25 } }, ramp: { start: 2, years: 3 },
+			ready: ans([2, 2, 2, 2, 1], [3, 2, 1, 2, 2], [2, 1, 1, 1, 1], [1, 1, 2, 2, 2], [2, 2, 2, 2, 1]),
+			roles: [['Chief executive officer', 'Management', '1111', 1, 1, 170000], ['Training manager', 'Training', '1344', 1, 1, 135000], ['Trainer and assessor', 'Training', '2422', 7.2, 9, 112000], ['Learning resource developer', 'Training', '2233', 0.8, 1, 110000], ['Compliance and quality manager', 'Compliance', '1399', 1, 1, 130000], ['Student support officer', 'Student services', '2721', 1.6, 2, 88000], ['Enrolments and administration officer', 'Student services', '5311', 2.6, 3, 76000], ['Marketing and student recruitment coordinator', 'Marketing', '2251', 0.8, 1, 95000], ['Accounts officer', 'Finance', '5511', 0.6, 1, 80000]],
+			/* What this organisation changed on its task lists. set: official task number to kind. own: tasks it added. time: percent of working time. */
+			lists: {
+				'Training manager': { set: { 3: 'aug' }, own: [['human', 'Decide who may train and assess, and who works under direction']] },
+				'Trainer and assessor': {
+					set: { 3: 'human', 4: 'human', 5: 'human', 6: 'soft', 7: 'human' }, time: { 0: 5, 1: 4, 2: 10, 3: 4, 4: 35, 5: 14, 6: 6, 7: 3 },
+					own: [['aug', 'Draft the wording of feedback after the assessor has made the judgement', 6], ['human', 'Check that assessment evidence is the student\'s own work, and question the student where unsure', 5], ['human', 'Observe students\' practical skills in class and on work placement', 6], ['human', 'Take part in assessment validation', 2]],
+					basis: 'agreed', ref: 'Agreed at a training team meeting (fictional)', sign: ['Fictional manager', 'Training manager']
+				},
+				'Learning resource developer': { set: { 2: 'aug', 7: 'aug', 8: 'off' }, own: [['aug', 'Draft assessment tools and check them against the unit of competency'], ['human', 'Approve training and assessment materials before students use them']] },
+				'Compliance and quality manager': { set: { 0: 'off', 1: 'off', 2: 'off', 4: 'off' }, own: [['aug', 'Summarise changes to the Standards and compare policies with them'], ['aug', 'Prepare papers and samples for assessment validation'], ['human', 'Settle validation outcomes with qualified validators'], ['human', 'Approve AI tools, check how they are used and keep the AI register'], ['human', 'Answer ASQA and sign off compliance declarations']], newWork: [0.1, 'governance'] },
+				'Student support officer': { set: { 2: 'off', 3: 'off', 4: 'off', 5: 'off', 6: 'off', 7: 'human', 8: 'off' }, own: [['human', 'Decide on support and reasonable adjustments with the student and trainer'], ['human', 'Handle complaints and appeals'], ['aug', 'Draft reminders and general study information']] },
+				'Accounts officer': { set: { 11: 'off' } },
+				'Enrolments and administration officer': { set: { 2: 'off', 4: 'off', 7: 'aug' }, own: [['human', 'Advise each applicant whether a course suits them'], ['human', 'Check an assessor has signed off every unit before a certificate is issued'], ['soft', 'Produce certificates and reports from the student management system']] },
+				'Marketing and student recruitment coordinator': { set: { 3: 'aug', 5: 'aug' }, own: [['aug', 'Draft course pages and advertisements'], ['human', 'Check every course claim against the scope of registration before it is published']] }
+			},
+			rules: {
+				name: 'ASQA', checked: '23 December 2026',
+				find: 'ASQA does not ban AI, but the Standards require qualified assessors to make every assessment judgement. In this example no assessment, validation or student support decision is counted as work AI could do or help with.',
+				lead: 'The Australian Skills Quality Authority (ASQA) does not ban AI or publish a list of banned tasks. Its AI principles of 30 July 2026 say they "do not introduce new regulatory requirements". The firm limits come from the 2025 Standards for RTOs, which do not mention AI but say who must make certain decisions. The tasks in this example were sorted to fit.',
+				rows: [
+					['Deciding whether a student is competent', 'Kept for people. A qualified assessor makes and records every judgement. AI may help word feedback afterwards.', 'Assessors must make individual judgements justified by the rules of evidence (Standard 1.4).', 'ASQA treats relying only on AI for an assessment judgement as misuse to detect.', ['out', 'ai']],
+					['Staff working under direction', 'Kept for people. They may help gather evidence, but not judge it, with or without AI.', 'They must not make assessment judgements (Standard 3.2).', '', ['out']],
+					['Checking the work is the student\'s own', 'Kept for people. Students declare any AI use, and assessors ask questions or watch the skill being done. No one relies on an AI detector alone.', 'The assessor must be assured the evidence is the student\'s own genuine work (Standard 1.4).', 'Ask students to declare AI use, and design tasks so that AI cannot replace the skill being assessed.', ['out', 'assess']],
+					['Validating assessment', 'The outcome is kept for people. AI may help prepare papers.', 'Validators need set skills and credentials, and the outcome cannot rest only with whoever designed or delivered the training or assessment (Standard 1.5).', 'Include assessments involving AI in the sample.', ['out', 'assess']],
+					['Writing training and assessment materials', 'AI may draft. A qualified person checks each draft against the unit of competency before use.', 'Assessment must be fit for purpose and consistent with the training product (Standard 1.3).', 'Review, tailor and verify anything AI produces.', ['out', 'ai']],
+					['Entry advice, support, adjustments, complaints and appeals', 'Decisions are kept for people. AI may draft reminders and general information.', 'Students must get advice on whether the course suits them, support and reasonable adjustments (Standards 2.2 to 2.4), and fair complaints and appeals (2.7 and 2.8).', 'Qualified staff stay responsible for decisions that affect students.', ['out', 'ai']],
+					['Using students\' personal information', 'No student work or records go into an AI tool until the tool has passed a privacy check and is approved.', 'Personal information must be handled under privacy law (Compliance Requirements, section 20).', 'Plan how to get students\' written consent before an AI system processes their personal information.', ['comp', 'ai']],
+					['Course information and advertising', 'AI may draft. A person checks every claim before it is published.', 'Information must be clear and accurate (Standard 2.1), and advertising must represent services accurately (Compliance Requirements, section 7).', '', ['out', 'comp']],
+					['Issuing certificates and keeping records', 'Ordinary software produces them. A person confirms an assessor has signed off every unit.', 'Certificates go only to students assessed as meeting the requirements (Compliance Requirements, section 9). Student assessments are kept for 2 years after completion (section 10).', 'Decide how records made by AI will be kept.', ['comp', 'ai']]
+				],
+				note: 'Marking multiple-choice questions by a fixed answer key is automation, not AI, in ASQA\'s guidance. The "In this example" column is our own cautious choice, and is stricter than the wording of the rules in places. The Standards are paraphrased. This covers providers registered with ASQA: those registered with the Victorian or Western Australian regulator, and those teaching overseas students, have other rules to check. It is not legal or compliance advice.',
+				sources: {
+					ai: ['ASQA: Responsible use of AI in VET', 'https://www.asqa.gov.au/for-providers/guidance-and-resources-providers/artificial-intelligence-ai-use-in-vocational-education-training-vet/responsible-use'],
+					assess: ['ASQA: Assessment Practice Guide, version 2.0', 'https://www.asqa.gov.au/sites/default/files/2026-10/Practice%20Guide%20-%20Assessment.pdf'],
+					out: ['Outcome Standards for RTOs 2025', 'https://www.legislation.gov.au/F2025L00354/asmade/text'],
+					comp: ['Compliance Requirements 2025', 'https://www.legislation.gov.au/F2025L00355/asmade/2025-03-14/text/original/pdf']
+				}
+			},
+			systems: [sys('core', 'Student management system', 'Student services, training', 'sensitive', 'none', '', 'Enrolment details keyed twice', 'Standard reports and reminders, without AI', 'Ask the vendor which AI features exist and where data is stored'), sys('core', 'Learning management system', 'Training, students', 'personal', 'none', '', 'Feedback typed from scratch for each student', 'Draft feedback wording after the assessor has decided', 'Keep any AI marking feature switched off'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'none', '', 'Policies and validation papers written by hand', 'Drafting with human review', 'Privacy check before any student data is used'), sys('ai', 'ChatGPT (personal accounts)', 'Some trainers', 'personal', 'unofficial', '', 'Student work may have been pasted in', 'One approved tool for drafting session plans', 'Stop student data going in, then set rules')],
+			cap: { Training: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 1, critical: 2, redesign: 1, change: 2, oversight: 2 } }, Compliance: { ev: 'manager', v: { digital: 3, ai: 2, practical: 1, data: 3, critical: 3, redesign: 2, change: 2, oversight: 2 } }, 'Student services': { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } } },
+			fin: { cashPct: 0, avoidPct: 30, servicePct: 60, margin: 0, other: 0, oneOff: 10000, training: 8000, ongoing: 7000, advice: 4000 }
 		}
 	};
 	function sample(kind) {
@@ -1870,10 +1927,22 @@
 		S.depts = JSON.parse(JSON.stringify(d.depts));
 		S.ramp = Object.assign({}, d.ramp);
 		d.roles.forEach(function (x) { S.roles.push({ id: 'r' + (S.seq++), title: x[0], dept: x[1], code: x[2], status: 'confirmed', fte: x[3], hc: isNum(x[4]) ? x[4] : null, cost: isNum(x[5]) ? x[5] : null, newWork: null, ov: {}, list: { set: {}, ok: true }, osca: { c: SAMPLE_OSCA[x[0]], ok: true } }); });
+		S.roles.forEach(function (r) { if (d.lists && d.lists[r.title]) { sampleList(r, d.lists[r.title]); } });
 		S.ready.answers = Object.assign({ HR1: 2, HR2: 1 }, d.ready);
 		d.systems.forEach(function (s) { S.systems.push(Object.assign({ id: 's' + (S.seq++) }, s)); });
 		S.cap.depts = JSON.parse(JSON.stringify(d.cap));
 		S.fin = Object.assign({}, d.fin);
+	}
+
+	/* A sample role whose task list, times or sign-off differ from the starting suggestion. */
+	function sampleList(r, x) {
+		var put = function (key, share, more) { r.tasks.items[key] = Object.assign({ on: true }, isNum(share) ? { share: share, basis: x.basis, ref: x.ref } : {}, more); };
+		r.list.set = Object.assign({}, x.set);
+		r.tasks = { items: {}, extra: [] };
+		if (x.time) { listTypes(r).forEach(function (type, i) { if (type !== 'off') { put(r.code + ':' + i, x.time[i], { type: type }); } }); }
+		(x.own || []).forEach(function (o) { put('own:' + (S.seq++), o[2], { type: o[0], text: o[1] }); });
+		if (x.newWork) { r.newWork = x.newWork[0]; r.newKind = x.newWork[1]; }
+		if (x.sign) { r.sign = { name: x.sign[0], pos: x.sign[1], date: S.baseline_date }; r.sign.sig = signSig(r); }
 	}
 
 	/* A new plan in the same view, for when someone starts their own from the sample. */

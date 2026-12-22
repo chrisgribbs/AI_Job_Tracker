@@ -76,6 +76,21 @@ foreach ( $orgs as $k ) {
 	ok( false !== strpos( $h, 'id="aiww-emp-results"' ) && false !== strpos( $h, 'data-example="' ) && false !== strpos( $h, 'Illustrative example.' ), "$k: quick analysis and a labelled cross-check are on the page" );
 	ok( ! preg_match( '/aiww-cc-signup|aiww-cc-go|data-sig=|aiww-emp-toplan|<form/', $h ), "$k: no sign-up, no run button and nothing to fill in" );
 }
+// The training organisation: ASQA's limits shape the task lists, and the page says where they stop.
+$rto = substr( $js, strpos( $js, "\t\trto: {" ) );
+ok( 1 === preg_match( "/'Trainer and assessor': \{\s+set: \{([^}]*)\}/", $rto, $m ) && false !== strpos( $m[1], "5: 'human'" ), 'rto: marking and grading is kept for people' );
+foreach ( array( "own work, and question", 'Take part in assessment validation', 'Settle validation outcomes', 'Decide on support and reasonable adjustments', 'Advise each applicant', 'Handle complaints' ) as $x ) {
+	ok( 1 === preg_match( "/\['human', '[^\]]*" . preg_quote( $x, '/' ) . '/', $rto ), "rto: kept for people: $x" );
+}
+preg_match( '/time: \{([^}]*)\}/', $rto, $m );
+preg_match_all( '/\d+: (\d+)/', $m[1], $a );
+preg_match_all( "/\['\w+', '(?:[^'\\\\]|\\\\.)*', (\d+)\]/", $rto, $b );
+ok( 100 === array_sum( $a[1] ) + array_sum( $b[1] ), 'rto: the trainer\'s task times add to 100%' );
+ok( false !== strpos( $rto, 'does not ban AI' ) && false !== strpos( $rto, 'asqa.gov.au' ) && false !== strpos( $rto, 'legislation.gov.au' ), 'rto: requirements and guidance have their sources' );
+foreach ( $orgs as $k ) {
+	$_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => $k );
+	ok( ( 'rto' === $k ) === ( false !== strpos( AIWW_App::render( array() ), 'do not know ASQA' ) ), "$k: the regulator warning shows only where it applies" );
+}
 $_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => '../x' );
 ok( 'ngo' === AIWW_Examples::current(), 'an unknown example falls back to the first' );
 $SET['crosscheck_access'] = 'off';
