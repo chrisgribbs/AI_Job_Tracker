@@ -1,6 +1,6 @@
 {
   "audit_date": "2026-12-23",
-  "method": "Every Australian AI-linked job event listed by the trackers below was checked against this tracker. Each is marked 'in_tracker' (present, whatever its coding), 'excluded' (looked at and left out under the codebook, with the reason) or 'missing' (not yet added). Recall is in_tracker as a share of in_tracker plus missing. Before this audit's additions, 26 of 38 listed events (68%) were in the tracker; eight misses were then added from their own sources, so the current figure is higher partly because of the audit itself. 68% is the fairer guide to what the tracker finds unaided. The 23 December refresh read all 25 AI-linked rounds in Changing Careers' table, the 13 AI-linked rounds on Aussie Layoffs, and the Australian rows found in the AI Layoffs Index register, part of which could not be read.",
+  "method": "Every Australian AI-linked job event listed by the trackers below was checked against this tracker. Each is marked 'in_tracker' (present, whatever its coding), 'excluded' (looked at and left out under the codebook, with the reason) or 'missing' (not yet added). Recall is in_tracker as a share of in_tracker plus missing. Before this audit's additions, 28 of 41 listed events (68%) were in the tracker; nine misses were then added from their own sources, so the current figure is higher partly because of the audit itself. 68% is the fairer guide to what the tracker finds unaided. The 23 December refresh read all 25 AI-linked rounds in Changing Careers' table, the 13 AI-linked rounds on Aussie Layoffs, and every row listed under Australia in the AI Layoffs Index register.",
   "compared_with": [
     {
       "name": "Changing Careers AI redundancy tracker",
@@ -240,7 +240,7 @@
       "period": "Nov 2026",
       "status": "in_tracker",
       "event_key": "woodside-2026-11-500",
-      "note": "Coded as not linked to AI. The AI Layoffs Index quotes a company filing that names AI; check the filing and recode if it ties AI to the cuts."
+      "note": "Recoded on 23 December 2026 after the company transcript was read: it names AI among the measures."
     },
     {
       "organisation": "Microsoft Australia (about 120 roles)",
@@ -290,6 +290,25 @@
       "status": "in_tracker",
       "event_key": "bendigo-2025-09-technology-restructure",
       "note": "Added from its own source on 23 December 2026, after this audit found it missing."
+    },
+    {
+      "organisation": "KPMG Australia (360 roles)",
+      "period": "Aug 2026",
+      "status": "in_tracker",
+      "event_key": "kpmg-2026-08-360",
+      "note": "Added from its own source on 23 December 2026, after this audit found it missing."
+    },
+    {
+      "organisation": "Telstra (2,800 roles)",
+      "period": "May 2024",
+      "status": "in_tracker",
+      "event_key": "telstra-2024-05-enterprise-reset-2800"
+    },
+    {
+      "organisation": "Telstra International",
+      "period": "Apr 2026",
+      "status": "in_tracker",
+      "event_key": "telstra-2026-04-international-8-au-roles"
     }
   ]
 }

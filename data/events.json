@@ -558,25 +558,27 @@
       "number_precision": "unknown",
       "other_reasons": [
         "cost reduction",
-        "shareholder returns"
+        "shareholder returns",
+        "simplifying workflows",
+        "reducing duplication"
       ],
       "occupations": [],
       "scope": "global",
-      "source_reliability": "secondary",
+      "source_reliability": "primary",
       "review_status": "pending",
       "change_status": "planned",
       "event_key": "woodside-2026-11-500",
       "organisation": "Woodside Energy",
-      "title": "Woodside to cut at least 500 jobs worldwide",
-      "summary": "Woodside Energy said it would cut at least 500 jobs, about 10% of its global workforce, to cut costs. No Australian figure was given. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated. The announcement date is the Reuters round-up date; check the exact day before verifying.",
-      "category": "reductions_not_ai",
-      "announcement_date": "2026-11-18",
-      "ai_role": "unconfirmed",
-      "attribution": "unconfirmed",
+      "title": "Woodside to cut more than 500 jobs worldwide, naming AI among several measures",
+      "summary": "Woodside Energy said it expects a cost program to reduce its global workforce by more than 500 positions over time. At its Capital Markets Day the chief executive listed faster use of AI and other digital technologies, with simpler workflows and less duplication, as parts of that program. No Australian figure was given, so nothing is counted. Recoded on 23 December 2026: it was logged as a comparison round before the company transcript was read.",
+      "category": "reductions_announced",
+      "announcement_date": "2026-11-05",
+      "ai_role": "contributing",
+      "attribution": "employer_mentioned",
       "industry": "Energy",
-      "source_url": "https://allwork.space/2026/11/job-cuts-mount-across-corporate-australia-in-2026/",
-      "source_name": "Reuters (via Allwork.Space)",
-      "evidence": "Woodside Energy said in early November it would cut at least 500 jobs, or about 10% of its global workforce"
+      "source_url": "https://cdn-api.markitdigital.com/apiman-gateway/ASX/asx-research/1.0/file/2924-03158625-6A1353836?access_token=83ff96335c2d45a094df02a206a39ff4",
+      "source_name": "Woodside Energy, Capital Markets Day 2026 transcript",
+      "evidence": "We are accelerating the deployment of AI and other digital technologies. At the same time, we are simplifying workflows, reducing duplication and optimising processes across our global business. We expect the program to deliver a reduction in our global workforce by more than 500 positions over time."
     },
     {
       "global_jobs": null,
@@ -1546,16 +1548,16 @@
       "event_key": "nine-2026-11-streaming-broadcast",
       "organisation": "Nine Entertainment",
       "title": "Nine starts redundancy consultations in Streaming and Broadcast and in People and Culture",
-      "summary": "Nine told staff on 17 November 2026 that consultations would begin on further redundancies. The memo did not say how many roles would go. It lists using AI to find workflow efficiencies among several group-wide responses to costs, but does not say AI is the reason for these cuts.",
-      "category": "restructuring_mixed",
+      "summary": "Nine told staff on 17 November 2026 that consultations would begin on further redundancies. The memo did not say how many roles would go, so nothing is counted. Under the heading \"What is driving this change\" it lists using AI to find workflow efficiencies among several responses to costs. TV Blackbox printed the memo in full (https://tvblackbox.com.au/page/2026/11/17/breaking-nine-announces-more-redundancies-across-broadcast-and-streaming/).",
+      "category": "reductions_announced",
       "announcement_date": "2026-11-17",
       "effective_date": null,
       "au_jobs_min": null,
       "au_jobs_max": null,
       "global_jobs": null,
       "number_precision": "unknown",
-      "ai_role": "unconfirmed",
-      "attribution": "reported_inference",
+      "ai_role": "contributing",
+      "attribution": "employer_mentioned",
       "other_reasons": [
         "$20 million cost reduction target",
         "economic conditions",
@@ -2074,6 +2076,39 @@
       "source_reliability": "secondary",
       "evidence": "so its total Australian headcount would fall by 170 under the proposed changes",
       "review_status": "pending"
+    },
+    {
+      "global_jobs": null,
+      "au_jobs_min": 360,
+      "au_jobs_max": 360,
+      "effective_date": null,
+      "number_precision": "approximate",
+      "other_reasons": [
+        "economic weakness",
+        "difficult market conditions",
+        "conduct and whistleblower matters",
+        "lower government spending on consultants"
+      ],
+      "occupations": [
+        "Consultants",
+        "Business services staff"
+      ],
+      "scope": "national",
+      "source_reliability": "primary",
+      "review_status": "pending",
+      "change_status": "planned",
+      "event_key": "kpmg-2026-08-360",
+      "organisation": "KPMG Australia",
+      "title": "KPMG Australia plans to cut around 360 employees and 27 partners",
+      "summary": "KPMG Australia said it would cut its workforce by about 5%, including around 360 employees and 27 partners, mostly in Consulting and Business Services. It gave economic weakness, market conditions and its conduct and whistleblower matters as the reasons. The chief executive also said AI is reshaping how professional services are delivered, a remark about the industry that is not tied to these cuts, so under the codebook the AI link is a reported one and the cuts are not counted. The partners are not included in the figure. Separate from the 230 roles announced in November 2026 (kpmg-2026-11-230).",
+      "category": "reductions_announced",
+      "announcement_date": "2026-08-24",
+      "ai_role": "contributing",
+      "attribution": "reported_inference",
+      "industry": "Professional services",
+      "source_url": "https://kpmg.com/au/en/media/media-releases/2026/08/fy26-result-streamlines-business.html",
+      "source_name": "KPMG Australia",
+      "evidence": "This includes 27 partners and around 360 employees."
     }
   ]
 }
