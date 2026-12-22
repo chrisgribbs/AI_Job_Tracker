@@ -1749,7 +1749,7 @@
 	function aiCostReport(t) {
 		var d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')], P = AI_PRICES;
 		if (!d) { return ''; }
-		var c = aiCost(d), T = P[d.ai.tool], all = d.roles.reduce(function (n, x) { return n + x[4]; }, 0), links = function (x) { return x.src.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>'; }).join('<br>'); };
+		var c = aiCost(d), once = setupCost(d), by = P[d.setup.by], calls = P[d.ai.plan || 'calls'], T = P[d.ai.tool], all = d.roles.reduce(function (n, x) { return n + x[4]; }, 0), links = function (x) { return x.src.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>'; }).join('<br>'); };
 		/* The same plan, run on until it pays for itself in money. */
 		var years = function (ongoing) {
 			var h = S.horizon, o = S.fin.ongoing, y;
@@ -1761,11 +1761,17 @@
 		var other = [['This example', c]].concat(c.seats < all ? [['A licence for all ' + all + ' staff', aiCost(d, null, true)]] : [], [['No extra licences, if software already paid for includes enough AI', aiCost(d, 0)], ['The dearer way: ' + P.addon.name + ', at A$' + num(P.addon.month, 2) + ' a month', aiCost(d, P.addon.month)]]);
 		return '<h3 id="aiww-ex-aicost">How the yearly cost of AI was worked out</h3>' + repTable(['Cost', 'How it was worked out', '#A year', 'Price from'], [
 			['<strong>Licences</strong><small>' + esc(T.name) + '</small>', c.seats + ' of ' + all + ' staff × A$' + num(c.month, 2) + ' × 12 months (' + esc(T.how) + '). ' + esc(d.ai.why || 'Everyone has one, because the plan counts some time saved in every role.'), money(c.licences), links(T)]
-		].concat(c.calls ? [['<strong>AI for routine calls</strong>', (d.ai.calls > 1 ? d.ai.calls + ' plans' : 'One plan') + ' × A$' + P.calls.month + ' × 12 months (' + esc(P.calls.how) + ')', money(c.calls), links(P.calls)]] : [], [
+		].concat(c.calls ? [['<strong>AI for routine calls</strong>', (d.ai.calls > 1 ? d.ai.calls + ' plans' : 'One plan') + ' × A$' + calls.month + ' × 12 months (' + esc(calls.how) + ')', money(c.calls), links(calls)]] : [], [
 			['<strong>Outside support</strong>', d.ai.help + ' hours × A$' + P.help + '. Both are our guess', money(c.help), '–'],
 			marked(['Total, before GST', '', money(c.total), ''], 'r-tot')
-		])) + '<h3>What other choices would cost</h3>' + repTable(['Choice', '#AI running cost a year', 'Pays for itself in money'], other.map(function (o, i) { return marked([esc(o[0]), money(o[1].total), years(o[1].total)], i ? '' : 'r-own'); }))
-			+ rNote('Prices checked ' + P.checked + ', before GST, on yearly billing. They can change at renewal. Set-up, training and advice are separate one-off costs, and are illustrative figures, not quotes. Staff time spent checking and managing AI is already taken off the savings, so it is not repeated here. Charities may get discounts, which are not counted. The payback column runs this plan on past its ' + S.horizon + ' years, with the same yearly savings and costs once AI is fully in use.');
+		])) + '<h3>How the one-off costs were worked out</h3>' + repTable(['Cost', 'How it was worked out', '#Once', 'Price from'], [
+			['<strong>Outside help to start</strong><small>' + esc(by.name) + '</small>', esc(by.how.charAt(0).toUpperCase() + by.how.slice(1)), money(once.outside), links(by)],
+			['<strong>Staff time to set it up</strong>', d.setup.own + ' hours × A$' + num(once.hour, 0) + ', this example\'s average staff cost. The hours are our guess', money(once.own), '–'],
+			['<strong>Staff time to learn it</strong>', P.learn.hours + ' hours for each of ' + all + ' staff, at their own pay: a free 2.5-hour course and 1.5 hours of practice', money(once.training), links(P.learn)],
+			['<strong>Privacy and legal advice</strong>', d.setup.advice + ' hours × A$' + P.advice.hour + '. The hours are our guess, and the rate is one consultant\'s. A lawyer may charge more', money(once.advice), links(P.advice)],
+			marked(['Total, before GST', '', money(once.total), ''], 'r-tot')
+		]) + '<h3>What other choices would cost</h3>' + repTable(['Choice', '#AI running cost a year', 'Pays for itself in money'], other.map(function (o, i) { return marked([esc(o[0]), money(o[1].total), years(o[1].total)], i ? '' : 'r-own'); }))
+			+ rNote('Prices checked ' + P.checked + ', before GST, on yearly billing. They can change at renewal. They are examples, not quotes. Staff time spent checking and managing AI is already taken off the savings, so it is not repeated here. Charities may get discounts, which are not counted. The payback column runs this plan on past its ' + S.horizon + ' years, with the same yearly savings and costs once AI is fully in use.');
 	}
 	function sampleNotes(x) {
 		return x.notes.map(function (n) { return '<p><strong>' + esc(n[0]) + '</strong> ' + esc(n[1]) + (n[2].length ? ' Sources: ' + n[2].map(function (s) { return '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener">' + esc(s[0]) + '</a>'; }).join(', ') + '.' : '') + '</p>'; }).join('');
@@ -1939,15 +1945,34 @@
 		chatgpt: { name: 'ChatGPT Business, standard seat', month: 28, how: 'US$20 list price, about A$28', src: [['OpenAI', 'https://help.openai.com/en/articles/8792536'], ['Australian price check', 'https://www.appliedagents.com.au/resources/chatgpt-price-australia/']] },
 		addon: { name: 'Microsoft 365 Copilot Business, bought as an add-on', month: 31.4, src: [['Microsoft', 'https://www.microsoft.com/en-au/microsoft-365-copilot/pricing']] },
 		calls: { month: 249, how: 'one provider\'s published plan for 250 calls or chats a month. Across eight providers the middle entry price was A$99, though what each includes varies', src: [['LeadAI price guide', 'https://www.leadai.com.au/guides/ai-receptionist-cost']] },
-		help: 180
+		entryCalls: { month: 99, how: 'the middle entry price across eight providers. What each plan includes varies', src: [['LeadAI price guide', 'https://www.leadai.com.au/guides/ai-receptionist-cost']] },
+		help: 180,
+		check: { name: 'AI opportunity assessment', price: 990, how: 'one consultant\'s published price. Staff then do the set-up themselves', src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
+		pilot: { name: '90-day pilot with a consultant', price: 8500, how: 'one consultant\'s published starting price for 20 to 50 staff', src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
+		sprint: { name: '90-day project with a consultant', price: 45000, how: 'middle of one firm\'s published A$40,000 to A$50,000', src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
+		advice: { hour: 200, src: [['Price comparison', 'https://getworkingwithai.com/blog/best-ai-consultants-australia']] },
+		/* Hours of learning for each person: a free course of 2.5 hours, and 1.5 hours of practice. */
+		learn: { hours: 4, src: [['Free course', 'https://www.nsw.gov.au/media-releases/one-million-introduction-to-ai-scholarships-available-to-australians']] }
 	};
 	/* A sample's yearly AI running cost. ai: tool, without (roles needing no licence), why, calls (phone plans), help (outside support, hours a year). */
 	function aiCost(d, month, everyone) {
 		var a = d.ai, seats = month === 0 ? 0 : d.roles.reduce(function (n, x) { return n + (!everyone && (a.without || []).indexOf(x[0]) > -1 ? 0 : x[4]); }, 0), c = { seats: seats, month: month || AI_PRICES[a.tool].month };
 		c.licences = Math.round(seats * c.month * 12);
-		c.calls = (a.calls || 0) * AI_PRICES.calls.month * 12;
+		c.calls = (a.calls || 0) * AI_PRICES[a.plan || 'calls'].month * 12;
 		c.help = a.help * AI_PRICES.help;
 		c.total = c.licences + c.calls + c.help;
+		return c;
+	}
+	/* A sample's one-off costs. setup: by (outside help), own (staff hours setting it up), advice (hours of privacy and legal advice). */
+	function setupCost(d) {
+		var a = d.setup, P = AI_PRICES, fte = 0, pay = 0, learn = 0, c = {};
+		d.roles.forEach(function (x) { fte += x[3]; pay += x[3] * x[5]; learn += x[4] * P.learn.hours * x[5] / (52 * WEEK_HOURS); });
+		c.hour = pay / fte / (52 * WEEK_HOURS);
+		c.outside = P[a.by].price;
+		c.own = Math.round(a.own * c.hour);
+		c.training = Math.round(learn);
+		c.advice = a.advice * P.advice.hour;
+		c.total = c.outside + c.own + c.training + c.advice;
 		return c;
 	}
 	var SAMPLES = {
@@ -1959,7 +1984,8 @@
 			systems: [sys('finance', 'Xero', 'Office', 'personal', 'none', '', 'Receipts keyed in by hand', 'Assisted coding of transactions with human checking', 'Confirm features for our plan'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'unofficial', '', 'Case notes typed from handwritten notes', 'Drafting summaries with human review', 'Privacy review before any client data is used'), sys('core', 'Client case management system', 'Programs', 'sensitive', 'none', 'none', 'Double entry into funder reports', 'Report drafting from exported data', 'Ask the vendor about exports')],
 			cap: { Programs: { ev: 'manager', v: { digital: 2, ai: 1, practical: 0, data: 1, critical: 1, redesign: 1, change: 2, oversight: 2 } }, Office: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } }, Management: { ev: 'manager', v: { digital: 3, ai: 2, practical: 1, data: 2, critical: 2, redesign: 2, change: 2, oversight: 2 } } },
 			ai: { tool: 'm365', help: 2 },
-			fin: { cashPct: 0, avoidPct: 50, servicePct: 50, margin: 0, other: 0, oneOff: 3000, training: 2000, advice: 750 }
+			setup: { by: 'check', own: 16, advice: 2 },
+			fin: { cashPct: 0, avoidPct: 50, servicePct: 50, margin: 0, other: 0 }
 		},
 		mower: {
 			label: 'Mower sales and service business', org: 'Sample: mower sales and service shop (fictional)', profile: { sector: 'Retail and repair', size: 'small', service: 'Showroom, workshop and deliveries' },
@@ -1969,7 +1995,8 @@
 			systems: [sys('finance', 'MYOB', 'Office', 'personal', 'none', '', 'Supplier invoices keyed by hand', 'Assisted invoice capture with checking', 'Confirm features for our edition'), sys('pos', 'Point of sale system', 'Sales', 'personal', 'none', '', 'Parts lookups by phone and catalogue', 'Assisted parts search', 'Ask the vendor about integrations'), sys('ai', 'ChatGPT (personal accounts)', 'Owner, sales', 'low', 'unofficial', '', 'No rules on use', 'Drafting quotes and emails', 'Approve one tool and set rules')],
 			cap: { Sales: { ev: 'manager', v: { digital: 2, ai: 1, practical: 1, data: 1, critical: 1, redesign: 1, change: 2, oversight: 1 } }, Workshop: { ev: 'manager', v: { digital: 1, ai: 0, practical: 0, data: 1, critical: 1, redesign: 1, change: 2, oversight: 'u' } }, Office: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 3, critical: 2, redesign: 1, change: 2, oversight: 2 } } },
 			ai: { tool: 'chatgpt', help: 2 },
-			fin: { cashPct: 0, avoidPct: 40, servicePct: 40, margin: 0, other: 0, oneOff: 4000, training: 2000, advice: 750 }
+			setup: { by: 'check', own: 16, advice: 2 },
+			fin: { cashPct: 0, avoidPct: 40, servicePct: 40, margin: 0, other: 0 }
 		},
 		fashion: {
 			label: 'Clothing shop', org: 'Sample: independent clothing shop (fictional)', profile: { sector: 'Retail', size: 'small', service: 'Store and online shop' },
@@ -1979,7 +2006,8 @@
 			systems: [sys('pos', 'Shopify', 'Store, online', 'personal', 'approved', 'docs', 'Product descriptions written one by one', 'Drafting descriptions with review', 'Pilot on new season stock'), sys('inventory', 'Stock spreadsheet', 'Store', 'low', 'none', 'none', 'Stock counts reconciled by hand', 'Assisted reorder suggestions', 'Clean the data first'), sys('finance', 'Xero', 'Office', 'personal', 'none', '', 'Bank reconciliation time', 'Assisted reconciliation with checking', 'Confirm features for our plan')],
 			cap: { Store: { ev: 'manager', v: { digital: 2, ai: 1, practical: 1, data: 1, critical: 1, redesign: 1, change: 3, oversight: 2 } }, Online: { ev: 'observed', v: { digital: 4, ai: 3, practical: 2, data: 2, critical: 2, redesign: 2, change: 3, oversight: 2 } }, Office: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 3, critical: 2, redesign: 1, change: 2, oversight: 2 } } },
 			ai: { tool: 'chatgpt', help: 2 },
-			fin: { cashPct: 20, avoidPct: 30, servicePct: 30, margin: 5000, other: 0, oneOff: 3000, training: 1500, advice: 750 }
+			setup: { by: 'check', own: 16, advice: 2 },
+			fin: { cashPct: 20, avoidPct: 30, servicePct: 30, margin: 5000, other: 0 }
 		},
 		community: {
 			label: 'Community services organisation (90 FTE)', org: 'Sample: community services organisation (fictional)', profile: { sector: 'Community services', size: 'medium', service: 'Case management and disability support' },
@@ -1989,7 +2017,8 @@
 			systems: [sys('core', 'Client management system', 'Client services', 'sensitive', 'none', '', 'Progress notes and funder reporting', 'Note summaries with human review', 'Vendor confirmation and privacy review'), sys('hr', 'Employment Hero', 'People and culture, rostering', 'personal', 'none', '', 'Manual roster changes', 'Assisted rostering suggestions', 'Confirm features for our plan'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'unofficial', '', 'Unapproved AI use by some staff', 'Approved assistant with rules', 'Policy and training first')],
 			cap: { 'Client services': { ev: 'survey', v: { digital: 2, ai: 1, practical: 1, data: 1, critical: 1, redesign: 1, change: 2, oversight: 2 } }, Finance: { ev: 'manager', v: { digital: 3, ai: 2, practical: 1, data: 3, critical: 2, redesign: 2, change: 2, oversight: 2 } }, Operations: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } } },
 			ai: { tool: 'm365', without: ['Disability support worker'], why: 'Support workers need no licence, because this example assumes the care software already in use includes help with notes. Some products include it on every plan.', calls: 3, help: 24 },
-			fin: { cashPct: 10, avoidPct: 50, servicePct: 40, margin: 0, other: 0, oneOff: 40000, training: 25000, advice: 7750 }
+			setup: { by: 'sprint', own: 80, advice: 30 },
+			fin: { cashPct: 10, avoidPct: 50, servicePct: 40, margin: 0, other: 0 }
 		},
 		rto: {
 			label: 'Registered training organisation (20 staff)', org: 'Sample: registered training organisation (fictional)', profile: { sector: 'Vocational education and training', size: 'medium', service: 'Community services, early childhood and business qualifications' },
@@ -2074,8 +2103,9 @@
 			},
 			systems: [sys('core', 'Student management system', 'Student services, training', 'sensitive', 'none', '', 'Enrolment details keyed twice', 'Standard reports and reminders, without AI', 'Ask the vendor which AI features exist and where data is stored'), sys('core', 'Learning management system', 'Training, students', 'personal', 'none', '', 'Feedback typed from scratch for each student', 'Draft feedback wording after the assessor has decided', 'Keep any AI marking feature switched off'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'none', '', 'Policies and validation papers written by hand', 'Drafting with human review', 'Privacy check before any student data is used'), sys('ai', 'ChatGPT (personal accounts)', 'Some trainers', 'personal', 'unofficial', '', 'Student work may have been pasted in', 'One approved tool for drafting session plans', 'Stop student data going in, then set rules')],
 			cap: { Training: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 1, critical: 2, redesign: 1, change: 2, oversight: 2 } }, Compliance: { ev: 'manager', v: { digital: 3, ai: 2, practical: 1, data: 3, critical: 3, redesign: 2, change: 2, oversight: 2 } }, 'Student services': { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } } },
-			ai: { tool: 'm365', calls: 1, help: 4 },
-			fin: { cashPct: 0, avoidPct: 30, servicePct: 60, margin: 0, other: 0, oneOff: 10000, training: 8000, advice: 4000 }
+			ai: { tool: 'm365', calls: 1, plan: 'entryCalls', help: 2 },
+			setup: { by: 'check', own: 40, advice: 4 },
+			fin: { cashPct: 0, avoidPct: 30, servicePct: 60, margin: 0, other: 0 }
 		},
 		ndis: {
 			label: 'NDIS provider (25 staff)', org: 'Sample: NDIS provider (fictional)', profile: { sector: 'Disability support', size: 'medium', service: 'In-home and community support, one shared home, and support coordination' },
@@ -2176,9 +2206,10 @@
 			},
 			systems: [sys('core', 'Client management system', 'Support, support coordination, office', 'sensitive', 'none', '', 'Notes finished after the shift, and referrals retyped', 'Draft wording for notes, with the worker checking', 'Ask the vendor which AI features exist and where data is stored'), sys('hr', 'Rostering and payroll software', 'Office, support', 'personal', 'none', '', 'Sick calls handled one by one by phone', 'Standard availability and screening rules first, then suggested cover', 'Switch on the features already paid for'), sys('collab', 'Microsoft 365', 'Everyone', 'sensitive', 'none', '', 'Policies and incident paperwork written from scratch', 'Drafting with human review', 'Privacy check before any participant data is used'), sys('ai', 'ChatGPT (personal accounts)', 'Some support workers', 'sensitive', 'unofficial', '', 'Participant details may have been pasted in', 'One approved tool with clear rules', 'Stop participant data going in, then set rules')],
 			cap: { Support: { ev: 'manager', v: { digital: 2, ai: 1, practical: 1, data: 1, critical: 1, redesign: 1, change: 2, oversight: 2 } }, 'Support coordination': { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 2, redesign: 1, change: 2, oversight: 2 } }, Office: { ev: 'manager', v: { digital: 3, ai: 1, practical: 1, data: 2, critical: 1, redesign: 1, change: 2, oversight: 'u' } } },
-			/* Same money shares as the training organisation. Set-up, training and advice are its figures scaled by staff numbers. */
+			/* Same money shares as the training organisation. */
 			ai: { tool: 'm365', without: ['Disability support worker'], why: 'Support workers need no licence, because this example assumes the care software already in use includes help with notes. Some products include it on every plan.', calls: 1, help: 4 },
-			fin: { cashPct: 0, avoidPct: 30, servicePct: 60, margin: 0, other: 0, oneOff: 12500, training: 10000, advice: 5000 }
+			setup: { by: 'pilot', own: 40, advice: 10 },
+			fin: { cashPct: 0, avoidPct: 30, servicePct: 60, margin: 0, other: 0 }
 		}
 	};
 	function sample(kind) {
@@ -2194,7 +2225,8 @@
 		S.ready.answers = Object.assign({ HR1: 2, HR2: 1 }, d.ready);
 		d.systems.forEach(function (s) { S.systems.push(Object.assign({ id: 's' + (S.seq++) }, s)); });
 		S.cap.depts = JSON.parse(JSON.stringify(d.cap));
-		S.fin = Object.assign({ ongoing: aiCost(d).total }, d.fin);
+		var once = setupCost(d);
+		S.fin = Object.assign({ ongoing: aiCost(d).total, oneOff: once.outside + once.own, training: once.training, advice: once.advice }, d.fin);
 	}
 
 	/* A sample role whose task list, times or sign-off differ from the starting suggestion. */
