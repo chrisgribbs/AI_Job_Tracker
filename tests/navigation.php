@@ -27,6 +27,7 @@ function shortcode_atts( $d, $a ) { return array_merge( $d, (array) $a ); } func
 function get_query_var( $k ) { global $QV; return $QV; } function home_url( $p = '' ) { return 'https://ex.com' . $p; } function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
 function get_permalink() { return 'https://ex.com/ai-jobs-tracker/'; } function trailingslashit( $s ) { return rtrim( $s, '/' ) . '/'; } function rest_url( $p ) { return 'https://ex.com/wp-json/' . $p; }
 class AIWW_Settings { static function get( $k ) { global $SET; return $SET[ $k ] ?? null; } }
+class AIWW_Panel { static function plan() { return '<section class="aiww-plan">plan</section>'; } static function questions() { return array( 'hypotheses' => array() ); } }
 class AIWW_Public { static function period( $p ) { return (string) $p; } static function briefing() { return '<p>briefings</p>'; } static function methodology() { return '<p>method</p>'; } }
 require AIWW_DIR . 'includes/class-aiww-icons.php';
 require AIWW_DIR . 'includes/class-aiww-app.php';
@@ -44,14 +45,20 @@ ok( false !== strpos( $html, '<a class="aiww-skip" href="#aiww-main">Skip to con
 ok( false === strpos( $html, '<main' ), 'no <main> of its own: the theme\'s main landmark is not nested' );
 ok( preg_match( '#<nav class="aiww-crumbs" aria-label="Breadcrumb"><ol>.*<li><span class="aiww-crumb-sep" aria-hidden="true">/</span><span aria-current="page">Briefings</span></li></ol></nav>#s', $html ), 'breadcrumb is a list with readable names, the current page marked and separators hidden' );
 ok( 1 === preg_match_all( '#<nav class="aiww-nav" aria-label="Main">#', $html ) && false !== strpos( $html, 'aria-controls="aiww-nav-menu" hidden' ), 'one main navigation, its Menu button hidden until scripts run' );
+preg_match( '#<ul class="aiww-nav-key" aria-labelledby="aiww-nav-h-key">(.*?)</ul>#s', $html, $k );
+ok( preg_match( '#research/">.*Research</a>.*hypotheses/">.*Hypotheses</a>.*methodology/">.*Methodology</a>#s', $k[1] ?? '' ) && 3 === substr_count( $k[1], '<li>' ), 'Research, Hypotheses and Methodology lead the navigation, in their own list' );
+ok( strpos( $html, 'aiww-nav-key' ) < strpos( $html, 'aiww-menu-btn' ), 'the key list comes before the More button, outside the collapsible menu' );
 preg_match( '#<ul class="aiww-nav-track"[^>]*>(.*?)</ul>#s', $html, $m );
-ok( 10 === substr_count( $m[1] ?? '', '<li>' ) && false === strpos( $m[1] ?? '', 'employers' ), 'the research tracker list has its ten sections and not the employer tools' );
+ok( 8 === substr_count( $m[1] ?? '', '<li>' ) && false === strpos( $m[1] ?? '', 'employers' ) && false === strpos( $m[1], 'hypotheses' ), 'the data and guides list has the other eight sections' );
 ok( 1 === substr_count( $m[1] ?? '', 'aria-current="page"' ) && false !== strpos( $m[1], 'briefings/" aria-current="page"' ), 'the current section is marked' );
+$QV = 'hypotheses'; $hh = AIWW_App::render( array() );
+ok( false !== strpos( $hh, 'hypotheses/" aria-current="page"' ) && false !== strpos( $hh, 'id="aiww-r-plan"' ), 'the hypotheses page renders the research plan and is marked current' );
+$QV = 'briefings';
 ok( preg_match( '#<ul class="aiww-nav-pro" aria-labelledby="aiww-nav-h-pro">#', $html ) && false !== strpos( $html, 'id="aiww-nav-h-pro">WorkWatch Pro for employers</p>' ), 'WorkWatch Pro has its own labelled list in the menu' );
 ok( false !== strpos( $html, 'class="aiww-pro-link" href="https://ex.com/ai-jobs-tracker/employers/">' ) && false === strpos( $html, 'aiww-to-tracker' ), 'on tracker pages the masthead button leads to WorkWatch Pro' );
 ok( 'tracker' === ( preg_match( '#data-area="(\w+)"#', $html, $a ) ? $a[1] : '' ), 'tracker pages are marked as the tracker area' );
 ok( false !== strpos( $html, 'data-aiww-mode aria-pressed="true" aria-label="Dark mode"' ), 'theme switch says whether dark mode is on' );
-ok( preg_match( '#<nav class="aiww-foot-nav" aria-label="All pages">.*Research tracker.*WorkWatch Pro for employers.*Detailed workplace planner#s', $html ), 'footer lists every page in the two groups' );
+ok( preg_match( '#<nav class="aiww-foot-nav" aria-label="All pages">.*The research.*Hypotheses.*Data and guides.*WorkWatch Pro for employers.*Detailed workplace planner#s', $html ), 'footer lists every page with the research first' );
 ok( false !== strpos( $html, '<h3>Research tracker sections</h3>' ) && false !== strpos( $html, '<section class="aiww-help-pro"><h3>WorkWatch Pro: tools for employers</h3>' ), 'help guide lists the tracker and WorkWatch Pro separately' );
 
 // WorkWatch Pro.
@@ -65,7 +72,7 @@ ok( false === strpos( $html, 'aiww-pro-link" href="https://ex.com/ai-jobs-tracke
 preg_match( '#<ul class="aiww-nav-track aiww-nav-pro" aria-labelledby="aiww-nav-h-pro">(.*?)</ul>#s', $html, $m );
 ok( 4 === substr_count( $m[1] ?? '', '<li>' ) && strpos( $m[1], 'aiww_tab=examples' ) < strpos( $m[1], 'Quick role check' ) && false !== strpos( $m[1], 'aiww_tab=workforce" aria-current="page"' ), 'in WorkWatch Pro the section bar holds its tools, the open one current' );
 preg_match( '#<ul class="aiww-nav-trackmenu" aria-labelledby="aiww-nav-h-tracker">(.*?)</ul>#s', $html, $m );
-ok( 10 === substr_count( $m[1] ?? '', '<li>' ) && false === strpos( $m[1], 'aria-current' ), 'the tracker sections stay in the phone Menu, none marked current' );
+ok( 11 === substr_count( $m[1] ?? '', '<li>' ) && false === strpos( $m[1], 'aria-current' ), 'the tracker sections stay in the phone Menu, none marked current' );
 ok( false !== strpos( $html, 'Current page: </span>WorkWatch Pro: Quick workforce analysis' ), 'Menu button names the tool open now' );
 ok( preg_match( '#<nav class="aiww-pro-nav" aria-label="WorkWatch Pro tools"><ul class="aiww-pro-tools">#', $html ), 'the tools are a labelled navigation landmark' );
 preg_match( '#<nav class="aiww-pro-nav".*?</nav>#s', $html, $pn );

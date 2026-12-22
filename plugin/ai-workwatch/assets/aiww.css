@@ -1349,3 +1349,26 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-plan-test{display:grid;gap:8px;margin:10px 0 0;grid-column:1/-1}
 .aiww-plan-owns{list-style:none;margin:0;padding:0}
 .aiww-plan-ownadd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}.aiww-plan-ownadd label{flex:1 1 260px}
+/* The research first (0.42): Research, Hypotheses and Methodology lead the bar and stay in view on phones */
+.aiww-app .aiww-nav-in{display:flex;align-items:stretch;gap:0}
+.aiww-app .aiww-nav-menu{flex:1 1 auto;min-width:0}
+.aiww-app .aiww-nav ul.aiww-nav-key{display:flex;flex:none;gap:2px;overflow:visible;margin:0 8px 0 0;padding:0 8px 0 0;border-right:1px solid var(--aiww-line)}
+.aiww-app .aiww-nav .aiww-nav-key a{font-family:var(--aiww-sans);font-weight:600;font-size:.86rem;letter-spacing:0;--aiww-link:var(--aiww-fg);color:var(--aiww-fg)!important}
+.aiww-app .aiww-nav .aiww-nav-key .aiww-nav-ic{color:var(--aiww-accent-text,var(--aiww-accent));border-color:color-mix(in srgb,var(--aiww-accent) 45%,var(--aiww-line))}
+@media (min-width:901px) and (max-width:1320px){.aiww-app .aiww-nav-key .aiww-nav-ic{display:none}.aiww-app .aiww-nav .aiww-nav-key a{padding:13px 10px}.aiww-app .aiww-nav-track a{padding:13px 8px}}
+@media (max-width:900px){
+	.aiww-app .aiww-nav.is-js .aiww-nav-in{flex-wrap:wrap;align-items:center}
+	.aiww-app .aiww-nav ul.aiww-nav-key{display:flex;flex:1 1 auto;min-width:0;margin:0;padding:4px 6px 4px 0;gap:2px}
+	.aiww-app .aiww-nav .aiww-nav-key li{flex:1 1 auto;min-width:0}
+	.aiww-app .aiww-nav .aiww-nav-key a{justify-content:center;min-height:44px;padding:8px 6px;font-size:.84rem;white-space:nowrap;border:1px solid transparent;border-radius:8px}
+	.aiww-app .aiww-nav .aiww-nav-key a[aria-current=page]{border-color:var(--aiww-accent);background:color-mix(in srgb,var(--aiww-accent) 12%,transparent)}
+	.aiww-app .aiww-nav .aiww-nav-key .aiww-nav-ic{display:none}
+	.aiww-app .aiww-nav.is-js:not(.is-pro) .aiww-menu-btn{width:auto;flex:none;padding:6px 4px 6px 8px;gap:6px}
+	.aiww-app .aiww-nav.is-js:not(.is-pro) .aiww-menu-cur:not(.aiww-sr){display:none}
+	.aiww-app .aiww-nav.is-js:not(.is-pro) .aiww-menu-cur::before{content:none}
+	.aiww-app .aiww-nav.is-js .aiww-nav-menu{flex:1 0 100%}
+	.aiww-app .aiww-nav .aiww-nav-key + .aiww-menu-btn .aiww-menu-caret{display:none}
+}
+@media (max-width:360px){.aiww-app .aiww-nav .aiww-nav-key a{font-size:.78rem;padding:8px 4px}.aiww-app .aiww-nav.is-js:not(.is-pro) .aiww-menu-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}}
+@media (min-width:1321px) and (max-width:1640px){.aiww-app .aiww-nav-track:not(.aiww-nav-pro) .aiww-nav-ic{display:none}}
+.aiww-app .aiww-nav #aiww-nav-h-key{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
