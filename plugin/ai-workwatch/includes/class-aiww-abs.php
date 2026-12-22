@@ -151,12 +151,27 @@ class AIWW_ABS {
 		return $out;
 	}
 
-	/** Latest observations per configured label, for display. */
+	/**
+	 * Latest observations for a configured series, for display. Rows are found by
+	 * dataflow and key, not by label: a forecast question can import the same ABS
+	 * series under its own label, and each observation is stored only once.
+	 * Labels that are not configured, and keys covering several series, use the label.
+	 */
 	public static function latest( $label, $limit = 24 ) {
 		global $wpdb;
-		return $wpdb->get_results( $wpdb->prepare(
-			'SELECT period, value, unit, series_key, source_url, imported_at FROM ' . AIWW_DB::t( 'observations' ) . ' WHERE label = %s ORDER BY period DESC LIMIT %d',
-			$label, $limit
-		), ARRAY_A );
+		$sql = 'SELECT period, value, unit, series_key, source_url, imported_at FROM ' . AIWW_DB::t( 'observations' );
+		foreach ( self::series() as $s ) {
+			if ( $s['label'] !== $label || ! preg_match( '/^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+$/', $s['key'] ) ) {
+				continue;
+			}
+			$rows = $wpdb->get_results( $wpdb->prepare(
+				$sql . " WHERE source = 'ABS' AND dataflow = %s AND series_key = %s ORDER BY period DESC LIMIT %d",
+				$s['dataflow'], $s['key'], $limit
+			), ARRAY_A );
+			if ( $rows ) {
+				return $rows;
+			}
+		}
+		return $wpdb->get_results( $wpdb->prepare( $sql . ' WHERE label = %s ORDER BY period DESC LIMIT %d', $label, $limit ), ARRAY_A );
 	}
 }
