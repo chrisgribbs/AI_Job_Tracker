@@ -161,7 +161,7 @@ ok( false !== strpos( $html, 'Experimental decision-support tool: indicative res
 ok( 1 === substr_count( $html, 'aria-current="page"' ) && preg_match( '#<a class="aiww-pro-tool" href="[^"]*aiww_tab=planner" aria-current="page">.*?<span>Detailed workplace planner</span>#', $html ), 'planner tab is marked current' );
 preg_match( '#<script type="application/json" id="aiww-planner-data">(.*?)</script>#s', $html, $m );
 $boot = json_decode( $m[1] ?? '', true );
-ok( $boot && 'capacity-v2' === $boot['model'] && count( $boot['occ'] ) === count( $occ ) && isset( $boot['titles']['software developer'] ) && $boot['vintages'], 'boot data: model version, every occupation, titles and vintages' );
+ok( $boot && 'capacity-v3' === $boot['model'] && count( $boot['occ'] ) === count( $occ ) && isset( $boot['titles']['software developer'] ) && $boot['vintages'], 'boot data: model version, every occupation, titles and vintages' );
 ok( false === strpos( $m[1] ?? '', '</' ), 'boot JSON cannot close its script tag' );
 $_GET = array( 'aiww_tab' => 'workforce' ); $_SERVER['REQUEST_METHOD'] = 'POST'; $_POST = array( 'aiww_roster_go' => 1, 'aiww_roster' => "role,headcount,team\nSoftware developer,10,Tech\nZorblax wrangler,2,Ops" );
 $html = AIWW_Employer::view();
@@ -196,7 +196,7 @@ if ( $node ) {
 	ok( 7 === $J['a']['defaults']['growth'] && ! isset( $J['a']['iv']['est']['growth'] ) && 50 === $J['a']['defaults']['autoAdopt'] && 1 === $J['a']['iv']['est']['autoAdopt'], 'one tick fills the blanks and never the answers already given' );
 	ok( 4 === $J['a']['ready']['answers']['S1'] && 'u' === $J['a']['ready']['answers']['G2'] && 1 === $J['a']['ready']['answers']['S4'] && 'assumed' === $J['a']['ready']['evidence']['S4'] && ! isset( $J['a']['ready']['evidence']['S1'] ), 'estimated ratings are marked as estimates; "not sure" stays unknown' );
 	ok( 80 === $J['b']['defaults']['autoAdopt'] && 3 === $J['b']['defaults']['growth'] - 4 && 2 === $J['b']['ready']['answers']['S4'] && 3 === $J['b']['cap']['depts']['Office']['v']['digital'], 'a different level replaces only the estimates' );
-	ok( array( 'level', 'team', 'people', 'change', 'check', 'results' ) === $J['quick'] && in_array( 'system:s1', $J['full'], true ) && in_array( 'cap:Office', $J['full'], true ) && in_array( 'autoSaving', $J['full'], true ), 'quick path is five short steps; the full one follows the systems and teams' );
+	ok( array( 'level', 'team', 'people', 'tasks', 'change', 'check', 'results' ) === $J['quick'] && in_array( 'system:s1', $J['full'], true ) && in_array( 'cap:Office', $J['full'], true ) && in_array( 'autoSaving', $J['full'], true ), 'quick path is six short steps; the full one follows the systems and teams' );
 	$code = 'const c=require(' . escapeshellarg( realpath( AIWW_DIR . 'assets/aiww-interview.js' ) ) . '),iv=require(' . escapeshellarg( realpath( AIWW_DIR . 'data/planner-interview.json' ) ) . ');'
 		. 'const S={seq:1,iv:{},profile:{sector:"",size:""},depts:{Office:{growth:1},Old:{growth:2}},roles:[{id:"x"}],cap:{depts:{Old:{v:{}}}}};'
 		. 'c.useTeam(S,iv,"cafe");const a=JSON.parse(JSON.stringify(S));S.profile.size="micro";c.useTeam(S,iv,"hotel");console.log(JSON.stringify({a,b:S}))';
@@ -276,7 +276,7 @@ ok( 56300 === $A::pay_reply( 'award', $good, $src )['low'], 'an hourly award rat
 ok( null === $A::pay_reply( 'award', array( 'low' => 30, 'high' => 30 ) + $good, $src ) && null === $A::pay_reply( 'award', $good, array() ) && null === $A::pay_reply( 'market', $good, $src ) && null === $A::pay_reply( 'award', array( 'per' => 'week' ) + $good, $src ), 'a figure not on a returned page, from the wrong kind of site or out of range is dropped' );
 ok( ! $A::allowed( 'award', 'https://fairwork.gov.au.evil.com/' ) && ! $A::allowed( 'award', 'http://fairwork.gov.au/' ) && $A::allowed( 'award', 'https://calculate.fairwork.gov.au/' ), 'only the listed sites count as sources' );
 if ( $node ) {
-	$code = 'const e=require(' . escapeshellarg( realpath( AIWW_DIR . 'assets/aiww-planner.js' ) ) . '),b=' . json_encode( AIWW_Evidence::benchmarks() ) . ';console.log(JSON.stringify([e.benchmark(1.5,10,[40,10],b),e.benchmark(0.3,10,[26],b),e.benchmark(1,0,[],b),e.benchmark(1,10,[],null)]))';
+	$code = 'const e=require(' . escapeshellarg( realpath( AIWW_DIR . 'assets/aiww-planner.js' ) ) . '),b=' . json_encode( AIWW_Evidence::benchmarks(), JSON_HEX_APOS ) . ';console.log(JSON.stringify([e.benchmark(1.5,10,[40,10],b),e.benchmark(0.3,10,[26],b),e.benchmark(1,0,[],b),e.benchmark(1,10,[],null)]))';
 	$J = json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( str_replace( "'", '"', $code ) ) ), true );
 	ok( near( 15, $J[0]['pct'] ) && near( 5, $J[0]['times'] ) && $J[0]['above'] && near( 0.3, $J[0]['atMeasured'] ) && $J[0]['gainAbove'], 'a plan above the measured savings is flagged, with the measured equivalent' );
 	ok( ! $J[1]['above'] && ! $J[1]['gainAbove'] && null === $J[2] && null === $J[3], 'a plan at the measured level is not flagged; no comparison without demand or data' );
@@ -294,5 +294,27 @@ if ( $node ) {
 	ok( 2 === count( $J[0] ) && ! $J[0][0]['known'] && 2 === count( $J[1] ) && $J[1][0]['known'] && ! $J[1][1]['known'] && ! $J[2], 'weak, not known and unanswered all warn; "in place" clears the warning' );
 	ok( true === $J[3], 'HR answers leave the 25-item score and its critical checks unchanged' );
 	ok( array( 'early', 'majority', 'late', 'all' ) === array_slice( $J, 4, 4 ) && null === $J[8] && near( 50, $J[9] ), 'take-up is placed on the adoption curve, weighted by the work AI suits' );
+}
+
+// Task lists: a suggested kind for every task, and shares spread by them.
+$P2 = 'AIWW_Planner';
+ok( 'a' === $P2::suggest_type( 0.7, 0.7 ) && 's' === $P2::suggest_type( 0.7, 0.8 ) && 's' === $P2::suggest_type( 0.69, 0.5 ) && 'p' === $P2::suggest_type( 0.4, 0.49 ), 'a task is sorted by its scores, at the stated cut-offs' );
+$bad = array(); $seen = '';
+foreach ( $boot['occ'] as $o ) { $t = $P2::tasks_for( $o['c'] ); $seen .= $o['t']; if ( count( (array) $t ) !== strlen( $o['t'] ) || preg_match( '/[^asp]/', $o['t'] ) || array_diff( $o['s'], array_keys( $boot['studies'] ) ) || count( $o['s'] ) !== $o['r'] ) { $bad[] = $o['c']; } }
+ok( ! $bad && strlen( $seen ) > 3000 && 3 === count( count_chars( $seen, 1 ) ), 'every occupation carries one suggestion for each of its tasks, and its studies ' . implode( ', ', $bad ) );
+$list = array( array( 'fte' => 1, 'frac' => 0.5 ), array( 'fte' => 3, 'frac' => 0.1 ), array( 'fte' => 2, 'frac' => 0 ) );
+$mean = static function ( $s ) use ( $list ) { return ( $s[0] + 3 * $s[1] + 2 * $s[2] ) / 6; };
+$lo = $P2::spread( $list, 0.10 ); $hi = $P2::spread( $list, 0.30 );
+ok( near( $mean( $lo ), 0.10 ) && $lo[0] > $lo[1] && near( $lo[2], 0 ), 'spreading by task list keeps the average the employer set, and gives nothing to a role with no such task' );
+ok( near( $hi[0], 0.5 ) && near( $hi[1], 0.1 ) && $mean( $hi ) < 0.30, 'no role gets more than its list supports, so the average can fall but never rise' );
+ok( array( 0.0, 0.0 ) === $P2::spread( array( array( 'fte' => 1, 'frac' => 0 ), array( 'fte' => 0, 'frac' => 1 ) ), 0.2 ) && array() === $P2::spread( array(), 0.2 ), 'no suitable task, or no one, gives no share' );
+$sk = AIWW_Evidence::benchmarks()['skills'];
+ok( array( 'build', 'hand', 'keep' ) === array_values( array_intersect( array( 'build', 'hand', 'keep' ), array_keys( $sk ) ) ) && 3 === count( array_filter( array_column( $sk, 'url' ) ) ), 'each part of the skills outlook has a source' );
+if ( $node ) {
+	$code = 'const e=require("' . AIWW_DIR . 'assets/aiww-planner.js"),l=' . json_encode( $list ) . ';console.log(JSON.stringify([e.spread(l,.1),e.spread(l,.3),e.suggestType(.7,.7),e.suggestType(.7,.8),e.suggestType(.4,.49)]))';
+	$J    = json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( $code ) ), true );
+	$d    = 0;
+	foreach ( array( $lo, $hi ) as $i => $s ) { foreach ( $s as $j => $v ) { $d += abs( $v - $J[ $i ][ $j ] ); } }
+	ok( $d < 1e-9 && array( 'a', 's', 'p' ) === array_slice( $J, 2 ), 'JavaScript spreads and sorts as PHP does' );
 }
 exit( $f ? 1 : 0 );
