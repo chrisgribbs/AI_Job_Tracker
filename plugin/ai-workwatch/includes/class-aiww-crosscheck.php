@@ -1409,8 +1409,11 @@ class AIWW_CrossCheck {
 	 * The cross-check panel for a report: the four passes and six checks
 	 * laid out before anything runs, a start button, and the facts packet
 	 * (signed) for the page script. $facts from facts_from_workforce().
+	 *
+	 * With $example (a finished run from AIWW_Examples) the page script shows
+	 * that result in full instead: no sign-up, no run and no model call.
 	 */
-	public static function panel( array $facts, $kind = 'workforce' ) {
+	public static function panel( array $facts, $kind = 'workforce', $example = null ) {
 		if ( ! class_exists( 'AIWW_OpenRouter' ) || 'off' === AIWW_Settings::get( 'crosscheck_access' ) ) {
 			return '';
 		}
@@ -1418,7 +1421,7 @@ class AIWW_CrossCheck {
 			wp_enqueue_script( 'aiww-crosscheck', AIWW_URL . 'assets/aiww-crosscheck.js', array(), AIWW_VERSION, true );
 		}
 		$json   = wp_json_encode( $facts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
-		$why    = self::unavailable();
+		$why    = null === $example ? self::unavailable() : '';
 		$stages = self::stages();
 		$dims   = self::dimensions();
 		$meta   = array(
@@ -1430,6 +1433,13 @@ class AIWW_CrossCheck {
 			'caveat' => self::caveat(),
 			'report' => ( function_exists( 'esc_url_raw' ) ? esc_url_raw( (string) AIWW_Settings::get( 'employer_contact_url' ) ) : '' ),
 		);
+		if ( null !== $example ) {
+			$h  = '<section class="aiww-panel aiww-cc is-example" id="aiww-cc" data-facts="' . esc_attr( $json ) . '" data-meta="' . esc_attr( wp_json_encode( $meta ) ) . '" data-example="' . esc_attr( wp_json_encode( self::public_run( $example ) ) ) . '">';
+			$h .= '<div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'research' ) . esc_html__( 'AI-written commentary, cross-checked', 'ai-workwatch' ) . '</h3></div>';
+			$h .= '<div class="aiww-ex-label" role="note"><strong>' . esc_html__( 'Illustrative example.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'This shows the full result of a cross-check, laid out as you would get it. It is not a saved run: the wording of all four passes was written for this example with Claude, and ChatGPT and Gemini took no part. The report figures and the code check of every number are real.', 'ai-workwatch' ) . '</div>';
+			$h .= self::pipe( $stages, $dims ) . '<div class="aiww-cc-live"></div><noscript><p class="aiww-note">' . esc_html__( 'The cross-check needs JavaScript.', 'ai-workwatch' ) . '</p></noscript>';
+			return $h . '</section>';
+		}
 		$h  = '<section class="aiww-panel aiww-cc" id="aiww-cc" data-admin="' . ( current_user_can( 'manage_options' ) ? '1' : '0' ) . '" data-facts="' . esc_attr( $json ) . '" data-sig="' . esc_attr( self::sign( $json ) ) . '" data-meta="' . esc_attr( wp_json_encode( $meta ) ) . '"'
 			. ' data-api="' . esc_url( function_exists( 'rest_url' ) ? rest_url( 'aiww/v1/crosscheck/' ) : '/wp-json/aiww/v1/crosscheck/' ) . '" data-nonce="' . esc_attr( function_exists( 'wp_create_nonce' ) ? wp_create_nonce( 'wp_rest' ) : '' ) . '">';
 		$h .= '<div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'research' ) . esc_html__( 'AI-written commentary, cross-checked', 'ai-workwatch' ) . '</h3></div>';
@@ -1439,7 +1449,25 @@ class AIWW_CrossCheck {
 		$at = strpos( $cv, '. ' );
 		$h .= ( class_exists( 'AIWW_Planner' ) && method_exists( 'AIWW_Planner', 'caveat' ) ) ? AIWW_Planner::caveat() : '<p class="aiww-cc-caveat"><strong>' . esc_html( false !== $at ? substr( $cv, 0, $at + 1 ) : $cv ) . '</strong>' . esc_html( false !== $at ? substr( $cv, $at + 1 ) : '' ) . '</p>';
 		$h .= '<p class="aiww-cc-consensus">' . esc_html( self::consensus_note() ) . '</p>';
-		$h .= '<ol class="aiww-cc-pipe">';
+		$h .= self::pipe( $stages, $dims );
+		$h .= '<div class="aiww-cc-live" aria-live="polite"></div>';
+		if ( '' !== $why ) {
+			$h .= '<p class="aiww-note">' . esc_html( $why ) . '</p>';
+		} else {
+			$h .= current_user_can( 'manage_options' ) ? '' : self::signup_form();
+			$h .= '<p class="aiww-cc-gowrap"' . ( current_user_can( 'manage_options' ) ? '' : ' hidden' ) . '><button type="button" class="aiww-btn aiww-cc-go">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Run the cross-check', 'ai-workwatch' ) . '</button> <span class="aiww-cc-hello"></span></p>';
+			$h .= '<noscript><p class="aiww-note">' . esc_html__( 'The cross-check needs JavaScript.', 'ai-workwatch' ) . '</p></noscript>';
+		}
+		$sent = 'roles' === $kind
+			? __( 'Only when you press the button, the official ANZSCO names and JSA figures of the matched occupations and the research summaries go to Anthropic, OpenAI and Google through OpenRouter. The job titles you typed are never sent. The run is kept for an hour so this page can follow it, then discarded. Agreement between models is not proof: the figures on the role cards, not the commentary, are the record.', 'ai-workwatch' )
+			: '';
+		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'What is sent:', 'ai-workwatch' ) . '</strong> ' . ( '' !== $sent ? esc_html( $sent ) : esc_html__( 'Only when you press the button, the summary figures above, the official ANZSCO names of your largest occupations and the research summaries go to Anthropic, OpenAI and Google through OpenRouter. Your own role titles, team names and anything else you entered are never sent. The run is kept for an hour so this page can follow it, then discarded. Agreement between models is not proof: the figures in the report, not the commentary, are the record.', 'ai-workwatch' ) ) . '</p>';
+		return $h . '</section>';
+	}
+
+	/** The four passes, and what each one checks. */
+	private static function pipe( array $stages, array $dims ) {
+		$h = '<ol class="aiww-cc-pipe">';
 		foreach ( $stages as $k => $s ) {
 			$v  = self::vendor( $s['model'] );
 			$h .= '<li class="aiww-cc-stage" data-stage="' . esc_attr( $k ) . '" data-status="waiting"><span class="aiww-cc-node aiww-cc-v-' . esc_attr( strtolower( $v ) ) . '">' . esc_html( (string) $s['n'] ) . '</span>'
@@ -1454,18 +1482,6 @@ class AIWW_CrossCheck {
 			$h .= '<dt>' . esc_html( $d['label'] ) . '</dt><dd>' . esc_html( $d['text'] ) . '</dd>';
 		}
 		$h .= '<dt>' . esc_html__( 'Code check after every pass', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Code, not an AI, checks every number against the report figures the claim cites, rejects citations to figures that do not exist, and flags wording that predicts job losses. Claims that still fail after the final pass are blocked and shown to you as blocked.', 'ai-workwatch' ) . '</dd></dl></details>';
-		$h .= '<div class="aiww-cc-live" aria-live="polite"></div>';
-		if ( '' !== $why ) {
-			$h .= '<p class="aiww-note">' . esc_html( $why ) . '</p>';
-		} else {
-			$h .= current_user_can( 'manage_options' ) ? '' : self::signup_form();
-			$h .= '<p class="aiww-cc-gowrap"' . ( current_user_can( 'manage_options' ) ? '' : ' hidden' ) . '><button type="button" class="aiww-btn aiww-cc-go">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Run the cross-check', 'ai-workwatch' ) . '</button> <span class="aiww-cc-hello"></span></p>';
-			$h .= '<noscript><p class="aiww-note">' . esc_html__( 'The cross-check needs JavaScript.', 'ai-workwatch' ) . '</p></noscript>';
-		}
-		$sent = 'roles' === $kind
-			? __( 'Only when you press the button, the official ANZSCO names and JSA figures of the matched occupations and the research summaries go to Anthropic, OpenAI and Google through OpenRouter. The job titles you typed are never sent. The run is kept for an hour so this page can follow it, then discarded. Agreement between models is not proof: the figures on the role cards, not the commentary, are the record.', 'ai-workwatch' )
-			: '';
-		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'What is sent:', 'ai-workwatch' ) . '</strong> ' . ( '' !== $sent ? esc_html( $sent ) : esc_html__( 'Only when you press the button, the summary figures above, the official ANZSCO names of your largest occupations and the research summaries go to Anthropic, OpenAI and Google through OpenRouter. Your own role titles, team names and anything else you entered are never sent. The run is kept for an hour so this page can follow it, then discarded. Agreement between models is not proof: the figures in the report, not the commentary, are the record.', 'ai-workwatch' ) ) . '</p>';
-		return $h . '</section>';
+		return $h;
 	}
 }

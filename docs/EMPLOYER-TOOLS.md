@@ -6,7 +6,7 @@ The **For employers** section of the tracker (`/ai-jobs-tracker/employers/`) is 
 
 WorkWatch Pro is kept visibly apart from the research tracker. It is reached from its own button in the masthead (and the WorkWatch Pro group in the phone Menu, the footer and the Help guide), not from the tracker's section bar, and it has its own look: steel blue rather than the tracker's teal, a plain background with no grid or glow, sentence-case sans-serif type, solid buttons and its own set of plain line icons (`AIWW_Icons::line()`). On every employer page:
 
-- the **section bar** lists the three tools with the open one marked; on narrow screens, where that bar folds into Menu, a compact switcher above the tool does the same job. The tools are listed once, not repeated as cards;
+- the **section bar** lists Examples and the three tools with the open one marked; on narrow screens, where that bar folds into Menu, a compact switcher above the tool does the same job. The tools are listed once, not repeated as cards;
 - the **tool comes first**: a heading, one line and the form. What Pro is, the data vintages and the method sit in one folded panel below (`#aiww-emp-method`), which opens for printing;
 - the **breadcrumb** reads site / tracker / WorkWatch Pro / tool;
 - links lead back to the research tracker and to how the tools work.
@@ -15,9 +15,10 @@ WorkWatch Pro is kept visibly apart from the research tracker. It is reached fro
 
 | Part | What the employer gets |
 |---|---|
+| **Examples** | Complete, finished results for four fictional organisations, free and read-only, so people see the whole product first. See *Examples tab* below. |
 | **Quick role check** | Up to five job titles at a time. Each is matched to an ANZSCO v1.3 unit group and shown with its JSA automation and augmentation exposure in plain English, a planning pattern (Redesign, Augment or Human-centred), rate of skill change, entry-level share of job ads, change in online job ads (once IVI history is loaded), what it may mean for hiring, training and job design, and the research that covers that kind of work. |
 | **Quick workforce analysis** | Paste or upload a CSV of roles (role, headcount, team, optional ANZSCO code). From v0.29.0 the report is kept basic: headcount-weighted automation and augmentation exposure, the share of people in each pattern with a sensitivity range, a table of every role, unmatched roles, CSV download and a print or save-as-PDF layout. A link hands the roles to the Detailed workplace planner. The team, skill-change and hiring flags are still worked out for the CSV and the cross-check's facts, but the report no longer lists priorities, teams, research or role-by-role detail. |
-| **Detailed workplace planner** | An in-browser scenario tool built to the Workforce Planner Implementation Brief. Build the workforce (roles, departments, FTE, optional headcount and cost; CSV import with suggested occupations to confirm; a fictional sample), review composition and coverage, set assumptions for the organisation, a department or a single role, see capacity with and without AI by role and department, compare example scenarios, and create a printable report or export JSON and CSV. Roles can be built from JSA's official ANZSCO tasks (custom roles). |
+| **Detailed workplace planner** | An in-browser scenario tool built to the Workforce Planner Implementation Brief. Build the workforce (roles, departments, FTE, optional headcount and cost; CSV import with suggested occupations to confirm), review composition and coverage, set assumptions for the organisation, a department or a single role, see capacity with and without AI by role and department, compare example scenarios, and create a printable report or export JSON and CSV. Roles can be built from JSA's official ANZSCO tasks (custom roles). |
 | **AI cross-check** | Under the quick role check results and under the workforce report, optional plain-English commentary written by Claude, checked by ChatGPT, checked again by Gemini and finalised by Claude, with a code check of every number after each pass. The reader watches it happen: which model is working, what it checks, what it found and changed, and which claims the code blocked. Needs a short sign-up; one run per person. |
 
 ## Method
@@ -110,6 +111,15 @@ Models are set under WorkWatch → Cross-check; all four run through the site's 
 **Access and cost.** Settings (WorkWatch → Cross-check): who can run it (everyone after signing up, by default; or admins and paid members, admins only, or off), a daily spend cap across everyone (default US$5, a separate pot from the AI engine's budget, reset at 00:00 UTC, which is 10am in Brisbane), runs per person (default 1, by email address; admins unlimited) and runs per connection a day (default 3, a backstop against made-up emails). A run costs roughly US$0.10 to US$0.20 with the default models. The admin page shows today's spend against the cap, runs by day, and the sign-ups.
 
 **Sign-up and privacy.** Before a visitor's first run: first name, last name, work email, organisation and an optional, unticked box agreeing that the contact name in Settings may contact them about WorkWatch Pro. A collection notice says what is collected, why, that it is stored on the site apart from any workforce data, never sent to the AI models, not sold or shared, and that people can ask to see, correct or delete it (with a link to the site's privacy policy if one is set). Sign-ups are kept in their own table, `wp_aiww_signups`; admins can export them as CSV and delete any of them. Only contact people who ticked the box. Runs are kept as a transient for an hour so the page can follow them, then discarded.
+
+## Examples tab (v0.30.0)
+
+`?aiww_tab=examples`, with `&aiww_example=` `ngo`, `mower`, `fashion` or `community`. Code: `includes/class-aiww-examples.php`; tests: `tests/examples.php`.
+
+- **The whole product, not a preview.** Each organisation shows the one-page summary, all 11 sections of the planner report, the PDF, CSV and JSON downloads, the quick workforce analysis and a finished AI cross-check. It all goes through the code that makes the real results, so when the product changes the examples change with it. It stays open to everyone whatever access the tools need.
+- **Read-only.** The planner script draws the report from its own `SAMPLES` and never reads or writes the visitor's saved plan. The planner's example dropdown is gone; the planner links here instead.
+- **The cross-check is illustrative and says so.** The four passes in `data/examples.json` were written with Claude; ChatGPT and Gemini took no part. The facts are real output for the role list, frozen on the date in the file, and the code check runs on the text each time. No model is called. To use a real run instead, replace `facts` and `passes` with those from its audit file and change the label in `AIWW_CrossCheck::panel()`.
+- **Adding an organisation.** Add it to `SAMPLES` in `assets/aiww-planner.js`, to `AIWW_Examples::orgs()` and to `data/examples.json`. The test fails if the role lists differ.
 
 ## Workplace law
 

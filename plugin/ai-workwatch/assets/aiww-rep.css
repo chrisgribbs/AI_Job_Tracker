@@ -1,0 +1,151 @@
+/*
+ * WorkWatch Pro report components (.aiww-rep): cover, tables and charts, used
+ * by the planner report and the print-only parts of the other tools. Loaded
+ * for print on every Pro page, and for the screen too on the Examples tab,
+ * which shows a finished report exactly as it prints. Print layout for the
+ * rest of the page is in aiww-report.css, which loads after this file.
+ */
+:root{--r-navy:#1f3a5f;--r-blue:#1f5fae;--r-teal:#14a898;--r-amber:#c2620a;--r-ink:#1a2230;--r-mute:#566176;--r-line:#d9e0ea;--r-tint:#eef2f7;--r-tint2:#f6f8fb}
+.aiww-rep.aiww-rep *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.aiww-rep.aiww-rep{font:500 9pt/1.45 "WorkWatch Report",Manrope,"Segoe UI",system-ui,sans-serif;color:var(--r-ink)}
+.aiww-rep.aiww-rep p{margin:0 0 2.5mm}
+.aiww-rep.aiww-rep :is(p,li,dt,dd,h1,h2,h3,td,th){font-family:inherit!important}
+.aiww-rep.aiww-rep :is(p,li,dd){font-size:inherit!important;line-height:inherit!important}
+.aiww-rep.aiww-rep h1,.aiww-rep.aiww-rep h2,.aiww-rep.aiww-rep h3{margin:0!important;color:var(--r-navy)!important;font-weight:700!important;letter-spacing:-.01em!important;text-transform:none!important;line-height:1.2!important;break-after:avoid}
+.aiww-rep.aiww-rep strong{font-weight:700}
+.aiww-rep.aiww-rep .r-cover{page:cover;width:210mm;min-height:296.5mm;display:flex;flex-direction:column;break-after:page}
+.aiww-rep.aiww-rep .r-hero{background:var(--r-navy);color:#fff;padding:15mm 15mm 12mm;position:relative}
+.aiww-rep.aiww-rep .r-hero .r-brand{display:flex;align-items:center;gap:3mm;font-weight:700;font-size:11pt!important;margin-bottom:17mm}
+.aiww-rep.aiww-rep .r-hero .r-brand svg{width:9mm;height:9mm}
+.aiww-rep.aiww-rep .r-hero .r-brand span{margin-left:auto;font-weight:500;font-size:8.5pt!important;color:#c9d6e6}
+.aiww-rep.aiww-rep .r-hero h1{color:#fff!important;font-size:26pt!important;font-weight:700;letter-spacing:-.015em;max-width:150mm}
+.aiww-rep.aiww-rep .r-hero .r-sub{font-size:12pt!important;color:#c9d6e6;margin:0 0 2mm}
+.aiww-rep.aiww-rep .r-hero dl{display:flex;gap:9mm;margin:9mm 0 0}
+.aiww-rep.aiww-rep .r-hero dt{font-size:7.5pt!important;color:#a9bdd6}
+.aiww-rep.aiww-rep .r-hero dd{margin:0;font-weight:600;font-size:9.5pt!important}
+.aiww-rep.aiww-rep .r-cbody{padding:8mm 15mm 10mm;flex:1;display:flex;flex-direction:column}
+.aiww-rep.aiww-rep .r-sample{background:var(--r-tint);border-radius:2mm;padding:2mm 3.5mm;font-size:8.5pt!important;margin-bottom:6mm}
+.aiww-rep.aiww-rep .r-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin:3.5mm 0 6mm}
+.aiww-rep.aiww-rep .r-kpi{border:.3mm solid var(--r-line);border-radius:2mm;padding:3.5mm}
+.aiww-rep.aiww-rep .r-kpi b{display:block;font-size:19pt!important;line-height:1.15!important;color:var(--r-navy);font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.aiww-rep.aiww-rep .r-kpi b small{font-size:9pt!important;font-weight:600;letter-spacing:0;color:var(--r-mute)}
+.aiww-rep.aiww-rep .r-kpi .l{font-size:8pt!important;font-weight:700;color:var(--r-ink);margin-bottom:1mm}
+.aiww-rep.aiww-rep .r-kpi .n{font-size:7.8pt!important;color:var(--r-mute);line-height:1.35!important;margin-top:1mm}
+.aiww-rep.aiww-rep .r-meter{height:2mm;border-radius:1mm;background:#cfdcec;margin-top:2mm}
+.aiww-rep.aiww-rep .r-meter i{display:block;height:100%;border-radius:1mm;background:var(--r-blue)}
+.aiww-rep.aiww-rep .r-find td:first-child{width:36mm;font-weight:700;color:var(--r-navy)}
+.aiww-rep.aiww-rep .r-legal{margin-top:auto;border-top:.3mm solid var(--r-line);padding-top:4mm;font-size:8pt!important;color:var(--r-mute);line-height:1.45!important}
+.aiww-rep.aiww-rep .r-legal strong{color:var(--r-ink)}
+.aiww-rep.aiww-rep section{margin-bottom:8mm}
+.aiww-rep.aiww-rep section.r-new{break-before:page}
+.aiww-rep.aiww-rep h2{font-size:15pt!important;font-weight:700;letter-spacing:-.01em;padding-bottom:2mm;border-bottom:.6mm solid var(--r-navy);margin-bottom:3.5mm!important}
+.aiww-rep.aiww-rep h2 span{color:var(--r-blue);margin-right:2.5mm}
+.aiww-rep.aiww-rep h3{font-size:10.5pt!important;font-weight:700;margin:5mm 0 2mm!important}
+.aiww-rep.aiww-rep .r-lead{font-size:9.5pt!important;color:var(--r-ink)}
+.aiww-rep.aiww-rep .r-note{font-size:8pt!important;color:var(--r-mute);margin:2mm 0 0;break-before:avoid}
+/* Neither the last row of a table nor the note under it starts a page on its own. */
+.aiww-rep.aiww-rep tbody tr:last-child{break-before:avoid}
+.aiww-rep.aiww-rep table{width:100%;border-collapse:collapse;font-size:8.5pt!important;line-height:1.35!important}
+.aiww-rep.aiww-rep thead{display:table-header-group}
+.aiww-rep.aiww-rep tr{break-inside:avoid}
+.aiww-rep.aiww-rep th{background:var(--r-navy);color:#fff;font-weight:600;font-size:7.8pt!important;text-align:left;padding:1.8mm 2.2mm;vertical-align:bottom}
+.aiww-rep.aiww-rep td{padding:1.45mm 2.2mm;border-bottom:.25mm solid var(--r-line);vertical-align:top}
+.aiww-rep.aiww-rep .r-plain td{padding-left:0}
+.aiww-rep.aiww-rep .r-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.aiww-rep.aiww-rep tr.r-tot td{font-weight:700;background:var(--r-tint);border-bottom:0}
+.aiww-rep.aiww-rep tr.r-grp td{background:var(--r-tint);font-weight:700;color:var(--r-navy);break-after:avoid}
+.aiww-rep.aiww-rep tr.r-own td{background:#e8f0fa;font-weight:600}
+.aiww-rep.aiww-rep td small{color:var(--r-mute);font-size:7.8pt!important;display:block}
+.aiww-rep.aiww-rep .r-fig{break-inside:avoid;border:.3mm solid var(--r-line);border-radius:2mm;padding:3.5mm 4mm;margin:0 0 4mm}
+.aiww-rep.aiww-rep .r-fig h3{margin:0 0 .5mm!important;font-size:9.5pt!important}
+.aiww-rep.aiww-rep .r-fig .s{font-size:8pt!important;color:var(--r-mute);margin:0 0 2mm}
+.aiww-rep.aiww-rep .r-fig svg{display:block;width:100%;height:auto}
+.aiww-rep.aiww-rep .r-two{display:grid;grid-template-columns:1fr 1fr;gap:4mm;break-inside:avoid}
+.aiww-rep.aiww-rep svg text{font-family:"WorkWatch Report",Manrope,"Segoe UI",system-ui,sans-serif;font-size:8.5px!important;fill:var(--r-ink);font-weight:500}
+.aiww-rep.aiww-rep svg .m{fill:var(--r-mute)}
+.aiww-rep.aiww-rep svg .b{font-weight:700}
+.aiww-rep.aiww-rep .r-key{display:flex;flex-wrap:wrap;gap:5mm;font-size:8pt!important;color:var(--r-ink);margin:0 0 1.5mm}
+.aiww-rep.aiww-rep .r-key i{display:inline-block;width:2.6mm;height:2.6mm;border-radius:.6mm;margin-right:1.3mm;vertical-align:-.2mm}
+.aiww-rep.aiww-rep .r-key i.d{border-radius:50%}
+.aiww-rep.aiww-rep .r-tag{display:inline-block;border-radius:1mm;padding:.2mm 1.6mm;font-size:7.6pt!important;font-weight:600;background:var(--r-tint);color:var(--r-navy)}
+.aiww-rep.aiww-rep .r-tag.w{background:#fbeadb;color:#8a4300}
+.aiww-rep.aiww-rep .r-nw{white-space:nowrap}
+.aiww-rep.aiww-rep .r-pips{display:inline-flex;gap:.8mm;margin-right:1.8mm;vertical-align:-.1mm}
+.aiww-rep.aiww-rep .r-pips i{width:4.2mm;height:2.4mm;border-radius:.6mm;background:#dbe3ee}
+.aiww-rep.aiww-rep .r-pips i.on{background:var(--r-blue)}
+.aiww-rep.aiww-rep .r-heat{border-collapse:separate;border-spacing:.7mm}
+.aiww-rep.aiww-rep .r-heat th{text-align:center;vertical-align:bottom;background:none;color:var(--r-ink);padding:1mm;font-size:7.8pt!important}
+.aiww-rep.aiww-rep .r-heat th:first-child{text-align:left}
+.aiww-rep.aiww-rep .r-heat td{border:0;text-align:center;font-weight:700;font-size:10pt!important;border-radius:1mm;padding:2.2mm 1mm;vertical-align:middle}
+.aiww-rep.aiww-rep .r-heat td:first-child,.aiww-rep.aiww-rep .r-heat td:last-child{text-align:left;font-size:8.5pt!important;font-weight:600}
+.aiww-rep.aiww-rep .r-heat td:last-child{font-weight:500;color:var(--r-mute)}
+.aiww-rep.aiww-rep .r-call{border-radius:2mm;background:#fdf4ec;padding:3.5mm 4mm;margin:4mm 0;break-inside:avoid}
+.aiww-rep.aiww-rep .r-call h3{margin:0 0 1.5mm!important;color:#8a4300!important}
+.aiww-rep.aiww-rep .r-call p:last-child{margin:0}
+.aiww-rep.aiww-rep .aiww-plan-alert{border:.6mm solid #b45309;border-radius:2mm;background:#fdf4ec;padding:3mm 4mm;margin:4mm 0;break-inside:avoid;font-size:8.5pt!important}
+.aiww-rep.aiww-rep .aiww-plan-alert-h{display:flex;align-items:center;gap:1.5mm;font-weight:700;color:#8a4300!important;font-size:10.5pt!important;margin:0 0 1.5mm}
+.aiww-rep.aiww-rep .aiww-plan-alert svg{width:5mm;height:5mm;flex:none}
+.aiww-rep.aiww-rep .aiww-plan-alert ul{margin:0 0 1.5mm;padding-left:4.5mm}
+.aiww-rep.aiww-rep .aiww-plan-alert>p:last-child{margin:0}
+.aiww-rep.aiww-rep .r-flow{display:flex;align-items:stretch;gap:1.5mm;break-inside:avoid;margin:0 0 4mm}
+.aiww-rep.aiww-rep .r-flow div{flex:1;border-radius:2mm;background:var(--r-tint);padding:2.5mm 2.8mm}
+.aiww-rep.aiww-rep .r-flow div.op{background:none;border:.3mm solid var(--r-line)}
+.aiww-rep.aiww-rep .r-flow div.end{background:var(--r-navy);color:#fff}
+.aiww-rep.aiww-rep .r-flow b{display:block;font-size:14pt!important;letter-spacing:-.01em;line-height:1.2!important;color:var(--r-navy)}
+.aiww-rep.aiww-rep .r-flow .end b{color:#fff}
+.aiww-rep.aiww-rep .r-flow span{font-size:7.8pt!important;line-height:1.3!important;display:block}
+.aiww-rep.aiww-rep ul.t{margin:0;padding-left:3.5mm}
+.aiww-rep.aiww-rep ul.t li{margin:0 0 .6mm}
+.aiww-rep.aiww-rep ul.t li::marker{color:var(--r-blue)}
+.aiww-rep.aiww-rep .r-formula{background:var(--r-tint2);border-radius:2mm;padding:3mm 4mm;margin:0 0 3mm;break-inside:avoid}
+.aiww-rep.aiww-rep .r-formula table{font-size:8.5pt!important}
+.aiww-rep.aiww-rep .r-formula td{border:0;padding:.7mm 2mm .7mm 0}
+.aiww-rep.aiww-rep thead tr{background:var(--r-navy)}
+.aiww-rep.aiww-rep .r-heat thead tr{background:none}
+.aiww-rep.aiww-rep td:first-child strong.r-nw{white-space:nowrap}
+.aiww-rep.aiww-rep .r-first{background:var(--r-tint2);border-radius:2mm;padding:3.5mm 4mm;margin-top:6mm}
+.aiww-rep.aiww-rep .r-first h3{margin:0 0 1.5mm!important}
+.aiww-rep.aiww-rep .r-first ul{columns:2;column-gap:8mm}
+.aiww-rep.aiww-rep .r-first li{break-inside:avoid}
+.aiww-rep.aiww-rep .r-train td:nth-child(2){width:89mm}
+.aiww-rep.aiww-rep .r-train td,.aiww-rep.aiww-rep .r-train th{padding-left:1.4mm;padding-right:1.4mm}
+.aiww-rep.aiww-rep .r-hero .r-brand svg{fill:none;stroke:#14b8a6;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.aiww-rep.aiww-rep .r-hero h1{overflow-wrap:anywhere}
+.aiww-rep.aiww-rep td{overflow-wrap:break-word}
+.aiww-rep.aiww-rep td small+small{margin-top:0}
+.aiww-rep.aiww-rep td svg{display:block;width:100%;height:auto}
+.aiww-rep.aiww-rep td .r-tag{margin-top:1mm}
+.aiww-rep.aiww-rep td>strong+.r-tag,.aiww-rep.aiww-rep .r-train .r-tag{margin-top:0}
+.aiww-rep.aiww-rep .r-w30{display:block;width:30mm}
+.aiww-rep.aiww-rep .r-w36{display:block;width:36mm}
+.aiww-rep.aiww-rep .r-id{width:9mm}
+.aiww-rep.aiww-rep .r-call table+p{margin-top:2mm}
+.aiww-rep.aiww-rep .r-formula td:first-child{width:55mm}
+.aiww-rep.aiww-rep .r-heat .r-unk{background:#fff;box-shadow:inset 0 0 0 .3mm #9aa8bb}
+.aiww-rep.aiww-rep .r-money :is(td,th){padding-left:1.2mm;padding-right:1.2mm}
+.aiww-rep.aiww-rep .r-two>:only-child{grid-column:1/-1;width:50%}
+.aiww-rep.aiww-rep .r-pat-redesign{background:#fbeadb;color:#8a4300}
+.aiww-rep.aiww-rep .r-pat-augment{background:#ddf3f0;color:#0b5f56}
+.aiww-rep.aiww-rep .r-pat-human{background:#e6ebf2;color:#3b475a}
+.aiww-rep.aiww-rep .r-split{display:flex;gap:.6mm;height:8mm;margin:0 0 3mm}
+.aiww-rep.aiww-rep .r-split i{border-radius:1mm;padding:0 2mm;font:700 8.5pt/8mm "WorkWatch Report",Manrope,sans-serif!important;color:#fff;overflow:hidden}
+.aiww-rep.aiww-rep .r-split .r-pat-redesign{background:var(--r-amber)}
+.aiww-rep.aiww-rep .r-split .r-pat-augment{background:#0f7f74}
+.aiww-rep.aiww-rep .r-split .r-pat-human{background:#66748a}
+.aiww-rep.aiww-rep .r-warned .r-hero{padding-top:9mm;padding-bottom:7mm}
+.aiww-rep.aiww-rep .r-warned .r-hero .r-brand{margin-bottom:6mm}
+.aiww-rep.aiww-rep .r-warned .r-hero dl{margin-top:4mm}
+.aiww-rep.aiww-rep .r-warned .r-cbody{padding-top:5mm;padding-bottom:6mm}
+.aiww-rep.aiww-rep .r-warned .aiww-plan-alert{padding:2.5mm 4mm;margin:3mm 0}
+.aiww-rep.aiww-rep .r-warned .r-first{margin-top:4mm;margin-bottom:3mm;padding:2.5mm 4mm}
+.aiww-rep.aiww-rep .r-warned .r-sample{margin-bottom:3mm;padding:1.2mm 3.5mm}
+.aiww-rep.aiww-rep .r-warned h2{margin-bottom:3mm!important}
+.aiww-rep.aiww-rep .r-warned .r-kpis{margin:0 0 3mm}
+.aiww-rep.aiww-rep .r-warned .r-kpi{padding-top:2mm;padding-bottom:2mm}
+.aiww-rep.aiww-rep .r-warned .r-find td{padding-top:1mm;padding-bottom:1mm}
+.aiww-rep.aiww-rep .r-warned .r-legal{padding-top:2.5mm;font-size:7.5pt!important}
+.aiww-rep.aiww-rep .r-short .r-hero{padding-top:11mm;padding-bottom:9mm}
+.aiww-rep.aiww-rep .r-short .r-hero .r-brand{margin-bottom:8mm}
+.aiww-rep.aiww-rep .r-short .r-hero dl{margin-top:5mm}
+.aiww-rep.aiww-rep .r-short .r-cbody{padding-top:6mm}
+.aiww-rep.aiww-rep td>svg{max-width:44mm}

@@ -117,7 +117,10 @@ class AIWW_App {
 	private static function styles() {
 		wp_enqueue_style( 'aiww' );
 		if ( self::is_pro( self::view() ) ) {
-			wp_enqueue_style( 'aiww-report', AIWW_URL . 'assets/aiww-report.css', array( 'aiww' ), AIWW_VERSION, 'print' );
+			// The Examples tab shows the report on the page as well as in print.
+			$screen = class_exists( 'AIWW_Employer' ) && 'examples' === AIWW_Employer::tab();
+			wp_enqueue_style( 'aiww-rep', AIWW_URL . 'assets/aiww-rep.css', array( 'aiww' ), AIWW_VERSION, $screen ? 'all' : 'print' );
+			wp_enqueue_style( 'aiww-report', AIWW_URL . 'assets/aiww-report.css', array( 'aiww-rep' ), AIWW_VERSION, 'print' );
 		}
 	}
 

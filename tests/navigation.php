@@ -63,13 +63,13 @@ ok( preg_match( '#<li><span class="aiww-crumb-sep" aria-hidden="true">/</span><a
 ok( false !== strpos( $html, '<a class="aiww-pro-link aiww-to-tracker" href="https://ex.com/ai-jobs-tracker/">' ) && false !== strpos( $html, 'Back to the research tracker</strong>' ), 'in WorkWatch Pro the masthead button leads back to the research tracker' );
 ok( false === strpos( $html, 'aiww-pro-link" href="https://ex.com/ai-jobs-tracker/employers/"' ), 'and no longer links to the page you are on' );
 preg_match( '#<ul class="aiww-nav-track aiww-nav-pro" aria-labelledby="aiww-nav-h-pro">(.*?)</ul>#s', $html, $m );
-ok( 3 === substr_count( $m[1] ?? '', '<li>' ) && false !== strpos( $m[1], 'aiww_tab=workforce" aria-current="page"' ), 'in WorkWatch Pro the section bar holds its tools, the open one current' );
+ok( 4 === substr_count( $m[1] ?? '', '<li>' ) && strpos( $m[1], 'aiww_tab=examples' ) < strpos( $m[1], 'Quick role check' ) && false !== strpos( $m[1], 'aiww_tab=workforce" aria-current="page"' ), 'in WorkWatch Pro the section bar holds its tools, the open one current' );
 preg_match( '#<ul class="aiww-nav-trackmenu" aria-labelledby="aiww-nav-h-tracker">(.*?)</ul>#s', $html, $m );
 ok( 10 === substr_count( $m[1] ?? '', '<li>' ) && false === strpos( $m[1], 'aria-current' ), 'the tracker sections stay in the phone Menu, none marked current' );
 ok( false !== strpos( $html, 'Current page: </span>WorkWatch Pro: Quick workforce analysis' ), 'Menu button names the tool open now' );
 ok( preg_match( '#<nav class="aiww-pro-nav" aria-label="WorkWatch Pro tools"><ul class="aiww-pro-tools">#', $html ), 'the tools are a labelled navigation landmark' );
 preg_match( '#<nav class="aiww-pro-nav".*?</nav>#s', $html, $pn );
-ok( 3 === substr_count( $pn[0] ?? '', 'class="aiww-pro-tool"' ) && 1 === substr_count( $pn[0] ?? '', 'aria-current="page"' ) && false !== strpos( $pn[0], 'aiww_tab=workforce" aria-current="page"' ), 'three tools, the open one marked current' );
+ok( 4 === substr_count( $pn[0] ?? '', 'class="aiww-pro-tool"' ) && 1 === substr_count( $pn[0] ?? '', 'aria-current="page"' ) && false !== strpos( $pn[0], 'aiww_tab=workforce" aria-current="page"' ), 'the examples and three tools, the open one marked current' );
 ok( false !== strpos( $html, '<details id="aiww-emp-method" class="aiww-panel aiww-emp-more"><summary' ) && false === strpos( $html, 'aiww-emp-band' ), 'background and method are one folded panel, with no separate banner' );
 ok( strpos( $html, 'id="aiww-roster"' ) < strpos( $html, 'id="aiww-emp-method"' ) && false !== strpos( $html, '<h1>Quick workforce analysis</h1>' ), 'the role list form comes before the background, under the tool\'s own heading' );
 ok( preg_match( '#<textarea id="aiww-roster"[^>]*rows="3"#', $html ) && false !== strpos( $html, 'data-aiww-expand="aiww-roster"' ), 'paste box starts small and can be made bigger' );

@@ -884,6 +884,12 @@ class AIWW_Employer {
 	 */
 	public static function tools() {
 		$t = array(
+			'examples'  => array(
+				'label'    => __( 'Examples', 'ai-workwatch' ),
+				'desc'     => __( 'See finished reports for four made-up organisations before you start your own', 'ai-workwatch' ),
+				'icon'     => 'briefings',
+				'includes' => array(),
+			),
 			'quick'     => array(
 				'label'    => __( 'Quick role check', 'ai-workwatch' ),
 				'desc'     => __( 'Look up to five job titles, one by one', 'ai-workwatch' ),
@@ -916,7 +922,7 @@ class AIWW_Employer {
 
 	/** The tool being shown: from ?aiww_tab, or the workforce analysis when a role list was just sent. */
 	public static function tab() {
-		$tab = isset( $_GET['aiww_tab'] ) && is_string( $_GET['aiww_tab'] ) && in_array( $_GET['aiww_tab'], array( 'workforce', 'planner' ), true ) ? (string) $_GET['aiww_tab'] : 'quick'; // phpcs:ignore WordPress.Security.NonceVerification
+		$tab = isset( $_GET['aiww_tab'] ) && is_string( $_GET['aiww_tab'] ) && in_array( $_GET['aiww_tab'], array( 'workforce', 'planner', 'examples' ), true ) ? (string) $_GET['aiww_tab'] : 'quick'; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['aiww_roster_go'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			$tab = 'workforce';
 		}
@@ -948,6 +954,7 @@ class AIWW_Employer {
 		$t = array(
 			'quick'     => array( '', __( 'Type up to five job titles to see how AI could change the work and what the research says. It is not a prediction of job losses.', 'ai-workwatch' ) ),
 			'workforce' => array( __( 'Quick workforce analysis', 'ai-workwatch' ), __( 'Add your role list to see, in one short report, how much of the work AI could automate and how much it could assist. It is not a prediction of job losses.', 'ai-workwatch' ) ),
+			'examples'  => array( __( 'Examples', 'ai-workwatch' ), __( 'See exactly what you get before you start: complete, finished results for four made-up organisations. Free to read, with no sign-in.', 'ai-workwatch' ) ),
 			'planner'   => array( __( 'Detailed workplace planner', 'ai-workwatch' ), __( 'Work through your roles, tasks, costs and AI readiness and get a full plan. Each step can be simple or detailed, and there is help along the way.', 'ai-workwatch' ) ),
 		);
 		return $t[ $tab ] ?? $t['quick'];
@@ -965,6 +972,8 @@ class AIWW_Employer {
 		$h   .= '<div class="aiww-pro-body" id="aiww-pro-tool">';
 		if ( 'planner' === $tab ) {
 			$h .= AIWW_Planner::view();
+		} elseif ( 'examples' === $tab ) {
+			$h .= AIWW_Examples::view();
 		} else {
 			$h .= 'workforce' === $tab ? self::view_workforce( $post, $ads ) : self::view_quick( $ads );
 		}
@@ -1040,8 +1049,8 @@ class AIWW_Employer {
 	/* ------------------------------ PDF output ------------------------------ */
 
 	/**
-	 * Page size, running header and footer for the PDFs (assets/aiww-report.css
-	 * holds the rest). Here because the header carries the product name. Also
+	 * Page size, running header and footer for the PDFs (assets/aiww-rep.css
+	 * and aiww-report.css hold the rest). Here because the header carries the product name. Also
 	 * fetches the report font early, so it is ready when the visitor prints.
 	 */
 	private static function print_head( $tab ) {
@@ -1049,6 +1058,7 @@ class AIWW_Employer {
 			'quick'     => __( 'Role exposure check', 'ai-workwatch' ),
 			'workforce' => __( 'Quick workforce analysis', 'ai-workwatch' ),
 			'planner'   => __( 'AI workforce transformation assessment', 'ai-workwatch' ),
+			'examples'  => __( 'Fictional example', 'ai-workwatch' ),
 		);
 		$css = static function ( $t ) {
 			return '"' . preg_replace( '/["\\\\<>\r\n]/', '', (string) $t ) . '"';
@@ -1329,9 +1339,11 @@ class AIWW_Employer {
 
 	/**
 	 * The report is kept to the automation and augmentation split and the
-	 * role list behind it. Anything deeper belongs to the planner.
+	 * role list behind it. Anything deeper belongs to the planner. $example is
+	 * the finished cross-check to show for a fictional organisation on the
+	 * Examples tab, in place of the link to the planner and the live one.
 	 */
-	private static function workforce_report( array $parsed, array $a, $ads ) {
+	public static function workforce_report( array $parsed, array $a, $ads, $example = null ) {
 		$occ = self::occupations();
 		$pt  = self::patterns();
 		$cover = $a['headcount'] ? $a['matched'] / $a['headcount'] : 0;
@@ -1372,7 +1384,7 @@ class AIWW_Employer {
 		$h .= '<p class="aiww-note">' . esc_html( self::average_note() ) . '</p>' . self::fair_work() . '</section>';
 
 		// The detail lives in the planner, so the report says where to go next.
-		$h .= '<section class="aiww-panel aiww-emp-next"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'growth' ) . esc_html__( 'Want the detail?', 'ai-workwatch' ) . '</h3></div><p>'
+		$h .= null !== $example ? '' : '<section class="aiww-panel aiww-emp-next"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'growth' ) . esc_html__( 'Want the detail?', 'ai-workwatch' ) . '</h3></div><p>'
 			. esc_html__( 'This is the basic picture. The Detailed workplace planner takes the same roles and works through tasks, time, costs, savings and AI readiness.', 'ai-workwatch' ) . '</p><p>' . self::planner_link( $a ) . '</p></section>';
 
 		// Every role.
@@ -1410,6 +1422,9 @@ class AIWW_Employer {
 		}
 
 		// Optional AI-written commentary, cross-checked by four models; sends only aggregate figures, and only when asked.
+		if ( null !== $example ) {
+			return $h . $example . '</div>';
+		}
 		$h .= class_exists( 'AIWW_CrossCheck' ) ? AIWW_CrossCheck::panel( AIWW_CrossCheck::facts_from_workforce( $a, $ads ) ) : '';
 		return $h . '</div>';
 	}
