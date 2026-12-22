@@ -2,7 +2,7 @@
 
 WorkWatch AI tracks **documented, verified** Australian job changes that employers link to AI, next to official labour statistics and the published research, and tests whether AI is changing Australian work. The public site runs as a lightweight WordPress plugin.
 
-> **AI-assisted research.** WorkWatch AI research is AI-assisted throughout, and parts of it are AI-generated. An AI model (Claude, by Anthropic) wrote the code, drafted the method, test plan and literature review, and wrote most of the site's text. The project owner sets the questions and approves every change; a person checks every counted event; every statistic is computed in code from official data. Details: [METHODOLOGY.md](docs/METHODOLOGY.md) section 0.
+> **AI-assisted research.** WorkWatch AI research is AI-assisted throughout, and parts of it are AI-generated. An AI model (Claude, by Anthropic) wrote the code, drafted the method, test plan and literature review, and wrote most of the site's text. The principal researcher, Dr Chris Gribble, sets the questions and approves every change; a person checks every counted event; every statistic is computed in code from official data. Details: [METHODOLOGY.md](docs/METHODOLOGY.md) section 0.
 
 Method: [docs/METHODOLOGY.md](docs/METHODOLOGY.md) · Coding rules: [docs/CODEBOOK.md](docs/CODEBOOK.md) · Literature review: [docs/LITERATURE-REVIEW.md](docs/LITERATURE-REVIEW.md)
 

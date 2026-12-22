@@ -2,7 +2,7 @@
 
 Version 1, 21 December 2026. Part of the AI WorkWatch research record ([METHODOLOGY.md](METHODOLOGY.md), section 0 and section 8).
 
-> **AI-assisted.** This review was researched and drafted by an AI model (Claude, Anthropic) at the project owner's request, then read and accepted by the project owner. The AI searched for the papers, read them, and wrote the summaries and judgements below. Every paper is cited with the page it was read from so the summaries can be checked against the originals. Treat the summaries as a careful reader's notes, not as the authors' own words.
+> **AI-assisted.** This review was researched and drafted by an AI model (Claude, Anthropic) at the request of the principal researcher, Dr Chris Gribble, who then read and accepted it. The AI searched for the papers, read them, and wrote the summaries and judgements below. Every paper is cited with the page it was read from so the summaries can be checked against the originals. Treat the summaries as a careful reader's notes, not as the authors' own words.
 
 How this review changed the project is recorded at the end, under "What changed after this review".
 

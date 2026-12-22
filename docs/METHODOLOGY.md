@@ -4,7 +4,7 @@ Current version: **2.6 (December 2026)**. It updates the project brief (sections
 
 ## 0. AI assistance, and how the research is done
 
-**WorkWatch AI research is AI-assisted throughout, and parts of it are AI-generated.** WorkWatch AI is the name for this research and the software that runs it; the research is not the output of a WordPress plugin, even though the public site runs as one. The project owner sets the questions, makes the decisions and approves every change. An AI model (Claude, by Anthropic) did most of the work in between: it wrote the WorkWatch AI software and analysis code, drafted this methodology, the codebook, the test plan, the literature review and most of the text on the public site, and searched for and summarised the studies in the research panel. Separately, WorkWatch AI uses AI models through OpenRouter to find news articles and draft event records, and the multi-model panel (section 6) publishes AI models' own judgements.
+**WorkWatch AI research is AI-assisted throughout, and parts of it are AI-generated.** WorkWatch AI is the name for this research and the software that runs it; the research is not the output of a WordPress plugin, even though the public site runs as one. The principal researcher, Dr Chris Gribble, sets the questions, makes the decisions and approves every change. An AI model (Claude, by Anthropic) did most of the work in between: it wrote the WorkWatch AI software and analysis code, drafted this methodology, the codebook, the test plan, the literature review and most of the text on the public site, and searched for and summarised the studies in the research panel. Separately, WorkWatch AI uses AI models through OpenRouter to find news articles and draft event records, and the multi-model panel (section 6) publishes AI models' own judgements.
 
 What is *not* left to AI:
 
@@ -13,8 +13,8 @@ What is *not* left to AI:
 | Counted events | AI drafts; a person verifies every one against the source before it counts | Guardrails in section 3; the AI's numbers are dropped unless found word for word in the source |
 | Statistics, intervals and verdicts | Code, from official ABS and JSA data, with rules fixed in advance | Unit tests with planted effects (`analysis/test_gradient.py`); code and data are public |
 | Model judgements | AI models, labelled as such | Never used to compute a figure; scored in code once results arrive |
-| Study summaries and the literature review | AI, accepted by the project owner | Each links to the page it was read from |
-| Method and test plan | AI drafts; the project owner approves | Changes are dated in public commits and in the change log (section 8) |
+| Study summaries and the literature review | AI, accepted by the principal researcher | Each links to the page it was read from |
+| Method and test plan | AI drafts; the principal researcher approves | Changes are dated in public commits and in the change log (section 8) |
 
 AI-written text can misread a source or overstate a finding. Readers should follow the links to the original studies and data before relying on a summary. Corrections are welcome and are logged.
 
