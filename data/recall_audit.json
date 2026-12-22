@@ -1,6 +1,6 @@
 {
   "audit_date": "2026-12-23",
-  "method": "Every Australian AI-linked job event listed by the trackers below was checked against this tracker. Each is marked 'in_tracker' (present, whatever its coding), 'excluded' (looked at and left out under the codebook, with the reason) or 'missing' (not yet added). Recall is in_tracker as a share of in_tracker plus missing. Before this audit's additions, 28 of 41 listed events (68%) were in the tracker; nine misses were then added from their own sources, so the current figure is higher partly because of the audit itself. 68% is the fairer guide to what the tracker finds unaided. The 23 December refresh read all 25 AI-linked rounds in Changing Careers' table, the 13 AI-linked rounds on Aussie Layoffs, and every row listed under Australia in the AI Layoffs Index register.",
+  "method": "Every Australian AI-linked job event listed by the trackers below was checked against this tracker. Each is marked 'in_tracker' (present, whatever its coding), 'excluded' (looked at and left out under the codebook, with the reason) or 'missing' (not yet added). Recall is in_tracker as a share of in_tracker plus missing. Before this audit's additions, 28 of 41 listed events (68%) were in the tracker; ten misses were then added from their own sources, so the current figure is higher partly because of the audit itself. 68% is the fairer guide to what the tracker finds unaided. The 23 December refresh read all 25 AI-linked rounds in Changing Careers' table, the 13 AI-linked rounds on Aussie Layoffs, and every row listed under Australia in the AI Layoffs Index register.",
   "compared_with": [
     {
       "name": "Changing Careers AI redundancy tracker",
@@ -150,8 +150,9 @@
     {
       "organisation": "Commonwealth Bank (300 roles)",
       "period": "Feb 2026",
-      "status": "missing",
-      "note": "Reports of 24 February 2026 give 300 roles and say the cuts were not specifically linked to AI. Needs a source on the allowed list."
+      "status": "in_tracker",
+      "note": "Added from its own source (Information Age) after this audit found it missing. CBA says AI is not the driver, so the link is recorded as reported and unconfirmed.",
+      "event_key": "cba-2026-02-300"
     },
     {
       "organisation": "Block (24 Australian roles)",
