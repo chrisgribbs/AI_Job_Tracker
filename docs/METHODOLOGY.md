@@ -25,7 +25,7 @@ AI-written text can misread a source or overstate a finding. Readers should foll
 3. Hypotheses, model and verdict rules fixed in a public commit before testing (c6655ca, 20 December 2026; [PREREGISTRATION.md](PREREGISTRATION.md)).
 4. Fixed tests run and published, including inconclusive results (PREREGISTRATION.md section 10).
 5. Hindsight back-test of the method, which added three rules (section 11, [BACKTEST.md](BACKTEST.md)).
-6. Review of 20 peer-reviewed papers, which added exposure-band estimates and a parallel-trends sensitivity analysis, and changed how the employment result reads (section 12, [LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)).
+6. Review of 20 peer-reviewed papers, which added exposure-band estimates and a parallel-trends sensitivity analysis, and changed how the employment result reads (section 12, [LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)). Part 2 of the review, added 23 December 2026, covers 14 more papers on the employer tools, adoption timing and the use of AI in research. It changes no result.
 
 A change made after results are seen is never applied silently: it is recorded as an amendment, the fixed results stay published, and new results are shown beside them.
 
@@ -39,7 +39,7 @@ The tracker has two layers. They answer different questions and are never added 
 | **Exposure gradient monitor** | Are occupations more exposed to AI faring worse than less exposed ones? | Step 1, trend identification on uploaded historical data, built (v0.8.0); step 2, pre-registered comparison-group design (see section 5), planned | Partly built |
 | **Multi-model comparison** | What do five AI model families expect each hypothesis and forecast to show, and how well do they do? | Same prompt and data packet to each model via OpenRouter; scored in code (see section 6) | Built (v0.8.0) |
 
-Public worry runs well ahead of measured losses. The University of Sydney's [2027 Skills Horizon](https://doi.org/10.25910/d443-2a97) found media talk of layoffs up 129% from 2021 to mid-2026 (PDF p. 53) and cites a Stanford survey in which 73% of AI experts but 23% of the public expect AI to help jobs (p. 99). The same report finds "scant evidence" of any large-scale job impact so far (p. 20). How each study in the research panel compares with the tracker's own data is in `data/research.json` (`compare`), and each study is labelled peer-reviewed, working paper or report (`evidence`). The only peer-reviewed study of exposure indices against Australian occupation data, Cebulla (2024), found that no index consistently predicted employment change from 2011 to 2021; occupations rated more exposed often grew. That is the Australian baseline the gradient test starts from.
+Public worry runs well ahead of measured losses. The University of Sydney's [2027 Skills Horizon](https://doi.org/10.25910/d443-2a97) found media talk of layoffs up 129% from 2021 to mid-2026 (PDF p. 53) and cites a Stanford survey in which 73% of AI experts but 23% of the public expect AI to help jobs (p. 99). The same report finds "scant evidence" of any large-scale job impact so far (p. 20). How each study in the research panel compares with the tracker's own data is in `data/research.json` (`compare`), and each study is labelled peer-reviewed, working paper or report (`evidence`). The only peer-reviewed study we found that tests exposure indices against Australian employment by occupation, Cebulla (2024), found that no index consistently predicted employment change from 2011 to 2021; occupations rated more exposed often grew. That is the Australian baseline the gradient test starts from.
 
 The counter records **stated attribution, not cause**. Employers can blame AI for cuts made for other reasons ("AI washing"). The counter is a lower bound of documented cases, not an estimate of all jobs affected by AI. The public page says so wherever the numbers appear.
 
@@ -156,7 +156,7 @@ Still to do before claiming research standing:
 - Recruit a second coder, so blind second coding and alpha can start.
 - Ask one or two Australian labour economists to review this methodology, and list them and any conflicts of interest. Human expert review matters more here because so much of the work is AI-assisted (section 0).
 - File the next test plan (OSCA data after February 2026) on a public registry before it is run.
-- Write up the share of Australian redundancy rounds that cite AI as a research paper once 20 or more rounds are verified: no peer-reviewed study of employers' stated AI attribution exists (LITERATURE-REVIEW.md, gaps).
+- Write up the share of Australian redundancy rounds that cite AI as a research paper once 20 or more rounds are verified: our searches found no peer-reviewed study of AI as an employer's stated reason for job cuts (LITERATURE-REVIEW.md, Part 2).
 
 ## 8. Change log
 
