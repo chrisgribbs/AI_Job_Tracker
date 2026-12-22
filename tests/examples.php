@@ -96,12 +96,18 @@ foreach ( array( "'aug', 'Write and update policies", "'aug', 'Write and update 
 }
 ok( false !== strpos( $rto, 'does not ban AI' ) && false !== strpos( $rto, 'asqa.gov.au' ) && false !== strpos( $rto, 'legislation.gov.au' ), 'rto: requirements and guidance have their sources' );
 // AI running costs are worked out from published prices, never typed in as a lump sum.
-ok( ! preg_match( '/fin: \{[^}]*ongoing/', $js ) && 6 === preg_match_all( "/^\t{3}ai: \{ tool: '(\w+)'.*help: \d+ \},$/m", $js, $m ), 'costs: every example works out its AI running cost' );
+ok( ! preg_match( '/fin: \{[^}]*(ongoing|oneOff|training|advice)/', $js ) && 6 === preg_match_all( "/^\t{3}ai: \{ tool: '(\w+)'.*help: \d+ \},$/m", $js, $m ), 'costs: every example works out its AI running cost' );
 $prices = strstr( file_get_contents( AIWW_DIR . 'assets/aiww-planner.js' ), 'var AI_PRICES = {' );
 foreach ( array_unique( $m[1] ) as $x ) {
 	ok( 1 === preg_match( "/^\t\t$x: \{.*month: [\d.]+.*src: \[\['[^']+', 'https:/m", $prices ), "costs: $x has a price and a source" );
 }
 ok( 1 === preg_match( "/checked: '\d+ \w+ 20\d\d'/", $prices ), 'costs: the prices say when they were checked' );
+ok( 6 === preg_match_all( "/^\t{3}setup: \{ by: '(\w+)', own: \d+, advice: \d+ \},$/m", $js, $m ), 'costs: every example works out its one-off costs' );
+foreach ( array_unique( $m[1] ) as $x ) {
+	ok( 1 === preg_match( "/^\t\t$x: \{.*price: \d+.*src: \[\['[^']+', 'https:/m", $prices ), "costs: $x has a price and a source" );
+}
+$all = file_get_contents( AIWW_DIR . 'assets/aiww-planner.js' );
+ok( false !== strpos( $all, 'a.on = a.money > a.cost' ) && 2 === substr_count( $all, '+ focusReport(m)' ), 'costs: reports show where AI pays for itself, for examples and for customers' );
 // The NDIS provider: care, support decisions and incident decisions stay with people, and every role is timed.
 $ndis = substr( $js, strpos( $js, "\t\tndis: {" ) );
 ok( 1 === preg_match( "/'Disability support worker': \{\s+set: \{([^}]*)\}/", $ndis, $m ) && 9 === substr_count( $m[1], "'human'" ), 'ndis: all direct support is kept for people' );
