@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-21",
-  "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release in late 2022. Peer-reviewed studies using national data, in Finland, the US and Australia, find no clear effect on employment yet; clear effects appear only in narrow settings such as freelance platforms and single firms. Evidence that young workers in exposed jobs are hit hardest comes from working papers so far. Each study is labelled peer-reviewed, working paper, report or news, and the summaries were written with AI assistance: follow the links to the originals.",
+  "updated": "2026-12-22",
+  "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release in late 2022. Peer-reviewed studies using national data, in Finland, the US and Australia, find no clear effect on employment yet; clear effects appear only in narrow settings such as freelance platforms and single firms. Evidence that young workers in exposed jobs are hit hardest comes from working papers so far. Ours is not the first Australian test of this kind: the Department of Employment and Workplace Relations (DEWR) published a similar statistical model in July 2026, before our tests were run. Each study is labelled peer-reviewed, working paper, report or news, and the summaries were written with AI assistance: follow the links to the originals.",
   "studies": [
     {
       "title": "Monitoring Early Effects of AI on the Labour Market (RBA Insight 2026-09)",
@@ -21,13 +21,13 @@
       "authors": "Department of Employment and Workplace Relations, Office of the Chief Economist",
       "published": "July 2026",
       "country": "Australia",
-      "type": "descriptive",
+      "type": "causal",
       "data": "ABS Labour Force Survey; JSA Internet Vacancy Index; JSA Generative AI Capacity Study",
-      "method": "Monitoring framework combining descriptive statistics and statistical modelling",
-      "finding": "No evidence yet of broad AI-driven labour market upheaval. Occupations more exposed to generative AI automation have grown more slowly than others, which the authors call suggestive, not definitive.",
-      "limitations": "Early evidence; the report monitors rather than forecasts.",
+      "method": "Statistical model of employment in 355 occupations, quarterly from February 2015 to February 2026: compares occupations more and less exposed to generative AI automation (JSA scores) with their pre-ChatGPT trends. Published with a wider set of descriptive labour market indicators",
+      "finding": "No evidence yet of broad AI-driven labour market upheaval. In the main model, an occupation one step (one SD) above average in automation exposure had about 2% lower employment by February 2026 than its pre-ChatGPT trend implied. The authors call the evidence suggestive, not definitive.",
+      "limitations": "Sensitive to modelling choices: the gap is not statistically significant with two other AI exposure measures, or when the COVID period is left out of the years before ChatGPT. It does not prove that AI caused the gap.",
       "url": "https://www.dewr.gov.au/node/17696",
-      "compare": "Agrees. DEWR's slower growth in exposed occupations has the same sign as our H1 estimate (−3.7% per step up in exposure, 95% range −8.4% to +1.0%), which is also not yet conclusive. A check added after our literature review shows most of our employment gap opened between 2019 and 2022, before ChatGPT: against the year before it, the gap since is −0.3%.",
+      "compare": "DEWR's test came first. It was published in July 2026 and uses the same exposure scores and the same ABS survey as our H1, so ours is not the first Australian test. The results point the same way: about −2% per step up in exposure in DEWR's model and −3.7% in ours (95% range −8.4% to +1.0%), which is not conclusive. The models differ in detail, including how they treat the COVID period. A check added after our literature review shows most of our gap opened between 2019 and 2022, before ChatGPT: against the year before it, the gap since is −0.3%. What we add is a test plan fixed in public before the tests were run, checks at fake dates, and open code and data.",
       "evidence": "report"
     },
     {
