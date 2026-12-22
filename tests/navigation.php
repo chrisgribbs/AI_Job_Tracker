@@ -51,7 +51,7 @@ ok( preg_match( '#<ul class="aiww-nav-pro" aria-labelledby="aiww-nav-h-pro">#', 
 ok( false !== strpos( $html, 'class="aiww-pro-link" href="https://ex.com/ai-jobs-tracker/employers/">' ) && false === strpos( $html, 'aiww-to-tracker' ), 'on tracker pages the masthead button leads to WorkWatch Pro' );
 ok( 'tracker' === ( preg_match( '#data-area="(\w+)"#', $html, $a ) ? $a[1] : '' ), 'tracker pages are marked as the tracker area' );
 ok( false !== strpos( $html, 'data-aiww-mode aria-pressed="true" aria-label="Dark mode"' ), 'theme switch says whether dark mode is on' );
-ok( preg_match( '#<nav class="aiww-foot-nav" aria-label="All pages">.*Research tracker.*WorkWatch Pro for employers.*Workforce planner#s', $html ), 'footer lists every page in the two groups' );
+ok( preg_match( '#<nav class="aiww-foot-nav" aria-label="All pages">.*Research tracker.*WorkWatch Pro for employers.*Detailed workplace planner#s', $html ), 'footer lists every page in the two groups' );
 ok( false !== strpos( $html, '<h3>Research tracker sections</h3>' ) && false !== strpos( $html, '<section class="aiww-help-pro"><h3>WorkWatch Pro: tools for employers</h3>' ), 'help guide lists the tracker and WorkWatch Pro separately' );
 
 // WorkWatch Pro.

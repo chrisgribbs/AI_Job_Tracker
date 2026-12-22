@@ -1,5 +1,5 @@
 /*
- * WorkWatch workforce planner: AI readiness and workforce transformation.
+ * WorkWatch Detailed workplace planner: AI readiness and workforce transformation.
  * Runs entirely in the browser; the workforce, systems, capability ratings,
  * readiness answers and assumptions stay in this browser's local storage, and
  * go to the person's account only if they save the plan there (aiww-accounts.js).

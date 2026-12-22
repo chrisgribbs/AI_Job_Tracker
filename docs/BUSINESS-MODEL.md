@@ -13,7 +13,7 @@ Recorded 21 December 2026 from Chris's decisions. Prices are in Australian dolla
 
 | Tier | Price | What the buyer gets |
 |---|---|---|
-| Free tools (lead engine) | Free | The open research tracker, the quick role check (up to five roles), the workforce planner to try scenarios, and one AI cross-check |
+| Free tools (lead engine) | Free | The open research tracker, the quick role check (up to five roles), the detailed workplace planner, and one AI cross-check |
 | Workforce Diagnostic | A$750 one-off | The whole-workforce diagnostic and readiness report for the organisation, stamped with its method version, with **free re-runs for 12 months** as the research and method improve |
 | Refresh edition | Price to be set | After 12 months, an updated diagnostic on the latest data and method, for past buyers |
 | Consultancy add-on (optional) | A$7,000 | A$2,000 pre-work (pre-conversations, preparation, reviewing the diagnostic), A$3,000 for a day on site at a A$3,000 day rate, and A$2,000 follow-up |

@@ -1,6 +1,6 @@
 /*
  * WorkWatch Pro report design, for every PDF the employer tools produce:
- * the planner report, the whole-workforce analysis, the quick role check and
+ * the planner report, the quick workforce analysis, the quick role check and
  * the AI cross-check printed with them. Loaded for print only.
  *
  * 1. .aiww-rep: the report components (cover, tables, charts), used by the
@@ -149,7 +149,7 @@ body.aiww-app-page :has(.aiww-emp-results>.aiww-rep)>*:not(:has(.aiww-emp-result
 body.aiww-app-page .aiww-emp-results{display:block;margin:0!important;padding:0!important}
 .aiww-emp-results>.aiww-rep+*{margin-top:0!important}
 .aiww-emp-print-only{display:block}
-.aiww-app .aiww-emp-form,.aiww-app .aiww-emp-tabs,.aiww-app .aiww-pro-nav,.aiww-app .aiww-emp-actions,.aiww-app .aiww-emp-cta,.aiww-app .aiww-emp-plans,.aiww-app .aiww-emp-alts,.aiww-app .aiww-plan-nav,.aiww-app .aiww-emp-pri{display:none!important}
+.aiww-app .aiww-emp-form,.aiww-app .aiww-emp-tabs,.aiww-app .aiww-pro-nav,.aiww-app .aiww-emp-actions,.aiww-app .aiww-emp-cta,.aiww-app .aiww-emp-next,.aiww-app .aiww-emp-plans,.aiww-app .aiww-emp-alts,.aiww-app .aiww-plan-nav,.aiww-app .aiww-emp-pri{display:none!important}
 .aiww-emp-results>.aiww-panel-hero{display:none!important}
 .aiww-app.aiww-app{--aiww-fg:#1a2230;--aiww-muted:#566176;--aiww-line:#d9e0ea;--aiww-accent:#1f5fae!important;--aiww-accent-text:#1f5fae;--aiww-neg:#c2620a;--aiww-pos:#0f7f74;--aiww-sans:"WorkWatch Report",Manrope,sans-serif;--aiww-mono:"WorkWatch Report",Manrope,sans-serif;font:500 9pt/1.45 "WorkWatch Report",Manrope,"Segoe UI",sans-serif;color:#1a2230}
 .aiww-app .aiww-emp-results *{-webkit-print-color-adjust:exact;print-color-adjust:exact}

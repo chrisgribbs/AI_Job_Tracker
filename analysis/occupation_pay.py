@@ -1,4 +1,4 @@
-"""Estimate full-time pay by occupation for the workforce planner.
+"""Estimate full-time pay by occupation for the Detailed workplace planner.
 
 ABS Employee Earnings and Hours (EEH) publishes full-time pay only for ANZSCO
 minor groups (cube 13), and pay by unit group only for all employees, part-time
