@@ -449,10 +449,22 @@ class AIWW_Employer {
 		return $out;
 	}
 
-	/** Workplace-law notice shown wherever the tools suggest changes to roles. */
+	/** What the tools' suggestions are and are not. The one source for the tools, the report and the exports. */
+	public static function general_notice() {
+		// Only true while everything is free: the paid split drops these words.
+		$free = self::split() ? '' : __( 'Provided free, for general interest and education.', 'ai-workwatch' ) . ' ';
+		return array(
+			'title' => __( 'General information, not individual advice.', 'ai-workwatch' ),
+			'text'  => $free . __( 'Suggestions, including where to focus, come from a standard calculation on the figures entered, published averages and stated assumptions. They do not take all of your circumstances into account and are not legal, financial, tax, employment or other professional advice. Check them, and get your own advice, before you act on them. What you decide to do is your responsibility. As far as the law allows, we accept no liability for loss from relying on this information. Nothing here excludes, restricts or changes any right or remedy you have under the Australian Consumer Law, or any other law, that cannot be excluded.', 'ai-workwatch' ),
+			'short' => __( 'General information, not individual advice.', 'ai-workwatch' ) . ' ' . $free . __( 'As far as the law allows, we accept no liability for loss from relying on it. Your rights under the Australian Consumer Law are not affected.', 'ai-workwatch' ),
+		);
+	}
+
+	/** Workplace-law and general-information notices shown wherever the tools suggest changes to roles. */
 	public static function fair_work() {
 		return '<p class="aiww-emp-legal"><strong>' . esc_html__( 'Fair Work obligations apply.', 'ai-workwatch' ) . '</strong> '
-			. esc_html__( 'Any change to staff roles, duties, hours or headcount is subject to the Fair Work Act 2009, modern awards and enterprise agreements, including the duty to consult employees about major workplace change, and to work health and safety law. This tool is general information for planning, not legal or employment advice. Get your own Fair Work or employment-law advice before making changes.', 'ai-workwatch' ) . '</p>';
+			. esc_html__( 'Any change to staff roles, duties, hours or headcount is subject to the Fair Work Act 2009, modern awards and enterprise agreements, including the duty to consult employees about major workplace change, and to work health and safety law. This tool is general information for planning, not legal or employment advice. Get your own Fair Work or employment-law advice before making changes.', 'ai-workwatch' ) . '</p>'
+			. '<p class="aiww-emp-legal"><strong>' . esc_html( self::general_notice()['title'] ) . '</strong> ' . esc_html( self::general_notice()['text'] ) . '</p>';
 	}
 
 	private static function period( $p ) {

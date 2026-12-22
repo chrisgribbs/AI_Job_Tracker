@@ -412,6 +412,7 @@ class AIWW_Planner {
 			'bench'     => AIWW_Evidence::benchmarks(),
 			'research'  => AIWW_App::url( 'research' ),
 			'adsPeriod' => $ads ? array( $ads['base'], $ads['latest'] ) : null,
+			'notice' => AIWW_Employer::general_notice(),
 			'brand'     => AIWW_Employer::brand(),
 			'site'      => wp_parse_url( home_url(), PHP_URL_HOST ),
 			'interview' => self::interview(),
