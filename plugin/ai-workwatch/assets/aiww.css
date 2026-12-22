@@ -735,8 +735,6 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-app .aiww-plan-sec h4{--aiww-hs:1rem;--aiww-hf:var(--aiww-sans);--aiww-hc:var(--aiww-fg);--aiww-ht:none;--aiww-hl:0;--aiww-hw:700;--aiww-hm:1.1em 0 .45em}
 .aiww-plan-report[hidden]{display:none}
 @media (max-width:640px){.aiww-plan-add{flex-direction:column;align-items:stretch}.aiww-plan-add input[name=title]{min-width:0}}
-.aiww-plan-samp{display:inline-flex;gap:6px;align-items:center}
-.aiww-plan-samp select{font:inherit;font-size:.85rem;padding:7px 9px;border-radius:8px;border:1px solid var(--aiww-line);background:var(--aiww-bg,transparent);color:var(--aiww-fg)}
 /* Planner v2: steps, readiness diagnostic, systems, capability, money */
 .aiww-plan-nav{position:sticky;top:var(--aiww-navh,0px);z-index:5;background:color-mix(in srgb,var(--aiww-bg,#0b1220) 92%,transparent);backdrop-filter:blur(6px);border:1px solid var(--aiww-line);border-radius:12px;padding:8px 10px;margin:0 0 14px}
 .aiww-plan-nav ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
@@ -788,8 +786,7 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-plan-wf td:nth-child(3){min-width:230px}
 .aiww-plan-asm{min-width:250px}
 .aiww-plan-asm sup{font-family:var(--aiww-mono);font-size:.62rem;color:var(--aiww-accent-text,var(--aiww-accent));margin-left:1px}
-.aiww-plan-samp{flex-wrap:wrap;max-width:100%}
-.aiww-plan-samp select,.aiww-plan-actions select{max-width:100%;min-width:0}
+.aiww-plan-actions select{max-width:100%;min-width:0}
 .aiww-plan-bar label{max-width:100%;min-width:0}
 .aiww-plan-bar input,.aiww-plan-bar select{max-width:100%}
 .aiww-planner{overflow-x:clip}
@@ -982,7 +979,7 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-app .aiww-view-employers{--aiww-link:var(--aiww-pro)}
 .aiww-app .aiww-view-employers .aiww-panel-head h3{font-size:1.05rem}
 .aiww-app .aiww-view-employers .aiww-plan-sec>summary h3{font-size:1.05rem;color:var(--aiww-fg)}
-.aiww-app .aiww-view-employers :is(p,li,dd,td) a:not(.aiww-btn):not(.aiww-pro-tool):not(.aiww-emp-toplan){text-decoration:underline!important;text-underline-offset:2px;text-decoration-thickness:1px}
+.aiww-app .aiww-view-employers :is(p,li,dd,td) a:not(.aiww-btn):not(.aiww-pro-tool):not(.aiww-emp-toplan):not(.aiww-ex-org){text-decoration:underline!important;text-underline-offset:2px;text-decoration-thickness:1px}
 /* In WorkWatch Pro the section bar holds Pro's tools (0.19) */
 .aiww-app .aiww-nav-track.aiww-nav-pro a{font-family:var(--aiww-sans);font-size:.86rem;letter-spacing:0}
 .aiww-app .aiww-nav-track.aiww-nav-pro a[aria-current=page]{border-bottom-color:var(--aiww-pro);background:linear-gradient(to top,var(--aiww-pro-bg),transparent 70%)}
@@ -1008,7 +1005,8 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-cc-cellhead{display:flex;justify-content:space-between;gap:10px;align-items:center}
 .aiww-cc-cellitems{margin:.4em 0 0;padding-left:1.2em;display:grid;gap:8px}
 .aiww-cc-cellitems p{margin:.2em 0}
-.aiww-cc-fulllog,.aiww-cc-ba{margin:10px 0;font-size:.84rem}
+.aiww-cc-fulllog,.aiww-cc-ba{margin:10px 0;font-size:.84rem;overflow-x:auto}
+.aiww-cc-ctrl[hidden]{display:none}
 .aiww-cc-fulllog>summary,.aiww-cc-ba>summary{cursor:pointer;font-weight:600}
 .aiww-cc-fulllog table,.aiww-cc-batable{width:100%}
 .aiww-cc-batable td{vertical-align:top}
@@ -1027,7 +1025,7 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-pro-nav{display:none}
 @media (max-width:900px){
 	.aiww-pro-nav{display:block;margin:0 0 14px}
-	.aiww-pro-tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+	.aiww-pro-tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 	.aiww-pro-tools li{margin:0}
 	.aiww-app .aiww-pro-tools a.aiww-pro-tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;height:100%;min-height:44px;padding:8px 6px;border:1px solid var(--aiww-line);border-radius:8px;color:var(--aiww-fg)!important;font-size:.78rem;line-height:1.25;text-align:center;text-decoration:none!important}
 	.aiww-app .aiww-pro-tools a[aria-current]{border-color:var(--aiww-pro);background:var(--aiww-pro-bg);font-weight:600}
@@ -1092,8 +1090,6 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-iv-start{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
 .aiww-iv-card.is-alt{background:transparent}
 .aiww-iv-alts{list-style:none;margin:20px 0 0;padding:14px 0 0;border-top:1px solid var(--aiww-line);display:grid;gap:12px;font-size:.92rem}
-.aiww-iv-sample{display:grid;gap:8px;justify-items:start}
-.aiww-iv-sample select{max-width:100%}
 .aiww-iv-welcome{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;background:var(--iv-soft);border-radius:12px;padding:14px 18px;margin:0 0 16px}
 .aiww-iv-welcome p{margin:0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .aiww-iv-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;font-size:.88rem;color:var(--aiww-muted)}
@@ -1265,3 +1261,52 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-cc-ctrl .aiww-btn{margin:0}
 .aiww-cc-ctrl [hidden]{display:none}
 .aiww-cc-ctrl .aiww-cc-cancel{background:transparent;color:inherit;border:1px solid rgba(148,163,184,.5)}
+
+/* ---------- Examples tab (0.30): finished, read-only results for fictional organisations ---------- */
+.aiww-ex-orgs{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.aiww-ex-orgs li{margin:0}
+.aiww-app .aiww-ex-orgs a{display:block;box-sizing:border-box;height:100%;padding:14px 16px;border:1px solid var(--aiww-line);border-radius:10px;background:var(--aiww-card);color:var(--aiww-fg)!important;text-decoration:none!important}
+.aiww-app .aiww-ex-orgs a:hover{border-color:var(--aiww-pro)}
+.aiww-app .aiww-ex-orgs a[aria-current]{border-color:var(--aiww-pro);background:var(--aiww-pro-bg);box-shadow:0 0 0 1px var(--aiww-pro) inset}
+.aiww-ex-orgs strong,.aiww-ex-orgs small{display:block}
+.aiww-ex-orgs strong{line-height:1.3}
+.aiww-ex-orgs small{margin-top:4px;font-size:.84rem;line-height:1.4;color:var(--aiww-muted)}
+.aiww-ex-label{border:1px solid var(--aiww-neg);border-radius:8px;padding:10px 14px;margin:0 0 14px;font-size:.92rem;line-height:1.5;color:var(--aiww-fg);background:color-mix(in srgb,var(--aiww-neg) 8%,transparent)}
+.aiww-ex-get ul{margin:0 0 14px;padding-left:1.2em;display:grid;gap:6px}
+.aiww-ex-get p:last-child{margin-bottom:0}
+.aiww-ex-do{display:flex;flex-wrap:wrap;gap:8px}
+.aiww-app .aiww-view-employers .aiww-ex-h{--aiww-hs:1.5rem;--aiww-hf:var(--aiww-sans);--aiww-hc:var(--aiww-fg);--aiww-ht:none;--aiww-hl:-.01em;--aiww-hw:650;--aiww-hm:32px 0 6px;scroll-margin-top:76px}
+.aiww-cc.is-example{scroll-margin-top:76px}
+.aiww-ex-sub{margin:0 0 14px;color:var(--aiww-muted);max-width:75ch}
+.aiww-ex-toc{margin:0 0 14px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.92rem}
+.aiww-ex-toc li{margin:0;padding:4px 0}
+/* The report is white paper in both themes, as it is in the PDF. */
+.aiww-ex-paper{--aiww-fg:#1a2230;--aiww-muted:#566176;background:#fff;color:#1a2230;border:1px solid var(--aiww-line);border-radius:10px;overflow:hidden}
+.aiww-ex-paper .aiww-rep.aiww-rep{zoom:1.3}
+.aiww-ex-paper .aiww-rep.aiww-rep .r-cover{width:auto;min-height:0}
+.aiww-ex-paper .aiww-rep.aiww-rep :is(.r-hero,.r-warned .r-hero){padding:7mm 9mm}
+.aiww-ex-paper .aiww-rep.aiww-rep :is(.r-cbody,.r-warned .r-cbody){padding:6mm 9mm 7mm}
+.aiww-ex-paper .aiww-rep.aiww-rep>section{padding:0 9mm;scroll-margin-top:60px}
+.aiww-ex-paper .aiww-rep.aiww-rep>section:first-child{padding-top:7mm}
+.aiww-ex-paper .aiww-rep.aiww-rep a{color:#1f5fae!important}
+.aiww-ex-scroll{overflow-x:auto}
+.aiww-ex-end{margin-top:20px}
+@media (max-width:900px){.aiww-ex-orgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){
+	.aiww-app .aiww-ex-orgs a{padding:10px 12px}
+	.aiww-ex-paper .aiww-rep.aiww-rep :is(.r-hero,.r-warned .r-hero,.r-cbody,.r-warned .r-cbody){padding-left:4mm;padding-right:4mm}
+	.aiww-ex-paper .aiww-rep.aiww-rep>section{padding-left:4mm;padding-right:4mm}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-hero h1{font-size:18pt!important}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-hero dl{flex-wrap:wrap;gap:3mm 7mm}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-kpis{grid-template-columns:1fr 1fr;gap:2mm}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-kpi{padding:2.5mm}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-kpi b{font-size:15pt!important}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-first ul{columns:1}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-two{grid-template-columns:minmax(0,1fr)}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-two>:only-child{width:auto}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-flow{display:grid;grid-template-columns:1fr 1fr}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-fig{padding:2.5mm;overflow-x:auto}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-fig>svg{min-width:380px}
+	.aiww-ex-paper .aiww-rep.aiww-rep .r-find td:first-child{width:22mm}
+	.aiww-ex-paper .aiww-rep.aiww-rep .aiww-ex-scroll:not(.is-plain)>table{min-width:480px}
+}

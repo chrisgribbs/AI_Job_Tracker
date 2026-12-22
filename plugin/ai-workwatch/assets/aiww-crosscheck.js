@@ -85,6 +85,9 @@
 		this.goWrap = root.querySelector('.aiww-cc-gowrap');
 		this.admin = root.getAttribute('data-admin') === '1';
 		this.token = '';
+		// A finished example (Examples tab): show the whole result at once. Nothing is sent.
+		this.example = root.hasAttribute('data-example') ? JSON.parse(root.getAttribute('data-example')) : null;
+		if (this.example) { this.replay(); return; }
 		try { this.token = window.localStorage.getItem(STORE) || ''; } catch (e) { /* storage blocked */ }
 		if (this.btn) {
 			this.btn.addEventListener('click', function () { self.start(); });
@@ -252,7 +255,7 @@
 
 	CrossCheck.prototype.note = function (text, tone) {
 		var li = el('li', tone ? 'aiww-cc-' + tone : null);
-		li.appendChild(el('time', null, clock()));
+		if (!this.example) { li.appendChild(el('time', null, clock())); }
 		li.appendChild(document.createTextNode(' ' + text));
 		this.log.appendChild(li);
 		this.log.scrollTop = this.log.scrollHeight;
@@ -267,6 +270,21 @@
 		if (!li) { return; }
 		li.setAttribute('data-status', status);
 		li.querySelector('.aiww-cc-state').textContent = text;
+	};
+
+	/* ---------- A finished example ---------- */
+
+	CrossCheck.prototype.replay = function () {
+		var self = this, ex = this.example;
+		this.run = { final: ex.final, stages: {} };
+		this.order.forEach(function (k) { self.run.stages[k] = { status: 'waiting' }; });
+		this.build();
+		this.ctrl.hidden = true;
+		this.order.forEach(function (k) {
+			self.run.stages[k] = ex.stages[k];
+			self.done(k, ex.stages[k]);
+		});
+		this.finish();
 	};
 
 	/* ---------- Running ---------- */
@@ -458,9 +476,9 @@
 		var summary = plural(out.claims.length, 'claim', 'claims');
 		if (reviewed) { summary += ', ' + plural(issues, 'issue', 'issues') + ' raised'; }
 		if (k === 'final') { summary += ', ' + plural((out.resolutions || []).length, 'issue', 'issues') + ' resolved'; }
-		this.setStage(k, 'done', 'Done in ' + st.seconds + 's · ' + summary + (st.cost ? ' · ' + money(st.cost) : ''));
+		this.setStage(k, 'done', this.example ? 'Example · ' + summary : 'Done in ' + st.seconds + 's · ' + summary + (st.cost ? ' · ' + money(st.cost) : ''));
 
-		this.note(st.vendor + ' finished pass ' + s.n + ' in ' + st.seconds + 's: ' + summary + '.', 'ok');
+		this.note(st.vendor + ' finished pass ' + s.n + (this.example ? '' : ' in ' + st.seconds + 's') + ': ' + summary + '.', 'ok');
 		if (reviewed) {
 			(out.checks || []).forEach(function (c) {
 				(c.issues || []).forEach(function (i) {
@@ -758,7 +776,7 @@
 		sum.appendChild(el('span', 'aiww-cc-dot aiww-cc-v-' + st.vendor.toLowerCase(), String(s.n)));
 		sum.appendChild(document.createTextNode(' Pass ' + s.n + ': ' + st.vendor + ', ' + s.title.toLowerCase()));
 		d.appendChild(sum);
-		d.appendChild(el('p', 'aiww-cc-model', 'Answered by ' + st.model + ' in ' + st.seconds + 's' + (st.cost ? ', ' + money(st.cost) : '')));
+		d.appendChild(el('p', 'aiww-cc-model', this.example ? 'Illustrative wording. In a real run ' + st.vendor + ' does this pass.' : 'Answered by ' + st.model + ' in ' + st.seconds + 's' + (st.cost ? ', ' + money(st.cost) : '')));
 		var prev = this.latestClaims(k);
 		if (out.checks) {
 			d.appendChild(el('h5', null, 'What ' + st.vendor + ' found, claim by claim'));
@@ -838,7 +856,7 @@
 		var head = el('div', 'aiww-cc-resulthead');
 		head.appendChild(el('h4', null, 'Commentary (final, cross-checked)'));
 		var badge = el('span', 'aiww-cc-badge');
-		badge.textContent = 'AI-drafted, AI-checked twice, AI-finalised · ' + plural(f.issues, 'issue', 'issues') + ' raised · ' + plural(f.checked, 'number', 'numbers') + ' traced by code · not reviewed by a person';
+		badge.textContent = (this.example ? 'Illustrative example · ' : 'AI-drafted, AI-checked twice, AI-finalised · ') + plural(f.issues, 'issue', 'issues') + ' raised · ' + plural(f.checked, 'number', 'numbers') + ' traced by code' + (this.example ? '' : ' · not reviewed by a person');
 		head.appendChild(badge);
 		r.appendChild(head);
 		var trail = el('p', 'aiww-cc-trail');
@@ -884,9 +902,9 @@
 			cv.appendChild(document.createTextNode(this.meta.caveat.slice(cut)));
 			r.appendChild(cv);
 		}
-		var foot = el('p', 'aiww-note', 'Total model cost ' + money(f.cost) + '. ');
+		var foot = el('p', 'aiww-note', this.example ? '' : 'Total model cost ' + money(f.cost) + '. ');
 		foot.insertBefore(el('span', 'aiww-noprint', 'Hover over a figure id to see the report figure behind it. '), foot.firstChild);
-		if (this.meta.report) {
+		if (this.meta.report && !this.example) {
 			var rep = el('a', null, 'Report a problem with this commentary');
 			rep.href = this.meta.report;
 			foot.appendChild(rep);
@@ -895,7 +913,7 @@
 		var dl = el('button', 'aiww-linkbtn', 'Download the full audit trail (JSON)');
 		dl.type = 'button';
 		dl.addEventListener('click', function () {
-			var blob = new Blob([JSON.stringify({ facts: self.facts, run: self.run, downloaded: new Date().toISOString() }, null, 2)], { type: 'application/json' });
+			var blob = new Blob([JSON.stringify({ illustrative_example: self.example ? true : undefined, facts: self.facts, run: self.run, downloaded: new Date().toISOString() }, null, 2)], { type: 'application/json' });
 			var a = document.createElement('a');
 			a.href = URL.createObjectURL(blob);
 			a.download = 'workforce-crosscheck-audit.json';
@@ -906,14 +924,14 @@
 		r.appendChild(dl);
 		// The clean result goes to the top of the panel; everything that follows is the record of how it was checked.
 		var headEl = this.root.querySelector('.aiww-panel-head');
-		headEl.parentNode.insertBefore(r, headEl.nextSibling);
+		headEl.parentNode.insertBefore(r, (this.root.querySelector('.aiww-ex-label') || headEl).nextSibling);
 		// The intro, caveat and note above the passes are now in the result: hide the copies.
 		Array.prototype.forEach.call(this.root.children, function (n) {
 			if (n !== r && n !== headEl && n.tagName === 'P' && !n.classList.contains('aiww-cc-gowrap') && !n.classList.contains('aiww-note')) { n.hidden = true; }
 		});
 		var rec = el('h4', 'aiww-cc-recordhead', 'How this commentary was checked: the full record');
 		r.parentNode.insertBefore(rec, r.nextSibling);
-		r.scrollIntoView({ behavior: 'smooth', block: 'start' });
+		if (!this.example) { r.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 	};
 
 	/* The final commentary as plain text: no change marks, no check labels; figure ids kept small for tracing. */

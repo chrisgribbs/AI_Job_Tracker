@@ -247,7 +247,6 @@
 		}
 		function pairs(map) { return Object.keys(map).map(function (k) { return [k, map[k]]; }); }
 		function openFile() { return '<label class="aiww-linkbtn aiww-plan-file">Open a saved plan<input type="file" accept=".json,application/json" data-a="import-json" class="aiww-iv-file"></label>'; }
-		function samplePick() { return '<span class="aiww-iv-sample"><select data-a="sample-kind" aria-label="Example organisation">' + Object.keys(P.samples).map(function (k) { return '<option value="' + k + '"' + (ui.sampleKind === k ? ' selected' : '') + '>' + esc(P.samples[k].label) + '</option>'; }).join('') + '</select> <button type="button" class="aiww-linkbtn" data-iv="sample">See a finished example</button></span>'; }
 
 		/* ------------------------------ Question bodies ------------------------------ */
 		var BODY = {
@@ -759,7 +758,7 @@
 			}
 			h += acct.strip() + '<div class="aiww-iv-start"><section class="aiww-iv-card"><p class="aiww-iv-k">Quick plan: tick one box</p><h3 id="aiww-iv-q" tabindex="-1">' + esc(IV.questions.level.ask) + '</h3><p class="aiww-iv-why">I\'ll fill in a cautious or ambitious starting point to match. Then you pick an organisation like yours, check the roles and a few estimates, and see the results. Every step has a simple and a detailed version.</p>' + levelList('home') + '</section>'
 				+ '<section class="aiww-iv-card is-alt"><p class="aiww-iv-k">Detailed plan: a guided interview</p><h3>Rather go through it properly?</h3><p>I\'ll ask one plain question at a time about your people, systems, skills, readiness and costs. Skip anything you like, ask for help on any question, and stop whenever you want. Your answers save as you go.</p><p><button type="button" class="aiww-btn" data-iv="full">Start the interview</button></p>'
-				+ '<ul class="aiww-iv-alts"><li>' + samplePick() + '</li><li>' + openFile() + '</li><li><button type="button" class="aiww-linkbtn" data-iv="form">Go to the full form</button></li></ul></section></div>';
+				+ '<ul class="aiww-iv-alts">' + (P.boot.examples ? '<li><a href="' + esc(P.boot.examples) + '">See finished examples first</a></li>' : '') + '<li>' + openFile() + '</li><li><button type="button" class="aiww-linkbtn" data-iv="form">Go to the full form</button></li></ul></section></div>';
 			return h + acct.list() + savedList();
 		}
 		function questionScreen(step) {
@@ -864,9 +863,6 @@
 				case 'deeper': s.iv.path = 'full'; go('org'); return;
 				case 'form': s.view = 'form'; P.render(); P.goStep(b.getAttribute('data-to') || 'org'); return;
 				case 'guided': s.view = 'interview'; go(s.roles.length ? 'results' : 'home'); return;
-				case 'sample':
-					if (s.roles.length && !window.confirm('Replace your answers with the made-up example?')) { return; }
-					P.sample(ui.sampleKind || 'ngo'); go('results'); return;
 				case 'kind': ui.ivKind = v; P.render(); return;
 				case 'drop': var gone = s.roles.filter(function (r) { return r.id === v; }); if (gone.length) { drop(gone, 'Removed ' + (gone[0].title || 'that role') + '.'); } return;
 				case 'dropteam': var team = s.roles.filter(function (r) { return (r.dept || 'Unassigned') === v; }); if (team.length) { drop(team, 'Removed the ' + v + ' team (' + team.length + ' role' + (team.length > 1 ? 's' : '') + ').'); } return;

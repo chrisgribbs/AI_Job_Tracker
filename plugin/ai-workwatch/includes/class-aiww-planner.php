@@ -334,6 +334,7 @@ class AIWW_Planner {
 			'titles'    => AIWW_Employer::titles(),
 			'tasksUrl'  => rest_url( 'aiww/v1/tasks/' ),
 			'checkUrl'  => AIWW_App::url( 'employers' ),
+			'examples'  => AIWW_Employer::tool_url( 'examples' ),
 			'vintages'  => AIWW_Employer::vintages( $ads ),
 			'tests'     => array_values( AIWW_Evidence::tests() ),
 			'bench'     => AIWW_Evidence::benchmarks(),

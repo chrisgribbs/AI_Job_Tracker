@@ -1,0 +1,86 @@
+<?php
+/**
+ * Examples tab: every organisation is complete, read-only, consistent with the
+ * planner's samples, and its cross-check is labelled and passes the code check.
+ * WordPress stubbed. Run: php tests/examples.php
+ */
+define( 'ABSPATH', '/' );
+define( 'AIWW_DIR', __DIR__ . '/../plugin/ai-workwatch/' );
+define( 'AIWW_URL', '/wp-content/plugins/ai-workwatch/' );
+define( 'AIWW_VERSION', 'test' );
+define( 'AIWW_METHOD_VERSION', '2.5' );
+define( 'DAY_IN_SECONDS', 86400 );
+$OPT = array( 'permalink_structure' => '/%postname%/', 'aiww_app_page' => 7 );
+$SET = array( 'brand_name' => 'AI WorkWatch Australia', 'accent_color' => '', 'employer_access' => 'free', 'employer_show_pricing' => 0, 'employer_plans' => '', 'employer_brand' => '', 'employer_contact_url' => '', 'employer_contact_text' => '' );
+$QV  = '';
+function __( $s ) { return $s; } function esc_html__( $s ) { return htmlspecialchars( $s ); } function esc_attr__( $s ) { return htmlspecialchars( $s, ENT_QUOTES ); }
+function esc_html( $s ) { return htmlspecialchars( (string) $s ); } function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_textarea( $s ) { return htmlspecialchars( (string) $s ); }
+function sanitize_text_field( $s ) { return trim( strip_tags( (string) $s ) ); } function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); } function wp_unslash( $s ) { return $s; }
+function sanitize_key( $s ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( (string) $s ) ); } function sanitize_hex_color( $c ) { return preg_match( '/^#[0-9a-f]{3,6}$/i', $c ) ? $c : ''; }
+function _n( $a, $b, $n ) { return 1 == $n ? $a : $b; } function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); } function wp_date( $f, $t = null ) { return date( $f, $t ?? time() ); } function date_i18n( $f, $t ) { return date( $f, $t ); } function get_gmt_from_date( $d ) { return $d; }
+function get_option( $k, $d = false ) { global $OPT; return $OPT[ $k ] ?? $d; } function update_option( $k, $v ) { global $OPT; $OPT[ $k ] = $v; } function apply_filters( $h, $v ) { return $v; } function add_action() {}
+function current_user_can() { return false; } function is_user_logged_in() { return false; } function get_current_user_id() { return 0; } function get_user_meta() { return ''; } function wp_login_url( $r ) { return '/wp-login.php'; } function wp_salt() { return 'salt'; }
+function get_transient( $k ) { return false; } function set_transient() {} function wp_json_encode( $v, $f = 0 ) { return json_encode( $v, $f ); }
+function add_query_arg( $a, $b = null ) { if ( ! is_array( $a ) ) { $a = array( $a => $b ); $b = func_get_args()[2] ?? ''; } return $b . ( strpos( $b, '?' ) === false ? '?' : '&' ) . http_build_query( $a ); }
+function shortcode_atts( $d, $a ) { return array_merge( $d, (array) $a ); } function wp_enqueue_style() {} function wp_enqueue_script() {} function get_the_ID() { return 7; } function is_page() { return true; }
+function get_query_var( $k ) { global $QV; return $QV; } function home_url( $p = '' ) { return 'https://ex.com' . $p; } function wp_parse_url( $u, $c = -1 ) { return parse_url( $u, $c ); }
+function get_permalink() { return 'https://ex.com/ai-jobs-tracker/'; } function trailingslashit( $s ) { return rtrim( $s, '/' ) . '/'; } function rest_url( $p ) { return 'https://ex.com/wp-json/' . $p; }
+class AIWW_Settings { static function get( $k ) { global $SET; return $SET[ $k ] ?? null; } }
+class AIWW_Public { static function period( $p ) { return (string) $p; } static function briefing() { return '<p>briefings</p>'; } static function methodology() { return '<p>method</p>'; } }
+require AIWW_DIR . 'includes/class-aiww-icons.php';
+require AIWW_DIR . 'includes/class-aiww-app.php';
+require AIWW_DIR . 'includes/class-aiww-evidence.php';
+require AIWW_DIR . 'includes/class-aiww-employer.php';
+$OPT['aiww_occupations'] = json_decode( file_get_contents( __DIR__ . '/../data/occupations.json' ), true );
+
+function wp_generate_password() { return 'x'; } function wp_strip_all_tags( $s ) { return strip_tags( $s ); } function is_wp_error( $x ) { return false; }
+class AIWW_OpenRouter {
+	static function connected() { return true; } static function budget_ok() { return true; }
+	static function ask_model() { throw new Exception( 'an example must never call a model' ); }
+}
+foreach ( array( 'planner', 'planner-chat', 'crosscheck', 'examples' ) as $c ) {
+	require AIWW_DIR . "includes/class-aiww-$c.php";
+}
+// The strictest settings: the examples stay open even when the tools are for paying members.
+$SET['employer_access']   = 'members';
+$SET['crosscheck_access'] = 'members';
+
+$f = 0;
+function ok( $c, $m ) { global $f; echo ( $c ? 'PASS ' : 'FAIL ' ) . $m . "\n"; $f += $c ? 0 : 1; }
+
+$js   = file_get_contents( AIWW_DIR . 'assets/aiww-planner.js' );
+$js   = substr( $js, strpos( $js, 'var SAMPLES = {' ) );
+$js   = substr( $js, 0, strpos( $js, 'function sample(' ) );
+$data = AIWW_Examples::data();
+$orgs = array_keys( AIWW_Examples::orgs() );
+preg_match_all( '/^\t\t(\w+): \{$/m', $js, $m );
+ok( $m[1] === $orgs && array_keys( $data ) === $orgs, 'the same organisations are in the planner, the tab and the data file' );
+
+$QV = 'employers';
+foreach ( $orgs as $k ) {
+	$part = substr( $js, strpos( $js, "\t\t$k: {" ) );
+	preg_match( '/roles: \[(.*)\],$/m', $part, $m );
+	preg_match_all( "/\\['([^']+)', '([^']+)', '(\\d+)', [\\d.]+, (\\d+), \\d+\\]/", $m[1], $r, PREG_SET_ORDER );
+	$want = array_map( static function ( $x ) { return array( $x[1], $x[2], $x[3], (int) $x[4] ); }, $r );
+	ok( $want && $want === $data[ $k ]['roster'], "$k: role list matches the planner's sample" );
+	ok( (string) array_sum( array_column( $want, 3 ) ) === $data[ $k ]['facts'][0]['value'], "$k: the cross-check is about the same number of people" );
+
+	$run = AIWW_Examples::run( $k );
+	ok( null === AIWW_CrossCheck::next_stage( $run ) && 0.0 === (float) $run['final']['cost'], "$k: all four passes are there, at no cost" );
+	ok( count( $run['final']['claims'] ) >= 7 && $run['final']['caveat'] && $run['final']['issues'] > 0, "$k: final commentary has its caveat and shows issues being found" );
+	ok( count( $run['final']['blocked'] ) === ( 'community' === $k ? 1 : 0 ), "$k: the code check passes the final claims (one is meant to be blocked, in community)" );
+
+	$_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => $k );
+	$h    = AIWW_App::render( array() );
+	ok( false !== strpos( $h, 'data-org="' . $k . '"' ) && false !== strpos( $h, 'data-ex="summary"' ) && false !== strpos( $h, 'data-ex="report"' ) && false !== strpos( $h, 'data-ex-do="pdf"' ), "$k: summary, full report and PDF are on the page" );
+	ok( false !== strpos( $h, 'id="aiww-emp-results"' ) && false !== strpos( $h, 'data-example="' ) && false !== strpos( $h, 'Illustrative example.' ), "$k: quick analysis and a labelled cross-check are on the page" );
+	ok( ! preg_match( '/aiww-cc-signup|aiww-cc-go|data-sig=|aiww-emp-toplan|<form/', $h ), "$k: no sign-up, no run button and nothing to fill in" );
+}
+$_GET = array( 'aiww_tab' => 'examples', 'aiww_example' => '../x' );
+ok( 'ngo' === AIWW_Examples::current(), 'an unknown example falls back to the first' );
+$SET['crosscheck_access'] = 'off';
+$h = AIWW_App::render( array() );
+ok( false === strpos( $h, 'AI cross-check</a>' ) && false === strpos( $h, 'data-example=' ) && false !== strpos( $h, 'id="aiww-emp-results"' ), 'no example cross-check when the site has it switched off' );
+ok( false === strpos( file_get_contents( AIWW_DIR . 'assets/aiww-planner.js' ) . file_get_contents( AIWW_DIR . 'assets/aiww-interview.js' ), 'sample-kind' ), 'the planner no longer loads examples over someone\'s plan' );
+echo $f ? "\n$f failed\n" : "\nAll passed\n";
+exit( $f ? 1 : 0 );
