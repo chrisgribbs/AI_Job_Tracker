@@ -6,7 +6,7 @@
  * People meet it as a guided interview (aiww-interview.js), which shares this
  * file's state and model; this file also holds the full form and the report.
  *
- * Capacity model capacity-v3 (Readiness and Transformation addendum, s.7):
+ * Capacity model capacity-v4 (Readiness and Transformation addendum, s.7):
  *   D = F × (1 + g)
  *   Automation   = D × Σ(a_j × p_j × s_j)
  *   Augmentation = D × Σ(u_k × p_k × q_k / (1 + q_k))
@@ -16,6 +16,8 @@
  * Where the employer has confirmed task lists, a and u are spread between those
  * roles by their mix of tasks (engine.spread). JSA's scores suggest the kind of
  * task; they never set a share, adoption or a saving.
+ * Savings and gains may be negative: a tool can add time. Work that ordinary software already
+ * does is its own kind of task and is never counted as something AI could take over.
  * Readiness is a five-domain diagnostic with critical gates. It changes
  * which uses are implementation-ready, timing and cost, never a multiplier
  * on capacity. AIWW_Planner (PHP) holds the same functions; tests/planner.php
@@ -63,6 +65,10 @@
 		 * new work described as checking or rework is already counted and adds nothing.
 		 */
 		addedWork: function (fte, kind) { return !finite(fte, 0) || kind === 'check' ? 0 : fte; },
+		/* Confidence follows from how a time share is known; nobody picks it. */
+		confidence: function (basis) { return basis === 'measured' ? 'high' : (basis === 'documented' || basis === 'agreed' ? 'medium' : 'low'); },
+		/* A result is only as well tested as its weakest assumption. */
+		weakest: function (a, b) { var o = ['none', 'internal', 'independent']; return o[Math.min(Math.max(0, o.indexOf(a)), Math.max(0, o.indexOf(b)))]; },
 		cumulative: function (annual, years) {
 			return Math.pow(1 + annual, years) - 1;
 		},
@@ -117,12 +123,12 @@
 			var share = 0, autoRate = 0, augRate = 0, i, t;
 			for (i = 0; i < o.automation.length; i++) {
 				t = o.automation[i];
-				if (!finite(t.share, 0, 1) || !finite(t.adoption, 0, 1) || !finite(t.netSaving, 0, 1)) { return { error: 'Invalid automation input' }; }
+				if (!finite(t.share, 0, 1) || !finite(t.adoption, 0, 1) || !finite(t.netSaving, -1, 1)) { return { error: 'Invalid automation input' }; }
 				share += t.share; autoRate += t.share * t.adoption * t.netSaving;
 			}
 			for (i = 0; i < o.augmentation.length; i++) {
 				t = o.augmentation[i];
-				if (!finite(t.share, 0, 1) || !finite(t.adoption, 0, 1) || !finite(t.outputGain, 0)) { return { error: 'Invalid augmentation input' }; }
+				if (!finite(t.share, 0, 1) || !finite(t.adoption, 0, 1) || !finite(t.outputGain, -0.5, 4)) { return { error: 'Invalid augmentation input' }; }
 				share += t.share; augRate += t.share * t.adoption * t.outputGain / (1 + t.outputGain);
 			}
 			if (share > 1 + 1e-10) { return { error: 'Automation and augmentation shares overlap or exceed 100%' }; }
@@ -201,11 +207,12 @@
 		autoShare: 'Time where AI could perform a defined part of the work (for example preparing an order from validated information). Must not overlap the augmentation share.',
 		augShare: 'Time where a person stays responsible and AI helps (for example comparing suppliers). Must not overlap the automation share; the two together cannot exceed 100%.',
 		autoAdopt: 'How much of the automation work is actually done with AI by the horizon.',
-		autoSaving: 'Time saved on that adopted work after checking and fixing it. Because checking and rework are already taken off here, don\'t enter them again as new AI work or as a cost.',
+		autoSaving: 'Time saved on that adopted work after checking and fixing it. Because checking and rework are already taken off here, don\'t enter them again as new AI work or as a cost. Enter a minus figure if the tool adds time.',
 		augAdopt: 'How much of the augmentation work is actually done with AI by the horizon.',
-		augGain: 'Extra useful output per hour at equal quality, after checking and fixing what AI produced. A 25% gain saves 20% of time for the same output (q ÷ (1 + q)). If it raises quality or output instead, report that separately and set this to 0.'
+		augGain: 'Extra useful output per hour at equal quality, after checking and fixing what AI produced. A 25% gain saves 20% of time for the same output (q ÷ (1 + q)). If it raises quality or output instead, report that separately and set this to 0. Enter a minus figure if people get less done.'
 	};
 	var MAXV = { growth: 100, autoShare: 100, augShare: 100, autoAdopt: 100, autoSaving: 100, augAdopt: 100, augGain: 100 };
+	var MINV = { growth: -100, autoShare: 0, augShare: 0, autoAdopt: 0, autoSaving: -100, augAdopt: 0, augGain: -50 };
 	var PRESETS = {
 		conservative: { label: 'Conservative', autoAdopt: 25, autoSaving: 40, augAdopt: 25, augGain: 10 },
 		moderate: { label: 'Moderate', autoAdopt: 50, autoSaving: 60, augAdopt: 50, augGain: 25 },
@@ -292,6 +299,14 @@
 	/* What a role's new AI work is. Checking and rework are inside the savings, so 'check' is never added. */
 	var NEWKIND = { '': 'What is it?', governance: 'Governance and monitoring', training: 'Training', setup: 'Setting up and disruption', other: 'Other new work', check: 'Checking or fixing AI\'s work' };
 
+	/* How the time for each task is known, weakest first, and how sure that makes it. */
+	var BASIS = { assumed: 'Best guess', agreed: 'Agreed by the manager and someone who does the job', documented: 'From work records', measured: 'Timed here' };
+	var CONF = { high: 'High', medium: 'Medium', low: 'Low' };
+	/* Who has tested an adoption, saving or gain figure. Only a check by someone independent supports a return percentage. */
+	var TESTS = { none: 'Not tested', internal: 'Tested by our own team or the supplier', independent: 'Tested here and checked by someone independent' };
+	var TESTED = ['autoAdopt', 'autoSaving', 'augAdopt', 'augGain'];
+	var OSCA = boot.osca || { occ: {}, map: {} };
+
 	var taskCache = Object.assign({}, boot.tasks || {});
 	var ui = { scope: 'org', open: null, search: '', searchFor: null, msg: '', closed: { review: true, systems: true, cap: true, ready: true, assume: true, results: true, money: true, report: true } };
 
@@ -300,7 +315,7 @@
 			model: boot.model, rubric: RUBRIC, view: 'interview', iv: { path: '', at: 'home', level: '', est: {}, notes: {}, money: '', example: false, team: '', auto: {}, roi: {}, ai: {}, mode: {}, seen: {} }, org: '', profile: { sector: '', size: '', service: '' }, baseline_date: new Date().toISOString().slice(0, 10),
 			horizon: 3, growth_mode: 'cumulative', ramp: { start: null, years: null },
 			defaults: { growth: null, autoShare: null, augShare: null, autoAdopt: null, autoSaving: null, augAdopt: null, augGain: null },
-			depts: {}, roles: [], sample: false, seq: 1, acct: null,
+			tested: {}, depts: {}, roles: [], sample: false, seq: 1, acct: null,
 			ready: { answers: {}, evidence: {}, notes: {} },
 			systems: [], cap: { targets: {}, depts: {} },
 			fin: { cashPct: null, avoidPct: null, servicePct: null, margin: null, other: null, oneOff: null, training: null, ongoing: null, advice: null }
@@ -377,7 +392,7 @@
 	/* Task-derived shares (percent) from a role's task breakdown, or null when no time shares are entered. */
 	function taskShares(r) {
 		if (!r.tasks || !r.tasks.items) { return null; }
-		var o = { auto: 0, aug: 0, human: 0, unknown: 0, covered: 0 }, any = false;
+		var o = { auto: 0, aug: 0, soft: 0, human: 0, unknown: 0, covered: 0 }, any = false;
 		Object.keys(r.tasks.items).forEach(function (k) {
 			var t = r.tasks.items[k];
 			if (!t.on || !isNum(t.share)) { return; }
@@ -397,9 +412,68 @@
 		return t ? t.split('').map(function (x, i) { return set[i] || KIND[x]; }) : null;
 	}
 	function listMix(r) {
-		var t = listTypes(r), m = { auto: 0, aug: 0, human: 0, unknown: 0, n: 0 };
+		var t = listTypes(r), m = { auto: 0, aug: 0, soft: 0, human: 0, unknown: 0, n: 0 };
 		(t || []).forEach(function (x) { if (x !== 'off') { m[x]++; m.n++; } });
+		if (t) { ownTasks(r).forEach(function (x) { m[x.type]++; m.n++; }); }
 		return m.n ? m : null;
+	}
+	/* Tasks the employer typed in, beside the official ones. */
+	function ownTasks(r) {
+		var items = r.tasks && r.tasks.items || {};
+		return Object.keys(items).filter(function (k) { return k.indexOf('own:') === 0 && items[k].on; }).map(function (k) { return { key: k, task: items[k].text, type: items[k].type || 'unknown' }; });
+	}
+	/*
+	 * Every task the role does, with its share of working time. Where nobody has entered
+	 * times, each task gets an equal split as a starting estimate at low confidence.
+	 */
+	function taskRows(r) {
+		var types = listTypes(r) || [], T = taskCache[r.code], items = r.tasks && r.tasks.items || {}, out = [], timed = !!taskShares(r);
+		var add = function (key, task, type) { var it = items[key] || {}, b = isNum(it.share) && BASIS[it.basis] ? it.basis : 'assumed'; out.push({ key: key, task: task, type: type, share: isNum(it.share) ? it.share : null, basis: b, ref: it.ref || '', conf: engine.confidence(b) }); };
+		if (Array.isArray(T)) { T.forEach(function (t) { if (types[t.i] !== 'off') { add(r.code + ':' + t.i, t.task, types[t.i]); } }); }
+		(r.tasks && r.tasks.extra || []).forEach(function (c) { (Array.isArray(taskCache[c]) ? taskCache[c] : []).forEach(function (t) { var it = items[c + ':' + t.i]; if (it && it.on) { add(c + ':' + t.i, t.task, it.type || 'unknown'); } }); });
+		ownTasks(r).forEach(function (x) { add(x.key, x.task, x.type); });
+		out.forEach(function (x) { x.est = !timed; if (!timed) { x.share = 100 / out.length; } });
+		return out;
+	}
+	/* Working time (%) by how sure it is. All low until someone enters times. */
+	function timeConf(r) {
+		var ts = taskShares(r), o = { high: 0, medium: 0, low: 0, timed: !!ts }, items = r.tasks && r.tasks.items || {};
+		if (!ts) { return o; }
+		Object.keys(items).forEach(function (k) { var it = items[k]; if (it.on && isNum(it.share)) { o[engine.confidence(it.basis)] += it.share; } });
+		return o;
+	}
+	/* ---- OSCA: the current ABS occupation standard. Suggested only where one code fits, and confirmed by the employer. ---- */
+	function oscaOf(r) {
+		if (r.osca && OSCA.occ[r.osca.c]) { return r.osca; }
+		var list = r.code && OSCA.map[r.code] || [], t = norm(r.title), hit = list.filter(function (c) { var o = OSCA.occ[c]; return norm(o[0]) === t || o[1].split(';').some(function (a) { return norm(a) === t; }); });
+		return hit.length === 1 ? { c: hit[0], ok: false } : (list.length === 1 ? { c: list[0], ok: false } : null);
+	}
+	function oscaOk(r) { return !!(r.osca && r.osca.ok && OSCA.occ[r.osca.c]); }
+	function oscaText(r) { var o = oscaOf(r); return o ? o.c + ' ' + OSCA.occ[o.c][0] : ''; }
+	/* ---- Sign-off: lapses by itself when the occupation, the tasks or the times change. ---- */
+	function signSig(r) {
+		var items = r.tasks && r.tasks.items || {}, list = r.list && r.list.set || {};
+		return JSON.stringify([r.code, r.osca && r.osca.c, Object.keys(list).sort().map(function (k) { return [k, list[k]]; }), Object.keys(items).sort().filter(function (k) { return items[k].on && (isNum(items[k].share) || k.indexOf('own:') === 0); }).map(function (k) { var i = items[k]; return [k, i.share, i.type, i.basis || 'assumed', i.ref || '', i.text || '']; })]);
+	}
+	function signOk(r) { return !!(r.sign && r.sign.sig === signSig(r) && !signGaps(r).length); }
+	function signGaps(r) {
+		var ts = taskShares(r), out = [];
+		if (!oscaOk(r)) { out.push('confirm the OSCA occupation'); }
+		if (!ts) { out.push('enter how long each task takes'); } else if (ts.over) { out.push('bring the times down to 100%'); }
+		if (!listOk(r)) { out.push('confirm the task list'); }
+		return out;
+	}
+	/* ---- Tests of the adoption, saving and gain figures. A test stops counting when the figure changes. ---- */
+	function testSig(f) {
+		return JSON.stringify([S.defaults[f], Object.keys(S.depts).sort().map(function (d) { return isNum(S.depts[d][f]) ? [d, S.depts[d][f]] : 0; }).filter(Boolean), S.roles.map(function (r) { return r.ov && isNum(r.ov[f]) ? [r.id, r.ov[f]] : 0; }).filter(Boolean)]);
+	}
+	function testOf(f) { var t = S.tested[f]; return t && TESTS[t.st] && t.st !== 'none' && t.by && t.ref && t.sig === testSig(f) ? t.st : 'none'; }
+	/* How well tested the whole result is: the weakest of the figures it uses. */
+	function testLevel(t) {
+		var on = [];
+		if (t.auto !== 0) { on.push(testOf('autoAdopt'), testOf('autoSaving')); }
+		if (t.aug !== 0) { on.push(testOf('augAdopt'), testOf('augGain')); }
+		return on.length ? on.reduce(engine.weakest) : 'independent';
 	}
 	function listOk(r) { return !!(r.list && r.list.ok && listMix(r)); }
 	function setListTask(r, i, type) {
@@ -407,6 +481,55 @@
 		if (KIND[OCC[r.code].t.charAt(i)] === type) { delete r.list.set[i]; } else { r.list.set[i] = type; }
 		var it = r.tasks && r.tasks.items && r.tasks.items[r.code + ':' + i];
 		if (it) { it.on = type !== 'off'; if (it.on) { it.type = type; } }
+	}
+	/* Reused by the interview and the full form: occupation code, times and sign-off for one role. */
+	function oscaHtml(r) {
+		var o = oscaOf(r), list = (OSCA.map[r.code] || []).slice(), d = o && oscaCache[o.c];
+		if (!r.code) { return ''; }
+		if (o && list.indexOf(o.c) < 0) { list.push(o.c); }
+		if (o && !d) { loadOsca(o.c); }
+		return '<div class="aiww-plan-osca"><p><strong>OSCA occupation</strong> ' + (oscaOk(r) ? '<span class="aiww-emp-conf is-exact">Confirmed</span>' : '<span class="aiww-emp-conf is-possible">' + (o ? 'Suggested' : 'Please choose') + '</span>') + '</p>'
+			+ '<label>The Bureau of Statistics\' current occupation code <select data-osca="pick">' + opts(list.reduce(function (m, c) { m['c' + c] = c + ' ' + OSCA.occ[c][0]; return m; }, { '': 'Choose one' }), o ? 'c' + o.c : '') + '</select></label>'
+			+ '<label>None of these? Enter a six-digit code <input type="text" inputmode="numeric" maxlength="6" data-osca="code" value=""></label>'
+			+ (o ? '<p class="aiww-note">' + (d && d.lead ? esc(d.lead) + (d.tasks.length ? ' <strong>Main tasks:</strong> ' + esc(d.tasks.join('; ')) + '.' : '') : (d ? 'The ABS lists no main tasks for this code, so check it carefully.' : 'Loading the description…')) + '</p>' + (oscaOk(r) ? '' : '<p><button type="button" class="aiww-btn aiww-btn-quiet" data-a="osca-yes">Yes, this fits the job</button></p>') : '')
+			+ '<p class="aiww-note">JSA\'s ratings use the older ANZSCO groups, so they are approximate for an OSCA occupation.</p></div>';
+	}
+	var oscaCache = {};
+	function loadOsca(c) {
+		if (oscaCache[c] || !boot.oscaUrl) { return; }
+		oscaCache[c] = { lead: '', tasks: [], wait: true };
+		fetch(boot.oscaUrl + c, { credentials: 'omit' }).then(function (x) { return x.ok ? x.json() : Promise.reject(); }).then(function (d) { oscaCache[c] = d; render(); }, function () { oscaCache[c] = { lead: 'The description could not be loaded. Look the code up on the ABS website.', tasks: [] }; render(); });
+	}
+	function timeTotal(r) {
+		var ts = taskShares(r), c = timeConf(r);
+		if (!ts) { return '<p class="aiww-note">No times entered yet, so each task counts as an equal share. That is a low-confidence starting estimate.</p>'; }
+		return '<p>Total <strong>' + num(ts.covered, 0) + '%</strong> of working time' + (ts.over ? '. <span class="aiww-plan-warn">That is more than 100%, so please lower some.</span>' : (ts.covered < 99.95 ? '. The other ' + num(100 - ts.covered, 0) + '% is recorded as unknown.' : '.')) + ' Confidence: high ' + num(c.high, 0) + '%, medium ' + num(c.medium, 0) + '%, low ' + num(c.low, 0) + '%.</p>';
+	}
+	/* Time, how it is known and the evidence for one task. */
+	function timeInputs(r, key, share, evidence) {
+		var it = r.tasks && r.tasks.items && r.tasks.items[key] || {};
+		return (evidence ? '' : '<label>Share of working time <span><input type="number" min="0" max="100" step="any" data-time="' + esc(key) + '" data-tf="share" value="' + (isNum(it.share) ? it.share : '') + '" placeholder="' + (share ? 'about ' + num(share, 0) : '') + '">%</span></label>')
+			+ (isNum(it.share) ? '<label>How do you know? <select data-time="' + esc(key) + '" data-tf="basis">' + opts(BASIS, it.basis || 'assumed') + '</select></label><label>Evidence <input type="text" maxlength="160" data-time="' + esc(key) + '" data-tf="ref" value="' + esc(it.ref || '') + '" placeholder="e.g. two-week time sheet, March"></label><small>Confidence: ' + CONF[engine.confidence(it.basis)] + '</small>' : '');
+	}
+	function ownHtml(r, kinds) {
+		return ownTasks(r).map(function (x) { return '<li class="aiww-plan-own"><p>' + esc(x.task) + ' <button type="button" class="aiww-linkbtn" data-a="own-drop" data-key="' + x.key + '">Remove</button></p><label>Kind <select data-time="' + x.key + '" data-tf="type">' + opts(kinds, x.type) + '</select></label><div class="aiww-plan-time">' + timeInputs(r, x.key) + '</div></li>'; }).join('');
+	}
+	function ownAdd() { return '<p class="aiww-plan-ownadd"><label>Add a task that isn\'t listed <input type="text" maxlength="200" data-own placeholder="e.g. Open and close the shop"></label> <button type="button" class="aiww-btn aiww-btn-quiet" data-a="own-add">Add task</button></p>'; }
+	function signHtml(r) {
+		var gaps = signGaps(r), s = r.sign || {}, was = r.sign && !signOk(r);
+		if (signOk(r)) { return '<div class="aiww-plan-sign"><p><span class="aiww-emp-conf is-exact">Signed off</span> by ' + esc(s.name) + ', ' + esc(s.pos) + ', ' + esc(s.date) + '. <button type="button" class="aiww-linkbtn" data-a="sign-no">Undo</button></p></div>'; }
+		return '<div class="aiww-plan-sign"><p><strong>Sign off this role</strong></p>' + (was ? '<p class="aiww-plan-warn">Something changed since it was signed off, so please check it again.</p>' : '')
+			+ (gaps.length ? '<p class="aiww-note">First: ' + gaps.join('; ') + '. Until then the report marks this role as not checked by the employer.</p>'
+				: '<div class="aiww-plan-time"><label>Your name <input type="text" maxlength="80" data-sign="name" value="' + esc(s.name || '') + '"></label><label>Position <input type="text" maxlength="80" data-sign="pos" value="' + esc(s.pos || '') + '"></label></div><p><button type="button" class="aiww-btn" data-a="sign-yes">These tasks and times are right</button></p><p class="aiww-note">Your name goes in this plan and its report.</p>') + '</div>';
+	}
+	/* Who tested one of the figures. Shown beside it wherever it is set for the whole organisation. */
+	function testHtml(f) {
+		if (TESTED.indexOf(f) < 0) { return ''; }
+		var t = S.tested[f] || {}, on = t.st && t.st !== 'none', lapsed = on && t.sig !== testSig(f);
+		return '<div class="aiww-plan-test"><label>Has anyone tested this figure? <select data-test="' + f + '" data-tk="st">' + opts(TESTS, t.st || 'none') + '</select></label>'
+			+ (on ? '<label>Who checked it <input type="text" maxlength="100" data-test="' + f + '" data-tk="by" value="' + esc(t.by || '') + '" placeholder="Name and position"></label><label>What it rests on <input type="text" maxlength="200" data-test="' + f + '" data-tk="ref" value="' + esc(t.ref || '') + '" placeholder="e.g. usage logs, 4-week pilot"></label>' : '')
+			+ (lapsed ? '<p class="aiww-plan-warn">The figure has changed since it was tested. <button type="button" class="aiww-linkbtn" data-a="test-again" data-f="' + f + '">The test covers the new figure</button></p>' : (on && testOf(f) === 'none' ? '<p class="aiww-note">Add who checked it and what it rests on for the test to count.</p>' : ''))
+			+ (t.st === 'independent' ? '<p class="aiww-note">Independent means someone who did not propose the tool and does not gain from it. A supplier\'s own figures never count.</p>' : '') + '</div>';
 	}
 	function confirmList(r, ok) {
 		if (!listMix(r)) { return; }
@@ -466,7 +589,7 @@
 	}
 	function compute(preset) {
 		pools = null;
-		var t = { baseline: 0, modelled_fte: 0, demand: 0, auto: 0, aug: 0, gross: 0, newWork: 0, projected: 0, net: 0, unmodelled_fte: 0, errors: 0, value: 0, costFte: 0 };
+		var t = { baseline: 0, modelled_fte: 0, demand: 0, auto: 0, aug: 0, gross: 0, newWork: 0, projected: 0, net: 0, unmodelled_fte: 0, errors: 0, value: 0, costFte: 0, signedFte: 0, signedNet: 0 };
 		var rows = S.roles.map(function (r) {
 			var i = rowInputs(r, preset), why = [], c = null, err = '';
 			if (!isNum(r.fte)) { why.push('FTE not entered'); }
@@ -482,6 +605,7 @@
 			t.baseline += isNum(r.fte) ? r.fte : 0;
 			if (c) {
 				t.modelled_fte += r.fte; t.demand += c.demand; t.auto += c.autoCapacity; t.aug += c.augCapacity; t.gross += c.grossReleased; t.newWork += c.newDemand; t.projected += c.projected; t.net += c.netReleased;
+				if (signOk(r)) { t.signedFte += r.fte; t.signedNet += c.netReleased; }
 				if (isNum(r.cost)) { t.value += c.netReleased * r.cost; t.costFte += r.fte; }
 			} else {
 				t.unmodelled_fte += isNum(r.fte) ? r.fte : 0;
@@ -523,9 +647,10 @@
 	 * over, tasks to learn to do with AI, and tasks people keep. Null until its tasks load.
 	 */
 	function outlook(r) {
-		var types = listTypes(r), T = taskCache[r.code], o = { auto: [], aug: [], human: [], unknown: [], ok: listOk(r), mix: listMix(r) };
+		var types = listTypes(r), T = taskCache[r.code], o = { auto: [], aug: [], soft: [], human: [], unknown: [], ok: listOk(r), mix: listMix(r) };
 		if (!types || !Array.isArray(T)) { return null; }
 		T.forEach(function (t) { if (o[types[t.i]]) { o[types[t.i]].push(t.task); } });
+		ownTasks(r).forEach(function (x) { o[x.type].push(x.task); });
 		o.gaps = capGaps().filter(function (g) { return g.dept === (r.dept || 'Unassigned') && !g.unknown && /^(AI literacy|Practical AI skills|Critical evaluation|Human oversight)$/.test(g.cap); }).slice(0, 2);
 		o.guess = (S.cap.depts[r.dept || 'Unassigned'] || {}).ev === 'assumed';
 		o.studies = (OCC[r.code].s || []).map(function (id) { return (boot.studies || {})[id]; }).filter(Boolean).slice(0, 2);
@@ -536,7 +661,7 @@
 		['human', 'Keep', 'People do these, with little or no help from AI.', 'Protect time and training for these. They are what the role still depends on.']];
 	/* The report's version: only the kinds that have tasks, since what each kind means is said once for all roles. */
 	function outlookRows(o) {
-		return OUTLOOK.concat([['unknown', 'Not sorted']]).filter(function (c) { return o[c[0]].length; }).map(function (c) {
+		return OUTLOOK.concat([['soft', 'Existing software'], ['unknown', 'Not sorted']]).filter(function (c) { return o[c[0]].length; }).map(function (c) {
 			return '<div class="r-ol is-' + c[0] + '"><strong>' + c[1] + '</strong><ul class="t">' + o[c[0]].map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></div>';
 		}).join('');
 	}
@@ -546,7 +671,7 @@
 			var list = o[c[0]];
 			return '<div class="is-' + c[0] + '"><h5>' + c[1] + '</h5><p>' + c[2] + '</p>' + (list.length ? '<ul>' + list.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul><p><em>' + c[3] + '</em>'
 				+ (c[0] === 'aug' && o.gaps.length ? (o.guess ? ' Your starting estimates suggest a gap in ' : ' Your ratings show a gap in ') + o.gaps.map(function (g) { return lc(g.cap) + ' (level ' + g.v + ', target ' + g.t + ')'; }).join(' and ') + '.' : '') + '</p>' : '<p>Nothing on this list.</p>') + '</div>';
-		}).join('') + '</div>' + (o.unknown.length ? '<p class="aiww-note">Not sorted yet: ' + esc(o.unknown.join(' ')) + '</p>' : '')
+		}).join('') + '</div>' + (o.soft.length ? '<p class="aiww-note">Already done by ordinary software, so not counted as something AI could do: ' + esc(o.soft.join('; ')) + '</p>' : '') + (o.unknown.length ? '<p class="aiww-note">Not sorted yet: ' + esc(o.unknown.join(' ')) + '</p>' : '')
 			+ (o.studies.length ? '<p class="aiww-note"><strong>Research on this kind of work:</strong> ' + o.studies.map(function (s) { return esc(s.f) + ' <a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.n) + '</a>.'; }).join(' ') + '</p>' : '');
 	}
 	/* Why each column is there, with its source. */
@@ -556,7 +681,7 @@
 	}
 	function listNote() {
 		var s = boot.taskSource || {};
-		return 'The tasks are the official ones for each occupation (ANZSCO v1.3). How they are sorted starts as an estimate from <a href="' + esc(s.url || '') + '" target="_blank" rel="noopener">Jobs and Skills Australia\'s task scores</a>, which JSA made with an AI model. Our rule: a task is one AI could do when its automation score is at least 0.7 and no lower than its augmentation score, one AI could help with when its augmentation score is at least 0.5, and otherwise one for people. Every task counts the same, because no official data say how long each takes.';
+		return 'The tasks are the official ones for each occupation (ANZSCO v1.3). How they are sorted starts as an estimate from <a href="' + esc(s.url || '') + '" target="_blank" rel="noopener">Jobs and Skills Australia\'s task scores</a>, which JSA made with an AI model. Our rule: a task is one AI could do when its automation score is at least 0.7 and no lower than its augmentation score, one AI could help with when its augmentation score is at least 0.5, and otherwise one for people. Until you enter times, every task counts the same, because no official data say how long each takes. Work that ordinary software already does is kept apart from AI.';
 	}
 	/* Loads the official tasks for these occupations, then calls back once. */
 	function loadTasks(codes, then) {
@@ -575,8 +700,12 @@
 	 * A percentage return reads as a promise. While a critical check is open it is left
 	 * out everywhere, and the payback and dollar figures stay as they are.
 	 */
-	function returnHeld(R) { return (R || readinessState()).reviewRequired.length; }
-	function heldText(n) { return 'The return percentage is left out while ' + n + ' critical safety check' + (n > 1 ? 's are' : ' is') + ' open. Payback and dollar figures are shown, and are not reduced.'; }
+	function returnHeld(R, t) {
+		var n = (R || readinessState()).reviewRequired.length, lv = testLevel(t || compute().t);
+		return n || lv !== 'independent' ? { n: n, test: lv } : null;
+	}
+	function heldWhy(h) { return [h.n ? h.n + ' critical safety check' + (h.n > 1 ? 's are' : ' is') + ' open' : '', h.test === 'none' ? 'the adoption and time figures have not been tested' : (h.test === 'internal' ? 'no one independent has checked the tests' : '')].filter(Boolean).join(' and '); }
+	function heldText(h) { return 'The return percentage is left out while ' + heldWhy(h) + '. ' + (h.test === 'none' ? 'Payback and dollar figures are an illustration only, and are not reduced.' : 'Payback and dollar figures are shown, and are not reduced.'); }
 
 	/* Readiness, with answers stored as 0..4, 'u' (not known / need advice) or absent. */
 	function readinessState() {
@@ -656,7 +785,7 @@
 			var k = engine.ramp(y, S.ramp.start, S.ramp.years), net = t.net * k, value = t.value * k, row = { y: y, k: k, net: net, value: value, fin: null };
 			if (!missing.length && alloc <= 100.0001) {
 				var pos = Math.max(0, value);
-				var cost = (y === S.ramp.start ? F.oneOff + F.training : 0) + (y >= S.ramp.start ? F.ongoing : 0) + (y === 1 ? F.advice : 0);
+				var cost = (y === S.ramp.start ? F.oneOff + F.training : 0) + (y >= S.ramp.start ? F.ongoing : 0) + (y === 1 ? F.advice : 0) + Math.max(0, -value);
 				row.cash = pos * F.cashPct / 100; row.avoided = pos * F.avoidPct / 100; row.margin = F.margin * k; row.other = F.other * k; row.cost = cost;
 				row.fin = engine.financial({ cashSavings: row.cash, avoidedCost: row.avoided, incrementalMargin: row.margin, otherBenefit: row.other, cost: cost });
 				if (row.fin && !row.fin.error) { cum += row.fin.net; row.cum = cum; if (payback === null && cum >= 0 && y >= S.ramp.start) { payback = y; } }
@@ -796,7 +925,7 @@
 			+ (boot.examples ? '<a class="aiww-btn aiww-btn-quiet" href="' + esc(boot.examples) + '">See finished examples</a>' : '')
 			+ (localStorage.getItem('aiww-planner-import') ? '<button type="button" class="aiww-btn" data-a="import-analysis">Bring in my workforce analysis</button>' : '')
 			+ '<label class="aiww-btn aiww-plan-file">Import CSV<input type="file" accept=".csv,text/csv,text/plain" data-a="csv" hidden></label>'
-			+ '<a class="aiww-btn" download="workforce-template.csv" href="data:text/csv;charset=utf-8,' + encodeURIComponent('role,department,fte,headcount,anzsco_code,annual_cost_per_fte\nCustomer service officer,Service centre,12.5,14,5411,\nAccountant,Finance,3,3,,\n') + '">Example CSV</a>'
+			+ '<a class="aiww-btn" download="workforce-template.csv" href="data:text/csv;charset=utf-8,' + encodeURIComponent('role,department,fte,headcount,anzsco_code,osca_code,annual_cost_per_fte\nCustomer service officer,Service centre,12.5,14,5411,551131,\nAccountant,Finance,3,3,,,\n') + '">Example CSV</a>'
 			+ (S.roles.length ? '<button type="button" class="aiww-btn aiww-btn-quiet" data-a="clear">Clear everything</button>' : '')
 			+ '</div>';
 		h += '<form class="aiww-plan-add" data-a="add"><label>Role title <input type="text" name="title" required maxlength="150" placeholder="e.g. Case manager"></label>'
@@ -806,17 +935,17 @@
 			+ '<button type="submit" class="aiww-btn">Add role</button></form>'
 			+ '<datalist id="aiww-plan-depts">' + depts().map(function (d) { return '<option value="' + esc(d) + '">'; }).join('') + '</datalist>';
 		if (!S.roles.length) { return h + '<p class="aiww-empty">Add the types of roles you employ or import a CSV. Enter roles and FTE only, never names or details of individual staff.</p>'; }
-		h += '<div class="aiww-scroll"><table class="aiww-table aiww-plan-wf"><thead><tr><th>Role</th><th>Department</th><th>Occupation (ANZSCO) and tasks</th><th class="num">FTE</th><th class="num">Headcount</th><th class="num">Cost per FTE (A$/yr)</th><th class="num">New AI work (FTE)</th><th></th></tr></thead><tbody>';
+		h += '<div class="aiww-scroll"><table class="aiww-table aiww-plan-wf"><thead><tr><th>Role</th><th>Department</th><th>Occupation and tasks</th><th class="num">FTE</th><th class="num">Headcount</th><th class="num">Cost per FTE (A$/yr)</th><th class="num">New AI work (FTE)</th><th></th></tr></thead><tbody>';
 		S.roles.forEach(function (r) {
 			var o = r.code ? OCC[r.code] : null, ts = taskShares(r);
 			var st = r.status === 'confirmed' ? '<span class="aiww-emp-conf is-exact">Confirmed</span>' : (r.status === 'suggested' ? '<span class="aiww-emp-conf is-possible">Suggested, please confirm</span>' : '<span class="aiww-emp-conf">Unmapped</span>');
 			h += '<tr data-row="' + esc(r.id) + '"><td><input type="text" data-f="title" value="' + esc(r.title) + '" aria-label="Role title"></td>'
 				+ '<td><input type="text" data-f="dept" value="' + esc(r.dept) + '" list="aiww-plan-depts" aria-label="Department"></td>'
-				+ '<td>' + (o ? '<strong>' + esc(o.n) + '</strong> <small>' + esc(o.c) + '</small><br>' : '') + st
+				+ '<td>' + (o ? '<strong>' + esc(o.n) + '</strong> <small>ANZSCO ' + esc(o.c) + '</small><br><small>OSCA ' + (oscaText(r) ? esc(oscaText(r)) + (oscaOk(r) ? '' : ' (suggested)') : 'not chosen yet') + (signOk(r) ? ' · <strong>signed off</strong>' : '') + '</small><br>' : '') + st
 				+ ' <button type="button" class="aiww-linkbtn" data-a="map">' + (o ? 'Change' : 'Find occupation') + '</button>'
 				+ (r.status === 'suggested' ? ' <button type="button" class="aiww-linkbtn" data-a="confirm">Confirm</button>' : '')
 				+ (o ? ' <button type="button" class="aiww-linkbtn" data-a="tasks">' + 'Task list</button>' + (listMix(r) ? '<br><small>' + mixText(r) + ' · <strong>' + (listOk(r) ? 'confirmed' : 'suggested, please confirm') + '</strong></small>' : '') : '')
-				+ (ts ? '<br><small>Your time shares: ' + num(ts.auto, 0) + '% automation, ' + num(ts.aug, 0) + '% augmentation, ' + num(ts.human, 0) + '% human-led, ' + num(ts.unclassified, 0) + '% unknown or unclassified</small>' : '')
+				+ (ts ? '<br><small>Your time shares: ' + num(ts.auto, 0) + '% automation, ' + num(ts.aug, 0) + '% augmentation, ' + num(ts.soft, 0) + '% existing software, ' + num(ts.human, 0) + '% human-led, ' + num(ts.unclassified, 0) + '% unknown or unclassified</small>' : '')
 				+ (r.fteCheck ? '<br><small class="aiww-plan-warn">Imported from a headcount column: check this is FTE.</small>' : '') + '</td>'
 				+ '<td class="num"><input type="number" data-f="fte" min="0" step="any" value="' + (isNum(r.fte) ? r.fte : '') + '" aria-label="FTE"></td>'
 				+ '<td class="num"><input type="number" data-f="hc" min="0" step="1" value="' + (isNum(r.hc) ? r.hc : '') + '" aria-label="Headcount"></td>'
@@ -840,11 +969,11 @@
 		var add = on.filter(function (x) { return x.r.newKind !== 'check'; }), out = on.filter(function (x) { return x.r.newKind === 'check'; });
 		return (add.length ? ' New work: ' + add.map(say).join('; ') + '.' : '') + (out.length ? ' Left out, to avoid counting it twice: ' + out.map(say).join('; ') + '.' : '');
 	}
-	function mixText(r) { var m = listMix(r); return m.n + ' tasks: ' + m.auto + ' automation, ' + m.aug + ' augmentation, ' + m.human + ' people' + (m.unknown ? ', ' + m.unknown + ' not known' : ''); }
-	var TTYPES = { '': 'Not classified', auto: 'Automation', aug: 'Augmentation', human: 'Human-led', unknown: 'Unknown' };
+	function mixText(r) { var m = listMix(r); return m.n + ' tasks: ' + m.auto + ' automation, ' + m.aug + ' augmentation, ' + (m.soft ? m.soft + ' existing software, ' : '') + m.human + ' people' + (m.unknown ? ', ' + m.unknown + ' not known' : ''); }
+	var TTYPES = { '': 'Not classified', auto: 'Automation', aug: 'Augmentation', soft: 'Existing software', human: 'Human-led', unknown: 'Unknown' };
 	function taskPanel(r) {
 		var codes = [r.code].concat((r.tasks && r.tasks.extra) || []);
-		var h = '<div class="aiww-plan-tasks"><p><strong>Task list.</strong> These are the official ANZSCO tasks for the occupation, sorted by a suggestion from JSA\'s scores. Untick what this role doesn\'t do and change any that are sorted wrongly: <em>automation</em> (AI performs a defined part), <em>augmentation</em> (a person stays responsible and AI helps), <em>human-led</em> (largely unchanged, or AI is inappropriate) or <em>unknown</em>. Then confirm the list. If you know how long each task takes, enter shares of working time (they cannot overlap), and the role\'s automation and augmentation shares come from those instead. JSA\'s scores rate potential exposure, never time saved.</p><p>' + (listOk(r) ? 'You have confirmed this list. <button type="button" class="aiww-linkbtn" data-a="list-no">Mark it as not confirmed</button>' : '<span class="aiww-emp-conf is-possible">Suggested, please confirm</span> <button type="button" class="aiww-btn" data-a="list-yes">Confirm this list</button>') + '</p>';
+		var h = '<div class="aiww-plan-tasks" data-row="' + esc(r.id) + '"><p><strong>Task list.</strong> These are the official ANZSCO tasks for the occupation, sorted by a suggestion from JSA\'s scores. Untick what this role doesn\'t do and change any that are sorted wrongly: <em>automation</em> (AI performs a defined part), <em>augmentation</em> (a person stays responsible and AI helps), <em>existing software</em> (fixed rules, macros or standard features already do it, with no AI), <em>human-led</em> (largely unchanged, or AI is inappropriate) or <em>unknown</em>. Then confirm the list. If you know how long each task takes, enter shares of working time (they cannot overlap), and the role\'s automation and augmentation shares come from those instead. JSA\'s scores rate potential exposure, never time saved.</p><p>' + (listOk(r) ? 'You have confirmed this list. <button type="button" class="aiww-linkbtn" data-a="list-no">Mark it as not confirmed</button>' : '<span class="aiww-emp-conf is-possible">Suggested, please confirm</span> <button type="button" class="aiww-btn" data-a="list-yes">Confirm this list</button>') + '</p>';
 		var missing = codes.filter(function (c) { return !taskCache[c]; });
 		if (missing.length) { missing.forEach(fetchTasks); return h + '<p class="aiww-note">Loading tasks…</p></div>'; }
 		var items = (r.tasks && r.tasks.items) || {};
@@ -857,9 +986,9 @@
 				var k = c + ':' + t.i, it = items[k] || {}, own_ = c === r.code, on = own_ ? types[t.i] !== 'off' : it.on, type = own_ ? (on ? types[t.i] : KIND[OCC[c].t.charAt(t.i)]) : it.type || '';
 				if (on) { sel.push(t); }
 				h += '<tr data-task="' + k + '"><td><input type="checkbox" data-t="on"' + (on ? ' checked' : '') + ' aria-label="Role does this task"></td>'
-					+ '<td>' + esc(t.task) + '<details><summary>JSA\'s reasons</summary><p><strong>Automation:</strong> ' + esc(t.why_auto) + '</p><p><strong>Augmentation:</strong> ' + esc(t.why_aug) + '</p><p class="aiww-note">AI-generated by JSA (GPT-4), published in its bespoke tables.</p></details></td>'
+					+ '<td>' + esc(t.task) + '<details><summary>JSA\'s reasons</summary><p><strong>Automation:</strong> ' + esc(t.why_auto) + '</p><p><strong>Augmentation:</strong> ' + esc(t.why_aug) + '</p><p class="aiww-note">AI-generated by JSA (GPT-4), published in its bespoke tables.</p></details>' + (isNum(it.share) ? '<div class="aiww-plan-time">' + timeInputs(r, k, 0, true) + '</div>' : '') + '</td>'
 					+ '<td class="num"><input type="number" data-t="share" min="0" max="100" step="any" value="' + (isNum(it.share) ? it.share : '') + '" aria-label="Share of working time"></td>'
-					+ '<td><select data-t="type" aria-label="Classification">' + opts(own_ ? { auto: TTYPES.auto, aug: TTYPES.aug, human: TTYPES.human, unknown: TTYPES.unknown } : TTYPES, type) + '</select></td>'
+					+ '<td><select data-t="type" aria-label="Classification">' + opts(own_ ? { auto: TTYPES.auto, aug: TTYPES.aug, soft: TTYPES.soft, human: TTYPES.human, unknown: TTYPES.unknown } : TTYPES, type) + '</select></td>'
 					+ '<td class="num">' + num(t.auto, 2) + '</td><td class="num">' + num(t.aug, 2) + '</td></tr>';
 			});
 			h += '</tbody></table></div>';
@@ -869,11 +998,12 @@
 		var mg = sel.length ? sel.reduce(function (s, t) { return s + t.aug; }, 0) / sel.length : null;
 		h += '<div class="aiww-plan-tsum"><p><strong>' + sel.length + '</strong> tasks ticked.';
 		if (ts) {
-			h += ' Time entered <strong>' + num(ts.covered, 0) + '%</strong>: automation <strong>' + num(ts.auto, 1) + '%</strong>, augmentation <strong>' + num(ts.aug, 1) + '%</strong>, human-led ' + num(ts.human, 1) + '%, unknown or unclassified ' + num(ts.unclassified, 1) + '%.';
+			h += ' Time entered <strong>' + num(ts.covered, 0) + '%</strong>: automation <strong>' + num(ts.auto, 1) + '%</strong>, augmentation <strong>' + num(ts.aug, 1) + '%</strong>, existing software ' + num(ts.soft, 1) + '%, human-led ' + num(ts.human, 1) + '%, unknown or unclassified ' + num(ts.unclassified, 1) + '%.';
 			if (ts.over) { h += ' <span class="aiww-plan-warn">Shares add to more than 100%; fix them to use this inventory.</span>'; }
 		} else { h += ' No time shares entered, so every task counts the same.'; }
 		h += '</p>';
 		if (ma !== null) { h += '<p>JSA exposure of the ticked tasks, averaged the way JSA averages an occupation: automation <strong>' + num(ma, 2) + '</strong>, augmentation <strong>' + num(mg, 2) + '</strong> (occupation: ' + num(OCC[r.code].a, 2) + ' and ' + num(OCC[r.code].u, 2) + '). They suggest the kind of task and never set a share, adoption or saving.</p>'; }
+		h += timeTotal(r) + '<ul class="aiww-plan-owns">' + ownHtml(r, { auto: TTYPES.auto, aug: TTYPES.aug, soft: TTYPES.soft, human: TTYPES.human, unknown: TTYPES.unknown }) + '</ul>' + ownAdd() + oscaHtml(r) + signHtml(r);
 		h += '<label>Add tasks from another occupation <input type="search" data-a="task-search" placeholder="e.g. bookkeeper" value=""></label><ul class="aiww-plan-tadd"></ul>';
 		h += '<p><button type="button" class="aiww-linkbtn" data-a="clear-tasks">Remove the time shares</button> · <button type="button" class="aiww-linkbtn" data-a="close-tasks">Done</button></p></div>';
 		return h;
@@ -906,6 +1036,8 @@
 			+ tile(p(mapped), 'FTE with a confirmed occupation (and so JSA exposure data)')
 			+ tile(p(asm), 'FTE with all planning assumptions set')
 			+ tile(p(S.roles.reduce(function (n, r) { return n + (listOk(r) && isNum(r.fte) ? r.fte : 0); }, 0)), 'FTE with a confirmed task list')
+			+ tile(p(S.roles.reduce(function (n, r) { return n + (oscaOk(r) && isNum(r.fte) ? r.fte : 0); }, 0)), 'FTE with a confirmed OSCA code')
+			+ tile(p(S.roles.reduce(function (n, r) { return n + (signOk(r) && isNum(r.fte) ? r.fte : 0); }, 0)), 'FTE signed off by the employer')
 			+ '</div>';
 		if (unm.length) {
 			h += '<p><strong>Needs attention:</strong> ' + unm.map(function (r) { return esc(r.title) + ' (' + (r.status === 'suggested' ? 'suggested, not confirmed' : 'unmapped') + ')'; }).join(', ') + '. These rows stay in your totals; occupation data is shown as unknown for them, never as low exposure.</p>';
@@ -1052,15 +1184,15 @@
 		h += '<p class="aiww-note">Uncalibrated examples for sensitivity testing, not measured Australian values. Prefer pilot evidence.</p></div>';
 		var sumWarn = isNum(o.autoShare) && isNum(o.augShare) && o.autoShare + o.augShare > 100;
 		FIELDS.forEach(function (f) {
-			var here = o[f], isG = f === 'growth', min = isG ? -50 : 0, max = MAXV[f];
+			var here = o[f], isG = f === 'growth', min = isG ? -50 : MINV[f], max = MAXV[f];
 			var inherited = '';
 			if (ui.scope.indexOf('r:') === 0) { var e = eff(rowById(ui.scope.slice(2)), f); inherited = e.src === 'role' ? '' : 'Using ' + pct(e.v) + ' from ' + e.src; }
 			else if (ui.scope.indexOf('d:') === 0 && !isNum(here)) { inherited = isNum(S.defaults[f]) ? 'Using organisation default ' + pct(S.defaults[f]) : ''; }
 			h += '<div class="aiww-plan-slider"><label for="aiww-pl-' + f + '">' + esc(LABEL[f]) + ' <span class="aiww-plan-sym">' + SHORT[f] + '</span>' + (isG && S.growth_mode === 'annual' ? ' (per year)' : '') + '</label>'
 				+ '<input type="range" id="aiww-pl-' + f + '" data-s="' + f + '" min="' + min + '" max="' + max + '" step="1" value="' + (isNum(here) ? Math.max(min, Math.min(max, here)) : 0) + '"' + (isNum(here) ? '' : ' class="is-unset"') + ' aria-describedby="aiww-pl-' + f + '-h">'
-				+ '<span class="aiww-plan-val"><input type="number" data-n="' + f + '" step="any" min="' + (isG ? -100 : 0) + '" max="' + (isG ? 1000 : 100) + '" value="' + (isNum(here) ? here : '') + '" aria-label="' + esc(LABEL[f]) + ' in percent">%</span>'
+				+ '<span class="aiww-plan-val"><input type="number" data-n="' + f + '" step="any" min="' + MINV[f] + '" max="' + (isG ? 1000 : 100) + '" value="' + (isNum(here) ? here : '') + '" aria-label="' + esc(LABEL[f]) + ' in percent">%</span>'
 				+ '<span class="aiww-plan-state">' + (isNum(here) ? 'Set here · <button type="button" class="aiww-linkbtn" data-a="reset" data-f="' + f + '">' + (ui.scope === 'org' ? 'Clear' : 'Reset') + '</button>' : 'Not set here') + (inherited ? ' · ' + esc(inherited) : '') + '</span>'
-				+ '<small id="aiww-pl-' + f + '-h">' + esc(HELP[f]) + '</small></div>';
+				+ '<small id="aiww-pl-' + f + '-h">' + esc(HELP[f]) + '</small>' + (ui.scope === 'org' ? testHtml(f) : '') + '</div>';
 		});
 		if (sumWarn) { h += '<p class="aiww-plan-warn" role="alert">Automation and augmentation shares add to more than 100% here. Time cannot be counted twice; the rows using these values will be flagged.</p>'; }
 		if (ui.scope !== 'org') { h += '<p><button type="button" class="aiww-linkbtn" data-a="reset-scope">Reset every override in this scope</button></p>'; }
@@ -1175,7 +1307,7 @@
 		out.tools = staff * roiVal('tool') * 12; out.train = train; out.setup = roiVal('setup'); out.staff = staff;
 		for (var y = 1; y <= S.horizon; y++) {
 			var worth = Math.max(0, t.value) * engine.ramp(y, S.ramp.start, S.ramp.years) * roiVal('use') / 100;
-			var cost = (y === S.ramp.start ? out.setup + train : 0) + (y >= S.ramp.start ? out.tools : 0);
+			var cost = (y === S.ramp.start ? out.setup + train : 0) + (y >= S.ramp.start ? out.tools : 0) + Math.max(0, -t.value) * engine.ramp(y, S.ramp.start, S.ramp.years);
 			out.worth += worth; out.cost += cost;
 			if (out.payback === null && y >= S.ramp.start && out.worth >= out.cost) { out.payback = y; }
 			out.rows.push({ y: y, worth: worth, cost: cost, cum: out.worth - out.cost });
@@ -1414,7 +1546,7 @@
 		var est = estimated(false), estAi = estimated(true), estR = R.evidence.assumed, modelled = t.modelled_fte > 0, road = roadmap(), nd = depts().length;
 		var pay = !moneyOk ? '' : (Y.payback ? 'Cumulative net turns positive in year ' + Y.payback : 'No payback within the horizon');
 		var ROI = moneyOk ? null : roi(), yrs = S.horizon + ' year' + (S.horizon > 1 ? 's' : '');
-		var held = returnHeld(R), roiPay = !ROI ? '' : (ROI.payback ? 'Pays for itself in year ' + ROI.payback : 'Doesn\'t pay for itself within ' + yrs);
+		var held = returnHeld(R, t), roiPay = !ROI ? '' : (ROI.payback ? 'Pays for itself in year ' + ROI.payback : 'Doesn\'t pay for itself within ' + yrs);
 		var kpi = function (l, v, n) { return '<div class="r-kpi"><div class="l">' + l + '</div><b>' + v + '</b>' + n + '</div>'; }, kn = function (x) { return '<div class="n">' + x + '</div>'; };
 
 		// Cover and executive summary.
@@ -1425,11 +1557,11 @@
 			+ kpi('Workforce', num(t.baseline, 1) + ' <small>FTE</small>', kn(S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + ' across ' + nd + ' department' + (nd > 1 ? 's' : '')))
 			+ (R.overall === null ? kpi('AI readiness', '–', kn('Not available yet: ' + Math.round(100 * R.coverage) + '% of items answered')) : kpi('AI readiness', Math.round(R.overall) + ' <small>of 100</small>', '<div class="r-meter"><i style="width:' + Math.round(R.overall) + '%"></i></div>' + kn(stage(R.overall) + ' stage, provisional')))
 			+ (modelled ? kpi('Net capacity released', num(t.net, 2) + ' <small>FTE</small>', kn('About ' + hours(t.net) + ' hours a week at the horizon')) : kpi('Net capacity released', '–', kn('Assumptions not complete')))
-			+ (held && (moneyOk || ROI) ? kpi('Payback', (moneyOk ? Y.payback : ROI.payback) ? 'Year ' + (moneyOk ? Y.payback : ROI.payback) : 'None <small>in ' + yrs + '</small>', kn('Net ' + money(moneyOk ? Y.cum : ROI.net) + ' over ' + yrs + (moneyOk ? '' : ', in time not cash') + '. ' + held + ' critical check' + (held > 1 ? 's' : '') + ' still open')) : moneyOk ? kpi('Cumulative net', money(Y.cum), kn('Over ' + yrs + '. ' + pay)) : (ROI ? kpi('Estimated net value', money(ROI.net), kn('Over ' + yrs + ', in time not cash. ' + roiPay)) : kpi('Cumulative net', '–', kn('Timing, costs or allocations not complete')))) + '</div>';
+			+ (held && (moneyOk || ROI) ? kpi('Payback', (moneyOk ? Y.payback : ROI.payback) ? 'Year ' + (moneyOk ? Y.payback : ROI.payback) : 'None <small>in ' + yrs + '</small>', kn('Net ' + money(moneyOk ? Y.cum : ROI.net) + ' over ' + yrs + (moneyOk ? '' : ', in time not cash') + '. ' + heldWhy(held).replace(/^./, function (x) { return x.toUpperCase(); }))) : moneyOk ? kpi('Cumulative net', money(Y.cum), kn('Over ' + yrs + '. ' + pay)) : (ROI ? kpi('Estimated net value', money(ROI.net), kn('Over ' + yrs + ', in time not cash. ' + roiPay)) : kpi('Cumulative net', '–', kn('Timing, costs or allocations not complete')))) + '</div>';
 		h += warn;
 		h += '<table class="r-find r-plain"><tbody>' + [
 			['Workforce', num(t.baseline, 1) + ' FTE in ' + S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + '. Occupation mapping confirmed for ' + num(100 * mapped / (t.baseline || 1), 0) + '% of FTE.'],
-			['Capacity', modelled ? 'Without AI, ' + num(t.demand, 2) + ' FTE would be needed at the horizon. Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
+			['Capacity', modelled ? 'Without AI, ' + num(t.demand, 2) + ' FTE would be needed at the horizon. Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' + (S.sample ? '' : ' ' + (t.signedFte ? num(t.signedNet, 2) + ' FTE of that comes from roles the employer has signed off (' + num(t.signedFte, 1) + ' of ' + num(t.modelled_fte, 1) + ' FTE).' : 'No role has been signed off by the employer, so this is illustrative.')) + (testLevel(t) === 'none' ? ' The adoption and time figures have not been tested.' : '') : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
 			['Cost and ROI', moneyOk ? 'Cumulative net ' + money(Y.cum) + ' over ' + yrs + '. ' + pay + '.' : (ROI ? 'Estimate: time put to use worth ' + money(ROI.worth) + ' against costs of ' + money(ROI.cost) + ' over ' + yrs + '. ' + roiPay + '. This is the value of time, not a cash saving.' : 'Not available until timing and every cost and allocation are entered.')]
 		].concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
 		h += '<div class="r-first"><h3>' + esc(road[0][0]) + '</h3>' + bullets(road[0][1]) + '</div>';
@@ -1438,10 +1570,10 @@
 		// 1. Profile.
 		var maxFte = Math.max.apply(null, S.roles.map(function (r) { return r.fte || 0; })) || 1, hc = 0, hcAll = true;
 		S.roles.forEach(function (r) { if (isNum(r.hc)) { hc += r.hc; } else { hcAll = false; } });
-		h += repSec(1, 'Organisation and workforce', repTable(['Role', 'Department', 'Occupation (ANZSCO)', 'Mapping', '#Headcount', '#FTE', '<span class="r-w30">Share of workforce</span>'], S.roles.map(function (r) {
+		h += repSec(1, 'Organisation and workforce', repTable(['Role', 'Department', 'Occupation (ANZSCO)', 'OSCA 2024 code', 'Mapping', '#Headcount', '#FTE', '<span class="r-w30">Share of workforce</span>'], S.roles.map(function (r) {
 			var o = r.code ? OCC[r.code] : null, f = r.fte || 0;
-			return ['<strong>' + esc(r.title) + '</strong>', esc(r.dept || 'Unassigned'), o ? esc(o.n) + ' ' + RS + o.c + '</span>' : '–', esc(r.status.charAt(0).toUpperCase() + r.status.slice(1)), isNum(r.hc) ? num(r.hc, 0) : '–', num(r.fte, 1), svgWrap(100, 10, hBar(0, 1, 60 * f / maxFte, 8, RC.blue) + svgText(60 * f / maxFte + 4, 8.2, num(100 * f / (t.baseline || 1), 0) + '%'), 'Share of workforce')];
-		}).concat([marked(['Total', '', '', '', hcAll ? num(hc, 0) : '–', num(t.baseline, 1), ''], 'r-tot')])));
+			return ['<strong>' + esc(r.title) + '</strong>', esc(r.dept || 'Unassigned'), o ? esc(o.n) + ' ' + RS + o.c + '</span>' : '–', oscaText(r) ? esc(oscaText(r)) + (oscaOk(r) ? '' : '<small>Suggested, not confirmed</small>') : (r.code ? 'Not chosen' : '–'), esc(r.status.charAt(0).toUpperCase() + r.status.slice(1)), isNum(r.hc) ? num(r.hc, 0) : '–', num(r.fte, 1), svgWrap(100, 10, hBar(0, 1, 60 * f / maxFte, 8, RC.blue) + svgText(60 * f / maxFte + 4, 8.2, num(100 * f / (t.baseline || 1), 0) + '%'), 'Share of workforce')];
+		}).concat([marked(['Total', '', '', '', '', hcAll ? num(hc, 0) : '–', num(t.baseline, 1), ''], 'r-tot')])));
 
 		// 2. Research context.
 		var by = {};
@@ -1486,7 +1618,7 @@
 		var scen = scenarios(), step = function (l, v, c) { return '<div class="' + (c || '') + '"><span>' + l + '</span><b>' + v + '</b></div>'; };
 		var charts = scen.some(function (s) { return s.t.modelled_fte > 0; }) ? fig('Net capacity released, by scenario', 'FTE at the horizon', scenarioChart(scen)) : '';
 		if (Y && modelled) { charts += fig('Hours released a week, by year', 'Your assumptions', hoursChart(Y.rows)); }
-		h += repSec(7, 'Capacity scenarios', (modelled ? warnings(R) : '') + (modelled ? '<div class="r-flow">' + step(t.unmodelled_fte ? 'FTE now (modelled)' : 'FTE now', num(t.modelled_fte, 1)) + step('Without AI', num(t.demand, 2)) + step('Automation', '−' + num(t.auto, 2), 'op') + step('Augmentation', '−' + num(t.aug, 2), 'op') + step('New work', '+' + num(t.newWork, 2), 'op') + step('With AI', num(t.projected, 2), 'end') + '</div>' : '')
+		h += repSec(7, 'Capacity scenarios', (modelled ? warnings(R) : '') + (modelled ? '<div class="r-flow">' + step(t.unmodelled_fte ? 'FTE now (modelled)' : 'FTE now', num(t.modelled_fte, 1)) + step('Without AI', num(t.demand, 2)) + step('Automation', (t.auto < 0 ? '+' : '−') + num(Math.abs(t.auto), 2), 'op') + step('Augmentation', (t.aug < 0 ? '+' : '−') + num(Math.abs(t.aug), 2), 'op') + step('New work', '+' + num(t.newWork, 2), 'op') + step('With AI', num(t.projected, 2), 'end') + '</div>' : '')
 			+ (charts ? '<div class="r-two">' + charts + '</div>' : '')
 			+ (modelled && t.gross > 0 ? '<h3>Against the evidence</h3>' + benchmarkHtml(m) : '')
 			+ '<h3>By role (FTE)</h3>' + repTable(['Role', 'Department', '#Now', '#Without AI', '#Automation', '#Augmentation', '#New work', '#With AI'], m.rows.map(function (x) {
@@ -1520,7 +1652,7 @@
 			+ '<p>Automation and augmentation shares are disjoint and cannot exceed 100% together. Totals are sums of roles. Growth is ' + (S.growth_mode === 'annual' ? 'entered per year and compounded' : 'cumulative over the horizon') + '.</p>' + regT
 			+ (S.roles.some(listOk) ? '<p>Shares marked (list) are the organisation or department figure, spread between roles whose task lists are confirmed. Each role gets its own fraction of tasks of that kind × min(1, the figure ÷ the FTE-weighted average fraction). The average never goes above the figure entered, and falls below it where the lists do not support that much.</p>' : '')
 			+ rNote((reg.length > 1 ? 'A dash means the wider default applies. ' : '') + 'Provenance: ' + (S.sample ? 'illustrative sample values' : 'user assumptions') + '. ' + (est.length ? 'Uncalibrated starting estimates, loaded from the level "' + esc(levelName()) + '" and not changed: ' + esc(est.join('; ')) + '. ' : '') + (estAi.length ? 'Suggested by AI from the organisation\'s own description and not confirmed: ' + esc(estAi.join('; ')) + '. ' : '') + 'No share, adoption or saving was derived from exposure scores or readiness; scores only suggested how tasks were sorted. Deployment timing: ' + (isNum(S.ramp.start) && isNum(S.ramp.years) ? 'start year ' + S.ramp.start + ', ' + S.ramp.years + ' year' + (S.ramp.years > 1 ? 's' : '') + ' to full adoption' : 'not set') + '.')
-			+ notesReport() + '<h3>Sources</h3><ul class="t">' + boot.vintages.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '<li>Australian Government, Guidance for AI Adoption (AI6), and NIST AI Risk Management Framework (design references only)</li><li>Model ' + esc(boot.model) + '; rubric ' + esc(RUBRIC) + '</li></ul>', true);
+			+ testsReport() + notesReport() + '<h3>Sources</h3><ul class="t">' + boot.vintages.map(function (v) { return '<li>' + esc(v) + '</li>'; }).join('') + '<li>' + esc(OSCA.source || '') + '</li><li>Australian Government, Guidance for AI Adoption (AI6), and NIST AI Risk Management Framework (design references only)</li><li>Model ' + esc(boot.model) + '; rubric ' + esc(RUBRIC) + '</li></ul>', true);
 
 		// 12. Limitations.
 		h += repSec(12, 'Limitations', '<p>Published statistics describe their original populations and periods; they do not establish this organisation\'s future requirements. The model is a simplified capacity relationship and may omit fixed staffing, regulated activities, service quality, demand changes, implementation problems, task redistribution and new work. The readiness rubric has not been validated for reliability or prediction. Capacity released is a theoretical unit of workload, not a number of employees who can or should be dismissed. Capacity value is not cash. Results are experimental and indicative, not validated forecasts, employment advice or guarantees. Independent review, consultation with affected staff and organisation-specific verification are needed before consequential decisions.</p>'
@@ -1544,14 +1676,32 @@
 		var rows = m.rows.filter(function (x) { return listMix(x.r); }), sug = rows.filter(function (x) { return !listOk(x.r); }).length;
 		if (!rows.length) { return '<p>No role is matched to an occupation with official tasks yet.</p>'; }
 		return '<p>' + (sug ? '<strong>' + (sug === rows.length ? 'These lists are' : sug + ' of these ' + rows.length + ' lists are') + ' estimates, not confirmed by the organisation.</strong> An unconfirmed list changes no figure in this report. ' : (S.sample ? 'In this example, every list has been confirmed. ' : 'The organisation has confirmed every list. ')) + 'They show the kind of task, not how much time AI saves.</p>'
-			+ repTable(['Role', '#Tasks', '#AI could do', '#AI could help', '#People keep', '#Time open to automation', '#Time open to augmentation', 'List'], rows.map(function (x) {
+			+ repTable(['Role', '#Tasks', '#AI could do', '#AI could help', '#Existing software', '#People keep', '#Time open to automation', '#Time open to augmentation', 'List'], rows.map(function (x) {
 				var k = listMix(x.r);
-				return ['<strong>' + esc(x.r.title) + '</strong>', k.n, k.auto, k.aug, k.human, pct(x.i.raw.autoShare), pct(x.i.raw.augShare), listOk(x.r) ? 'Confirmed' : '<span class="r-tag w r-nw">Suggested</span>'];
+				return ['<strong>' + esc(x.r.title) + '</strong>', k.n, k.auto, k.aug, k.soft, k.human, pct(x.i.raw.autoShare), pct(x.i.raw.augShare), listOk(x.r) ? 'Confirmed' : '<span class="r-tag w r-nw">Suggested</span>'];
 			})) + rNote('The two time columns are the shares used in section 7. They rest on the figures in section 11, and with a confirmed list they follow the role\'s mix of tasks.')
+			+ evidenceReport(rows)
 			+ '<h3>How to read the lists</h3>' + repTable(['Heading', 'What it means', 'What to do about skills'], OUTLOOK.map(function (c) { return ['<strong>' + c[1] + '</strong>', c[2], c[3]]; }))
 			+ '<h3>Why it matters</h3>' + outlookWhy()
-			+ rows.map(function (x) { var o = outlook(x.r); return '<div class="r-role"><h3>' + esc(x.r.title) + ' <small>' + esc(OCC[x.r.code].n) + (o && !o.ok ? ' · suggested, not confirmed' : '') + '</small></h3>' + (o ? outlookRows(o) : '<p>The task list could not be loaded.</p>') + '</div>'; }).join('') + roleStudies(rows)
+			+ rows.map(function (x) { var o = outlook(x.r); return '<div class="r-role"><h3>' + esc(x.r.title) + ' <small>' + esc(OCC[x.r.code].n) + (o && !o.ok ? ' · suggested, not confirmed' : '') + '</small></h3>' + (o ? outlookRows(o) + timesReport(x.r) : '<p>The task list could not be loaded.</p>') + '</div>'; }).join('') + roleStudies(rows)
 			+ rNote(listNote());
+	}
+	/* How far each role has been checked, and who by. */
+	function evidenceReport(rows) {
+		return '<h3>How far each role has been checked</h3>' + repTable(['Role', 'OSCA occupation', '#Time entered', '#High', '#Medium', '#Low', 'Signed off by'], rows.map(function (x) {
+			var ts = taskShares(x.r), c = timeConf(x.r), s = x.r.sign;
+			return ['<strong>' + esc(x.r.title) + '</strong>', oscaOk(x.r) ? 'Confirmed' : 'Not confirmed', ts ? num(ts.covered, 0) + '%' : 'None', num(c.high, 0) + '%', num(c.medium, 0) + '%', ts ? num(c.low, 0) + '%' : 'All', signOk(x.r) ? esc(s.name) + ', ' + esc(s.pos) + '<small>' + esc(s.date) + '</small>' : '<span class="r-tag w">Not checked by the employer</span>'];
+		})) + rNote('High: timed in this organisation. Medium: work records, or agreed by the manager and someone who does the job. Low: a best guess. Where no times were entered, tasks count equally, which is a low-confidence starting estimate.');
+	}
+	function timesReport(r) {
+		var rows = taskRows(r);
+		if (!rows.length) { return ''; }
+		if (rows[0].est) { return rNote('No times entered. Starting estimate: about ' + num(rows[0].share, 0) + '% of working time for each of ' + rows.length + ' tasks, low confidence.'); }
+		return repTable(['Task', 'Kind', '#Time', 'How it is known', 'Confidence', 'Evidence'], rows.map(function (x) { return [esc(x.task), TTYPES[x.type], isNum(x.share) ? num(x.share, 0) + '%' : 'Not entered', isNum(x.share) ? BASIS[x.basis] : '–', isNum(x.share) ? CONF[x.conf] : '–', esc(x.ref) || 'None given']; }));
+	}
+	function testsReport() {
+		return '<h3>Tests of the adoption and time figures</h3>' + repTable(['Figure', 'Status', 'Checked by', 'Rests on', 'Date'], TESTED.map(function (f) { var t = S.tested[f] || {}, st = testOf(f), was = st === 'none' && t.st && t.st !== 'none'; return [esc(LABEL[f]), TESTS[st] + (was ? '<small>An earlier entry is incomplete or the figure has changed</small>' : ''), st === 'none' ? '–' : esc(t.by), st === 'none' ? '–' : esc(t.ref), st === 'none' ? '–' : esc(t.date)]; }))
+			+ rNote('A result is only as well tested as its weakest figure. A return percentage is shown only when every figure it uses has been checked by someone independent.');
 	}
 	function levelName() { var L = boot.interview && boot.interview.levels[S.iv.level]; return L ? L.label : 'not recorded'; }
 	/* Notes the person added in their own words, beside the question they belong to. */
@@ -1581,18 +1731,24 @@
 
 	/* ------------------------------ Export ------------------------------ */
 	function exportJson() {
-		var m = compute(), R = readinessState(), Y = yearly(m.t), held = returnHeld(R);
+		var m = compute(), R = readinessState(), Y = yearly(m.t), held = returnHeld(R, m.t);
 		if (Y && held) { Y.rows.forEach(function (r) { if (r.fin) { r.fin.roiPct = null; } }); Y.roi_withheld = heldText(held); }
 		download('workforce-assessment.json', 'application/json', JSON.stringify({ model_version: boot.model, rubric_version: RUBRIC, adoption_curve: 'logistic, steepness 6.8', exported: new Date().toISOString(), data_vintages: boot.vintages, inputs: Object.assign({}, S, { acct: undefined }), results: { totals: m.t, readiness: R, yearly: Y, rows: m.rows.map(function (x) { return { role: x.r.title, department: x.r.dept, fte: x.r.fte, inputs: x.i.raw, task_list: listMix(x.r) ? { confirmed: listOk(x.r), kinds: listTypes(x.r) } : null, result: x.c, unmodelled: x.c ? null : (x.err || x.why.join('; ')) }; }) } }, null, 2));
 	}
 	function cell(v) { v = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(v) && !isFinite(Number(v))) { v = "'" + v; } return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 	function exportCsv() {
-		var m = compute(), R = readinessState(), Y = yearly(m.t), held = returnHeld(R);
-		var lines = [['Role', 'Department', 'ANZSCO', 'Occupation', 'Mapping', 'FTE now'].concat(FIELDS.map(function (f) { return LABEL[f] + ' %'; })).concat(['New work FTE', 'Without AI', 'Automation', 'Augmentation', 'With AI', 'Net released', 'Tasks AI could do', 'Tasks AI could help with', 'Tasks people keep', 'Task list', 'Note']).join(',')];
+		var m = compute(), R = readinessState(), Y = yearly(m.t), held = returnHeld(R, m.t);
+		var lines = [['Role', 'Department', 'ANZSCO', 'Occupation', 'OSCA code', 'OSCA occupation', 'OSCA confirmed', 'Signed off by', 'Mapping', 'FTE now'].concat(FIELDS.map(function (f) { return LABEL[f] + ' %'; })).concat(['New work FTE', 'Without AI', 'Automation', 'Augmentation', 'With AI', 'Net released', 'Tasks AI could do', 'Tasks AI could help with', 'Tasks existing software does', 'Tasks people keep', 'Task list', 'Note']).join(',')];
 		m.rows.forEach(function (x) {
-			var r = x.r, o = r.code ? OCC[r.code] : null, k = listMix(r), tl = k ? [k.auto, k.aug, k.human, listOk(r) ? 'confirmed' : 'suggested estimate'] : ['', '', '', 'none'];
-			lines.push([r.title, r.dept, r.code || '', o ? o.n : '', r.status, r.fte].concat(FIELDS.map(function (f) { var v = eff(r, f).v; return isNum(v) ? Math.round(v * 100) / 100 : v; })).concat([x.i.newDemand]).concat(x.c ? [x.c.demand, x.c.autoCapacity, x.c.augCapacity, x.c.projected, x.c.netReleased] : ['', '', '', '', '']).concat(tl).concat(x.c ? [''] : ['Unmodelled: ' + (x.err || x.why.join('; '))]).map(cell).join(','));
+			var r = x.r, o = r.code ? OCC[r.code] : null, k = listMix(r), tl = k ? [k.auto, k.aug, k.soft, k.human, listOk(r) ? 'confirmed' : 'suggested estimate'] : ['', '', '', '', 'none'];
+			lines.push([r.title, r.dept, r.code || '', o ? o.n : '', oscaOf(r) ? oscaOf(r).c : '', oscaOf(r) ? OSCA.occ[oscaOf(r).c][0] : '', oscaOk(r) ? 'yes' : 'no', signOk(r) ? r.sign.name + ', ' + r.sign.pos + ', ' + r.sign.date : '', r.status, r.fte].concat(FIELDS.map(function (f) { var v = eff(r, f).v; return isNum(v) ? Math.round(v * 100) / 100 : v; })).concat([x.i.newDemand]).concat(x.c ? [x.c.demand, x.c.autoCapacity, x.c.augCapacity, x.c.projected, x.c.netReleased] : ['', '', '', '', '']).concat(tl).concat(x.c ? [''] : ['Unmodelled: ' + (x.err || x.why.join('; '))]).map(cell).join(','));
 		});
+		lines.push('');
+		lines.push('Role,Task,Kind,Share of working time %,How it is known,Confidence,Evidence');
+		S.roles.forEach(function (r) { taskRows(r).forEach(function (x) { lines.push([r.title, x.task, TTYPES[x.type], isNum(x.share) ? Math.round(x.share * 10) / 10 : '', x.est ? 'Equal split, starting estimate' : (isNum(x.share) ? BASIS[x.basis] : ''), isNum(x.share) ? CONF[x.conf] : '', x.ref].map(cell).join(',')); }); });
+		lines.push('');
+		lines.push('Figure,Test status,Checked by,Rests on,Date');
+		TESTED.forEach(function (f) { var v = S.tested[f] || {}, st = testOf(f); lines.push([LABEL[f], TESTS[st]].concat(st === 'none' ? ['', '', ''] : [v.by, v.ref, v.date]).map(cell).join(',')); });
 		lines.push('');
 		lines.push(['Readiness domain', 'Score of 100', 'Answered of 5'].join(','));
 		engine.DOMAIN_IDS.forEach(function (d) { var x = R.domains[d]; lines.push([DOMAINS[d].name, x.score === null ? '' : x.score, x.answered].map(cell).join(',')); });
@@ -1619,7 +1775,7 @@
 		var rows = csvRows(text);
 		if (!rows.length) { ui.msg = 'No rows found.'; return; }
 		var head = rows[0].map(function (h) { return norm(h); }), col = {};
-		var keys = { title: /^(role|title|job title|position|role title)$/, dept: /^(department|dept|team|unit|business unit|division)$/, fte: /^(fte|full time equivalent)$/, hc: /^(headcount|head count|staff|employees|people)$/, code: /^(anzsco|anzsco code|code|occupation code)$/, cost: /^(annual cost per fte|cost per fte|annual cost|cost)$/ };
+		var keys = { title: /^(role|title|job title|position|role title)$/, dept: /^(department|dept|team|unit|business unit|division)$/, fte: /^(fte|full time equivalent)$/, hc: /^(headcount|head count|staff|employees|people)$/, code: /^(anzsco|anzsco code|code|occupation code)$/, osca: /^(osca|osca code)$/, cost: /^(annual cost per fte|cost per fte|annual cost|cost)$/ };
 		head.forEach(function (h, i) { Object.keys(keys).forEach(function (k) { if (col[k] === undefined && keys[k].test(h)) { col[k] = i; } }); });
 		if (col.title === undefined) { ui.msg = 'The CSV needs a "role" column. Download the example CSV for the layout.'; return; }
 		var added = 0, ignored = head.filter(function (h, i) { return Object.keys(col).every(function (k) { return col[k] !== i; }); });
@@ -1630,9 +1786,10 @@
 			var fte = col.fte !== undefined ? parseNum(r[col.fte]) : null;
 			var hc = col.hc !== undefined ? parseNum(r[col.hc]) : null;
 			var cost = col.cost !== undefined ? parseNum(r[col.cost]) : null;
-			var st = 'unmapped';
+			var st = 'unmapped', osca = col.osca !== undefined ? String(r[col.osca] || '').replace(/\D/g, '') : '', from = OSCA.occ[osca] ? Object.keys(OSCA.map).filter(function (k) { return OCC[k] && OSCA.map[k].indexOf(osca) > -1; }) : [];
+			if (!code && from.length === 1) { code = from[0]; }
 			if (code && OCC[code]) { st = 'confirmed'; } else { code = exact(title); st = code ? 'suggested' : 'unmapped'; }
-			S.roles.push({ id: 'r' + (S.seq++), title: title, dept: col.dept !== undefined ? String(r[col.dept] || '').trim().slice(0, 80) : '', code: code || null, status: st, fte: isNum(fte) && fte >= 0 ? fte : null, hc: isNum(hc) && hc >= 0 ? hc : null, cost: isNum(cost) && cost >= 0 ? cost : null, ov: {} });
+			S.roles.push({ id: 'r' + (S.seq++), title: title, dept: col.dept !== undefined ? String(r[col.dept] || '').trim().slice(0, 80) : '', code: code || null, status: st, fte: isNum(fte) && fte >= 0 ? fte : null, hc: isNum(hc) && hc >= 0 ? hc : null, cost: isNum(cost) && cost >= 0 ? cost : null, ov: {}, osca: OSCA.occ[osca] ? { c: osca, ok: true } : null });
 			added++;
 		});
 		S.sample = false;
@@ -1649,6 +1806,12 @@
 	/* Every organisation, role, cost, system, rating and answer below is fictional and illustrative. */
 	function ans(S5, W5, G5, P5, L5) { var o = {}; [['S', S5], ['W', W5], ['G', G5], ['P', P5], ['L', L5]].forEach(function (d) { d[1].forEach(function (v, i) { o[d[0] + (i + 1)] = v; }); }); return o; }
 	function sys(cat, name, usedBy, sens, ai, integ, constraint, opportunity, next) { return { cat: cat, name: name, usedBy: usedBy, sens: sens, ai: ai, integ: integ, constraint: constraint, opportunity: opportunity, next: next }; }
+	var SAMPLE_OSCA = {
+		'Accountant': '211131', 'Accounts officer': '541131', 'Administration and finance officer': '561131', 'Administration officer': '561131', 'Bookkeeper': '542131', 'Case manager': '261331', 'Communications officer': '221231',
+		'Community support worker': '411232', 'Counsellor': '261131', 'Delivery driver': '712231', 'Disability support worker': '422231', 'Executive officer': '141335', 'Fundraising and communications officer': '221231', 'HR advisor': '222131',
+		'Intake officer': '551131', 'Online store and social media coordinator': '221534', 'Owner-manager': '162131', 'Parts interpreter': '631432', 'Payroll officer': '541331', 'Retail sales assistant': '631131', 'Rostering coordinator': '511231',
+		'Sales assistant': '631131', 'Small engine mechanic': '351437', 'Store manager': '162131', 'Storeperson': '721131', 'Visual merchandiser': '619135', 'Youth worker': '411636'
+	};
 	var SAMPLES = {
 		ngo: {
 			label: 'Small community NGO (7 staff)', org: 'Sample: small community NGO (fictional)', profile: { sector: 'Community services', size: 'small', service: 'Case support and youth programs' },
@@ -1695,7 +1858,7 @@
 		S.defaults = Object.assign({}, S.defaults, d.defaults);
 		S.depts = JSON.parse(JSON.stringify(d.depts));
 		S.ramp = Object.assign({}, d.ramp);
-		d.roles.forEach(function (x) { S.roles.push({ id: 'r' + (S.seq++), title: x[0], dept: x[1], code: x[2], status: 'confirmed', fte: x[3], hc: isNum(x[4]) ? x[4] : null, cost: isNum(x[5]) ? x[5] : null, newWork: null, ov: {}, list: { set: {}, ok: true } }); });
+		d.roles.forEach(function (x) { S.roles.push({ id: 'r' + (S.seq++), title: x[0], dept: x[1], code: x[2], status: 'confirmed', fte: x[3], hc: isNum(x[4]) ? x[4] : null, cost: isNum(x[5]) ? x[5] : null, newWork: null, ov: {}, list: { set: {}, ok: true }, osca: { c: SAMPLE_OSCA[x[0]], ok: true } }); });
 		S.ready.answers = Object.assign({ HR1: 2, HR2: 1 }, d.ready);
 		d.systems.forEach(function (s) { S.systems.push(Object.assign({ id: 's' + (S.seq++) }, s)); });
 		S.cap.depts = JSON.parse(JSON.stringify(d.cap));
@@ -1769,15 +1932,21 @@
 			case 'remove': S.roles = S.roles.filter(function (x) { return x !== r; }); if (ui.scope === 'r:' + r.id) { ui.scope = 'org'; } break;
 			case 'map': ui.searchFor = r.id; ui.search = ''; ui.open = null; break;
 			case 'close-map': ui.searchFor = null; break;
-			case 'pick': r = rowById(ui.searchFor); r.code = b.getAttribute('data-code'); r.status = 'confirmed'; r.tasks = r.list = null; ui.searchFor = null; clearPay(r); break;
-			case 'unmap': r = rowById(ui.searchFor); r.code = null; r.status = 'unmapped'; r.tasks = r.list = null; ui.searchFor = null; clearPay(r); break;
+			case 'pick': r = rowById(ui.searchFor); r.code = b.getAttribute('data-code'); r.status = 'confirmed'; r.tasks = r.list = r.osca = r.sign = null; ui.searchFor = null; clearPay(r); break;
+			case 'unmap': r = rowById(ui.searchFor); r.code = null; r.status = 'unmapped'; r.tasks = r.list = r.osca = r.sign = null; ui.searchFor = null; clearPay(r); break;
 			case 'confirm': r.status = 'confirmed'; break;
 			case 'confirm-all': S.roles.forEach(function (x) { if (x.status === 'suggested') { x.status = 'confirmed'; } }); break;
 			case 'lists-ok': S.roles.forEach(function (x) { confirmList(x, true); }); break;
 			case 'list-yes': case 'list-no': if (openRow) { confirmList(openRow, a === 'list-yes'); } break;
 			case 'tasks': ui.open = r.id; ui.searchFor = null; r.tasks = r.tasks || { items: {}, extra: [] }; break;
 			case 'close-tasks': ui.open = null; break;
-			case 'clear-tasks': if (openRow) { openRow.tasks = null; } ui.open = null; break;
+			case 'osca-yes': r.osca = { c: oscaOf(r).c, ok: true }; break;
+			case 'own-add': var ow = tr.querySelector('[data-own]'), ot = ow.value.trim().slice(0, 200); if (!ot) { ow.focus(); return; } r.tasks = r.tasks || { items: {}, extra: [] }; r.tasks.items['own:' + (S.seq++)] = { on: true, text: ot, type: 'human' }; break;
+			case 'own-drop': delete r.tasks.items[b.getAttribute('data-key')]; break;
+			case 'sign-yes': var sg = {}; ['name', 'pos'].forEach(function (k) { sg[k] = tr.querySelector('[data-sign="' + k + '"]').value.trim().slice(0, 80); }); if (!sg.name || !sg.pos) { tr.querySelector('[data-sign="' + (sg.name ? 'pos' : 'name') + '"]').focus(); return; } sg.date = new Date().toISOString().slice(0, 10); sg.sig = signSig(r); r.sign = sg; break;
+			case 'sign-no': r.sign = null; break;
+			case 'test-again': var tf = S.tested[b.getAttribute('data-f')]; tf.sig = testSig(b.getAttribute('data-f')); tf.date = new Date().toISOString().slice(0, 10); break;
+			case 'clear-tasks': if (openRow && openRow.tasks) { Object.keys(openRow.tasks.items).forEach(function (k) { var i = openRow.tasks.items[k]; i.share = null; delete i.basis; delete i.ref; }); } ui.open = null; break;
 			case 'add-occ': if (openRow) { var c = b.getAttribute('data-code'); if (c !== openRow.code && openRow.tasks.extra.indexOf(c) < 0 && openRow.tasks.extra.length < 3) { openRow.tasks.extra.push(c); } } break;
 			case 'drop-occ': if (openRow) { var d = b.getAttribute('data-code'); openRow.tasks.extra = openRow.tasks.extra.filter(function (x) { return x !== d; }); Object.keys(openRow.tasks.items).forEach(function (k) { if (k.indexOf(d + ':') === 0) { delete openRow.tasks.items[k]; } }); } break;
 			case 'preset': var o = scopeObj(), p = PRESETS[b.getAttribute('data-p')]; ['autoAdopt', 'autoSaving', 'augAdopt', 'augGain'].forEach(function (f) { o[f] = p[f]; if (ui.scope === 'org') { own(f); } }); break;
@@ -1789,7 +1958,7 @@
 			case 'go': goStep(b.getAttribute('data-step-to')); return;
 			case 'report': report(); return;
 			case 'export-json': exportJson(); return;
-			case 'export-csv': exportCsv(); return;
+			case 'export-csv': loadTasks(roleCodes(), exportCsv); return;
 			default: return;
 		}
 		render();
@@ -1820,7 +1989,7 @@
 		if (t.hasAttribute('data-s') || t.hasAttribute('data-n')) {
 			var f = t.getAttribute('data-s') || t.getAttribute('data-n'), v = parseNum(t.value);
 			if (!isNum(v)) { return; }
-			v = f === 'growth' ? Math.max(-100, v) : Math.max(0, Math.min(MAXV[f], v));
+			v = f === 'growth' ? Math.max(-100, v) : Math.max(MINV[f], Math.min(MAXV[f], v));
 			scopeObj()[f] = v;
 			if (ui.scope === 'org') { own(f); }
 			var pair = root.querySelector(t.hasAttribute('data-s') ? '[data-n="' + f + '"]' : '[data-s="' + f + '"]');
@@ -1883,6 +2052,25 @@
 		if (t.getAttribute('data-a') === 'scope') { ui.scope = t.value; render(); return; }
 		if (t.hasAttribute('data-s') || t.hasAttribute('data-n')) { render(); return; }
 		if (k) { own(k); S[k] = k === 'horizon' ? Number(t.value) : t.value.slice(0, 120); render(); return; }
+		if (t.hasAttribute('data-test')) {
+			var tn = t.getAttribute('data-test'), tv = S.tested[tn] = S.tested[tn] || {};
+			tv[t.getAttribute('data-tk')] = t.value.trim().slice(0, 200);
+			if (t.getAttribute('data-tk') === 'st') { if (t.value === 'none') { delete S.tested[tn]; } else { tv.sig = testSig(tn); tv.date = new Date().toISOString().slice(0, 10); } }
+			render(); return;
+		}
+		if (tr && t.hasAttribute('data-osca')) {
+			var oc = t.value.replace(/\D/g, ''), or = rowById(tr.getAttribute('data-row'));
+			if (t.getAttribute('data-osca') === 'code' && !OSCA.occ[oc]) { t.setCustomValidity('No OSCA occupation has that code.'); t.reportValidity(); t.setCustomValidity(''); return; }
+			or.osca = oc ? { c: oc, ok: false } : null; render(); return;
+		}
+		if (tr && t.hasAttribute('data-time')) {
+			var tw = rowById(tr.getAttribute('data-row')), tkey = t.getAttribute('data-time'), what = t.getAttribute('data-tf'), ti, own_i;
+			tw.tasks = tw.tasks || { items: {}, extra: [] };
+			ti = tw.tasks.items[tkey] = tw.tasks.items[tkey] || {};
+			if (what === 'share') { own_i = parseNum(t.value); ti.share = isNum(own_i) ? Math.max(0, Math.min(100, own_i)) : null; if (isNum(ti.share)) { ti.on = true; if (!ti.type) { ti.type = tkey.indexOf(tw.code + ':') === 0 ? listTypes(tw)[Number(tkey.split(':')[1])] : 'unknown'; } } }
+			else { ti[what] = t.value.trim().slice(0, 200); }
+			render(); return;
+		}
 		if (tr && t.hasAttribute('data-f')) {
 			var r = rowById(tr.getAttribute('data-row')), f = t.getAttribute('data-f');
 			if (f === 'title' && r.look) { delete r.look; if (r.payFrom) { avgPay(r); } }
@@ -1892,7 +2080,7 @@
 		var task = t.closest('[data-task]');
 		if (task && ui.open) {
 			var row = rowById(ui.open), key = task.getAttribute('data-task'), it = row.tasks.items[key] = row.tasks.items[key] || {};
-			var w = t.getAttribute('data-t');
+			var w = t.getAttribute('data-t'); if (!w) { return; }
 			if (w === 'share') { var sv = parseNum(t.value); it.share = isNum(sv) ? Math.max(0, Math.min(100, sv)) : null; if (isNum(it.share)) { it.on = true; if (!it.type) { it.type = t.closest('tr').querySelector('[data-t="type"]').value; } } } else if (w === 'type') { it.type = t.value; if (t.value) { it.on = true; } } else { it[w] = t.checked; if (t.checked && !it.type) { it.type = t.closest('tr').querySelector('[data-t="type"]').value; } }
 			if (key.indexOf(row.code + ':') === 0) { setListTask(row, Number(key.split(':')[1]), it.on ? it.type : 'off'); }
 			render();
@@ -1908,6 +2096,7 @@
 			root: root, boot: boot, iv: boot.interview, engine: engine, ui: ui, OCC: OCC,
 			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, benchmarkHtml: benchmarkHtml, warnings: warnings, HR: HR, readiness: readinessState, roadmap: roadmap, depts: depts, own: own, estimated: estimated,
 			listTypes: listTypes, listMix: listMix, listOk: listOk, setListTask: setListTask, confirmList: confirmList, listNote: listNote, tasksOf: function (r) { return taskCache[r.code]; }, loadTasks: function (then) { loadTasks(roleCodes(), then); }, outlook: outlook, outlookHtml: outlookHtml, outlookWhy: outlookWhy, returnHeld: returnHeld, heldText: heldText,
+			oscaHtml: oscaHtml, oscaOk: oscaOk, signOk: signOk, signHtml: signHtml, timeInputs: timeInputs, timeTotal: timeTotal, ownHtml: ownHtml, ownAdd: ownAdd, testHtml: testHtml, testLevel: testLevel, MINV: MINV,
 			mapper: mapper, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
 			esc: esc, num: num, hours: hours, isNum: isNum, parseNum: parseNum, money: money, weekHours: WEEK_HOURS,
 			FIELDS: FIELDS, QUESTIONS: QUESTIONS, DOMAINS: DOMAINS, EVIDENCE: EVIDENCE, CAPS: CAPS, CAP_EVIDENCE: CAP_EVIDENCE, SYS_CATS: SYS_CATS, SENS: SENS, AIUSE: AIUSE, INTEG: INTEG, FIN: FIN

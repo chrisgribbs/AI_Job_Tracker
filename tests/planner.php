@@ -161,7 +161,7 @@ ok( false !== strpos( $html, 'Experimental decision-support tool: indicative res
 ok( 1 === substr_count( $html, 'aria-current="page"' ) && preg_match( '#<a class="aiww-pro-tool" href="[^"]*aiww_tab=planner" aria-current="page">.*?<span>Detailed workplace planner</span>#', $html ), 'planner tab is marked current' );
 preg_match( '#<script type="application/json" id="aiww-planner-data">(.*?)</script>#s', $html, $m );
 $boot = json_decode( $m[1] ?? '', true );
-ok( $boot && 'capacity-v3' === $boot['model'] && count( $boot['occ'] ) === count( $occ ) && isset( $boot['titles']['software developer'] ) && $boot['vintages'], 'boot data: model version, every occupation, titles and vintages' );
+ok( $boot && 'capacity-v4' === $boot['model'] && count( $boot['occ'] ) === count( $occ ) && isset( $boot['titles']['software developer'] ) && $boot['vintages'], 'boot data: model version, every occupation, titles and vintages' );
 ok( false === strpos( $m[1] ?? '', '</' ), 'boot JSON cannot close its script tag' );
 $_GET = array( 'aiww_tab' => 'workforce' ); $_SERVER['REQUEST_METHOD'] = 'POST'; $_POST = array( 'aiww_roster_go' => 1, 'aiww_roster' => "role,headcount,team\nSoftware developer,10,Tech\nZorblax wrangler,2,Ops" );
 $html = AIWW_Employer::view();
@@ -323,5 +323,23 @@ if ( $node ) {
 	$d    = 0;
 	foreach ( array( $lo, $hi ) as $i => $s ) { foreach ( $s as $j => $v ) { $d += abs( $v - $J[ $i ][ $j ] ); } }
 	ok( $d < 1e-9 && array( 'a', 's', 'p' ) === array_slice( $J, 2 ), 'JavaScript spreads and sorts as PHP does' );
+}
+// OSCA: every occupation has a current ABS code to choose, and the codes describe themselves.
+$ox = AIWW_Employer::osca_index(); $miss = array();
+foreach ( $boot['occ'] as $o ) { $l = $ox['map']->{$o['c']} ?? array(); if ( ! $l || array_diff( $l, array_map( 'strval', array_keys( (array) $ox['occ'] ) ) ) ) { $miss[] = $o['c']; } }
+ok( ! $miss, 'every occupation leads to at least one OSCA code ' . implode( ', ', $miss ) );
+ok( 'Office Manager' === AIWW_Employer::osca( '171231' )['title'] && count( AIWW_Employer::osca( '571332' )['tasks'] ) > 3 && null === AIWW_Employer::osca( '000000' ), 'an OSCA code gives its title and main tasks; an unknown one gives nothing' );
+ok( '5512' === AIWW_Employer::anzsco_for( '542131' ) && '' === AIWW_Employer::anzsco_for( '000000' ), 'an OSCA code leads back to ANZSCO only where it draws on one group' );
+ok( '5512' === AIWW_Employer::parse_roster( "role,headcount,osca\nBooks,2,542131" )['rows'][0]['code'], 'an OSCA column in an upload is not read as ANZSCO' );
+preg_match_all( "/'[^']+': '(\\d{6})'/", substr( $js, strpos( $js, 'var SAMPLE_OSCA' ), 1800 ), $so );
+ok( count( $so[1] ) > 25 && ! array_filter( $so[1], static function ( $c ) { return null === AIWW_Employer::osca( $c ); } ), 'every example role has a real OSCA code' );
+
+// Negative results, confidence and tests.
+$n = $P2::role_capacity( 10, 0, array( array( 'share' => 0.5, 'adoption' => 1, 'netSaving' => -0.2 ) ), array( array( 'share' => 0.5, 'adoption' => 1, 'outputGain' => -0.2 ) ) );
+ok( near( $n['autoCapacity'], -1 ) && near( $n['augCapacity'], -1.25 ) && near( $n['projected'], 12.25 ), 'a tool that adds time gives a negative result, not an error' );
+ok( isset( $P2::role_capacity( 1, 0, array( array( 'share' => 1, 'adoption' => 1, 'netSaving' => -1.1 ) ), array() )['error'] ) && isset( $P2::role_capacity( 1, 0, array(), array( array( 'share' => 1, 'adoption' => 1, 'outputGain' => -0.6 ) ) )['error'] ), 'figures outside the allowed range are still rejected' );
+if ( $node ) {
+	$code = 'const e=require("' . AIWW_DIR . 'assets/aiww-planner.js");console.log(JSON.stringify([e.roleCapacity({fte:10,growth:0,newDemand:0,automation:[{share:.5,adoption:1,netSaving:-.2}],augmentation:[{share:.5,adoption:1,outputGain:-.2}]}).projected,["measured","documented","agreed","assumed",undefined].map(e.confidence),e.weakest("independent","internal"),e.weakest("independent","none"),e.weakest("independent","independent")]))';
+	ok( array( 12.25, array( 'high', 'medium', 'medium', 'low', 'low' ), 'internal', 'none', 'independent' ) == json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( $code ) ), true ), 'JavaScript agrees; confidence follows the evidence, and a result is as tested as its weakest figure' );
 }
 exit( $f ? 1 : 0 );

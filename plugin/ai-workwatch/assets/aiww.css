@@ -1326,3 +1326,15 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-app .aiww-ol h5{margin:0 0 4px;font-size:1rem;color:var(--aiww-fg)}
 .aiww-ol p{margin:0 0 8px;color:var(--aiww-muted)}
 .aiww-ol ul{margin:0 0 10px;padding-left:18px}.aiww-ol li{margin:0 0 5px}
+
+/* Task times, OSCA occupation, sign-off and tests (planner). */
+.aiww-plan-time>small{align-self:center}
+.aiww-plan-time{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end;margin:8px 0}
+.aiww-planner :is(.aiww-plan-time,.aiww-plan-osca,.aiww-plan-test,.aiww-plan-own,.aiww-plan-ownadd) label{display:grid;gap:4px;font-size:.88rem;min-width:0}
+.aiww-planner :is(.aiww-plan-time,.aiww-plan-osca,.aiww-plan-test,.aiww-plan-own,.aiww-plan-ownadd) :is(select,input[type=text]){max-width:100%;min-height:40px;box-sizing:border-box}
+.aiww-plan-time input[type=number]{width:100px;min-height:40px}
+.aiww-plan-osca,.aiww-plan-sign{border-top:1px solid var(--aiww-line);margin-top:14px;padding-top:10px}
+.aiww-plan-osca label{margin:0 0 10px}
+.aiww-plan-test{display:grid;gap:8px;margin:10px 0 0;grid-column:1/-1}
+.aiww-plan-owns{list-style:none;margin:0;padding:0}
+.aiww-plan-ownadd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}.aiww-plan-ownadd label{flex:1 1 260px}

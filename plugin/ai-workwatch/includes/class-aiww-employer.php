@@ -65,6 +65,52 @@ class AIWW_Employer {
 		return self::$titles;
 	}
 
+	private static $osca = null;
+
+	/** The ABS's OSCA 2024 v1.0 occupations and their links to ANZSCO, from data/osca.json (analysis/osca_codes.py). */
+	private static function osca_data() {
+		if ( null === self::$osca ) {
+			self::$osca = self::json( 'osca.json' );
+		}
+		return self::$osca;
+	}
+
+	/** One six-digit OSCA occupation with its description, or null. */
+	public static function osca( $code ) {
+		$o = self::osca_data()['occ'][ $code ] ?? null;
+		return $o ? array( 'code' => (string) $code, 'title' => $o[0], 'lead' => $o[2], 'tasks' => $o[3] ) : null;
+	}
+
+	/** Titles and links only, for the planner page. */
+	public static function osca_index() {
+		$d = self::osca_data();
+		return array(
+			'source' => $d['source'] ?? '',
+			'occ'    => (object) array_map( static function ( $o ) {
+				return array( $o[0], $o[1] );
+			}, $d['occ'] ?? array() ),
+			'map'    => (object) ( $d['map'] ?? array() ),
+		);
+	}
+
+	/** OSCA occupations an ANZSCO unit group moved to: code => title. */
+	public static function osca_for( $anzsco ) {
+		$d   = self::osca_data();
+		$out = array();
+		foreach ( $d['map'][ $anzsco ] ?? array() as $c ) {
+			$out[ (string) $c ] = $d['occ'][ $c ][0];
+		}
+		return $out;
+	}
+
+	/** The ANZSCO unit group for an OSCA code, or '' where it draws on more than one. */
+	public static function anzsco_for( $osca ) {
+		$hit = array_keys( array_filter( self::osca_data()['map'] ?? array(), static function ( $l ) use ( $osca ) {
+			return in_array( (string) $osca, $l, true );
+		} ) );
+		return 1 === count( $hit ) ? (string) $hit[0] : '';
+	}
+
 	/** Studies with the occupations they cover, from data/role-evidence.json. */
 	public static function evidence() {
 		if ( null === self::$evidence ) {
@@ -461,14 +507,15 @@ class AIWW_Employer {
 			return $out;
 		}
 		$delim = substr_count( $lines[0], "\t" ) > 0 ? "\t" : ( substr_count( $lines[0], ';' ) > substr_count( $lines[0], ',' ) ? ';' : ',' );
-		$cols  = array( 'role' => 0, 'count' => 1, 'team' => 2, 'code' => -1 );
+		$cols  = array( 'role' => 0, 'count' => 1, 'team' => 2, 'code' => -1, 'osca' => -1 );
 		$first = array_map( 'trim', str_getcsv( $lines[0], $delim, '"', '\\' ) );
 		$found = array();
 		$keys  = array(
 			'role'  => '/^(job ?title|title|role|role ?title|position|position ?title|occupation|job)$/',
 			'count' => '/^(headcount|head ?count|count|number|no\.?|fte|staff|employees|people|qty|quantity|n)$/',
 			'team'  => '/^(team|department|dept|unit|business ?unit|division|function|group|area|location|site)$/',
-			'code'  => '/^(code|anzsco|anzsco ?code|occupation ?code|osca)$/',
+			'code'  => '/^(code|anzsco|anzsco ?code|occupation ?code)$/',
+			'osca'  => '/^(osca|osca ?code)$/',
 		);
 		foreach ( $first as $i => $h ) {
 			$h = strtolower( trim( $h ) );
@@ -483,7 +530,7 @@ class AIWW_Employer {
 			}
 		}
 		if ( isset( $found['role'] ) ) {
-			$cols = array( 'role' => $found['role'], 'count' => $found['count'] ?? -1, 'team' => $found['team'] ?? -1, 'code' => $found['code'] ?? -1 );
+			$cols = array( 'role' => $found['role'], 'count' => $found['count'] ?? -1, 'team' => $found['team'] ?? -1, 'code' => $found['code'] ?? -1, 'osca' => $found['osca'] ?? -1 );
 			array_shift( $lines );
 		} else {
 			$out['ignored'] = array();
@@ -504,6 +551,9 @@ class AIWW_Employer {
 			}
 			$team = $cols['team'] >= 0 ? sanitize_text_field( $c[ $cols['team'] ] ?? '' ) : '';
 			$code = $cols['code'] >= 0 ? preg_replace( '/\D/', '', (string) ( $c[ $cols['code'] ] ?? '' ) ) : '';
+			if ( '' === $code && $cols['osca'] >= 0 ) {
+				$code = self::anzsco_for( preg_replace( '/\D/', '', (string) ( $c[ $cols['osca'] ] ?? '' ) ) );
+			}
 			$key  = strtolower( $role ) . '|' . strtolower( $team ) . '|' . $code;
 			if ( ! isset( $agg[ $key ] ) ) {
 				if ( count( $agg ) >= self::ROSTER_MAX ) {
@@ -658,18 +708,30 @@ class AIWW_Employer {
 		return array_values( $out );
 	}
 
+	/** The current OSCA codes this ANZSCO group moved to, for a person to choose from. */
+	public static function osca_note( $anzsco ) {
+		$list = array();
+		foreach ( self::osca_for( $anzsco ) as $c => $t ) {
+			$list[] = $c . ' ' . $t;
+		}
+		if ( ! $list ) {
+			return '';
+		}
+		return '<p class="aiww-note">' . esc_html( ( 1 === count( $list ) ? __( 'OSCA 2024 occupation:', 'ai-workwatch' ) : __( 'OSCA 2024 occupations to choose from:', 'ai-workwatch' ) ) . ' ' . implode( '; ', $list ) . '. ' . __( 'The JSA scores are for the wider ANZSCO group.', 'ai-workwatch' ) ) . '</p>';
+	}
+
 	/** CSV of the role-by-role reading, for download. */
 	public static function csv( array $a ) {
 		$occ = self::occupations();
 		$pt  = self::patterns();
 		$f   = fopen( 'php://temp', 'r+' );
-		fputcsv( $f, array( 'Role', 'Team', 'Headcount', 'ANZSCO code', 'Matched occupation', 'Match', 'Automation exposure', 'Automation band', 'Augmentation exposure', 'Augmentation band', 'Pattern', 'Rate of skill change', 'Entry-level share of ads (%)', 'Junior pipeline flag', 'Training priority flag' ), ',', '"', '\\' );
+		fputcsv( $f, array( 'Role', 'Team', 'Headcount', 'ANZSCO code', 'Matched occupation', 'Match', 'Automation exposure', 'Automation band', 'Augmentation exposure', 'Augmentation band', 'Pattern', 'Rate of skill change', 'Entry-level share of ads (%)', 'Junior pipeline flag', 'Training priority flag', 'Possible OSCA 2024 codes' ), ',', '"', '\\' );
 		foreach ( $a['rows'] as $r ) {
 			$o = $occ[ $r['code'] ];
-			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], $r['code'], $o['name'], $r['confidence'], $o['auto'], $o['auto_band'], $o['aug'], $o['aug_band'], $pt[ $r['pattern'] ]['label'], $o['skills'], $o['entry'], $r['junior'] ? 'yes' : '', $r['fast'] ? 'yes' : '' ) ), ',', '"', '\\' );
+			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], $r['code'], $o['name'], $r['confidence'], $o['auto'], $o['auto_band'], $o['aug'], $o['aug_band'], $pt[ $r['pattern'] ]['label'], $o['skills'], $o['entry'], $r['junior'] ? 'yes' : '', $r['fast'] ? 'yes' : '', implode( '; ', array_keys( self::osca_for( $r['code'] ) ) ) ) ), ',', '"', '\\' );
 		}
 		foreach ( $a['unmatched'] as $r ) {
-			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], '', '', 'not matched', '', '', '', '', '', '', '', '', '' ) ), ',', '"', '\\' );
+			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], '', '', 'not matched', '', '', '', '', '', '', '', '', '', '' ) ), ',', '"', '\\' );
 		}
 		rewind( $f );
 		$csv = stream_get_contents( $f );
@@ -800,7 +862,7 @@ class AIWW_Employer {
 		$o  = $occ[ $m['code'] ];
 		$p  = self::pattern( $o );
 		$pt = self::patterns()[ $p ];
-		$h .= '<h3 class="aiww-emp-occ"><span>' . esc_html( $o['name'] ) . '</span> <small>ANZSCO ' . esc_html( $o['code'] ) . '</small></h3>';
+		$h .= '<h3 class="aiww-emp-occ"><span>' . esc_html( $o['name'] ) . '</span> <small>ANZSCO ' . esc_html( $o['code'] ) . '</small></h3>' . self::osca_note( $o['code'] );
 		$h .= '<p class="aiww-emp-tags">' . self::conf( $m['confidence'] ) . self::badge( $p ) . '<span class="aiww-emp-short">' . esc_html( $pt['short'] ) . '</span></p>';
 		$h .= self::alternatives( $entered, $m['alternatives'], $alt_url );
 		$h .= '<div class="aiww-emp-meters">' . self::meter( 'auto', $o['auto'], $o['auto_band'] ) . self::meter( 'aug', $o['aug'], $o['aug_band'] ) . '</div>';
