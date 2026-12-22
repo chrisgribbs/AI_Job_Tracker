@@ -90,7 +90,7 @@ foreach ( $roles as $r ) {
 	preg_match_all( "/', (\d+)\]/", $r[2], $b );
 	ok( 100 === array_sum( $a[1] ) + array_sum( $b[1] ), "rto: {$r[1]}: task times add to 100%" );
 }
-foreach ( array( "'aug', 'Write and update policies", "'aug', 'Write and update website pages", "'soft', 'Update student details that arrive through online forms", "'auto', 'Turn emailed or scanned student details", "'auto', 'Set up student groups" ) as $x ) {
+foreach ( array( "'aug', 'Write and update policies", "'aug', 'Write and update website pages", "'soft', 'Update student details that arrive through online forms", "'auto', 'Turn emailed or scanned student details", "'auto', 'Add student cohorts in bulk", "'soft', 'Produce certificates in bulk by mail merge", "'human', 'Check an assessor has signed off every unit" ) as $x ) {
 	ok( false !== strpos( $rto, $x ), "rto: counted: $x" );
 }
 ok( false !== strpos( $rto, 'does not ban AI' ) && false !== strpos( $rto, 'asqa.gov.au' ) && false !== strpos( $rto, 'legislation.gov.au' ), 'rto: requirements and guidance have their sources' );
