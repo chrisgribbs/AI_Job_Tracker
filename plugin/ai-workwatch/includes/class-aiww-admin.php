@@ -16,7 +16,7 @@ class AIWW_Admin {
 		add_action( 'admin_init', array( __CLASS__, 'oauth_callback' ) );
 		add_action( 'admin_notices', array( 'AIWW_Trends', 'admin_notice' ) );
 		add_action( 'admin_post_aiww_history_snooze', array( 'AIWW_Trends', 'do_snooze' ) );
-		foreach ( array( 'save_settings', 'update_check', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export', 'second_code', 'sources_check', 'sources_save', 'panel_run', 'trends_upload', 'trends_compute' ) as $a ) {
+		foreach ( array( 'save_settings', 'update_check', 'sync', 'run', 'event_save', 'event_status', 'or_connect', 'or_disconnect', 'abs_import', 'export', 'second_code', 'sources_check', 'sources_save', 'panel_run', 'trends_upload', 'trends_compute', 'ai_toggle' ) as $a ) {
 			add_action( 'admin_post_aiww_' . $a, array( __CLASS__, 'do_' . $a ) );
 		}
 	}
@@ -719,6 +719,18 @@ class AIWW_Admin {
 		self::back( 'ai', 'Disconnected from OpenRouter. The stored key was deleted from this site (revoke it at openrouter.ai/settings/keys too).' );
 	}
 
+	/** The on/off button next to "AI engine is ON/OFF" on the AI engine tab. */
+	public static function do_ai_toggle() {
+		self::guard( 'aiww_ai_toggle' );
+		$on = ! empty( $_POST['on'] ) ? 1 : 0;
+		AIWW_Settings::update( array( 'ai_enabled' => $on ) );
+		$now = (int) AIWW_Settings::get( 'ai_enabled' );
+		$msg = $now === $on
+			? ( $on ? 'AI engine turned on. It runs on the schedule in Settings; use Run full update on Overview to run it now.' : 'AI engine turned off.' )
+			: 'The setting did not save. Please try again, or tick Enable AI engine under Settings.';
+		self::back( 'ai', $msg );
+	}
+
 	private static function tab_ai() {
 		global $wpdb;
 		$s = AIWW_Settings::all();
@@ -733,7 +745,10 @@ class AIWW_Admin {
 		$month = AIWW_OpenRouter::spend( gmdate( 'Y-m-01 00:00:00' ) );
 		$day   = AIWW_OpenRouter::spend( gmdate( 'Y-m-d 00:00:00' ) );
 		echo '<h2>Budget</h2><p>This month: <strong>$' . esc_html( number_format( $month, 4 ) ) . '</strong> of $' . esc_html( $s['ai_monthly_budget'] ) . ' · Today: $' . esc_html( number_format( $day, 4 ) ) . ' of $' . esc_html( $s['ai_daily_budget'] ) . ( AIWW_OpenRouter::budget_ok() ? '' : ' · <strong style="color:#b32d2e">Suspended: budget reached</strong>' ) . '</p>';
-		echo '<p>AI engine is <strong>' . ( $s['ai_enabled'] ? 'ON' : 'OFF' ) . '</strong>.</p>';
+		echo '<p>AI engine is <strong>' . ( $s['ai_enabled'] ? 'ON' : 'OFF' ) . '</strong>. '
+			. self::action_form( 'ai_toggle', $s['ai_enabled'] ? 'Turn the AI engine off' : 'Turn the AI engine on', array( 'on' => $s['ai_enabled'] ? '0' : '1' ), $s['ai_enabled'] ? 'button' : 'button button-primary' )
+			. '</p><p class="description">The AI engine finds and reads news articles and drafts events for the review queue on its schedule. The report cross-check and the planner\'s helpers do not need it: they run whenever OpenRouter is connected, with their own daily budgets.'
+			. ( AIWW_OpenRouter::connected() ? '' : ' Connect OpenRouter above first.' ) . '</p>';
 		self::routing_table();
 		self::panel_box();
 
