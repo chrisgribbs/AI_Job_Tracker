@@ -106,6 +106,9 @@ class AIWW_SEO {
 
 	/** One field of the current (or given) section's copy. */
 	public static function get( $field, $view = null ) {
+		if ( ! $view && AIWW_App::is_example() ) {
+			return AIWW_Examples::copy( AIWW_Examples::current() )[ $field ] ?? '';
+		}
 		$view = $view ? $view : AIWW_App::view();
 		$c    = self::copy();
 		return isset( $c[ $view ][ $field ] ) ? $c[ $view ][ $field ] : '';
@@ -135,7 +138,7 @@ class AIWW_SEO {
 	}
 
 	public static function seo_url( $url ) {
-		return self::active() ? AIWW_App::url( AIWW_App::view() ) : $url;
+		return self::active() ? AIWW_App::here() : $url;
 	}
 
 	public static function jetpack_tags( $tags ) {
@@ -144,10 +147,18 @@ class AIWW_SEO {
 		}
 		$tags['og:title']            = self::get( 'title' );
 		$tags['og:description']      = self::get( 'desc' );
-		$tags['og:url']              = AIWW_App::url( AIWW_App::view() );
+		$tags['og:url']              = AIWW_App::here();
 		$tags['og:type']             = 'website';
 		$tags['twitter:text:title']  = self::get( 'title' );
 		$tags['twitter:description'] = self::get( 'desc' );
+		if ( AIWW_App::is_example() ) {
+			$tags['og:image']            = AIWW_Examples::image( AIWW_Examples::current() );
+			$tags['og:image:width']      = '1200';
+			$tags['og:image:height']     = '630';
+			$tags['og:image:alt']        = self::get( 'h1' );
+			$tags['twitter:image']       = $tags['og:image'];
+			$tags['twitter:card']        = 'summary_large_image';
+		}
 		return $tags;
 	}
 
@@ -162,8 +173,62 @@ class AIWW_SEO {
 		echo '<script type="application/ld+json">' . wp_json_encode( self::schema(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . "</script>\n";
 	}
 
+	/**
+	 * Structured data for an example, or the list of them. The organisation is
+	 * made up, so it is never described as an Organization: only the page is
+	 * described, and it says the example is fictional.
+	 */
+	private static function example_schema() {
+		$org   = AIWW_Examples::current();
+		$url   = AIWW_App::here();
+		$home  = home_url( '/' );
+		$site  = get_bloginfo( 'name' );
+		$owner = array( '@type' => 'Person', 'name' => $site, 'url' => $home );
+		$page  = array(
+			'@type'              => '' === $org ? 'CollectionPage' : 'WebPage',
+			'@id'                => $url . '#webpage',
+			'url'                => $url,
+			'name'               => self::get( 'title' ),
+			'description'        => self::get( 'desc' ),
+			'inLanguage'         => 'en-AU',
+			'isPartOf'           => array( '@type' => 'WebSite', 'name' => $site, 'url' => $home ),
+			'about'              => array( '@type' => 'Thing', 'name' => 'Workforce planning for artificial intelligence' ),
+			'author'             => $owner,
+			'primaryImageOfPage' => array( '@type' => 'ImageObject', 'url' => AIWW_Examples::image( $org ), 'width' => 1200, 'height' => 630 ),
+			'dateModified'       => AIWW_Examples::updated( $org ),
+			'breadcrumb'         => array( '@id' => $url . '#breadcrumb' ),
+		);
+		if ( '' === $org ) {
+			$list = array();
+			foreach ( array_keys( AIWW_Examples::orgs() ) as $i => $k ) {
+				$list[] = array( '@type' => 'ListItem', 'position' => $i + 1, 'name' => AIWW_Examples::copy( $k )['title'], 'url' => AIWW_Examples::url( $k ) );
+			}
+			$page['mainEntity'] = array( '@type' => 'ItemList', 'itemListElement' => $list );
+		} else {
+			$page['mainEntity'] = array(
+				'@type'               => 'CreativeWork',
+				'name'                => self::get( 'h1' ),
+				'genre'               => __( 'Fictional worked example', 'ai-workwatch' ),
+				'abstract'            => __( 'The organisation is made up, and so are its staff numbers, costs and ratings. The results are illustrative.', 'ai-workwatch' ),
+				'isAccessibleForFree' => true,
+				'inLanguage'          => 'en-AU',
+				'author'              => $owner,
+				'dateModified'        => AIWW_Examples::updated( $org ),
+			);
+		}
+		$brand  = (string) AIWW_Settings::get( 'brand_name' );
+		$crumbs = array();
+		foreach ( AIWW_App::trail( 'employers', $home, $site, $brand ? $brand : __( 'AI Jobs Tracker', 'ai-workwatch' ) ) as $name => $link ) {
+			$crumbs[] = array( '@type' => 'ListItem', 'position' => count( $crumbs ) + 1, 'name' => $name, 'item' => $link );
+		}
+		return array( '@context' => 'https://schema.org', '@graph' => array( $page, array( '@type' => 'BreadcrumbList', '@id' => $url . '#breadcrumb', 'itemListElement' => $crumbs ) ) );
+	}
+
 	/** Structured data for the current section. */
 	public static function schema( $view = null ) {
+		if ( ! $view && AIWW_App::is_example() ) {
+			return self::example_schema();
+		}
 		$view  = $view ? $view : AIWW_App::view();
 		$home  = home_url( '/' );
 		$url   = AIWW_App::url( $view );
@@ -239,6 +304,19 @@ class AIWW_SEO {
 		return $urls;
 	}
 
+	/** Everything the sitemaps list for the tracker: URL => time it last changed (0 if unknown). Sections change with the data, examples only when edited. */
+	public static function sitemap_urls() {
+		$last = get_option( 'aiww_feed_last' );
+		$time = ! empty( $last['time'] ) ? (int) strtotime( get_gmt_from_date( $last['time'] ) . ' UTC' ) : 0;
+		$urls = array_fill_keys( self::section_urls(), $time );
+		if ( $urls && class_exists( 'AIWW_Examples' ) ) {
+			foreach ( array_merge( array( '' ), array_keys( AIWW_Examples::orgs() ) ) as $k ) {
+				$urls[ AIWW_Examples::url( $k ) ] = (int) strtotime( AIWW_Examples::updated( $k ) . ' UTC' );
+			}
+		}
+		return $urls;
+	}
+
 	/** Core sitemap: a small provider listing the tracker's sections. */
 	public static function core_sitemap_provider() {
 		if ( function_exists( 'wp_register_sitemap_provider' ) && class_exists( 'WP_Sitemaps_Provider' ) ) {
@@ -268,10 +346,9 @@ class AIWW_SEO {
 		if ( ! $add ) {
 			return;
 		}
-		$last = get_option( 'aiww_feed_last' );
-		$time = ! empty( $last['time'] ) ? strtotime( get_gmt_from_date( $last['time'] ) ) : 0;
-		foreach ( self::section_urls() as $u ) {
-			$gen->$add( $u, $time, 'daily', 0.7 );
+		$sections = self::section_urls();
+		foreach ( self::sitemap_urls() as $u => $time ) {
+			$gen->$add( $u, $time, in_array( $u, $sections, true ) ? 'daily' : 'monthly', 0.7 );
 		}
 	}
 }

@@ -1443,7 +1443,7 @@ class AIWW_CrossCheck {
 		if ( '' !== $why ) {
 			$h .= '<p class="aiww-note">' . esc_html( $why ) . '</p>';
 			if ( AIWW_OpenRouter::connected() && ! self::allowed() && 'members' === self::mode() ) {
-				$h .= AIWW_Employer::offer_links( AIWW_Employer::tool_url( 'examples' ) . '#aiww-cc' );
+				$h .= AIWW_Employer::offer_links( AIWW_Examples::url( (string) array_key_first( AIWW_Examples::orgs() ) ) . '#aiww-cc' );
 			}
 		} else {
 			$h .= self::unmetered() ? '' : self::signup_form();

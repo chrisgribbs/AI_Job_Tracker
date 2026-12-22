@@ -1,6 +1,7 @@
 <?php
 /**
- * Core WordPress sitemap provider for the tracker's sections,
+ * Core WordPress sitemap provider for the tracker's sections
+ * and WorkWatch Pro's examples,
  * served at /wp-sitemap-aiwwsections-1.xml and listed in /wp-sitemap.xml.
  */
 
@@ -19,11 +20,9 @@ class AIWW_Sitemap_Provider extends WP_Sitemaps_Provider {
 		if ( 1 !== (int) $page_num ) {
 			return array();
 		}
-		$last = get_option( 'aiww_feed_last' );
-		$mod  = ! empty( $last['time'] ) ? mysql2date( 'c', $last['time'], false ) : '';
 		$list = array();
-		foreach ( AIWW_SEO::section_urls() as $u ) {
-			$list[] = $mod ? array( 'loc' => $u, 'lastmod' => $mod ) : array( 'loc' => $u );
+		foreach ( AIWW_SEO::sitemap_urls() as $u => $time ) {
+			$list[] = $time ? array( 'loc' => $u, 'lastmod' => gmdate( 'c', $time ) ) : array( 'loc' => $u );
 		}
 		return $list;
 	}

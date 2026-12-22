@@ -80,6 +80,10 @@ class AIWW_App {
 				if ( isset( $tools[ $tab ] ) ) {
 					$t[ $tools[ $tab ]['label'] ] = AIWW_Employer::tool_url( $tab );
 				}
+				$org = 'examples' === $tab ? AIWW_Examples::current() : '';
+				if ( '' !== $org ) {
+					$t[ AIWW_Examples::orgs()[ $org ][0] ] = AIWW_Examples::url( $org );
+				}
 			}
 		} elseif ( 'overview' !== $view ) {
 			$t[ self::views()[ $view ] ] = self::url( $view );
@@ -91,6 +95,7 @@ class AIWW_App {
 		add_shortcode( self::SHORTCODE, array( __CLASS__, 'render' ) );
 		add_filter( 'query_vars', static function ( $v ) {
 			$v[] = self::QUERY_VAR;
+			$v[] = AIWW_Examples::QUERY_VAR;
 			return $v;
 		} );
 		add_action( 'init', array( __CLASS__, 'rewrites' ), 20 );
@@ -104,8 +109,9 @@ class AIWW_App {
 			return self::view() !== 'overview' ? false : $url;
 		} );
 		add_filter( 'get_canonical_url', static function ( $url, $post ) {
-			return self::is_app_page( $post ) && 'overview' !== self::view() ? self::url( self::view() ) : $url;
+			return self::is_app_page( $post ) && 'overview' !== self::view() ? self::here() : $url;
 		}, 10, 2 );
+		add_action( 'template_redirect', array( 'AIWW_Examples', 'redirect' ) );
 		add_action( 'wp_enqueue_scripts', static function () {
 			if ( self::is_app_page() ) {
 				self::styles();
@@ -117,8 +123,8 @@ class AIWW_App {
 	private static function styles() {
 		wp_enqueue_style( 'aiww' );
 		if ( self::is_pro( self::view() ) ) {
-			// The Examples tab shows the report on the page as well as in print.
-			$screen = class_exists( 'AIWW_Employer' ) && 'examples' === AIWW_Employer::tab();
+			// An example shows the report on the page as well as in print.
+			$screen = class_exists( 'AIWW_Employer' ) && 'examples' === AIWW_Employer::tab() && '' !== AIWW_Examples::current();
 			wp_enqueue_style( 'aiww-rep', AIWW_URL . 'assets/aiww-rep.css', array( 'aiww' ), AIWW_VERSION, $screen ? 'all' : 'print' );
 			wp_enqueue_style( 'aiww-report', AIWW_URL . 'assets/aiww-report.css', array( 'aiww-rep' ), AIWW_VERSION, 'print' );
 		}
@@ -147,15 +153,22 @@ class AIWW_App {
 	public static function rewrites() {
 		$id   = (int) get_option( self::PAGE_OPT );
 		$path = $id ? get_page_uri( $id ) : '';
-		$rule = '';
+		$rules = array();
 		if ( $path ) {
 			$views = implode( '|', array_keys( array_slice( self::views(), 1 ) ) );
-			$rule  = '^' . preg_quote( $path, '#' ) . '/(' . $views . ')/?$';
-			add_rewrite_rule( $rule, 'index.php?pagename=' . $path . '&' . self::QUERY_VAR . '=$matches[1]', 'top' );
+			$to    = 'index.php?pagename=' . $path . '&' . self::QUERY_VAR . '=';
+			// Each example of WorkWatch Pro has its own address, one level below the employers section.
+			foreach ( class_exists( 'AIWW_Examples' ) ? AIWW_Examples::paths() : array() as $sub => $ex ) {
+				$rules[ '^' . preg_quote( $path . '/employers/' . $sub, '#' ) . '/?$' ] = $to . 'employers&' . AIWW_Examples::QUERY_VAR . '=' . $ex;
+			}
+			$rules[ '^' . preg_quote( $path, '#' ) . '/(' . $views . ')/?$' ] = $to . '$matches[1]';
+			foreach ( $rules as $rule => $query ) {
+				add_rewrite_rule( $rule, $query, 'top' );
+			}
 		}
 		$sig    = $path . '|' . implode( ',', array_keys( self::views() ) ) . '|' . AIWW_VERSION;
 		$stored = get_option( 'rewrite_rules' );
-		$stale  = $rule && get_option( 'permalink_structure' ) && is_array( $stored ) && ! isset( $stored[ $rule ] );
+		$stale  = get_option( 'permalink_structure' ) && is_array( $stored ) && array_diff_key( $rules, $stored );
 		if ( get_option( self::SIG_OPT ) !== $sig || $stale ) {
 			update_option( self::SIG_OPT, $sig );
 			flush_rewrite_rules( false );
@@ -182,11 +195,17 @@ class AIWW_App {
 			return $vars;
 		}
 		$view = substr( $req, strlen( $pre ) );
+		$set  = array( self::QUERY_VAR => $view );
+		$ex   = class_exists( 'AIWW_Examples' ) && 0 === strpos( $view, 'employers/' ) ? ( AIWW_Examples::paths()[ substr( $view, 10 ) ] ?? '' ) : '';
+		if ( '' !== $ex ) {
+			$set  = array( self::QUERY_VAR => 'employers', AIWW_Examples::QUERY_VAR => $ex );
+			$view = 'employers';
+		}
 		if ( 'overview' === $view || ! isset( self::views()[ $view ] ) || get_page_by_path( $req ) ) {
 			return $vars;
 		}
 		$keep = array_diff_key( (array) $vars, array_flip( array( 'pagename', 'name', 'attachment', 'error', 'page', 'category_name', 'post_type', 'p', 'page_id' ) ) );
-		return array_merge( $keep, array( 'pagename' => $path, self::QUERY_VAR => $view ) );
+		return array_merge( $keep, array( 'pagename' => $path ), $set );
 	}
 
 	/* ---------------------------- Page setup ---------------------------- */
@@ -378,6 +397,16 @@ class AIWW_App {
 			$base = ( $id && get_option( 'permalink_structure' ) ) ? trailingslashit( $base ) . $view . '/' : add_query_arg( self::QUERY_VAR, $view, $base );
 		}
 		return $args ? add_query_arg( $args, $base ) : $base;
+	}
+
+	/** The one address of the page being shown, for search engines and sharing. An example has its own; the other employer tools share their section's. */
+	public static function here() {
+		return self::is_example() ? AIWW_Examples::url( AIWW_Examples::current() ) : self::url( self::view() );
+	}
+
+	/** Whether this is the list of examples or one of them. */
+	public static function is_example() {
+		return self::is_pro( self::view() ) && class_exists( 'AIWW_Examples' ) && 'examples' === AIWW_Employer::tab();
 	}
 
 	public static function render( $atts = array() ) {
