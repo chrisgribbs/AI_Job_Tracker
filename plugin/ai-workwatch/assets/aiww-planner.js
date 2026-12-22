@@ -1649,7 +1649,7 @@
 		h += repSec(8, 'Costs and ROI scenario', (moneyOk || ROI ? warn : '') + (moneyOk ? fig('Net result each year and running total', 'Benefits counted in the scenario minus costs. Cumulative net reaches ' + money(Y.cum) + ' by year ' + S.horizon + '.', moneyChart(Y.rows), figKey([['Net for the year', RC.blue], ['Cumulative net', RC.amber]]))
 			+ repTable(['Year', '#Capacity value', '#Cash', '#Avoided hiring', '#Margin', '#Other', '#Costs', '#Net', '#Cumulative'].concat(held ? [] : ['#Scenario ROI']), Y.rows.map(function (r) { return ['Year ' + r.y].concat([r.value, r.cash, r.avoided, r.margin, r.other, r.cost].map(money), ['<strong>' + money(r.fin.net) + '</strong>', money(r.cum)], held ? [] : [r.fin.roiPct === null ? 'Unavailable' : num(r.fin.roiPct, 0).replace('-', '−') + '%']); }), 'r-money')
 			+ '<h3>How released capacity is allocated</h3>' + repTable(['Cash', 'Avoided hiring', 'Service', 'Unrealised'], [[pct(S.fin.cashPct), pct(S.fin.avoidPct), pct(S.fin.servicePct), num(100 - Y.alloc, 0) + '%']])
-			+ rNote(pay + '. ' + (held ? heldText(held) : 'Scenario ROI, not realised ROI; it may be negative.') + (payNote() ? ' ' + esc(payNote()) : '')) + aiCostReport(t) + payTable() : (ROI ? roiReport(ROI, roiPay) : '<p>Not available: deployment timing, allocations or costs are incomplete.</p>')), moneyOk || !!ROI);
+			+ rNote(pay + '. ' + (held ? heldText(held) : 'Scenario ROI, not realised ROI; it may be negative.') + (payNote() ? ' ' + esc(payNote()) : '')) + aiCostReport(m) + payTable() : (ROI ? roiReport(ROI, roiPay) : '<p>Not available: deployment timing, allocations or costs are incomplete.</p>')), moneyOk || !!ROI);
 
 		// 9–10. Roadmap and advice.
 		h += repSec(9, 'Implementation roadmap', roadChart() + repTable(['Horizon', 'Focus', 'Evidence of completion'], road.map(function (r, i) { return ['<strong class="r-nw">' + esc(r[0]) + '</strong><small>' + ROAD_SHORT[i] + '</small>', bullets(r[1]), esc(r[2])]; })) + rNote('Suggested planning horizons, not predicted dates.'), true);
@@ -1727,13 +1727,30 @@
 			]))
 			+ rNote('Hours include planned growth, and are at full take-up, when AI is used for ' + num(S.defaults.autoAdopt, 0) + '% of the work it suits. New work takes ' + h(t.newWork) + ' hours a week, which leaves ' + h(t.net) + ' hours. Task times are best guesses. The last column uses their recalled times, with each kind of job done once a month. It is not added to the others.');
 	}
+	function kindsByWorth(x, n) { return Object.keys(x.kinds).sort(function (a, b) { return n.by[b].value - n.by[a].value; }); }
+	/* One sentence naming the four kinds of work that save the most, as a share of all freed time (worth). */
+	function topKinds(x, n, worth) {
+		var top = kindsByWorth(x, n).slice(0, 4), sum = top.reduce(function (a, k) { return a + n.by[k].value; }, 0);
+		var list = top.map(function (k) { return '<strong>' + esc(lc(x.kinds[k][0])) + '</strong> (' + money(n.by[k].value) + ' a year)'; });
+		return 'About ' + num(100 * sum / worth, 0) + '% of the value of the time AI frees comes from four kinds of work: ' + list.slice(0, 3).join(', ') + ' and ' + list[3] + '.';
+	}
 	/* The same split for everyday admin, with no practitioner's times beside it. */
 	function everydayReport(m) {
 		var x = sampleEveryday(), n = namedSavings(m), t = m.t, h = function (v) { return num(v * WEEK_HOURS, 1); };
 		if (!x || !(t.demand > 0)) { return ''; }
 		var newValue = m.rows.reduce(function (a, r) { return a + (r.c ? r.c.newDemand * (r.r.cost || 0) : 0); }, 0);
-		return '<h3 id="aiww-ex-named">Savings from everyday admin</h3><p>In this example, everyday admin accounts for about <strong>' + h(n.sum.auto + n.sum.aug) + ' of the ' + h(t.gross) + ' hours a week</strong> that AI frees across the organisation, before ' + h(t.newWork) + ' hours of new work. The money is the value of staff time freed. It is not cash saved.</p>'
-			+ repTable(['Work', '#Hours a week', '#Freed: AI does it', '#Freed: AI helps', '#Worth a year'], Object.keys(x.kinds).map(function (k) {
+		var ranked = kindsByWorth(x, n), worth = t.value + newValue, teams = {};
+		m.rows.forEach(function (r) {
+			var o = teams[r.r.dept] = teams[r.r.dept] || { fte: 0, freed: 0, value: 0 }, f = r.c ? r.c.autoCapacity + r.c.augCapacity : 0;
+			o.fte += r.c ? r.c.demand : 0; o.freed += f; o.value += f * (r.r.cost || 0);
+		});
+		return '<h3 id="aiww-ex-where">Where the savings happen</h3><p>' + topKinds(x, n, worth) + ' ' + esc(x.where) + '</p>'
+			+ repTable(['Team', '#Hours a week', '#Hours AI frees', '#Share of the team\'s time', '#Worth a year', '#Share of the saving'], Object.keys(teams).sort(function (a, b) { return teams[b].value - teams[a].value; }).map(function (k) {
+				var o = teams[k];
+				return ['<strong>' + esc(k) + '</strong>', h(o.fte), h(o.freed), num(100 * o.freed / o.fte, 1) + '%', money(o.value), num(100 * o.value / worth, 0) + '%'];
+			}).concat([marked(['All teams, before new work', h(t.demand), h(t.gross), num(100 * t.gross / t.demand, 1) + '%', money(worth), '100%'], 'r-tot')]))
+			+ '<h3 id="aiww-ex-named">Savings from everyday admin</h3><p>In this example, everyday admin accounts for about <strong>' + h(n.sum.auto + n.sum.aug) + ' of the ' + h(t.gross) + ' hours a week</strong> that AI frees across the organisation, before ' + h(t.newWork) + ' hours of new work. The money is the value of staff time freed. It is not cash saved.</p>'
+			+ repTable(['Work', '#Hours a week', '#Freed: AI does it', '#Freed: AI helps', '#Worth a year'], ranked.map(function (k) {
 				var d = x.kinds[k], o = n.by[k];
 				return ['<strong>' + esc(d[0]) + '</strong>' + (d[1] ? '<small>' + esc(d[1]) + '</small>' : ''), h(o.fte), h(o.auto), h(o.aug), money(o.value)];
 			}).concat([
@@ -1746,8 +1763,8 @@
 			+ sampleNotes(x);
 	}
 	/* How a sample's AI running cost was worked out, and what other choices would do to it. Samples only. */
-	function aiCostReport(t) {
-		var d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')], P = AI_PRICES;
+	function aiCostReport(m) {
+		var t = m.t, x = sampleEveryday(), d = gallery && S.sample && SAMPLES[gallery.getAttribute('data-org')], P = AI_PRICES;
 		if (!d) { return ''; }
 		var c = aiCost(d), once = setupCost(d), by = P[d.setup.by], calls = P[d.ai.plan || 'calls'], T = P[d.ai.tool], all = d.roles.reduce(function (n, x) { return n + x[4]; }, 0), links = function (x) { return x.src.map(function (l) { return '<a href="' + esc(l[1]) + '" target="_blank" rel="noopener">' + esc(l[0]) + '</a>'; }).join('<br>'); };
 		/* The same plan, run on until it pays for itself in money. */
@@ -1759,7 +1776,8 @@
 			return y && y.payback ? 'Year ' + y.payback : 'Not within 15 years';
 		};
 		var other = [['This example', c]].concat(c.seats < all ? [['A licence for all ' + all + ' staff', aiCost(d, null, true)]] : [], [['No extra licences, if software already paid for includes enough AI', aiCost(d, 0)], ['The dearer way: ' + P.addon.name + ', at A$' + num(P.addon.month, 2) + ' a month', aiCost(d, P.addon.month)]]);
-		return '<h3 id="aiww-ex-aicost">How the yearly cost of AI was worked out</h3>' + repTable(['Cost', 'How it was worked out', '#A year', 'Price from'], [
+		return (x ? '<h3>Where the savings happen</h3><p>' + topKinds(x, namedSavings(m), m.rows.reduce(function (a, r) { return a + (r.c ? (r.c.autoCapacity + r.c.augCapacity) * (r.r.cost || 0) : 0); }, 0)) + ' Section 7 lists every kind of work and each team.</p>' : '')
+			+ '<h3 id="aiww-ex-aicost">How the yearly cost of AI was worked out</h3>' + repTable(['Cost', 'How it was worked out', '#A year', 'Price from'], [
 			['<strong>Licences</strong><small>' + esc(T.name) + '</small>', c.seats + ' of ' + all + ' staff × A$' + num(c.month, 2) + ' × 12 months (' + esc(T.how) + '). ' + esc(d.ai.why || 'Everyone has one, because the plan counts some time saved in every role.'), money(c.licences), links(T)]
 		].concat(c.calls ? [['<strong>AI for routine calls</strong>', (d.ai.calls > 1 ? d.ai.calls + ' plans' : 'One plan') + ' × A$' + calls.month + ' × 12 months (' + esc(calls.how) + ')', money(c.calls), links(calls)]] : [], [
 			['<strong>Outside support</strong>', d.ai.help + ' hours × A$' + P.help + '. Both are our guess', money(c.help), '–'],
@@ -2197,6 +2215,7 @@
 			},
 			/* Everyday admin, shown as a subtotal of the result. kinds: name, then an optional note. */
 			everyday: {
+				where: 'The saving is in paperwork and office work. Personal care, community support and decisions about participants stay with people, so AI frees very little time there. Freed time turns into money only when it avoids overtime, agency shifts or a new hire, or is used for more billable support.',
 				what: 'Rostering, progress notes, claims, records, policies, incident paperwork, calls, marketing',
 				kinds: { rostering: ['Rostering', 'The rostering software\'s own work is not counted as an AI saving'], notes: ['Progress notes, handovers and reports'], claims: ['NDIS claims and invoicing', 'Bulk claiming is ordinary software, so not an AI saving'], records: ['Participant records and referrals', 'Online forms and reminders are ordinary software'], policies: ['Policies and procedures'], incidents: ['Incident and complaint paperwork', 'Only wording and summaries. People respond, decide and notify'], plans: ['Support plans, agreements and easy-read information', 'Only the writing up'], calls: ['Calls, enquiries and reception'], marketing: ['Website and marketing'] },
 				notes: [
