@@ -115,11 +115,16 @@
 			var total = b.reduce(function (x, y) { return x + y; }, 0), net = total - o.cost;
 			return { totalBenefit: total, cost: o.cost, net: net, roiPct: o.cost > 0 ? 100 * net / o.cost : null };
 		},
-		/* Share of full adoption reached in year y (1-based): nothing before the start year, then a linear ramp. */
+		/*
+		 * Share of full adoption reached in year y (1-based): nothing before the start year, then the
+		 * usual S-shaped adoption curve, slow at first and full in the last year of the build-up. A
+		 * logistic curve whose steepness (6.8) follows Rogers' adopter groups, scaled to run 0 to 1.
+		 */
 		ramp: function (y, start, years) {
 			if (!finite(y, 1) || !finite(start, 1) || !finite(years, 1)) { return null; }
 			if (y < start) { return 0; }
-			return Math.min(1, (y - start + 1) / years);
+			var x = Math.min(1, (y - start + 1) / years), s = function (v) { return 1 / (1 + Math.exp(-6.8 * (v - 0.5))); };
+			return x === 1 ? 1 : (s(x) - s(0)) / (s(1) - s(0));
 		},
 		/*
 		 * A plan's time savings against what studies have measured. gross and demand are
@@ -942,7 +947,7 @@
 		h += '<h4>Compare scenarios</h4>' + scenTable() + '<p class="aiww-note">The examples keep your growth, shares and new work, and replace adoption, saving and gain everywhere. Uncalibrated, for sensitivity only, not confidence intervals.</p>';
 		var Y = yearly(t);
 		if (Y) {
-			h += '<h4>Year by year</h4><div class="aiww-scroll"><table class="aiww-table"><thead><tr><th>Year</th><th class="num">Share of full adoption</th><th class="num">Net released (FTE)</th><th class="num">Hours a week</th><th class="num">Capacity value</th></tr></thead><tbody>' + Y.rows.map(function (r) { return '<tr><td>Year ' + r.y + '</td><td class="num">' + num(100 * r.k, 0) + '%</td><td class="num">' + num(r.net, 2) + '</td><td class="num">' + hours(r.net) + '</td><td class="num">' + (t.costFte ? money(r.value) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div><p class="aiww-note">Benefits start in year ' + S.ramp.start + ' and reach full adoption over ' + S.ramp.years + ' year' + (S.ramp.years > 1 ? 's' : '') + ', measured against the horizon workload. Suggested planning horizons, not predicted adoption dates.</p>';
+			h += '<h4>Year by year</h4><div class="aiww-scroll"><table class="aiww-table"><thead><tr><th>Year</th><th class="num">Share of full adoption</th><th class="num">Net released (FTE)</th><th class="num">Hours a week</th><th class="num">Capacity value</th></tr></thead><tbody>' + Y.rows.map(function (r) { return '<tr><td>Year ' + r.y + '</td><td class="num">' + num(100 * r.k, 0) + '%</td><td class="num">' + num(r.net, 2) + '</td><td class="num">' + hours(r.net) + '</td><td class="num">' + (t.costFte ? money(r.value) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div><p class="aiww-note">Benefits start in year ' + S.ramp.start + ' and reach full adoption over ' + S.ramp.years + ' year' + (S.ramp.years > 1 ? 's' : '') + ', measured against the horizon workload. Take-up follows the usual S-shaped adoption curve: slow while early adopters try it, faster as most people join, then levelling off. Suggested planning horizons, not predicted adoption dates.</p>';
 		} else { h += '<p class="aiww-note">Set when benefits start and the years to full adoption (step 6) to see year-by-year figures and the ROI scenario.</p>'; }
 		return h;
 	}
@@ -1327,7 +1332,7 @@
 			}).concat(modelled ? [marked([t.unmodelled_fte ? 'Total, modelled roles' : 'Total', '', num(t.modelled_fte, 1), num(t.demand, 2), num(t.auto, 2), num(t.aug, 2), num(t.newWork, 2), num(t.projected, 2)], 'r-tot')] : []))
 			+ rNote('Figures are rounded, so rows may not add exactly to totals.')
 			+ '<h3>Scenarios (FTE)</h3>' + repTable(['Scenario', '#Adoption / saving · adoption / gain', '#Modelled', '#Without AI', '#Gross released', '#Net released', '#With AI'], scen.map(function (s, i) { return marked([esc(s.name), esc(s.set)].concat(s.t.modelled_fte > 0 ? [num(s.t.modelled_fte, 1), num(s.t.demand, 2), num(s.t.gross, 2), num(s.t.net, 2), num(s.t.projected, 2)] : ['–', '–', '–', '–', '–']), i ? '' : 'r-own'); }))
-			+ (Y ? '<h3>Year by year</h3>' + repTable(['Year', '#Share of full adoption', '#Net released (FTE)', '#Hours a week'], Y.rows.map(function (r) { return ['Year ' + r.y, num(100 * r.k, 0) + '%', num(r.net, 2), hours(r.net)]; })) : ''), true);
+			+ (Y ? '<h3>Year by year</h3>' + repTable(['Year', '#Share of full adoption', '#Net released (FTE)', '#Hours a week'], Y.rows.map(function (r) { return ['Year ' + r.y, num(100 * r.k, 0) + '%', num(r.net, 2), hours(r.net)]; })) + rNote('Take-up follows the usual S-shaped adoption curve: slow while early adopters try it, faster as most people join, then levelling off. A planning assumption, not a measured path.') : ''), true);
 
 		// 7. Money.
 		h += repSec(7, 'Costs and ROI scenario', (moneyOk || ROI ? warn : '') + (moneyOk ? fig('Net result each year and running total', 'Benefits counted in the scenario minus costs. Cumulative net reaches ' + money(Y.cum) + ' by year ' + S.horizon + '.', moneyChart(Y.rows), figKey([['Net for the year', RC.blue], ['Cumulative net', RC.amber]]))
@@ -1387,7 +1392,7 @@
 	/* ------------------------------ Export ------------------------------ */
 	function exportJson() {
 		var m = compute(), R = readinessState(), Y = yearly(m.t);
-		download('workforce-assessment.json', 'application/json', JSON.stringify({ model_version: boot.model, rubric_version: RUBRIC, exported: new Date().toISOString(), data_vintages: boot.vintages, inputs: Object.assign({}, S, { acct: undefined }), results: { totals: m.t, readiness: R, yearly: Y, rows: m.rows.map(function (x) { return { role: x.r.title, department: x.r.dept, fte: x.r.fte, inputs: x.i.raw, result: x.c, unmodelled: x.c ? null : (x.err || x.why.join('; ')) }; }) } }, null, 2));
+		download('workforce-assessment.json', 'application/json', JSON.stringify({ model_version: boot.model, rubric_version: RUBRIC, adoption_curve: 'logistic, steepness 6.8', exported: new Date().toISOString(), data_vintages: boot.vintages, inputs: Object.assign({}, S, { acct: undefined }), results: { totals: m.t, readiness: R, yearly: Y, rows: m.rows.map(function (x) { return { role: x.r.title, department: x.r.dept, fte: x.r.fte, inputs: x.i.raw, result: x.c, unmodelled: x.c ? null : (x.err || x.why.join('; ')) }; }) } }, null, 2));
 	}
 	function cell(v) { v = v === null || v === undefined ? '' : String(v); if (/^[=+\-@\t\r]/.test(v) && !isFinite(Number(v))) { v = "'" + v; } return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 	function exportCsv() {

@@ -281,12 +281,16 @@ class AIWW_Planner {
 		return array( 'totalBenefit' => $total, 'cost' => $cost, 'net' => $net, 'roiPct' => $cost > 0 ? 100 * $net / $cost : null );
 	}
 
-	/** Share of full adoption in year $y: none before the start year, then a linear ramp. */
+	/** Share of full adoption in year $y: none before the start year, then an S-shaped adoption curve (logistic, steepness 6.8, scaled to 0 to 1). */
 	public static function ramp( $y, $start, $years ) {
 		if ( $y < $start ) {
 			return 0.0;
 		}
-		return min( 1.0, ( $y - $start + 1 ) / $years );
+		$x = min( 1.0, ( $y - $start + 1 ) / $years );
+		$s = static function ( $v ) {
+			return 1 / ( 1 + exp( -6.8 * ( $v - 0.5 ) ) );
+		};
+		return 1.0 === (float) $x ? 1.0 : ( $s( $x ) - $s( 0 ) ) / ( $s( 1 ) - $s( 0 ) );
 	}
 
 	/**
