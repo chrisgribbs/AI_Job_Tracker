@@ -204,9 +204,9 @@ class AIWW_Guidance {
 		return esc_url( $url );
 	}
 
+	/** Opens in the same tab: a new tab is silently dropped where pop-ups are blocked. Back returns to the chosen audience tab. */
 	private static function a( $url, $label, $class = '' ) {
-		$ext = '#' !== substr( $url, 0, 1 );
-		return '<a' . ( $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . ' href="' . self::href( $url ) . '"' . ( $ext ? ' target="_blank" rel="noopener"' : '' ) . '>' . esc_html( $label ) . '</a>';
+		return '<a' . ( $class ? ' class="' . esc_attr( $class ) . '"' : '' ) . ' href="' . self::href( $url ) . '">' . esc_html( $label ) . '</a>';
 	}
 
 	private static function wrap( $h, $wrap ) {
@@ -304,7 +304,7 @@ class AIWW_Guidance {
 		if ( $d['help'] ) {
 			$h .= '<section class="aiww-panel"><h3>' . esc_html__( 'Free, independent places to get help', 'ai-workwatch' ) . '</h3><div class="aiww-help">';
 			foreach ( $d['help'] as $x ) {
-				$h .= '<a class="aiww-help-card" href="' . self::href( $x['url'] ) . '" target="_blank" rel="noopener"><strong>' . esc_html( $x['name'] ) . '</strong>'
+				$h .= '<a class="aiww-help-card" href="' . self::href( $x['url'] ) . '"><strong>' . esc_html( $x['name'] ) . '</strong>'
 					. ( $x['who'] ? '<span class="aiww-meta">' . esc_html( $x['who'] ) . '</span>' : '' )
 					. '<span>' . esc_html( $x['what'] ) . '</span></a>';
 			}

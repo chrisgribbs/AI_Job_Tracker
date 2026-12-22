@@ -64,6 +64,7 @@ $html = AIWW_Guidance::careers( array( 'wrap' => 0 ) );
 ok( 3 === substr_count( $html, 'role="tabpanel"' ) && 2 === substr_count( $html, 'role="tabpanel" id="aiww-for-school" aria-labelledby="aiww-tab-school" hidden' ) + substr_count( $html, 'id="aiww-for-tertiary" aria-labelledby="aiww-tab-tertiary" hidden' ), 'first audience shown, others hidden' );
 ok( false !== strpos( $html, 'General information only.' ), 'disclaimer shown' );
 ok( false !== strpos( $html, 'href="/ai-jobs-tracker/occupations/"' ), 'section links resolve to app URLs' );
+ok( false !== strpos( $html, 'href="https://www.compared.edu.au/"' ) && false === strpos( $html, 'target=' ), 'outside links open in the same tab, so blocked pop-ups cannot stop them' );
 $_GET = array( 'aiww_for' => 'school' );
 $h2 = AIWW_Guidance::careers( array( 'wrap' => 0 ) );
 ok( false !== strpos( $h2, 'id="aiww-for-worker" aria-labelledby="aiww-tab-worker" hidden' ) && false === strpos( $h2, 'id="aiww-for-school" aria-labelledby="aiww-tab-school" hidden' ), '?aiww_for=school opens that tab' );
