@@ -451,10 +451,12 @@ class AIWW_Employer {
 
 	/** What the tools' suggestions are and are not. The one source for the tools, the report and the exports. */
 	public static function general_notice() {
+		// Only true while everything is free: the paid split drops these words.
+		$free = self::split() ? '' : __( 'Provided free, for general interest and education.', 'ai-workwatch' ) . ' ';
 		return array(
 			'title' => __( 'General information, not individual advice.', 'ai-workwatch' ),
-			'text'  => __( 'Suggestions, including where to focus, come from a standard calculation on the figures entered, published averages and stated assumptions. They do not take all of your circumstances into account and are not legal, financial, tax, employment or other professional advice. Check them, and get your own advice, before you act on them. What you decide to do is your responsibility. As far as the law allows, we accept no liability for loss from relying on this information. Nothing here excludes, restricts or changes any right or remedy you have under the Australian Consumer Law, or any other law, that cannot be excluded.', 'ai-workwatch' ),
-			'short' => __( 'General information, not individual advice. As far as the law allows, we accept no liability for loss from relying on it. Your rights under the Australian Consumer Law are not affected.', 'ai-workwatch' ),
+			'text'  => $free . __( 'Suggestions, including where to focus, come from a standard calculation on the figures entered, published averages and stated assumptions. They do not take all of your circumstances into account and are not legal, financial, tax, employment or other professional advice. Check them, and get your own advice, before you act on them. What you decide to do is your responsibility. As far as the law allows, we accept no liability for loss from relying on this information. Nothing here excludes, restricts or changes any right or remedy you have under the Australian Consumer Law, or any other law, that cannot be excluded.', 'ai-workwatch' ),
+			'short' => __( 'General information, not individual advice.', 'ai-workwatch' ) . ' ' . $free . __( 'As far as the law allows, we accept no liability for loss from relying on it. Your rights under the Australian Consumer Law are not affected.', 'ai-workwatch' ),
 		);
 	}
 
