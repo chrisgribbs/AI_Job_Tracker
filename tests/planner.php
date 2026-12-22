@@ -109,7 +109,10 @@ ok( near( AIWW_Planner::role_capacity( 1, 0, array(), array( array( 'share' => 1
 ok( null === AIWW_Planner::role_capacity( 1, 0, null, array() ), 'a missing task inventory leaves the role unmodelled' );
 $f1 = AIWW_Planner::financial( 12000, 0, 0, 0, 3000 ); $f2 = AIWW_Planner::financial( 0, 0, 0, 0, 3000 ); $f3 = AIWW_Planner::financial( 5, 0, 0, 0, 0 );
 ok( near( $f1['net'], 9000 ) && near( $f1['roiPct'], 300 ) && near( $f2['net'], -3000 ) && near( $f2['roiPct'], -100 ) && null === $f3['roiPct'] && null === AIWW_Planner::financial( null, 0, 0, 0, 1 ), 'ROI: A$9,000 net and 300%; -A$3,000 and -100%; unavailable at zero cost or missing input' );
-ok( 0.0 === AIWW_Planner::ramp( 1, 2, 3 ) && near( AIWW_Planner::ramp( 2, 2, 3 ), 1 / 3 ) && near( AIWW_Planner::ramp( 5, 2, 3 ), 1 ), 'deployment ramp: nothing before the start year, then linear to full' );
+ok( 0.0 === AIWW_Planner::ramp( 1, 2, 3 ) && abs( AIWW_Planner::ramp( 2, 2, 3 ) - 0.226 ) < 0.001 && near( AIWW_Planner::ramp( 1, 1, 2 ), 0.5 ) && near( AIWW_Planner::ramp( 1, 1, 1 ), 1 ) && near( AIWW_Planner::ramp( 4, 2, 3 ), 1 ) && near( AIWW_Planner::ramp( 5, 2, 3 ), 1 ), 'deployment ramp: nothing before the start year, then an S-curve to full' );
+$bad = 0;
+for ( $n = 3; $n <= 5; $n++ ) { for ( $y = 1; $y <= $n; $y++ ) { $k = AIWW_Planner::ramp( $y, 1, $n ); $bad += $k <= AIWW_Planner::ramp( $y - 1, 1, $n ) || ( $y < $n / 2 && $k >= $y / $n ); } }
+ok( 0 === $bad, 'the curve always rises, and starts slower than an even build-up' );
 ok( false !== strpos( AIWW_Planner::caveat(), 'not a validated forecast, certification or percentage of benefits achievable' ), 'shared caveat helper carries the addendum statement' );
 
 // The JavaScript engine must give the same answers.
@@ -127,7 +130,7 @@ if ( $node ) {
 	}
 	ok( is_array( $J ) && ! $bad, 'JavaScript engine matches PHP on every fixture ' . implode( ', ', $bad ) );
 	$Jd = 0; foreach ( $five as $k => $c ) { $Jd += abs( $c['demand'] - $J['_five'][ $k ]['demand'] ) + abs( $c['grossReleased'] - $J['_five'][ $k ]['grossReleased'] ) + abs( $c['autoCapacity'] - $J['_five'][ $k ]['autoCapacity'] ); }
-	ok( is_array( $J ) && near( $J['_r0']['overall'], 0 ) && near( $J['_r4']['overall'], 100 ) && null === $J['_ru']['overall'] && array( 'G4' ) === $J['_ru']['reviewRequired'] && null === $J['_rm']['domains']['S']['score'] && $Jd < 1e-9 && near( $J['_f1']['roiPct'], 300 ) && near( $J['_ramp'][1], 1 / 3 ), 'JavaScript readiness, role capacity, ROI and ramp match PHP' );
+	ok( is_array( $J ) && near( $J['_r0']['overall'], 0 ) && near( $J['_r4']['overall'], 100 ) && null === $J['_ru']['overall'] && array( 'G4' ) === $J['_ru']['reviewRequired'] && null === $J['_rm']['domains']['S']['score'] && $Jd < 1e-9 && near( $J['_f1']['roiPct'], 300 ) && near( $J['_ramp'][1], AIWW_Planner::ramp( 2, 2, 3 ) ), 'JavaScript readiness, role capacity, ROI and ramp match PHP' );
 	ok( is_array( $J ) && near( $J['_tot']['post'], 30.02 ) && near( $J['_tot']['unmodelled_fte'], 7 ) && near( $J['_cum'], 1.05 ** 3 - 1 ), 'JavaScript totals and compounding match' );
 } else {
 	echo "SKIP node not installed: JavaScript parity not checked\n";
