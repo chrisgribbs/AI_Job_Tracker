@@ -665,6 +665,11 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-emp-plan{border:1px solid var(--aiww-line);border-radius:12px;padding:14px}
 .aiww-emp-plan h4{margin:0 0 4px;text-transform:none;letter-spacing:0;color:var(--aiww-fg)}
 .aiww-emp-plan .aiww-num{font-size:1.1rem;font-weight:700;margin:0 0 6px}
+.aiww-app .aiww-emp-paid{margin:0 0 14px;font-size:.92rem;color:var(--aiww-muted)}
+.aiww-app .aiww-emp-incl{margin:18px 0 14px}.aiww-app .aiww-emp-incl tbody th{font-weight:600;text-align:left;text-transform:none;letter-spacing:0;font-size:.95rem;color:var(--aiww-fg);font-family:var(--aiww-sans)}
+.aiww-emp-incl tbody th small{display:block;font-weight:400;font-size:.85rem;color:var(--aiww-muted);margin-top:2px}
+.aiww-emp-offer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.aiww-emp-offer .aiww-btn{width:auto}
+.aiww-plan-offer{border:1px solid var(--aiww-line);border-radius:12px;padding:16px 18px;margin:0 0 14px}.aiww-app .aiww-plan-offer p:last-child{margin-bottom:0}
 .aiww-emp-print-only{display:none}
 /* The report font. Print styles for WorkWatch Pro are in aiww-report.css; the font is declared here so it can be loaded before printing. */
 @font-face{font-family:"WorkWatch Report";src:url(manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}

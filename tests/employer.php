@@ -9,13 +9,13 @@ define( 'AIWW_DIR', __DIR__ . '/../plugin/ai-workwatch/' );
 define( 'DAY_IN_SECONDS', 86400 );
 $OPT = array( 'permalink_structure' => '/%postname%/' );
 $SET = array( 'employer_access' => 'free', 'employer_show_pricing' => 0, 'employer_plans' => "Quick | Free | x\nDiagnostic | A\$490–990 | y", 'employer_brand' => '', 'employer_checkout_url' => '', 'employer_contact_url' => '', 'employer_contact_text' => '' );
-$CAN = false; $LOGGED = false; $TRANS = array();
+$CAN = false; $LOGGED = false; $UID = 0; $META = ''; $TRANS = array();
 function __( $s ) { return $s; } function esc_html__( $s ) { return htmlspecialchars( $s ); } function esc_attr__( $s ) { return htmlspecialchars( $s, ENT_QUOTES ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s ); } function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); } function esc_textarea( $s ) { return htmlspecialchars( (string) $s ); }
 function sanitize_text_field( $s ) { return trim( preg_replace( '/[\r\n\t ]+/', ' ', strip_tags( (string) $s ) ) ); } function sanitize_textarea_field( $s ) { return trim( strip_tags( (string) $s ) ); } function wp_unslash( $s ) { return $s; }
 function _n( $a, $b, $n ) { return 1 == $n ? $a : $b; } function number_format_i18n( $n, $d = 0 ) { return number_format( (float) $n, $d ); } function wp_date( $f, $t = null ) { return date( $f, $t ?? time() ); }
 function get_option( $k, $d = false ) { global $OPT; return $OPT[ $k ] ?? $d; } function apply_filters( $h, $v ) { return $v; } function add_action() {}
-function current_user_can() { global $CAN; return $CAN; } function is_user_logged_in() { global $LOGGED; return $LOGGED; } function get_current_user_id() { return 0; } function get_user_meta() { return ''; }
+function current_user_can() { global $CAN; return $CAN; } function is_user_logged_in() { global $LOGGED; return $LOGGED; } function get_current_user_id() { global $UID; return $UID; } function get_user_meta() { global $META; return $META; }
 function wp_login_url( $r ) { return '/wp-login.php?redirect_to=' . rawurlencode( $r ); } function wp_salt() { return 'salt'; }
 function get_transient( $k ) { global $TRANS; return $TRANS[ $k ] ?? false; } function set_transient( $k, $v ) { global $TRANS; $TRANS[ $k ] = $v; }
 function add_query_arg( $a, $b = null ) { if ( ! is_array( $a ) ) { $a = array( $a => $b ); $b = func_get_args()[2] ?? ''; } return $b . ( strpos( $b, '?' ) === false ? '?' : '&' ) . http_build_query( $a ); }
@@ -101,8 +101,11 @@ ok( AIWW_Employer::workforce_studies( $a['occupations'] ), 'finds research cover
 
 // Access.
 ok( AIWW_Employer::access( 'workforce' ), 'everything is free by default' );
-$SET['employer_access'] = 'members'; ok( ! AIWW_Employer::access( 'workforce' ) && AIWW_Employer::access( 'quick' ), 'members mode gates only the workforce analysis' );
-$CAN = true; ok( AIWW_Employer::access( 'workforce' ), 'admins always have access' ); $CAN = false; $SET['employer_access'] = 'free';
+ok( AIWW_Employer::access( 'report' ) && AIWW_Employer::access( 'crosscheck' ), 'the report and cross-check are free while the split is off' );
+$SET['employer_access'] = 'members'; ok( ! AIWW_Employer::access( 'report' ) && ! AIWW_Employer::access( 'crosscheck' ) && AIWW_Employer::access( 'quick' ) && AIWW_Employer::access( 'workforce' ) && AIWW_Employer::access( 'planner' ), 'the split holds back only the report and the cross-check' );
+$UID = 5; $META = date( 'Y-m-d' ); ok( AIWW_Employer::access( 'report' ) && AIWW_Employer::offer()['report'] && '' === AIWW_Employer::offer()['ended'], 'a plan works up to and including its last day' );
+$META = date( 'Y-m-d', time() - 86400 ); ok( ! AIWW_Employer::access( 'report' ) && '' !== AIWW_Employer::offer()['ended'], 'and stops the day after, saying when it ended' ); $UID = 0; $META = '';
+$CAN = true; ok( AIWW_Employer::access( 'report' ), 'admins always have access' ); $CAN = false; $SET['employer_access'] = 'free';
 ok( 2 === count( AIWW_Employer::plans() ) && 'A$490–990' === AIWW_Employer::plans()[1]['price'], 'reads plans from settings' );
 
 // Pages.
@@ -132,7 +135,10 @@ ok( 1 === substr_count( $q, 'class="r-hero"' ) && false !== strpos( $q, 'Role ex
 $_GET = array(); ok( false === strpos( AIWW_Employer::view(), 'class="r-hero"' ), 'no cover before anything has been checked' );
 $_GET = array( 'aiww_tab' => 'workforce' ); $_SERVER['REQUEST_METHOD'] = 'POST';
 $SET['employer_access'] = 'members'; $SET['employer_checkout_url'] = 'https://buy.example/x';
-$html = AIWW_Employer::view(); ok( false !== strpos( $html, 'Choose a plan' ) && false === strpos( $html, 'Your workforce at a glance' ), 'members mode shows plans instead of the analysis' );
+$html = AIWW_Employer::view(); ok( false !== strpos( $html, 'Your workforce at a glance' ) && false !== strpos( $html, 'data:text/csv' ), 'with the split on, the quick workforce analysis is still free' );
+ok( strpos( $html, 'come with the Diagnostic (A$490–990)' ) < strpos( $html, 'id="aiww-pro-tool"' ) && false !== strpos( $html, 'come with the Diagnostic' ), 'the price is stated above the tool, before anyone starts' );
+ok( false !== strpos( $html, 'aiww-emp-incl' ) && false !== strpos( $html, 'href="https://buy.example/x">Get the Diagnostic' ) && false !== strpos( $html, 'See a finished example' ), 'the free and paid list, checkout and example are on the page without ticking Show plans' );
+$SET['employer_checkout_url'] = ''; ok( false !== strpos( AIWW_Employer::view(), 'It is not on sale yet.' ), 'with no checkout or contact link it says it is not on sale yet' );
 $SET['employer_access'] = 'free'; $SET['employer_show_pricing'] = 1; $_SERVER['REQUEST_METHOD'] = 'GET'; $_POST = $_GET = array();
 ok( false !== strpos( AIWW_Employer::view(), 'free while the employer tools are in preview' ), 'pricing can be shown while still free' );
 

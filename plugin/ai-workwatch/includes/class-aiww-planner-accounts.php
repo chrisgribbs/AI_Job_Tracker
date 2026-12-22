@@ -502,7 +502,7 @@ class AIWW_Planner_Accounts {
 	}
 
 	public static function users_column( $cols ) {
-		return $cols + array( 'aiww_org' => 'Organisation', 'aiww_plans' => 'Saved plans' );
+		return $cols + array( 'aiww_org' => 'Organisation', 'aiww_plans' => 'Saved plans', 'aiww_until' => 'Paid until' );
 	}
 
 	public static function users_cell( $out, $col, $user_id ) {
@@ -511,6 +511,10 @@ class AIWW_Planner_Accounts {
 			$d = self::details_of( get_userdata( $user_id ) );
 			$s = implode( ', ', array_filter( array( $d['sector'], isset( self::sizes()[ $d['size'] ] ) ? self::sizes()[ $d['size'] ] . ' people' : '' ) ) );
 			return ( self::is_banned( $user_id ) ? '<strong style="color:#b32d2e">Banned</strong><br>' : '' ) . esc_html( $d['org'] ) . ( $s ? '<br><small>' . esc_html( $s ) . '</small>' : '' );
+		}
+		if ( 'aiww_until' === $col ) {
+			$until = AIWW_Employer::plan_until( $user_id );
+			return '' === $until ? '' : esc_html( wp_date( 'j M Y', strtotime( $until . ' 12:00' ) ) ) . ( AIWW_Employer::has_plan( $user_id ) ? '' : '<br><small>Ended</small>' );
 		}
 		if ( 'aiww_plans' !== $col ) {
 			return $out;
@@ -576,7 +580,18 @@ class AIWW_Planner_Accounts {
 			. '<tr><th>Ban</th><td><label><input type="checkbox" name="aiww_ban" value="1"' . checked( self::is_banned( $user->ID ), true, false ) . '> Banned: signed out and can\'t sign in. Plans are kept. If you delete the user instead, they can sign up again.</label></td></tr></table>';
 	}
 
+	/** The paid plan, for an admin to give, extend or end. */
+	private static function profile_paid( $user ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+		echo '<h2>' . esc_html( AIWW_Employer::brand() ) . ' plan</h2><table class="form-table"><tr><th><label for="aiww-until">Paid until</label></th><td><input type="date" id="aiww-until" name="aiww_until" value="' . esc_attr( AIWW_Employer::plan_until( $user->ID ) ) . '"> '
+			. '<button type="button" class="button" onclick="document.getElementById(\'aiww-until\').value=\'' . esc_attr( wp_date( 'Y-m-d', strtotime( '+1 year' ) ) ) . '\'">12 months from today</button>'
+			. '<p class="description">Up to and including this day they can make the full planner report and run the AI cross-check. Clear it to end the plan. Then save this page.' . ( AIWW_Employer::split() ? '' : ' Everything is free at the moment, so this has no effect until you switch on the free and paid split in Settings.' ) . '</p></td></tr></table>';
+	}
+
 	public static function profile( $user ) {
+		self::profile_paid( $user );
 		self::profile_details( $user );
 		$plans = self::plans_of( $user->ID );
 		if ( ! $plans ) {
@@ -593,6 +608,14 @@ class AIWW_Planner_Accounts {
 	/** WordPress has checked the form's nonce before this runs. */
 	public static function profile_save( $user_id ) {
 		// phpcs:disable WordPress.Security.NonceVerification
+		if ( isset( $_POST['aiww_until'] ) && is_string( $_POST['aiww_until'] ) && current_user_can( 'manage_options' ) ) {
+			$until = sanitize_text_field( wp_unslash( $_POST['aiww_until'] ) );
+			if ( '' === $until ) {
+				AIWW_Employer::revoke( $user_id );
+			} elseif ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $until ) && strtotime( $until ) ) {
+				AIWW_Employer::grant( $user_id, $until );
+			}
+		}
 		if ( isset( $_POST['aiww_details'] ) && is_array( $_POST['aiww_details'] ) && self::can_ban( get_userdata( $user_id ) ) ) {
 			$in = wp_unslash( $_POST['aiww_details'] );
 			foreach ( self::DETAILS as $k => $meta ) {
@@ -640,6 +663,7 @@ class AIWW_Planner_Accounts {
 			foreach ( array( 'org' => 'Organisation', 'sector' => 'Type of work', 'size' => 'People' ) as $k => $l ) {
 				$d[] = array( 'name' => $l, 'value' => esc_html( self::details_of( $u )[ $k ] ) );
 			}
+			$d[] = array( 'name' => 'Paid until', 'value' => esc_html( AIWW_Employer::plan_until( $u->ID ) ) );
 			$out[] = array( 'group_id' => 'aiww-member', 'group_label' => 'WorkWatch member', 'item_id' => 'aiww-member-' . $u->ID, 'data' => $d );
 		}
 		return array( 'data' => $out, 'done' => ! $r );

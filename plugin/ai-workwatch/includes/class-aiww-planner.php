@@ -343,6 +343,7 @@ class AIWW_Planner {
 			'brand'     => AIWW_Employer::brand(),
 			'site'      => wp_parse_url( home_url(), PHP_URL_HOST ),
 			'interview' => self::interview(),
+			'offer'     => AIWW_Employer::offer(),
 			'pay'       => self::pay(),
 			'chat'      => class_exists( 'AIWW_Planner_Chat' ) && AIWW_Planner_Chat::available() ? rest_url( 'aiww/v1/planner/ask' ) : '',
 			'fill'      => class_exists( 'AIWW_Planner_Assist' ) && AIWW_Planner_Chat::available() ? rest_url( 'aiww/v1/planner/fill' ) : '',

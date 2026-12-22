@@ -1094,14 +1094,18 @@ class AIWW_Admin {
 		echo '</select></td></tr>';
 		echo '</table><h2>Employer tools</h2><table class="form-table">';
 		$text( 'employer_brand', 'Product name', 'Shown on the For employers section, kept separate from the research tracker\'s name.' );
-		echo '<tr><th>Workforce analysis access</th><td><select name="s[employer_access]">';
-		foreach ( array( 'free' => 'Free for everyone (preview)', 'members' => 'Members with an active plan' ) as $k => $l ) {
+		echo '<tr><th>Free and paid split</th><td><select name="s[employer_access]">';
+		foreach ( array( 'free' => 'Off: everything is free (preview)', 'members' => 'On: full report and cross-check paid' ) as $k => $l ) {
 			echo '<option value="' . esc_attr( $k ) . '"' . selected( $s['employer_access'], $k, false ) . '>' . esc_html( $l ) . '</option>';
 		}
-		echo '</select><p class="description">The quick role check is always free. With "Members", the workforce analysis needs a WordPress account whose <code>aiww_employer_until</code> date has not passed (set it with <code>AIWW_Employer::grant()</code> from a payment webhook, or by hand), and shows the plans and checkout link to everyone else.</p></td></tr>';
-		$check( 'employer_show_pricing', 'Show plans', 'Show the plans below on the For employers section.' );
-		$area( 'employer_plans', 'Plans', 'One per line: <code>Name | price | what is included</code>.' );
-		$text( 'employer_checkout_url', 'Checkout link', 'A payment page, such as a Stripe Payment Link. Used only when access is set to Members.', 'large-text', 'url' );
+		echo '</select><p class="description">When on, the full planner report, its results file, re-runs and the AI cross-check need an account with a plan. Everything else stays free, and every employer page lists what is free and what is paid. To give someone a plan, set <strong>Paid until</strong> on their profile in <a href="' . esc_url( admin_url( 'users.php' ) ) . '">Users</a>.</p>';
+		if ( AIWW_Employer::split() && '' === AIWW_Employer::buy_link()['url'] ) {
+			echo '<p class="description"><strong>There is no way to buy yet:</strong> add a checkout link or a pilot or briefing link below. Until then people see "It is not on sale yet".</p>';
+		}
+		echo '</td></tr>';
+		$check( 'employer_show_pricing', 'Show plans', 'Show the plans below on the For employers section. They always show while the split is on.' );
+		$area( 'employer_plans', 'Plans', 'One per line: <code>Name | price | what is included</code>. The first with a price in figures is the paid plan named across the tools.' );
+		$text( 'employer_checkout_url', 'Checkout link', 'A payment page, such as a Stripe Payment Link. Used only while the split is on.', 'large-text', 'url' );
 		$text( 'employer_contact_url', 'Pilot or briefing link', 'Optional. A contact or booking page; adds a "Get in touch" panel.', 'large-text', 'url' );
 		$text( 'employer_contact_text', 'Pilot or briefing text', '', 'large-text' );
 		$t = AIWW_Planner_Accounts::totals();
