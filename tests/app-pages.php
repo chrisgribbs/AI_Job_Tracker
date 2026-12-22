@@ -17,7 +17,7 @@ $f=0; function ok($c,$m){global $f; echo ($c?'PASS ':'FAIL ').$m."\n"; $f+=$c?0:
 // 1. fresh site: creates one page with template, rules flushed
 $m=AIWW_App::ensure_page(false); ok(count($POSTS)==1 && $POSTS[10]->post_name=='ai-jobs-tracker','creates page');
 ok(($META[10]['_wp_page_template']??'')=='page-no-title','picks no-title template, not blank');
-ok($FLUSH==1 && strpos(stripslashes(end($RULES)),'ai-jobs-tracker/(explorer|events')!==false,'adds section rules and flushes');
+ok($FLUSH==1 && strpos(stripslashes(end($RULES)),'ai-jobs-tracker/(research|hypotheses|methodology|explorer|events')!==false,'adds section rules and flushes');
 // 2. run again: no duplicate
 AIWW_App::ensure_page(false); AIWW_App::ensure_page(true); ok(count($POSTS)==1,'never creates a second page');
 // 3. repair: shortcode removed and drafted

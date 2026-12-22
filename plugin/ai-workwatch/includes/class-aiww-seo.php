@@ -91,6 +91,11 @@ class AIWW_SEO {
 				'h1'    => __( 'Research on AI and jobs in Australia', 'ai-workwatch' ),
 				'desc'  => __( 'Our pre-registered study of AI and Australian jobs, plus what published research from the RBA, JSA, Stanford and others finds, rated by strength of evidence.', 'ai-workwatch' ),
 			),
+			'hypotheses'  => array(
+				'title' => __( 'Does AI cut Australian jobs? Our pre-registered hypotheses', 'ai-workwatch' ),
+				'h1'    => __( 'Hypotheses: what our study of AI and jobs tests', 'ai-workwatch' ),
+				'desc'  => __( 'The hypotheses our study of AI and Australian work tests, each with its test and verdict rule, fixed in a public dated commit before testing.', 'ai-workwatch' ),
+			),
 			'briefings'   => array(
 				'title' => __( 'AI and jobs in Australia: news briefings', 'ai-workwatch' ),
 				'h1'    => __( 'Briefings: AI and Australian jobs', 'ai-workwatch' ),
