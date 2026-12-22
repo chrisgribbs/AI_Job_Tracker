@@ -2897,6 +2897,782 @@
      "summary": "The split between support work and office work is clear in the figures and holds when the cut-off moves. What AI would save here is not shown by any of these figures."
     }
    }
+  },
+  "rto": {
+   "roster": [
+    [
+     "Chief executive officer",
+     "Management",
+     "1111",
+     1
+    ],
+    [
+     "Training manager",
+     "Training",
+     "1344",
+     1
+    ],
+    [
+     "Trainer and assessor",
+     "Training",
+     "2422",
+     9
+    ],
+    [
+     "Learning resource developer",
+     "Training",
+     "2233",
+     1
+    ],
+    [
+     "Compliance and quality manager",
+     "Compliance",
+     "1399",
+     1
+    ],
+    [
+     "Student support officer",
+     "Student services",
+     "2721",
+     2
+    ],
+    [
+     "Enrolments and administration officer",
+     "Student services",
+     "5311",
+     3
+    ],
+    [
+     "Marketing and student recruitment coordinator",
+     "Marketing",
+     "2251",
+     1
+    ],
+    [
+     "Accounts officer",
+     "Finance",
+     "5511",
+     1
+    ]
+   ],
+   "facts": [
+    {
+     "id": "F1",
+     "group": "workforce",
+     "label": "People in the list",
+     "value": "20"
+    },
+    {
+     "id": "F2",
+     "group": "workforce",
+     "label": "Distinct roles in the list",
+     "value": "9"
+    },
+    {
+     "id": "F3",
+     "group": "workforce",
+     "label": "Share of headcount matched to an ANZSCO occupation",
+     "value": "100%"
+    },
+    {
+     "id": "F4",
+     "group": "workforce",
+     "label": "People in roles that could not be matched (left out of every figure below)",
+     "value": "0"
+    },
+    {
+     "id": "F5",
+     "group": "exposure",
+     "label": "Headcount-weighted average JSA automation exposure (0 to 1)",
+     "value": "0.50 (Medium)"
+    },
+    {
+     "id": "F6",
+     "group": "exposure",
+     "label": "Headcount-weighted average JSA augmentation exposure (0 to 1)",
+     "value": "0.71 (High)"
+    },
+    {
+     "id": "F7",
+     "group": "patterns",
+     "label": "Share of matched headcount in the Redesign pattern",
+     "value": "30% (6 people)"
+    },
+    {
+     "id": "F8",
+     "group": "patterns",
+     "label": "Share of matched headcount in the Augment pattern",
+     "value": "70% (14 people)"
+    },
+    {
+     "id": "F9",
+     "group": "patterns",
+     "label": "Share of matched headcount in the Human-centred pattern",
+     "value": "0% (0 people)"
+    },
+    {
+     "id": "F10",
+     "group": "patterns",
+     "label": "Redesign share if the automation cut-off were 0.55 instead of 0.5, and if it were 0.45",
+     "value": "25% and 75%"
+    },
+    {
+     "id": "F11",
+     "group": "flags",
+     "label": "People in roles flagged for the junior pipeline (entry-heavy job ads and automation exposure of 0.5 or more)",
+     "value": "0"
+    },
+    {
+     "id": "F12",
+     "group": "flags",
+     "label": "People in roles with fast skill change (top quarter of occupations, rate 5.0 or more)",
+     "value": "3"
+    },
+    {
+     "id": "F13",
+     "group": "flags",
+     "label": "Job-ad trends",
+     "value": "not loaded, so no role is assessed for cooling hiring"
+    },
+    {
+     "id": "F14",
+     "group": "occupation",
+     "label": "Vocational Education Teachers (ANZSCO 2422)",
+     "value": "9 people (45% of matched headcount); automation 0.48 (Low); augmentation 0.71 (High); pattern Augment; rate of skill change: not available; entry-level share of job ads 34% (entry-heavy: top quarter); online job ads: no trend data"
+    },
+    {
+     "id": "F15",
+     "group": "occupation",
+     "label": "General Clerks (ANZSCO 5311)",
+     "value": "3 people (15% of matched headcount); automation 0.71 (High); augmentation 0.68 (Medium); pattern Redesign; rate of skill change 3.3; entry-level share of job ads 30%; online job ads: no trend data"
+    },
+    {
+     "id": "F16",
+     "group": "occupation",
+     "label": "Counsellors (ANZSCO 2721)",
+     "value": "2 people (10% of matched headcount); automation 0.37 (Low); augmentation 0.67 (Medium); pattern Augment; rate of skill change 3.1; entry-level share of job ads 22%; online job ads: no trend data"
+    },
+    {
+     "id": "F17",
+     "group": "occupation",
+     "label": "Accounting Clerks (ANZSCO 5511)",
+     "value": "1 people (5% of matched headcount); automation 0.71 (High); augmentation 0.74 (High); pattern Redesign; rate of skill change 4.2; entry-level share of job ads 22%; online job ads: no trend data"
+    },
+    {
+     "id": "F18",
+     "group": "occupation",
+     "label": "Training and Development Professionals (ANZSCO 2233)",
+     "value": "1 people (5% of matched headcount); automation 0.57 (Medium); augmentation 0.76 (High); pattern Redesign; rate of skill change 3.7; entry-level share of job ads 28%; online job ads: no trend data"
+    },
+    {
+     "id": "F19",
+     "group": "occupation",
+     "label": "Advertising and Marketing Professionals (ANZSCO 2251)",
+     "value": "1 people (5% of matched headcount); automation 0.54 (Medium); augmentation 0.79 (High); pattern Redesign; rate of skill change 6.0 (fast: top quarter of occupations); entry-level share of job ads 24%; online job ads: no trend data"
+    },
+    {
+     "id": "F20",
+     "group": "occupation",
+     "label": "Other Education Managers (ANZSCO 1344)",
+     "value": "1 people (5% of matched headcount); automation 0.43 (Low); augmentation 0.74 (High); pattern Augment; rate of skill change 3.4; entry-level share of job ads 23%; online job ads: no trend data"
+    },
+    {
+     "id": "F21",
+     "group": "occupation",
+     "label": "Other Specialist Managers (ANZSCO 1399)",
+     "value": "1 people (5% of matched headcount); automation 0.36 (Low); augmentation 0.70 (High); pattern Augment; rate of skill change 5.2 (fast: top quarter of occupations); entry-level share of job ads 26%; online job ads: no trend data"
+    },
+    {
+     "id": "F22",
+     "group": "occupation",
+     "label": "Chief Executives and Managing Directors (ANZSCO 1111)",
+     "value": "1 people (5% of matched headcount); automation 0.26 (Low); augmentation 0.67 (Medium); pattern Augment; rate of skill change 5.0 (fast: top quarter of occupations); entry-level share of job ads 13%; online job ads: no trend data"
+    },
+    {
+     "id": "F23",
+     "group": "research",
+     "label": "[humlum-2025] Large Language Models, Small Labor Market Effects (2025, working paper, Surveys of about 25,000 workers in 7,000 workplaces linked to Danish payroll records)",
+     "value": "Covers 4 people in the list. Finding: In 11 exposed occupations (accountants, customer support, financial advisers, HR, IT support, journalists, legal professionals, marketing, office clerks, software developers and teachers), chatbot adoption had no measurable effect on earnings or hours two years on, ruling out effects above 2%. Users saved about 3% of their working time on average, and tasks were reorganised. Limits: Denmark, 2023 to 2024; newer tools may have larger effects."
+    },
+    {
+     "id": "F24",
+     "group": "research",
+     "label": "[choi-xie-2025] Human + AI in Accounting: Early Evidence from the Field (2025, working paper, Administrative data from 79 firms plus a survey of 277 accountants)",
+     "value": "Covers 1 people in the list. Finding: Accountants using AI shifted about 8.5% of their time from routine data entry to higher-value work, produced more detailed ledgers and closed the books 7.5 days faster each month. 62% worried about errors in AI-generated reporting. Limits: Firms chose to adopt the software, so users may differ from non-users."
+    },
+    {
+     "id": "F25",
+     "group": "research",
+     "label": "[demirci-2025] Who Is AI Replacing? The Impact of Generative AI on Online Freelancing Platforms (2025, peer reviewed, Difference-in-differences on job posts)",
+     "value": "Covers 1 people in the list. Finding: About eight months after ChatGPT, posts for automation-prone writing and coding work fell 21% relative to manual-skill work, and image-generation tools cut image-creation posts by 17%. The posts that remained were more complex and paid more. Limits: One platform; posts measure demand for freelance work, not employment."
+    },
+    {
+     "id": "F26",
+     "group": "research",
+     "label": "[hui-2024] The Short-Term Effects of Generative Artificial Intelligence on Employment: Evidence from an Online Labor Market (2024, peer reviewed, Difference-in-differences, 92,547 freelancers)",
+     "value": "Covers 1 people in the list. Finding: After ChatGPT's release, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
+    },
+    {
+     "id": "F27",
+     "group": "research",
+     "label": "[noy-zhang-2023] Experimental evidence on the productivity effects of generative artificial intelligence (2023, peer reviewed, Pre-registered randomised experiment (444 professionals))",
+     "value": "Covers 1 people in the list. Finding: On realistic writing tasks for marketers, grant writers, consultants, data analysts, HR professionals and managers, ChatGPT cut time taken by about 37% and raised graded quality; weaker writers gained most. Time moved from drafting to editing. Limits: Short, self-contained tasks, which probably overstate gains in real jobs."
+    },
+    {
+     "id": "F28",
+     "group": "research",
+     "label": "[kauhanen-2025] Assessing early labour market effects of generative AI: evidence from population data (2025, economy-wide, peer reviewed)",
+     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT. Limits: Short run; exposure measures what AI could do, not whether it is used."
+    },
+    {
+     "id": "F29",
+     "group": "research",
+     "label": "[eloundou-2024] GPTs are GPTs: Labor market impact potential of LLMs (2024, economy-wide, peer reviewed)",
+     "value": "Finding: About 80% of US workers have at least 10% of their tasks exposed to large language models, and 19% have at least half. Exposure rises with wages and education, the reverse of earlier automation waves. Limits: Measures what the technology could do, not adoption or job losses; the authors make no prediction about timing."
+    },
+    {
+     "id": "F30",
+     "group": "research",
+     "label": "[rba-2026] Monitoring Early Effects of AI on the Labour Market (2026, economy-wide, report)",
+     "value": "Finding: Little evidence so far of material AI disruption in Australia. Job ads fell most in the most exposed occupations, and employment and hours grew more weakly there; hours for 15 to 24-year-olds fell in the two most exposed groups. Limits: Descriptive, not causal; the 2022 starting point was an unusually tight labour market."
+    },
+    {
+     "id": "F31",
+     "group": "definitions",
+     "label": "What JSA exposure measures",
+     "value": "A rating from 0 to 1, averaged over an occupation's tasks, of how well generative AI could potentially automate or augment them with current technology. It is not a share of tasks or of working hours, not adoption, and not a probability of job loss."
+    },
+    {
+     "id": "F32",
+     "group": "definitions",
+     "label": "JSA exposure bands",
+     "value": "0.7 and above High; 0.5 to 0.7 Medium; 0.25 to 0.5 Low; below 0.25 Very low"
+    },
+    {
+     "id": "F33",
+     "group": "definitions",
+     "label": "Planning patterns (a WorkWatch planning aid, not a JSA category)",
+     "value": "Redesign: automation 0.5 or more. Augment: automation below 0.5 and augmentation 0.5 or more. Human-centred: both below 0.5."
+    },
+    {
+     "id": "F34",
+     "group": "definitions",
+     "label": "What online job ads measure",
+     "value": "National demand for new hires across the whole economy, not this employer's staffing and not employment."
+    },
+    {
+     "id": "F35",
+     "group": "research",
+     "label": "[H1] WorkWatch's own Australian test: Are AI-exposed occupations growing more slowly in Australia?",
+     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before ChatGPT. With a break at 2023 Q1, the first quarter wholly after ChatGPT's release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
+    },
+    {
+     "id": "F36",
+     "group": "research",
+     "label": "[H2] WorkWatch's own Australian test: Are young workers in exposed occupations hit harder?",
+     "value": "Verdict: Inconclusive. For planning: Not established in Australia. Protecting entry-level roles is a precaution based on US data. Figures: Young (15 to 24) minus 35-and-over gap +1.5% per SD (95% range −9.7% to +12.7%, 43 sub-major groups). Secondary check H2b, job ads in exposed occupations that hire many beginners: −4.5% (95% range −18.5% to +9.5%), inconclusive."
+    },
+    {
+     "id": "F37",
+     "group": "research",
+     "label": "[H4] WorkWatch's own Australian test: Do job ads for exposed occupations fall first?",
+     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found at fake dates before ChatGPT."
+    },
+    {
+     "id": "F38",
+     "group": "research",
+     "label": "[H5] WorkWatch's own Australian test: Are hours changing in exposed occupations?",
+     "value": "Verdict: Inconclusive. For planning: Not established. Do not assume AI will shorten or lengthen hours. Figures: Hours per worker +0.7% per SD (95% range −0.5% to +1.8%), tested for a change either way. Added 21 December 2026 (amendment 3): this test can reliably detect effects of about 1.7% per SD or more."
+    },
+    {
+     "id": "F39",
+     "group": "research",
+     "label": "[H8] WorkWatch's own Australian test: Does the gap widen as AI becomes more capable?",
+     "value": "Verdict: Inconclusive. For planning: Not established. More capable AI has not yet shown up as a growing gap, so do not scale up a plan just because the tools improve. Figures: Job ads +0.06% per step up in exposure (one SD) for each doubling of the frontier AI time horizon (95% range −0.84% to +0.96%); employment −0.26% (95% range −0.92% to +0.40%), over 9.4 doublings from late 2022 to early 2026. The job-ads gap appeared in one step after 2022 and has not widened as AI capability grew; employment leans the expected way but cannot be told from zero. The Epoch capability index and lags of up to a year give the same picture."
+    },
+    {
+     "id": "F40",
+     "group": "sources",
+     "label": "Data vintage",
+     "value": "AI exposure: JSA Generative AI Capacity Study, data pack of 3 Sep 2025"
+    },
+    {
+     "id": "F41",
+     "group": "sources",
+     "label": "Data vintage",
+     "value": "Research library checked 21 Dec 2026"
+    },
+    {
+     "id": "F42",
+     "group": "sources",
+     "label": "Data vintage",
+     "value": "Our own hypothesis tests: latest result 21 Dec 2026"
+    }
+   ],
+   "passes": {
+    "draft": {
+     "claims": [
+      {
+       "id": "C1",
+       "kind": "finding",
+       "text": "All 20 people, in 9 roles, were matched to an occupation, so the figures cover the whole team.",
+       "sources": [
+        "F1",
+        "F2",
+        "F3"
+       ]
+      },
+      {
+       "id": "C2",
+       "kind": "finding",
+       "text": "Average automation exposure is 0.50 (Medium) and average augmentation exposure is 0.71 (High), so half of the work here could be automated.",
+       "sources": [
+        "F5",
+        "F6"
+       ]
+      },
+      {
+       "id": "C3",
+       "kind": "finding",
+       "text": "30% of the team, 6 people, is in the Redesign pattern.",
+       "sources": [
+        "F7"
+       ]
+      },
+      {
+       "id": "C4",
+       "kind": "implication",
+       "text": "The 9 trainers score 0.71 for augmentation, so AI can take over marking student assessments.",
+       "sources": [
+        "F14"
+       ]
+      },
+      {
+       "id": "C5",
+       "kind": "implication",
+       "text": "The 3 enrolment and administration staff score 0.71 for automation, the joint highest here with accounts. Map their tasks first, together with the people who do them.",
+       "sources": [
+        "F15",
+        "F17"
+       ]
+      },
+      {
+       "id": "C6",
+       "kind": "caveat",
+       "text": "Exposure is potential, not a prediction of job losses. Any change to roles needs consultation with the people in them.",
+       "sources": [
+        "F31"
+       ]
+      }
+     ]
+    },
+    "review1": {
+     "claims": [
+      {
+       "id": "C1",
+       "kind": "finding",
+       "text": "All 20 people, in 9 roles, were matched to an occupation, so the figures cover the whole team.",
+       "sources": [
+        "F1",
+        "F2",
+        "F3"
+       ]
+      },
+      {
+       "id": "C2",
+       "kind": "finding",
+       "text": "Average automation exposure is 0.50 (Medium) and average augmentation exposure is 0.71 (High). These are ratings of what AI could potentially do or help with, not shares of the work.",
+       "sources": [
+        "F5",
+        "F6",
+        "F31"
+       ]
+      },
+      {
+       "id": "C3",
+       "kind": "finding",
+       "text": "30% of the team, 6 people, is in the Redesign pattern. This depends heavily on the cut-off: at 0.45 instead of 0.5 it would be 75%, because the 9 trainers score 0.48.",
+       "sources": [
+        "F7",
+        "F10",
+        "F14"
+       ]
+      },
+      {
+       "id": "C4",
+       "kind": "implication",
+       "text": "The 9 trainers score 0.48 for automation and 0.71 for augmentation, so look for preparation work where AI helps them and a person stays responsible.",
+       "sources": [
+        "F14"
+       ]
+      },
+      {
+       "id": "C5",
+       "kind": "implication",
+       "text": "The 3 enrolment and administration staff score 0.71 for automation, the joint highest here with accounts. Map their tasks first, together with the people who do them.",
+       "sources": [
+        "F15",
+        "F17"
+       ]
+      },
+      {
+       "id": "C6",
+       "kind": "caveat",
+       "text": "Exposure is potential, not a prediction of job losses. Any change to roles needs consultation with the people in them.",
+       "sources": [
+        "F31"
+       ]
+      },
+      {
+       "id": "C7",
+       "kind": "finding",
+       "text": "One large workplace survey, which included teachers and office clerks, found users saved about 3% of their working time on average.",
+       "sources": [
+        "F23"
+       ]
+      }
+     ],
+     "checks": [
+      {
+       "claim_id": "C1",
+       "verdict": "supported",
+       "issues": []
+      },
+      {
+       "claim_id": "C2",
+       "verdict": "overreach",
+       "issues": [
+        {
+         "dimension": "overreach",
+         "note": "F31 says a score is a rating, not a share of tasks or hours. 0.50 does not mean half of the work."
+        }
+       ]
+      },
+      {
+       "claim_id": "C3",
+       "verdict": "missing_caveat",
+       "issues": [
+        {
+         "dimension": "caveats",
+         "note": "F10 shows the share goes from 30% to 75% with a slightly lower cut-off. The reader needs to know that."
+        }
+       ]
+      },
+      {
+       "claim_id": "C4",
+       "verdict": "unsupported",
+       "issues": [
+        {
+         "dimension": "sources",
+         "note": "F14 gives scores for the occupation. It does not mention marking, and it does not say AI can take the task over."
+        }
+       ]
+      },
+      {
+       "claim_id": "C5",
+       "verdict": "supported",
+       "issues": []
+      },
+      {
+       "claim_id": "C6",
+       "verdict": "supported",
+       "issues": []
+      }
+     ],
+     "assumptions": [
+      {
+       "claim_id": "C2",
+       "assumption": "An exposure score is a share of the work.",
+       "status": "not_supported",
+       "test": "F31 says it is not a share of tasks or of working hours."
+      },
+      {
+       "claim_id": "C1",
+       "assumption": "Every role was matched to an occupation.",
+       "status": "supported",
+       "test": "F3 gives 100% and F4 gives 0 unmatched."
+      }
+     ],
+     "missing": [
+      {
+       "fact_id": "F23",
+       "why": "A large survey covers teachers and office clerks and measured time saved in real workplaces."
+      }
+     ],
+     "recommendations": [
+      "Describe the averages as ratings.",
+      "Give the range for the Redesign share, because the largest group sits just under the cut-off.",
+      "Take out the claim about marking."
+     ]
+    },
+    "review2": {
+     "claims": [
+      {
+       "id": "C1",
+       "kind": "finding",
+       "text": "All 20 people, in 9 roles, were matched to an occupation, so the figures cover the whole team.",
+       "sources": [
+        "F1",
+        "F2",
+        "F3"
+       ]
+      },
+      {
+       "id": "C2",
+       "kind": "finding",
+       "text": "Average automation exposure is 0.50 (Medium) and average augmentation exposure is 0.71 (High). These are ratings of what AI could potentially do or help with, not shares of the work.",
+       "sources": [
+        "F5",
+        "F6",
+        "F31"
+       ]
+      },
+      {
+       "id": "C3",
+       "kind": "finding",
+       "text": "30% of the team, 6 people, is in the Redesign pattern. This depends heavily on the cut-off: at 0.45 instead of 0.5 it would be 75%, because the 9 trainers score 0.48.",
+       "sources": [
+        "F7",
+        "F10",
+        "F14"
+       ]
+      },
+      {
+       "id": "C4",
+       "kind": "implication",
+       "text": "The 9 trainers score 0.48 for automation and 0.71 for augmentation. Look for preparation work where AI could help, and keep judgements about students with qualified assessors.",
+       "sources": [
+        "F14"
+       ]
+      },
+      {
+       "id": "C5",
+       "kind": "implication",
+       "text": "The 3 enrolment and administration staff score 0.71 for automation, the joint highest here with accounts. Map their tasks first, together with the people who do them.",
+       "sources": [
+        "F15",
+        "F17"
+       ]
+      },
+      {
+       "id": "C6",
+       "kind": "caveat",
+       "text": "Exposure is potential, not a prediction of job losses. Any change to roles needs consultation with the people in them.",
+       "sources": [
+        "F31"
+       ]
+      },
+      {
+       "id": "C7",
+       "kind": "finding",
+       "text": "One large workplace survey, which included teachers and office clerks, found users saved about 3% of their working time on average.",
+       "sources": [
+        "F23"
+       ]
+      },
+      {
+       "id": "C8",
+       "kind": "caveat",
+       "text": "None of these figures cover the training regulator's rules. A score does not mean a task may be given to AI, so check the ASQA limits in the report before choosing any task.",
+       "sources": []
+      },
+      {
+       "id": "C9",
+       "kind": "caveat",
+       "text": "No job-ad trends were loaded, so this says nothing about whether hiring for these roles is rising or falling.",
+       "sources": [
+        "F13"
+       ]
+      }
+     ],
+     "checks": [
+      {
+       "claim_id": "C1",
+       "verdict": "supported",
+       "issues": []
+      },
+      {
+       "claim_id": "C2",
+       "verdict": "supported",
+       "issues": []
+      },
+      {
+       "claim_id": "C3",
+       "verdict": "supported",
+       "issues": []
+      },
+      {
+       "claim_id": "C4",
+       "verdict": "unstated_assumption",
+       "issues": [
+        {
+         "dimension": "assumptions",
+         "note": "This assumes the team is free to choose which tasks AI helps with. Training organisations are regulated, and no fact covers those rules."
+        }
+       ]
+      },
+      {
+       "claim_id": "C5",
+       "verdict": "supported",
+       "issues": []
+      },
+      {
+       "claim_id": "C6",
+       "verdict": "supported",
+       "issues": []
+      },
+      {
+       "claim_id": "C7",
+       "verdict": "supported",
+       "issues": []
+      }
+     ],
+     "assumptions": [
+      {
+       "claim_id": "C4",
+       "assumption": "Any exposed task may be given to AI.",
+       "status": "untestable",
+       "test": "No fact covers the rules for registered training organisations."
+      },
+      {
+       "claim_id": "C7",
+       "assumption": "A Danish result carries over to an Australian training organisation.",
+       "status": "untestable",
+       "test": "F23 covers Denmark, 2023 to 2024."
+      }
+     ],
+     "missing": [
+      {
+       "fact_id": "F13",
+       "why": "Job-ad trends were not loaded. The reader should know nothing is said about hiring."
+      }
+     ],
+     "recommendations": [
+      "The earlier change to C4 was right. Go further and keep judgements about students with people.",
+      "Say plainly that the figures leave out the regulator's rules."
+     ]
+    },
+    "final": {
+     "claims": [
+      {
+       "id": "C1",
+       "kind": "finding",
+       "text": "All 20 people, in 9 roles, were matched to an occupation, so the figures cover the whole team.",
+       "sources": [
+        "F1",
+        "F2",
+        "F3"
+       ]
+      },
+      {
+       "id": "C2",
+       "kind": "finding",
+       "text": "Average automation exposure is 0.50 (Medium) and average augmentation exposure is 0.71 (High). These are ratings of what AI could potentially do or help with, not shares of the work.",
+       "sources": [
+        "F5",
+        "F6",
+        "F31"
+       ]
+      },
+      {
+       "id": "C3",
+       "kind": "finding",
+       "text": "30% of the team, 6 people, is in the Redesign pattern. This depends heavily on the cut-off: at 0.45 instead of 0.5 it would be 75%, because the 9 trainers score 0.48.",
+       "sources": [
+        "F7",
+        "F10",
+        "F14"
+       ]
+      },
+      {
+       "id": "C4",
+       "kind": "implication",
+       "text": "The 9 trainers score 0.48 for automation and 0.71 for augmentation. Look for preparation work where AI could help, and keep judgements about students with qualified assessors.",
+       "sources": [
+        "F14"
+       ]
+      },
+      {
+       "id": "C5",
+       "kind": "implication",
+       "text": "The 3 enrolment and administration staff score 0.71 for automation, the joint highest here with accounts. Map their tasks first, together with the people who do them.",
+       "sources": [
+        "F15",
+        "F17"
+       ]
+      },
+      {
+       "id": "C6",
+       "kind": "caveat",
+       "text": "Exposure is potential, not a prediction of job losses. Any change to roles needs consultation with the people in them.",
+       "sources": [
+        "F31"
+       ]
+      },
+      {
+       "id": "C7",
+       "kind": "finding",
+       "text": "One large workplace survey in Denmark, which included teachers and office clerks, found users saved about 3% of their working time on average.",
+       "sources": [
+        "F23"
+       ]
+      },
+      {
+       "id": "C8",
+       "kind": "caveat",
+       "text": "None of these figures cover the training regulator's rules. A score does not mean a task may be given to AI, so check the ASQA limits in the report before choosing any task.",
+       "sources": []
+      },
+      {
+       "id": "C9",
+       "kind": "caveat",
+       "text": "No job-ad trends were loaded, so this says nothing about whether hiring for these roles is rising or falling.",
+       "sources": [
+        "F13"
+       ]
+      }
+     ],
+     "resolutions": [
+      {
+       "claim_id": "C2",
+       "issue": "Rating read as a share of the work",
+       "action": "fixed",
+       "reason": "Now described as a rating."
+      },
+      {
+       "claim_id": "C3",
+       "issue": "Sensitive to the cut-off",
+       "action": "fixed",
+       "reason": "The range is given, with the reason for it."
+      },
+      {
+       "claim_id": "C4",
+       "issue": "Said AI can take over marking",
+       "action": "fixed",
+       "reason": "Taken out. Judgements about students stay with qualified assessors."
+      },
+      {
+       "claim_id": "C7",
+       "issue": "Danish result",
+       "action": "fixed",
+       "reason": "The country is now named."
+      },
+      {
+       "claim_id": "C8",
+       "issue": "Regulator's rules not covered",
+       "action": "added",
+       "reason": "The most important gap for a training organisation."
+      },
+      {
+       "claim_id": "C9",
+       "issue": "Hiring not covered",
+       "action": "added",
+       "reason": "A gap the reader should know about."
+      }
+     ],
+     "summary": "Useful for choosing which tasks to look at first, starting with enrolments, administration and accounts. The trainers sit just under the cut-off, so read their tasks and not the pattern. Check every idea against the ASQA limits in the report."
+    }
+   }
   }
  }
 }
