@@ -292,6 +292,8 @@ class AIWW_Panel {
 		}
 		if ( ! array_filter( $found ) ) {
 			$h .= '<p class="aiww-empty">' . esc_html__( 'The historical data has not been loaded yet.', 'ai-workwatch' ) . '</p>';
+		} else {
+			$h .= '<p class="aiww-note">' . esc_html__( 'ChatGPT was released publicly on 30 November 2022.', 'ai-workwatch' ) . ' <a href="https://openai.com/index/chatgpt/" target="_blank" rel="noopener">' . esc_html__( 'OpenAI\'s announcement', 'ai-workwatch' ) . '</a></p>';
 		}
 		$h .= self::tests_summary( $q, $tested );
 		$h .= '<h3>' . esc_html__( 'Limits of the study', 'ai-workwatch' ) . '</h3><ul class="aiww-limits">';

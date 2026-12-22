@@ -1,6 +1,6 @@
 {
   "updated": "2026-12-23",
-  "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release in late 2022. Peer-reviewed studies using national data, in Finland, the US and Australia, find no clear effect on employment yet; clear effects appear only in narrow settings such as freelance platforms and single firms. Evidence that young workers in exposed jobs are hit hardest comes from working papers so far. Ours is not the first Australian test of this kind: the Department of Employment and Workplace Relations (DEWR) published a similar statistical model in July 2026, before our tests were run. Each study is labelled peer-reviewed, working paper, report or news, and the summaries were written with AI assistance: follow the links to the originals.",
+  "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release on 30 November 2022. Peer-reviewed studies using national data, in Finland, the US and Australia, find no clear effect on employment yet; clear effects appear only in narrow settings such as freelance platforms and single firms. Evidence that young workers in exposed jobs are hit hardest comes from working papers so far. Ours is not the first Australian test of this kind: the Department of Employment and Workplace Relations (DEWR) published a similar statistical model in July 2026, before our tests were run. Each study is labelled peer-reviewed, working paper, report or news, and the summaries were written with AI assistance: follow the links to the originals.",
   "studies": [
     {
       "title": "Monitoring Early Effects of AI on the Labour Market (RBA Insight 2026-09)",
@@ -13,7 +13,7 @@
       "finding": "Little evidence to date of material AI disruption. Job ads fell in every exposure group since late 2022, most in the most exposed; employment and hours grew in most groups but more weakly in the most exposed, with hours for 15-24-year-olds falling in the two most exposed groups.",
       "limitations": "Descriptive, not causal. Youth outcomes are volatile and the 2022 starting point was an unusually tight labour market; exposure measures potential, not actual, AI use.",
       "url": "https://rba.gov.au/publications/insights/australian-economy/2026/monitoring-early-effects-of-ai-on-the-labour-market.html",
-      "compare": "Agrees. Our pre-registered tests point the same way: employment −3.7% and job ads −7.3% per step up in automation exposure (H1, H4), but neither is statistically clear yet. On young workers we find no clear gap in employment (H2); the RBA's youth finding is about hours, which we do not split by age. A check added after our literature review shows most of our employment gap opened between 2019 and 2022, before ChatGPT: against the year before it, the gap since is −0.3%.",
+      "compare": "Agrees. Our pre-registered tests point the same way: employment −3.7% and job ads −7.3% per step up in automation exposure (H1, H4), but neither is statistically clear yet. On young workers we find no clear gap in employment (H2); the RBA's youth finding is about hours, which we do not split by age. A check added after our literature review shows most of our employment gap opened between 2019 and 2022, before ChatGPT was released on 30 November 2022: against the year before it, the gap since is −0.3%.",
       "evidence": "report"
     },
     {
@@ -27,7 +27,7 @@
       "finding": "No evidence yet of broad AI-driven labour market upheaval. In the main model, an occupation one step (one SD) above average in automation exposure had about 2% lower employment by February 2026 than its pre-ChatGPT trend implied. The authors call the evidence suggestive, not definitive.",
       "limitations": "Sensitive to modelling choices: the gap is not statistically significant with two other AI exposure measures, or when the COVID period is left out of the years before ChatGPT. It does not prove that AI caused the gap.",
       "url": "https://www.dewr.gov.au/node/17696",
-      "compare": "DEWR's test came first. It was published in July 2026 and uses the same exposure scores and the same ABS survey as our H1, so ours is not the first Australian test. The results point the same way: about −2% per step up in exposure in DEWR's model and −3.7% in ours (95% range −8.4% to +1.0%), which is not conclusive. The models differ in detail, including how they treat the COVID period. A check added after our literature review shows most of our gap opened between 2019 and 2022, before ChatGPT: against the year before it, the gap since is −0.3%. What we add is a test plan fixed in public before the tests were run, checks at fake dates, and open code and data.",
+      "compare": "DEWR's test came first. It was published in July 2026 and uses the same exposure scores and the same ABS survey as our H1, so ours is not the first Australian test. The results point the same way: about −2% per step up in exposure in DEWR's model and −3.7% in ours (95% range −8.4% to +1.0%), which is not conclusive. The models differ in detail, including how they treat the COVID period. A check added after our literature review shows most of our gap opened between 2019 and 2022, before ChatGPT was released on 30 November 2022: against the year before it, the gap since is −0.3%. What we add is a test plan fixed in public before the tests were run, checks at fake dates, and open code and data.",
       "evidence": "report"
     },
     {
@@ -182,7 +182,7 @@
       "finding": "No statistically significant difference in employment or earnings between more and less exposed occupations; results are similar within occupational groups.",
       "limitations": "Short run (two years); exposure measures what AI could do, not whether it is used.",
       "url": "https://www.etla.fi/en/publications/academic-publications/assessing-early-labour-market-effects-of-generative-ai-evidence-from-population-data/",
-      "compare": "Agrees. Like Finland, Australia shows no clear employment gap by exposure (H1: −3.7%, 95% range −8.4% to +1.0%), and most of that gap opened before ChatGPT. Our plan adds the same synthetic difference-in-differences check."
+      "compare": "Agrees. Like Finland, Australia shows no clear employment gap by exposure (H1: −3.7%, 95% range −8.4% to +1.0%), and most of that gap opened before ChatGPT was released on 30 November 2022. Our plan adds the same synthetic difference-in-differences check."
     },
     {
       "title": "The Short-Term Effects of Generative Artificial Intelligence on Employment: Evidence from an Online Labor Market",
