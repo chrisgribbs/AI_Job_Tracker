@@ -26,11 +26,13 @@ class AIWW_Planner_Assist {
 	const CHANGE      = array( 'horizon', 'growth', 'autoShare', 'autoAdopt', 'autoSaving', 'augShare', 'augAdopt', 'augGain', 'start', 'years' );
 	const AMOUNTS     = array(
 		'costs' => array(
-			'tool'  => 'AI tools, A$ per person a month',
-			'train' => 'training, hours per person',
-			'setup' => 'setting up and advice, A$ once',
-			'use'   => 'share of freed time put to good use, %',
-			'on'    => 'super and on-costs on top of pay, %',
+			'tool'     => 'AI tools, A$ per person a month',
+			'train'    => 'training, hours per person',
+			'refresh'  => 'ongoing AI learning, hours per person each later year',
+			'turnover' => 'staff who are new each year, %',
+			'setup'    => 'setting up and advice, A$ once',
+			'use'      => 'share of freed time put to good use, %',
+			'on'       => 'super and on-costs on top of pay, %',
 		),
 		'spend' => array(
 			'oneOff'   => 'setting it up, A$ once in total',

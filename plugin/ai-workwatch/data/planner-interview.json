@@ -112,7 +112,7 @@
  },
  "ratings": [["0", "Not yet", "Nothing in place"], ["1", "Just beginning", "Talked about, or done now and then"], ["2", "Partly there", "In place in some areas"], ["3", "Yes, it's in place", "Done consistently"], ["4", "Yes, and we can show it", "Records or results to prove it"], ["u", "Not sure", "Mark it as something to find out"]],
  "check": ["S4", "G2", "G3", "G4", "G5", "W2", "P1", "L1"],
- "roi": {"use": 50, "tool": 31.4, "train": 8, "setupMin": 2000, "setupFte": 150, "on": 12, "casual": 25, "toolSource": "Microsoft 365 Copilot Business, Australian list price per user a month, yearly billing, before GST (checked October 2026)", "onSource": "12% super guarantee (ATO, 2026-27)"},
+ "roi": {"use": 50, "tool": 31.4, "train": 8, "refresh": 4, "turnover": 13.6, "setupMin": 2000, "setupFte": 150, "on": 12, "casual": 25, "toolSource": "Microsoft 365 Copilot Business, Australian list price per user a month, yearly billing, before GST (checked October 2026)", "turnoverSource": "average yearly staff turnover across 609 Australian employers (AHRI, December quarter 2026)", "onSource": "12% super guarantee (ATO, 2026-27)"},
  "hr": ["HR1", "HR2"],
  "readyWhy": {"H": "This is about your people: purpose and trust. It won't change your savings, but it can set a warning.", "S": "This is about your systems and information.", "W": "This is about your people's skills.", "G": "This is about rules, privacy and safety.", "P": "This is about how work gets done.", "L": "This is about direction and money."}
 }
