@@ -79,18 +79,18 @@ foreach ( $orgs as $k ) {
 // The training organisation: ASQA's limits shape the task lists, and the page says where they stop.
 $rto = substr( $js, strpos( $js, "\t\trto: {" ) );
 ok( 1 === preg_match( "/'Trainer and assessor': \{\s+set: \{([^}]*)\}/", $rto, $m ) && false !== strpos( $m[1], "5: 'human'" ), 'rto: marking and grading is kept for people' );
-foreach ( array( "own work, and question", 'Take part in assessment validation', 'Settle validation outcomes', 'Decide on support and reasonable adjustments', 'Advise each applicant', 'Handle complaints' ) as $x ) {
+foreach ( array( "own work, and question", 'Take part in assessment validation', 'Settle validation outcomes', 'Decide on support and reasonable adjustments', 'Advise each applicant', 'Handle complaints', 'Assess recognition of prior learning', 'Take complex, upset or sensitive calls' ) as $x ) {
 	ok( 1 === preg_match( "/\['human', '[^\]]*" . preg_quote( $x, '/' ) . '/', $rto ), "rto: kept for people: $x" );
 }
 preg_match_all( '/^\t{4}\'([^\']+)\': \{\n(.*?)^\t{4}\}/ms', $rto, $roles, PREG_SET_ORDER );
-ok( 5 === count( $roles ), 'rto: five roles have task times' );
+ok( 9 === count( $roles ), 'rto: all nine roles have task times' );
 foreach ( $roles as $r ) {
 	preg_match( '/time: \{([^}]*)\}/', $r[2], $m );
 	preg_match_all( '/\d+: (\d+)/', $m[1], $a );
-	preg_match_all( "/', (\d+)\]/", $r[2], $b );
+	preg_match_all( "/', (\d+)(?:, '\w+')?\]/", $r[2], $b );
 	ok( 100 === array_sum( $a[1] ) + array_sum( $b[1] ), "rto: {$r[1]}: task times add to 100%" );
 }
-foreach ( array( "'aug', 'Write and update policies", "'aug', 'Write and update website pages", "'soft', 'Update student details that arrive through online forms", "'auto', 'Turn emailed or scanned student details", "'auto', 'Add student cohorts in bulk", "'soft', 'Produce certificates in bulk by mail merge", "'human', 'Check an assessor has signed off every unit" ) as $x ) {
+foreach ( array( "'aug', 'Write and update policies", "'aug', 'Write and update website pages", "'soft', 'Update student details that arrive through online forms", "'auto', 'Turn emailed or scanned student details", "'auto', 'Add student cohorts in bulk", "'soft', 'Produce certificates in bulk by mail merge", "'aug', 'Set up campaigns", "'auto', 'Answer routine calls", "'human', 'Check an assessor has signed off every unit" ) as $x ) {
 	ok( false !== strpos( $rto, $x ), "rto: counted: $x" );
 }
 ok( false !== strpos( $rto, 'does not ban AI' ) && false !== strpos( $rto, 'asqa.gov.au' ) && false !== strpos( $rto, 'legislation.gov.au' ), 'rto: requirements and guidance have their sources' );
