@@ -1055,7 +1055,7 @@ class AIWW_Employer {
 		$t = array(
 			'examples'  => array(
 				'label'    => __( 'Examples', 'ai-workwatch' ),
-				'desc'     => __( 'See finished reports for five made-up organisations before you start your own', 'ai-workwatch' ),
+				'desc'     => __( 'See finished reports for made-up organisations before you start your own', 'ai-workwatch' ),
 				'icon'     => 'briefings',
 				'includes' => array(),
 			),
@@ -1095,12 +1095,17 @@ class AIWW_Employer {
 		$tab = isset( $_GET['aiww_tab'] ) && is_string( $_GET['aiww_tab'] ) && in_array( $_GET['aiww_tab'], array( 'workforce', 'planner', 'examples' ), true ) ? (string) $_GET['aiww_tab'] : 'quick'; // phpcs:ignore WordPress.Security.NonceVerification
 		if ( 'POST' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && isset( $_POST['aiww_roster_go'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
 			$tab = 'workforce';
+		} elseif ( class_exists( 'AIWW_Examples' ) && '' !== AIWW_Examples::routed() ) {
+			$tab = 'examples';
 		}
 		return $tab;
 	}
 
 	/** URL of one of the tools. */
 	public static function tool_url( $tab = 'quick' ) {
+		if ( 'examples' === $tab && class_exists( 'AIWW_Examples' ) ) {
+			return AIWW_Examples::url();
+		}
 		$base = AIWW_App::url( 'employers' );
 		return 'quick' === $tab ? $base : add_query_arg( 'aiww_tab', $tab, $base );
 	}
@@ -1121,10 +1126,13 @@ class AIWW_Employer {
 
 	/** Heading and one-line lead for the open tool. An empty heading keeps the page's own H1. */
 	public static function lead( $tab ) {
+		if ( 'examples' === $tab ) {
+			$c = AIWW_Examples::copy( AIWW_Examples::current() );
+			return array( $c['h1'], $c['intro'] );
+		}
 		$t = array(
 			'quick'     => array( '', __( 'Type up to five job titles to see how AI could change the work and what the research says. It is not a prediction of job losses.', 'ai-workwatch' ) ),
 			'workforce' => array( __( 'Quick workforce analysis', 'ai-workwatch' ), __( 'Add your role list to see, in one short report, how exposed their tasks are to AI automation and AI assistance. The scores are ratings, not shares of working hours or predicted job losses.', 'ai-workwatch' ) ),
-			'examples'  => array( __( 'Examples', 'ai-workwatch' ), __( 'See exactly what you get before you start: complete, finished results for five made-up organisations. Free to read, with no sign-in.', 'ai-workwatch' ) ),
 			'planner'   => array( __( 'Detailed workplace planner', 'ai-workwatch' ), __( 'Work through your roles, tasks, costs and AI readiness and get a full plan. Each step can be simple or detailed, and there is help along the way.', 'ai-workwatch' ) ),
 		);
 		return $t[ $tab ] ?? $t['quick'];

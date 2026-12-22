@@ -2086,7 +2086,7 @@
 			},
 			rules: {
 				name: 'NDIS', heading: 'What the NDIS rules mean for AI', guide: 'Official guidance', checked: '23 December 2026',
-				find: 'The NDIS rules we checked do not ban AI or mention it, but privacy, safety and record-keeping duties still apply to anything AI touches. In this example no personal care, support decision, incident decision or complaint is counted as work AI could do or help decide.',
+				find: 'The NDIS rules we checked do not ban AI or mention it, but privacy, safety and record-keeping duties still apply to anything AI touches. In this example no personal care, and no decision about supports, incidents or complaints, is counted as work AI could do or help with.',
 				lead: 'We found no NDIS rule that bans AI, and none that mentions it. The firm limits come from rules that apply to all of a provider\'s work: the NDIS Code of Conduct, the Practice Standards, the rules on incidents, complaints, behaviour support and worker screening, and the Privacy Act. The NDIS Quality and Safeguards Commission has said something specific about AI only for behaviour support. In a February 2026 position statement it "does not endorse or approve" AI tools for behaviour support plans. We found no NDIS Commission guidance on using AI for progress notes, rostering or claims. The tasks in this example were sorted to fit.',
 				rows: [
 					['Personal care and daily support', 'Kept for people. No support worker\'s time with a participant is counted as AI work.', 'Supports must be provided safely and competently, with care and skill (Code of Conduct, section 6), by workers competent for the role (Practice Standards, Schedule 1, clause 15).', '', ['code', 'std']],
