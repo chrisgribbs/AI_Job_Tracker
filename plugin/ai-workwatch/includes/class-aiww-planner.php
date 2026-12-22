@@ -14,7 +14,7 @@
  * (assets/aiww-interview.js, data/planner-interview.json) with a quick
  * path from one tick and a detailed path; the full form is still there.
  *
- * Model capacity-v2 follows the AI Readiness and Transformation addendum:
+ * Model capacity-v3 follows the AI Readiness and Transformation addendum:
  * automation and augmentation are separate (role_capacity), readiness is a
  * five-domain diagnostic with critical gates that never scales capacity
  * (readiness), and money is a separate scenario (financial). The earlier
@@ -27,12 +27,15 @@
  * is the reference implementation; tests/planner.php checks it and the
  * JavaScript copy against the same fixtures.
  *
- * Exposure scores are shown as context only. They never fill in the
- * eligible share, adoption or time saving: those are the employer's
- * assumptions, come from its own task breakdown, or are uncalibrated
- * starting estimates loaded from the level the employer ticked. Estimates
- * stay labelled until the employer answers, and an estimated rating never
- * clears a critical readiness item.
+ * Exposure scores suggest what kind of task each official task is
+ * (suggest_type), and nothing else. A suggestion changes no figure until the
+ * employer confirms the role's task list. From then on the share of work the
+ * employer entered is spread between confirmed roles by their lists (spread):
+ * the group's average never rises, and no role gets more than its list
+ * supports. Scores never set the share itself, adoption or time saving: those
+ * are the employer's assumptions, or uncalibrated starting estimates loaded
+ * from the level it ticked. Estimates stay labelled until the employer
+ * answers, and an estimated rating never clears a critical readiness item.
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -41,7 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class AIWW_Planner {
 
-	const MODEL_VERSION = 'capacity-v2';
+	const MODEL_VERSION = 'capacity-v3';
 	const TASKS_FILE    = 'role-tasks.json';
 
 	private static $tasks     = null;
@@ -106,6 +109,51 @@ class AIWW_Planner {
 			return null;
 		}
 		return array_sum( array_column( $tasks, $key ) ) / count( $tasks );
+	}
+
+	/* ------------------------------ Task types ------------------------------ */
+
+	const AUTO_MIN = 0.7;
+	const AUG_MIN  = 0.5;
+
+	/**
+	 * What a task's JSA scores suggest: 'a' AI could do a defined part (automation
+	 * at least 0.7 and not below augmentation), 's' AI could help a person
+	 * (augmentation at least 0.5), otherwise 'p', people keep it. The rule is
+	 * ours, not JSA's. It suggests the kind of task, never the time saved.
+	 */
+	public static function suggest_type( $auto, $aug ) {
+		return $auto >= self::AUTO_MIN && $auto >= $aug ? 'a' : ( $aug >= self::AUG_MIN ? 's' : 'p' );
+	}
+
+	/** Suggested types for an occupation, one letter for each task in tasks_for() order. */
+	public static function types_for( $code ) {
+		$out = '';
+		foreach ( self::task_data()['tasks'][ $code ] ?? array() as $t ) {
+			$out .= self::suggest_type( (float) $t[1], (float) $t[2] );
+		}
+		return $out;
+	}
+
+	/**
+	 * Spreads one share of work time over roles by their task lists. Each row has
+	 * fte and frac, the part of the role's tasks that are of this kind. With M the
+	 * FTE-weighted mean of frac, a role gets frac × min(1, share ÷ M). So the
+	 * weighted average equals the share entered, or less where the lists do not
+	 * support it, and no role gets more than its frac.
+	 */
+	public static function spread( array $rows, $share ) {
+		$fte = 0.0;
+		$sum = 0.0;
+		foreach ( $rows as $r ) {
+			$fte += $r['fte'];
+			$sum += $r['fte'] * $r['frac'];
+		}
+		$mean  = $fte > 0 ? $sum / $fte : 0.0;
+		$scale = $mean > 0 ? min( 1, $share / $mean ) : 0.0;
+		return array_map( static function ( $r ) use ( $scale ) {
+			return $r['frac'] * $scale;
+		}, $rows );
 	}
 
 	/* ------------------------------ Engine ------------------------------ */
@@ -313,8 +361,10 @@ class AIWW_Planner {
 	public static function boot_data() {
 		$occ  = AIWW_Employer::occupations();
 		$ads  = AIWW_Employer::ads();
-		$list = array();
+		$list    = array();
+		$studies = array();
 		foreach ( $occ as $c => $o ) {
+			$role   = AIWW_Employer::studies_for( $c )['role'];
 			$list[] = array(
 				'c'  => (string) $c,
 				'n'  => $o['name'],
@@ -325,13 +375,20 @@ class AIWW_Planner {
 				'e'  => $o['entry'],
 				'j'  => isset( $ads['change'][ $c ] ) ? round( (float) $ads['change'][ $c ], 4 ) : null,
 				'p'  => AIWW_Employer::pattern( $o ),
-				'r'  => count( AIWW_Employer::studies_for( $c )['role'] ),
+				'r'  => count( $role ),
+				's'  => array_column( $role, 'id' ),
+				't'  => self::types_for( (string) $c ),
 			);
+			foreach ( $role as $s ) {
+				$studies[ $s['id'] ] = array( 'f' => $s['finding'], 'n' => preg_replace( '/,.*$/', '', $s['authors'] ) . ( strpos( $s['authors'], ',' ) ? ' and others' : '' ) . ', ' . $s['year'], 'l' => $s['limits'], 'u' => $s['url'] );
+			}
 		}
 		return array(
 			'model'     => self::MODEL_VERSION,
 			'occ'       => $list,
 			'titles'    => AIWW_Employer::titles(),
+			'studies'   => (object) $studies,
+			'taskSource' => self::task_source(),
 			'tasksUrl'  => rest_url( 'aiww/v1/tasks/' ),
 			'checkUrl'  => AIWW_App::url( 'employers' ),
 			'examples'  => AIWW_Employer::tool_url( 'examples' ),

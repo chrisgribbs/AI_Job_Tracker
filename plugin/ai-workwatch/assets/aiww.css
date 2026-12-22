@@ -1315,3 +1315,19 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 	.aiww-ex-paper .aiww-rep.aiww-rep .r-find td:first-child{width:22mm}
 	.aiww-ex-paper .aiww-rep.aiww-rep .aiww-ex-scroll:not(.is-plain)>table{min-width:480px}
 }
+/* Task lists and the skills outlook for each role. */
+.aiww-iv-tls{display:grid;margin:0 0 14px}
+.aiww-iv-tl{border-bottom:1px solid var(--aiww-line)}
+.aiww-iv-tl>summary{cursor:pointer;padding:13px 0;min-height:44px;box-sizing:border-box}
+.aiww-iv-tl>summary small{display:block;margin:3px 0 0 18px;color:var(--aiww-muted);font-size:.88rem}
+.aiww-iv-tl>ul{list-style:none;margin:0;padding:0}
+.aiww-iv-tl>ul>li{padding:12px 0;border-top:1px solid var(--aiww-line)}
+.aiww-iv-tl>ul>li>p{margin:0 0 8px}
+.aiww-iv-tl li details{margin:8px 0 0;font-size:.88rem;color:var(--aiww-muted)}
+.aiww-iv-tl li summary{cursor:pointer}
+.aiww-ol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:4px 0 12px}
+.aiww-ol>div{border-top:3px solid var(--aiww-line);padding-top:10px;font-size:.93rem;min-width:0}
+.aiww-ol>.is-auto{border-color:var(--aiww-neg)}.aiww-ol>.is-aug{border-color:var(--aiww-accent)}.aiww-ol>.is-human{border-color:var(--aiww-muted)}
+.aiww-app .aiww-ol h5{margin:0 0 4px;font-size:1rem;color:var(--aiww-fg)}
+.aiww-ol p{margin:0 0 8px;color:var(--aiww-muted)}
+.aiww-ol ul{margin:0 0 10px;padding-left:18px}.aiww-ol li{margin:0 0 5px}

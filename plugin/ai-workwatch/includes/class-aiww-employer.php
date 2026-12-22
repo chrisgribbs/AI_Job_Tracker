@@ -722,7 +722,7 @@ class AIWW_Employer {
 		$out = array(
 			array( __( 'Quick role check', 'ai-workwatch' ), __( 'Up to five job titles at a time, with the research behind each.', 'ai-workwatch' ), true ),
 			array( __( 'Quick workforce analysis', 'ai-workwatch' ), __( 'Your whole role list, with its short PDF and CSV.', 'ai-workwatch' ), true ),
-			array( __( 'Detailed workplace planner, on screen', 'ai-workwatch' ), __( 'Every step and every result: tasks, time, costs, AI readiness and the roadmap. You can download your answers and open them again.', 'ai-workwatch' ), true ),
+			array( __( 'Detailed workplace planner, on screen', 'ai-workwatch' ), __( 'Every step and every result: tasks, skills, time, costs, AI readiness and the roadmap. You can download your answers and open them again.', 'ai-workwatch' ), true ),
 			array( __( 'Full planner report', 'ai-workwatch' ), __( 'The one-page summary and every section behind it as a PDF to share, plus the results as a spreadsheet file.', 'ai-workwatch' ), false ),
 			array( __( 'Re-runs for 12 months', 'ai-workwatch' ), __( 'Make the full report again whenever your plans, the data or the method change.', 'ai-workwatch' ), false ),
 		);

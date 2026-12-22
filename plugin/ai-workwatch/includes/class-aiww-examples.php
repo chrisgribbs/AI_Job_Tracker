@@ -85,6 +85,12 @@ class AIWW_Examples {
 		// The planner's own data, without the parts that belong to someone's own plan.
 		$boot = array_merge( AIWW_Planner::boot_data(), array( 'titles' => (object) array(), 'chat' => '', 'fill' => '', 'payCheck' => '', 'account' => null, 'offer' => null ) );
 		$cur  = self::current();
+		// Task lists come with the page here, because the report is drawn in one go.
+		$boot['tasks'] = array();
+		foreach ( array_unique( array_column( self::data()[ $cur ]['roster'], 2 ) ) as $c ) {
+			$boot['tasks'][ (string) $c ] = AIWW_Planner::tasks_for( (string) $c );
+		}
+		$boot['tasks'] = (object) $boot['tasks'];
 		$orgs = self::orgs();
 		$cc   = class_exists( 'AIWW_CrossCheck' ) && 'off' !== AIWW_Settings::get( 'crosscheck_access' );
 
@@ -102,7 +108,7 @@ class AIWW_Examples {
 		$h .= '<section class="aiww-panel aiww-ex-get"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'briefings' ) . esc_html( $orgs[ $cur ][0] ) . '</h3></div>'
 			. '<p>' . esc_html__( 'This organisation is made up, and so are its staff numbers, costs and ratings. The results are complete: these are the same pages made for a real organisation. Nothing here can be changed, and any plan you have started is not touched.', 'ai-workwatch' ) . '</p><ul>'
 			. '<li><a href="#aiww-ex-summary">' . esc_html__( 'One-page summary', 'ai-workwatch' ) . '</a>' . $tag( 'report' ) . '</li>'
-			. '<li><a href="#aiww-ex-report">' . esc_html__( 'Full report', 'ai-workwatch' ) . '</a> ' . esc_html__( 'from the Detailed workplace planner, all 11 sections', 'ai-workwatch' ) . $tag( 'report' ) . '</li>'
+			. '<li><a href="#aiww-ex-report">' . esc_html__( 'Full report', 'ai-workwatch' ) . '</a> ' . esc_html__( 'from the Detailed workplace planner, all 12 sections', 'ai-workwatch' ) . $tag( 'report' ) . '</li>'
 			. '<li><a href="#aiww-ex-analysis">' . esc_html__( 'Quick workforce analysis', 'ai-workwatch' ) . '</a>' . $tag( 'workforce' ) . '</li>'
 			. ( $cc ? '<li><a href="#aiww-cc">' . esc_html__( 'AI cross-check', 'ai-workwatch' ) . '</a> ' . esc_html__( 'by Claude, ChatGPT and Gemini (illustrative wording)', 'ai-workwatch' ) . $tag( 'crosscheck' ) . '</li>' : '' )
 			. '</ul><p class="aiww-ex-do"><button type="button" class="aiww-btn" data-ex-do="pdf" hidden>' . esc_html__( 'Print or save the full report as PDF', 'ai-workwatch' ) . '</button>'
