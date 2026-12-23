@@ -1,6 +1,6 @@
 /**
  * Position descriptions: how well the duty finder reads the benchmark in
- * plugin/ai-workwatch/data/pd-benchmark.json, and that the same text always
+ * tests/pd-benchmark.json, and that the same text always
  * gives the same list. Run: node tests/pd.js [-v]
  *
  * Each document is laid out in several ways that people really paste (bullets,
@@ -8,7 +8,7 @@
  * write the rules; "held" ones were added after the rules were fixed.
  */
 const path = require('path'), root = path.join(__dirname, '../plugin/ai-workwatch/');
-const PD = require(root + 'assets/aiww-pd.js'), B = require(root + 'data/pd-benchmark.json'), verbose = process.argv.includes('-v');
+const PD = require(root + 'assets/aiww-pd.js'), B = require('./pd-benchmark.json'), verbose = process.argv.includes('-v');
 let bad = 0;
 const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) { bad++; } };
 const wrap = (t, n, pad) => { let out = '', line = ''; t.split(' ').forEach(w => { if ((line + ' ' + w).length > n) { out += (out ? '\n' + pad : '') + line; line = w; } else { line += (line ? ' ' : '') + w; } }); return out + (out ? '\n' + pad : '') + line; };
@@ -25,9 +25,9 @@ function score(docs, layout) {
 		const got = PD.parse(LAYOUT[layout](d)), want = {};
 		d.sections.forEach(s => s[1].forEach(i => { want[key(i[0])] = i[1]; }));
 		const have = {};
-		got.tasks.forEach(t => { have[key(t.text)] = t; const k = want[key(t.text)]; if (k !== 'd' && k !== 'g') { r.extra++; if (verbose) { console.log('  extra [' + layout + '] ' + d.title + ': ' + t.text); } } });
+		got.tasks.forEach(t => { have[key(t.text)] = t; const k = want[key(t.text)]; if (k !== 'x' && k !== 'd' && k !== 'g') { r.extra++; if (verbose) { console.log('  extra [' + layout + '] ' + d.title + ': ' + t.text); } } });
 		Object.keys(want).forEach(k => {
-			if (want[k] === 'o') { return; }
+			if (want[k] === 'o' || want[k] === 'x') { return; }
 			if (!have[k]) { r.miss++; if (verbose) { console.log('  missed [' + layout + '] ' + d.title + ': ' + k); } return; }
 			r.hit++; r.n++;
 			if (have[k].general === (want[k] === 'g')) { r.gen++; } else if (verbose && layout === 'bullets') { console.log('  ' + (want[k] === 'g' ? 'general, but ticked' : 'a duty, but unticked') + ': ' + k); }

@@ -1,0 +1,4588 @@
+{
+ "note": "Position descriptions and job advertisements published online by Australian employers, for organisations like the six examples. Duties are close paraphrases made by an AI reading tool, not the employers' wording; the section headings follow the originals. kind: d a duty, g an obligation nearly every job shares, o not a duty, x arguable and not scored. Set: tune was used to write the rules, held was collected after they were fixed (long lists of requirements were shortened). Only the tune set has match labels. match: numbers of the official ANZSCO tasks that would be a fair match (from 0), empty where none is. Kinds and matches were labelled by Claude (AI) and have not been checked by a person.",
+ "updated": "2026-12-23",
+ "docs": [
+  {
+   "title": "Small engine mechanic",
+   "code": "3212",
+   "example": "mower",
+   "url": "https://employmenthero.com/jobs/position/hutcheon-pearce-small-engine-mechanic-smgik",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "Role Type",
+     [
+      [
+       "On-site, permanent, full-time, qualified",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Description",
+     [
+      [
+       "A hands-on service technician role covering small agricultural and turf machinery",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "What You'll Be Doing",
+     [
+      [
+       "Perform diagnostics, routine servicing, and repairs on small agricultural and turf machines, commercial mowers, and golf course equipment",
+       "d",
+       [
+        0,
+        3,
+        2
+       ]
+      ],
+      [
+       "Complete ongoing service training to build technical expertise",
+       "g",
+       []
+      ],
+      [
+       "Maintain the condition of workshop assets, including service vehicles, tools, equipment, and parts stock",
+       "d",
+       []
+      ],
+      [
+       "Follow all safety standards, procedures, and company policies during service tasks",
+       "g",
+       []
+      ],
+      [
+       "Finish required documentation, reports, and service records accurately and on schedule",
+       "d",
+       []
+      ],
+      [
+       "Log labour time and materials used on each job for workflow and service transparency",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "What You'll Bring",
+     [
+      [
+       "A current Light Vehicle Mechanics qualification or higher",
+       "o"
+      ],
+      [
+       "A current, valid driver's licence",
+       "o"
+      ],
+      [
+       "Self-motivation, strong organisation, and attention to detail",
+       "o"
+      ],
+      [
+       "Good teamwork and communication skills",
+       "o"
+      ],
+      [
+       "Ability to use computer systems",
+       "o"
+      ],
+      [
+       "Time management and workload prioritisation skills",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "What We'll Bring",
+     [
+      [
+       "Steady 8-to-5 hours, with overtime options in peak seasons",
+       "o"
+      ],
+      [
+       "Competitive pay plus a location allowance",
+       "o"
+      ],
+      [
+       "Monthly performance incentives",
+       "o"
+      ],
+      [
+       "Weekly paid tool allowance and more",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About Us",
+     [
+      [
+       "A family-owned dealership with over 70 years of history across NSW",
+       "o"
+      ],
+      [
+       "Operations at 20 locations and core values of community, innovation, integrity, and teamwork",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Case manager",
+   "code": "2725",
+   "example": "community",
+   "url": "https://unitingvictas.org.au/wp-content/uploads/Case-Manager-PD-April-2024.pdf",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "1. About the organisation",
+     [
+      [
+       "A community services organisation delivering programs across two states",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "5. Key responsibility areas",
+     []
+    ],
+    [
+     "Service delivery",
+     [
+      [
+       "Complete participant assessments, referrals, ongoing case management, case notes and administration",
+       "d",
+       [
+        4,
+        8,
+        7
+       ]
+      ],
+      [
+       "Give case conferencing support to operational staff as needed",
+       "d",
+       []
+      ],
+      [
+       "Help operational staff build tailored supports to address employment barriers",
+       "d",
+       [
+        5,
+        0
+       ]
+      ],
+      [
+       "Assist with vocational counselling for returning participants through intervention strategies",
+       "d",
+       [
+        5
+       ]
+      ],
+      [
+       "Work with consumers, funders, education, community, health, AOD and other stakeholders to achieve engagement outcomes",
+       "d",
+       [
+        3,
+        0
+       ]
+      ],
+      [
+       "Deliver services that meet funding, accreditation, legislative and policy requirements",
+       "g",
+       []
+      ],
+      [
+       "Maintain and report statistics on services and activities",
+       "d",
+       [
+        8
+       ]
+      ],
+      [
+       "Carry out consumer engagement and stakeholder tasks as directed by management",
+       "d",
+       []
+      ],
+      [
+       "Take part in regular team meetings and discussions",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Building Relationships",
+     [
+      [
+       "Build and maintain internal and external community stakeholder relationships to increase referrals",
+       "d",
+       [
+        3
+       ]
+      ],
+      [
+       "Develop and maintain effective stakeholder relationships, including with participants, Centrelink and peak bodies",
+       "d",
+       [
+        3,
+        0
+       ]
+      ]
+     ]
+    ],
+    [
+     "People and teams",
+     [
+      [
+       "Undertake regular supervision and performance review with the line manager, giving feedback",
+       "g",
+       []
+      ],
+      [
+       "Promote and maintain a positive, respectful and enthusiastic work environment",
+       "g",
+       []
+      ],
+      [
+       "Maintain the highest level of professional conduct aligned with the organisation's values",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Personal accountability",
+     [
+      [
+       "Comply with values, code of conduct, policies, legislation and standards",
+       "g",
+       []
+      ],
+      [
+       "Cooperate with strategies that protect the safety and wellbeing of children",
+       "g",
+       []
+      ],
+      [
+       "Ensure appropriate use of resources",
+       "g",
+       []
+      ],
+      [
+       "Work collaboratively with colleagues and external stakeholders in line with values and professional standards",
+       "g",
+       []
+      ],
+      [
+       "Actively take part in initiatives that build a positive, collaborative workplace",
+       "g",
+       []
+      ],
+      [
+       "Identify opportunities to integrate and work across teams",
+       "g",
+       []
+      ],
+      [
+       "Take reasonable care of your own and others' health and safety",
+       "g",
+       []
+      ],
+      [
+       "Promote a positive safety culture through health and safety consultation and communication",
+       "g",
+       []
+      ],
+      [
+       "Promptly report health and safety hazards, incidents and near misses to line management",
+       "g",
+       []
+      ],
+      [
+       "Attend mandatory training, including equal opportunity, health and safety, and position-specific training",
+       "g",
+       []
+      ],
+      [
+       "Declare anything that may affect suitability to work with children or young people",
+       "g",
+       []
+      ],
+      [
+       "Declare any potential or actual conflict of interest",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "6. Performance indicators",
+     [
+      [
+       "Deliver case management to complex participants and support case conferencing",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "7. Person specification",
+     []
+    ],
+    [
+     "Qualifications",
+     [
+      [
+       "Tertiary qualification in community services, social work, mental health or social sciences",
+       "o"
+      ],
+      [
+       "Registration with a professional body such as AASW, ACA or CMSANZ",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Experience",
+     [
+      [
+       "Relevant health or community services experience",
+       "o"
+      ],
+      [
+       "Experience in a target-driven environment",
+       "o"
+      ],
+      [
+       "Strong computer and reporting skills",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Core selection criteria",
+     [
+      [
+       "Providing safe environments for children and protecting them from harm",
+       "o"
+      ],
+      [
+       "Achieving results",
+       "o"
+      ],
+      [
+       "Conflict resolution",
+       "o"
+      ],
+      [
+       "Developing capability",
+       "o"
+      ],
+      [
+       "Current Victorian driver's licence",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "8. We are a child safe organisation",
+     [
+      [
+       "Police and Working With Children checks are required",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "9. Acknowledgement",
+     [
+      [
+       "I have read and accept this position description",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Disability support worker",
+   "code": "4231",
+   "example": "ndis",
+   "url": "https://www.unitingvictas.org.au/wp-content/uploads/Disability-Support-Worker-SIL-PD.pdf",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "2. Position purpose",
+     [
+      [
+       "Give person-centred support to people with disability in the Supported Independent Living service",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "5. Key responsibility areas",
+     []
+    ],
+    [
+     "Service delivery",
+     [
+      [
+       "Support consumers to achieve their goals and aspirations through quality service and active engagement",
+       "d",
+       []
+      ],
+      [
+       "Provide support in all aspects of daily living, respecting how each consumer wishes to be supported",
+       "d",
+       [
+        0,
+        5,
+        1
+       ]
+      ],
+      [
+       "Provide support with personal care, mobility, meal assistance, household tasks and engagement with home and community",
+       "d",
+       [
+        5,
+        1,
+        2,
+        4
+       ]
+      ],
+      [
+       "Empower consumers to make decisions, exercise personal choice, initiative and self-expression",
+       "d",
+       []
+      ],
+      [
+       "Ensure consumers are always accorded respect, dignity, privacy and confidentiality",
+       "d",
+       []
+      ],
+      [
+       "Maintain awareness of consumers' support needs",
+       "d",
+       []
+      ],
+      [
+       "Actively promote a home-like environment that enhances wellbeing and welcomes families, friends and others",
+       "d",
+       []
+      ],
+      [
+       "Demonstrate sensitivity and respect for diversity and differences in the consumer cohort",
+       "d",
+       []
+      ],
+      [
+       "Apply organisational practice models, procedures and relevant legislation when working with consumers",
+       "g",
+       []
+      ],
+      [
+       "Ensure adherence to Incident Management processes",
+       "g",
+       []
+      ],
+      [
+       "Other duties as directed",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Teamwork",
+     [
+      [
+       "Actively participate in building a culture of continuous improvement guided by the vision, mission and values",
+       "g",
+       []
+      ],
+      [
+       "Proactively share ideas to improve the work environment and consumer outcomes, share information and contribute to team discussions",
+       "g",
+       []
+      ],
+      [
+       "Promote and take part in respectful conversations, consider others' views and support group cohesion",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Communication",
+     [
+      [
+       "Ensure documentation is detailed, accurate and timely, and that documentation obligations are met",
+       "d",
+       []
+      ],
+      [
+       "Ensure responses to requests are timely and support open disclosure, continuous improvement and learning",
+       "d",
+       []
+      ],
+      [
+       "Provide feedback to more senior employees on issues requiring their attention",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Personal accountability",
+     [
+      [
+       "Comply with the values, code of conduct, policies, procedures, legislation and standards",
+       "g",
+       []
+      ],
+      [
+       "Cooperate with strategies that ensure the safety, protection and wellbeing of children who come into association with the organisation",
+       "g",
+       []
+      ],
+      [
+       "Ensure appropriate use of resources",
+       "g",
+       []
+      ],
+      [
+       "Work collaboratively with employees and external stakeholders in line with values and professional standards",
+       "g",
+       []
+      ],
+      [
+       "Actively participate in initiatives that maintain, build and promote a positive, collaborative workplace",
+       "g",
+       []
+      ],
+      [
+       "Identify opportunities to integrate and work collaboratively across teams",
+       "g",
+       []
+      ],
+      [
+       "Take reasonable care of your own health and safety and that of others",
+       "g",
+       []
+      ],
+      [
+       "Promote a positive safety culture by contributing to health and safety consultation and communication",
+       "g",
+       []
+      ],
+      [
+       "Promptly respond to and report health and safety hazards, incidents and near misses to line management",
+       "g",
+       []
+      ],
+      [
+       "Attend mandatory training, including equal employment opportunity, health and safety, and position-specific training",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "6. Person specification",
+     []
+    ],
+    [
+     "Qualifications",
+     [
+      [
+       "Completed Certificate IV in Disability or another relevant health or disability qualification",
+       "o"
+      ],
+      [
+       "Current First Aid Level 2 certificate, including CPR",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Experience",
+     [
+      [
+       "Previous or lived experience in the disability services field",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Core selection criteria",
+     [
+      [
+       "Excellent interpersonal and verbal/written communication skills",
+       "o"
+      ],
+      [
+       "Ability to set priorities, meet deadlines and work with minimal supervision under pressure",
+       "o"
+      ],
+      [
+       "Computer competency",
+       "o"
+      ],
+      [
+       "Flexibility to work a variety of hours and shifts",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Other requirements",
+     [
+      [
+       "Legal eligibility to work in Australia",
+       "o"
+      ],
+      [
+       "Current Australian driver's licence",
+       "o"
+      ],
+      [
+       "Current NDIS Worker Screening Clearance",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "8. Acknowledgement",
+     [
+      [
+       "I have read, understood and accepted the position description",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Trainer and assessor",
+   "code": "2422",
+   "example": "rto",
+   "url": "https://www.busyatwork.com.au/wp-content/uploads/2022/04/RTO-Trainer-Position-Description-v02.pdf",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "Purpose Statement",
+     [
+      [
+       "Deliver training that helps apprentices and trainees reach their qualifications",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Our Values",
+     [
+      [
+       "Invest in people",
+       "o"
+      ],
+      [
+       "Provide innovative solutions",
+       "o"
+      ],
+      [
+       "Provide excellent customer service",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Reporting",
+     [
+      [
+       "Reports to the RTO Manager",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Primary Duties",
+     []
+    ],
+    [
+     "I. Service Delivery",
+     [
+      [
+       "Deliver quality training and conduct assessments per quality systems and AQTF requirements",
+       "d",
+       [
+        4,
+        5
+       ]
+      ],
+      [
+       "Develop and maintain training plans/schedules so apprentices, trainees and employers understand training duration",
+       "d",
+       [
+        2,
+        0
+       ]
+      ],
+      [
+       "Discuss and confirm delivery and assessment methods with apprentices, trainees, participants and employers",
+       "d",
+       [
+        1,
+        3
+       ]
+      ],
+      [
+       "Monitor apprentice/trainee progress and report needed improvements",
+       "d",
+       [
+        5,
+        6
+       ]
+      ],
+      [
+       "Keep knowledge and skills current for changes in your field",
+       "g",
+       []
+      ],
+      [
+       "Maintain apprentice/trainee training record books and review training plans quarterly",
+       "d",
+       [
+        6
+       ]
+      ],
+      [
+       "Contribute to developing training resources, including assessment tools",
+       "d",
+       [
+        2
+       ]
+      ],
+      [
+       "Ensure training and assessment delivery meets organisational requirements",
+       "g",
+       []
+      ],
+      [
+       "Develop training plans with employers and trainees and review them quarterly",
+       "d",
+       [
+        2,
+        1
+       ]
+      ],
+      [
+       "Conduct workplace induction training",
+       "d",
+       [
+        4
+       ]
+      ],
+      [
+       "Monitor trainee progress and report needed improvements",
+       "d",
+       [
+        5,
+        6
+       ]
+      ],
+      [
+       "Review the Training Record Book with trainee and employer quarterly",
+       "d",
+       [
+        6
+       ]
+      ],
+      [
+       "Complete Employer Resource Assessments",
+       "d",
+       [
+        1
+       ]
+      ],
+      [
+       "Deliver non-accredited courses industry identifies as needed",
+       "d",
+       [
+        4
+       ]
+      ],
+      [
+       "Develop a delivery schedule",
+       "d",
+       [
+        2
+       ]
+      ],
+      [
+       "Deliver training and assessment services",
+       "d",
+       [
+        4,
+        5
+       ]
+      ],
+      [
+       "Maintain professional and technical proficiency",
+       "g",
+       []
+      ],
+      [
+       "Act to promote and protect the safety and wellbeing of children under Child Safety principles and policies",
+       "g",
+       []
+      ],
+      [
+       "Complete other reasonably requested tasks that contribute to organisational success",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "II. Compliance",
+     [
+      [
+       "Ensure delivery meets quality systems, User Choice, apprenticeship, AQTF and other contract requirements",
+       "d",
+       []
+      ],
+      [
+       "Complete assessment tools to meet training plan and User Choice budget requirements",
+       "d",
+       [
+        5
+       ]
+      ],
+      [
+       "Maintain files, training rolls, assessment tools and records meeting AQTF and policy standards",
+       "d",
+       [
+        6
+       ]
+      ],
+      [
+       "Assist with AQTF and User Choice audits",
+       "d",
+       []
+      ],
+      [
+       "Develop or contribute to learning and assessment materials",
+       "d",
+       [
+        2
+       ]
+      ],
+      [
+       "Help advance training methods and skills within the organisation",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "III. Marketing & Sales",
+     [
+      [
+       "Promote training, assessment products and employment services to external clients",
+       "d",
+       []
+      ],
+      [
+       "Build and directly manage business relationships with customers, partners and stakeholders",
+       "d",
+       [
+        1
+       ]
+      ],
+      [
+       "Market the RTO and its services to attract and retain customers and support growth",
+       "d",
+       []
+      ],
+      [
+       "Promote the benefits of apprenticeships and traineeships to industry and the community",
+       "d",
+       []
+      ],
+      [
+       "Identify new customers and business opportunities",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Knowledge, Skills & Experience",
+     [
+      [
+       "Commitment to contemporary quality and learning practices",
+       "o"
+      ],
+      [
+       "Knowledge of education and training reforms",
+       "o"
+      ],
+      [
+       "Experience delivering excellent customer service",
+       "o"
+      ],
+      [
+       "Computer literacy",
+       "o"
+      ],
+      [
+       "Building productive working relationships",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Qualifications",
+     [
+      [
+       "Certificate IV in Training and Assessment (TAE40116)",
+       "o"
+      ],
+      [
+       "Blue Card and positive Working with Children notice",
+       "o"
+      ],
+      [
+       "Class C Driver's Licence",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Retail sales assistant",
+   "code": "6211",
+   "example": "fashion",
+   "url": "https://employmenthero.com/jobs/position/billy-j-boutique-sales-assistant-fbfj3/",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "Description",
+     [
+      [
+       "An online women's fashion retailer seeking a sociable, motivated person who enjoys fashion",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Responsibilities",
+     [
+      [
+       "Welcome shoppers and help them complete their purchases",
+       "d",
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       "Share product expertise and suggestions with customers",
+       "d",
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       "Handle sales payments accurately and quickly",
+       "d",
+       [
+        3
+       ]
+      ],
+      [
+       "Keep the shop premises tidy and orderly",
+       "d",
+       []
+      ],
+      [
+       "Keep displays attractive, current, and well stocked",
+       "d",
+       [
+        5,
+        4
+       ]
+      ],
+      [
+       "Support arranging merchandise and display setups",
+       "d",
+       [
+        5
+       ]
+      ],
+      [
+       "Address customer complaints and fix problems promptly",
+       "d",
+       []
+      ],
+      [
+       "Reach and surpass sales goals",
+       "d",
+       [
+        2
+       ]
+      ],
+      [
+       "Cooperate with colleagues to achieve store aims",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Requirements",
+     [
+      [
+       "Prior retail sales experience is preferred",
+       "o"
+      ],
+      [
+       "Enthusiasm for fashion",
+       "o"
+      ],
+      [
+       "Strong communication and interpersonal abilities",
+       "o"
+      ],
+      [
+       "Capacity to work in a fast-paced setting",
+       "o"
+      ],
+      [
+       "Flexibility for weekend and holiday hours",
+       "o"
+      ],
+      [
+       "Basic computer skills",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Company Overview",
+     [
+      [
+       "An online fashion retailer based on the Sunshine Coast with a team of over 150",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Store manager",
+   "code": "1421",
+   "example": "fashion",
+   "url": "https://employmenthero.com/jobs/position/blue-illusion-store-manager-6v5xl/",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "What You'll Be Responsible For",
+     [
+      [
+       "Drive sales targets through merchandising, product knowledge, and customer service",
+       "d",
+       [
+        3,
+        2
+       ]
+      ],
+      [
+       "Analyse sales trends and implement strategies to maximise profitability",
+       "d",
+       [
+        0,
+        1
+       ]
+      ],
+      [
+       "Develop and maintain strong relationships with the local community",
+       "d",
+       []
+      ],
+      [
+       "Plan and run events that boost the boutique's presence and engage customers",
+       "d",
+       [
+        2
+       ]
+      ],
+      [
+       "Represent the brand with enthusiasm, embodying its values and French-inspired style",
+       "d",
+       []
+      ],
+      [
+       "Actively promote the boutique within the local community",
+       "d",
+       [
+        2
+       ]
+      ],
+      [
+       "Build lasting customer relationships through personalised service",
+       "d",
+       [
+        3
+       ]
+      ],
+      [
+       "Implement initiatives that improve customer experience and satisfaction",
+       "d",
+       [
+        0
+       ]
+      ]
+     ]
+    ],
+    [
+     "What We Offer",
+     [
+      [
+       "Generous employee discounts and seasonal wardrobe allowance",
+       "o"
+      ],
+      [
+       "Management bonus structure and other incentives",
+       "o"
+      ],
+      [
+       "No late-night trade or extra hours in peak seasons",
+       "o"
+      ],
+      [
+       "Opportunities to support local community partnerships beyond apparel",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About Us",
+     [
+      [
+       "Australian, family-owned company committed to its people",
+       "o"
+      ],
+      [
+       "Lifestyle brand built on Family, Fashion & Joie de Vivre",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Marketing and communications coordinator",
+   "code": "2251",
+   "example": "ngo",
+   "url": "https://employmenthero.com/jobs/position/share-the-dignity-limited-marketing-and-communications-coordinator-0vh99/",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "About the role",
+     [
+      [
+       "A fast-paced role creating communications for all parts of the charity",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "This role will have responsibility for:",
+     [
+      [
+       "Source and create persuasive written and digital material for all digital and media channels",
+       "d",
+       [
+        2
+       ]
+      ],
+      [
+       "Produce polished written pieces such as newsletters, press releases, reports, features, opinion columns and articles",
+       "d",
+       []
+      ],
+      [
+       "Run the organisation's social media accounts",
+       "d",
+       []
+      ],
+      [
+       "Manage, track and improve paid online ad campaigns on Meta and Google",
+       "d",
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       "Help with media relations work and initiatives",
+       "d",
+       []
+      ],
+      [
+       "Organise advertising and help build brand-awareness and tactical campaigns",
+       "d",
+       [
+        0,
+        2
+       ]
+      ],
+      [
+       "Handle marketing-related data segmentation",
+       "d",
+       [
+        3,
+        5
+       ]
+      ],
+      [
+       "Communicate clearly with staff and volunteers internally and with stakeholders externally",
+       "d",
+       []
+      ],
+      [
+       "Track marketing results, prepare monthly and campaign reports, and offer useful insights",
+       "d",
+       [
+        5,
+        3
+       ]
+      ]
+     ]
+    ],
+    [
+     "About you",
+     [
+      [
+       "A bachelor's degree in marketing, communications, advertising, PR or a similar field",
+       "o"
+      ],
+      [
+       "Strong hands-on experience in a similar role",
+       "o"
+      ],
+      [
+       "Experience writing for and managing social media, editorials and websites",
+       "o"
+      ],
+      [
+       "Organisational skills, strong writing, accuracy and brand consistency",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Benefits",
+     [
+      [
+       "Employee Assistance Program, wellbeing initiatives and salary packaging",
+       "o"
+      ],
+      [
+       "Free parking",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Bookkeeper and payroll officer",
+   "code": "5512",
+   "example": "community",
+   "url": "https://employmenthero.com/jobs/position/taldumande-youth-services-limited-senior-bookkeeper-payroll-officer-ub1v9/",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "Key responsibilities",
+     [
+      [
+       "Handle routine bookkeeping: supplier bills, customer receivables, invoice production, and account reconciliations",
+       "d",
+       [
+        0,
+        3,
+        4
+       ]
+      ],
+      [
+       "Run fortnightly payroll for about 60 staff in Employment Hero, including payroll tax and superannuation obligations",
+       "d",
+       []
+      ],
+      [
+       "Keep Xero records accurate by coding transactions and allocating them across programs, funding sources, and cost centres",
+       "d",
+       [
+        0
+       ]
+      ],
+      [
+       "Reconcile bank and corporate credit card accounts, reviewing transactions and chasing supporting documents",
+       "d",
+       [
+        4
+       ]
+      ],
+      [
+       "Check financial transactions and accounts for accuracy and completeness before the external accountants' month-end work",
+       "d",
+       [
+        5
+       ]
+      ],
+      [
+       "Act as the main contact for the external accounting firm, supplying financial information and resolving their queries",
+       "d",
+       []
+      ],
+      [
+       "Help management interpret monthly reports by explaining results, variances, and trends in plain language",
+       "d",
+       [
+        2
+       ]
+      ],
+      [
+       "Identify discrepancies, resolve issues, and help improve financial processes and systems",
+       "d",
+       [
+        5
+       ]
+      ]
+     ]
+    ],
+    [
+     "What you'll bring",
+     [
+      [
+       "3–5 years of bookkeeping experience, ideally senior, in a small to medium organisation",
+       "o"
+      ],
+      [
+       "Experience managing multiple income streams, funding arrangements, and cost centres",
+       "o"
+      ],
+      [
+       "Strong Xero skills across payables, receivables, reconciliations, and ledger coding",
+       "o"
+      ],
+      [
+       "Working knowledge of payroll legislation and the SCHADS Award",
+       "o"
+      ],
+      [
+       "Strong written and verbal communication",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "What we offer",
+     [
+      [
+       "Competitive pay and not-for-profit salary packaging",
+       "o"
+      ],
+      [
+       "Flexible, supportive working environment",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "How to apply",
+     [
+      [
+       "Apply with a resume and a cover letter addressing the selection criteria",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Student services officer",
+   "code": "5311",
+   "example": "rto",
+   "url": "https://employmenthero.com/jobs/position/access-training-centre-student-services-officer-kts9b/",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "Key Responsibilities",
+     [
+      [
+       "Handle all student enquiries by email, phone, and in person",
+       "d",
+       [
+        7,
+        5
+       ]
+      ],
+      [
+       "Give prospective and current learners professional, timely, accurate information",
+       "d",
+       [
+        7
+       ]
+      ],
+      [
+       "Respond to enquiries through phone, email, online platforms, and face-to-face contact",
+       "d",
+       [
+        7,
+        5
+       ]
+      ],
+      [
+       "Help learners understand course requirements, enrolment steps, fees, funding, and support services",
+       "d",
+       [
+        7
+       ]
+      ],
+      [
+       "Keep a positive, respectful, learner-focused approach in all interactions",
+       "d",
+       []
+      ],
+      [
+       "Process student applications and enrolments accurately and efficiently",
+       "d",
+       [
+        0,
+        6
+       ]
+      ],
+      [
+       "Verify student identity and supporting documents",
+       "d",
+       []
+      ],
+      [
+       "Make sure enrolment documentation is complete and compliant",
+       "d",
+       []
+      ],
+      [
+       "Maintain accurate learner records in the Student Management System",
+       "d",
+       [
+        0,
+        6
+       ]
+      ],
+      [
+       "Identify learners who need extra support and refer them to the right area",
+       "d",
+       []
+      ],
+      [
+       "Promote student wellbeing through respectful, inclusive, responsive service",
+       "d",
+       []
+      ],
+      [
+       "Maintain accurate learner records as regulatory requirements demand",
+       "d",
+       [
+        0
+       ]
+      ],
+      [
+       "Work collaboratively with trainers, assessors, compliance staff, and management",
+       "g",
+       []
+      ],
+      [
+       "Contribute to a positive workplace culture",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Skills and Experience",
+     [
+      [
+       "Knowledge of the Australian VET sector",
+       "o"
+      ],
+      [
+       "Knowledge of the Standards for RTOs 2025",
+       "o"
+      ],
+      [
+       "Skills in Microsoft Office and digital systems",
+       "o"
+      ],
+      [
+       "Strong organisational and administrative skills",
+       "o"
+      ],
+      [
+       "Ability to communicate effectively with diverse learners",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "What We Offer",
+     [
+      [
+       "An inclusive workplace, a supportive team, variety and autonomy",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Rostering coordinator",
+   "code": "5111",
+   "example": "ndis",
+   "url": "https://employmenthero.com/jobs/position/forward-ability-support-rostering-coordinator-ytbqg/",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "What you'll do",
+     [
+      [
+       "Serve as the first contact for clients and families on rostering and service delivery",
+       "d",
+       [
+        1
+       ]
+      ],
+      [
+       "Build and maintain rosters that keep coverage and continuity strong",
+       "d",
+       []
+      ],
+      [
+       "Work with clients, families and PSWs to match needs and preferences",
+       "d",
+       []
+      ],
+      [
+       "Respond calmly and quickly to last-minute absences, cancellations and urgent requests",
+       "d",
+       [
+        1
+       ]
+      ],
+      [
+       "Keep rosters compliant with the SCHADS Award, Fair Work and NDIS requirements",
+       "d",
+       []
+      ],
+      [
+       "Coordinate brokered care and liaise with external agencies",
+       "d",
+       [
+        5
+       ]
+      ],
+      [
+       "Work with clinical, client services, payroll, finance and People & Culture teams",
+       "d",
+       [
+        3
+       ]
+      ],
+      [
+       "Take part in PSW recruitment",
+       "d",
+       []
+      ],
+      [
+       "Keep accurate roster and service delivery records",
+       "d",
+       [
+        2
+       ]
+      ],
+      [
+       "Help improve rostering systems and processes",
+       "d",
+       []
+      ],
+      [
+       "Join after-hours handover and on-call support when needed",
+       "d",
+       []
+      ],
+      [
+       "Work with the WHS Business Partner to set appropriate return-to-work schedules",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "What you'll bring",
+     [
+      [
+       "2+ years' rostering experience, ideally in disability or community services",
+       "o"
+      ],
+      [
+       "Experience with rostering software",
+       "o"
+      ],
+      [
+       "Strong problem-solving and conflict resolution skills",
+       "o"
+      ],
+      [
+       "Working knowledge of the SCHADS Award",
+       "o"
+      ],
+      [
+       "Flexibility to work after hours when required",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Benefits",
+     [
+      [
+       "Hybrid flexibility, in the office Tuesday and Wednesday",
+       "o"
+      ],
+      [
+       "Good public transport links and convenient parking",
+       "o"
+      ],
+      [
+       "Extra leave, including a Picnic Day and paid Parental Leave",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Administrative officer",
+   "code": "5311",
+   "example": "community",
+   "url": "https://www.bayside.nsw.gov.au/sites/default/files/2021-07/PD%20Administrative%20Officer.pdf",
+   "set": "tune",
+   "style": "bullets",
+   "sections": [
+    [
+     "Overview",
+     [
+      [
+       "A council with an outcomes-focused culture",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Values",
+     [
+      [
+       "Visionary Leadership",
+       "o"
+      ],
+      [
+       "Exceptional Service",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Primary purpose of the role",
+     [
+      [
+       "Provide administrative and support services for the Manager and Business Unit",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Key accountabilities",
+     [
+      [
+       "Collect and compile information, then prepare documents, correspondence, and meeting agendas, presentations, and minutes to meet quality standards",
+       "d",
+       [
+        0,
+        3,
+        6
+       ]
+      ],
+      [
+       "Complete routine financial transactions and purchasing in line with agency policies and procedures",
+       "d",
+       []
+      ],
+      [
+       "Respond to email and phone enquiries, explain services, and resolve, escalate, or redirect issues",
+       "d",
+       [
+        7,
+        5
+       ]
+      ],
+      [
+       "Update and maintain records and databases so information is accurate, stored correctly, and accessible",
+       "d",
+       [
+        0,
+        6
+       ]
+      ],
+      [
+       "Review unit administrative practices, systems, and procedures to improve efficiency and outcomes",
+       "d",
+       []
+      ],
+      [
+       "Promote the organisation's collaborative culture and values through transparent decisions and professional conduct",
+       "g",
+       []
+      ],
+      [
+       "Work with and assist the team, manager, and stakeholders to meet unit goals and Council priorities",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Key challenges",
+     [
+      [
+       "Delivering multiple admin activities to service standards and deadlines while keeping accuracy",
+       "o"
+      ],
+      [
+       "Handling staff and stakeholder matters while protecting confidentiality, privacy, and discretion",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Role dimensions",
+     [
+      [
+       "Setting daily priorities from the work plan",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Competency summary",
+     [
+      [
+       "Manage Self",
+       "o"
+      ],
+      [
+       "Commit to Customer Service",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Corporate obligations",
+     [
+      [
+       "Budget adherence",
+       "o"
+      ],
+      [
+       "Contributing to risk management",
+       "o"
+      ],
+      [
+       "Code of Conduct compliance",
+       "o"
+      ],
+      [
+       "Records management compliance",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Home care case manager",
+   "code": "2725",
+   "example": "community",
+   "url": "https://unitingvictas.org.au/wp-content/uploads/PD_HCP-Case-Manager_L4.pdf",
+   "set": "held",
+   "style": "bullets",
+   "sections": [
+    [
+     "Position Description",
+     [
+      [
+       "Business Unit: Community Aged Care",
+       "o"
+      ],
+      [
+       "Employment type: full-time, ongoing",
+       "o"
+      ],
+      [
+       "Reports to: Team Leader, Community Aged Care",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About Uniting",
+     [
+      [
+       "It works with people of all ages across Victoria and Tasmania",
+       "o"
+      ],
+      [
+       "It celebrates diversity and welcomes LGBTIQ+ people, pledging inclusive, non-discriminatory services",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "1. Position purpose",
+     [
+      [
+       "The HCP Case Manager partners with consumers, carers, families and supporters to arrange support helping older people stay home",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "2. Scope",
+     [
+      [
+       "Budget: nil",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "3. Relationships",
+     []
+    ],
+    [
+     "Internal",
+     [
+      [
+       "Works with case managers, advisors, team leaders and coordinators",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "External",
+     [
+      [
+       "Works with clients and their families",
+       "o"
+      ],
+      [
+       "Liaises with the Commonwealth Department of Health",
+       "o"
+      ],
+      [
+       "Uses the My Aged Care portal",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "4. Key responsibility areas",
+     []
+    ],
+    [
+     "Service Delivery",
+     [
+      [
+       "Deliver high-quality service and positive outcomes for consumers and stakeholders",
+       "d",
+       []
+      ],
+      [
+       "Monitor client budgets to ensure compliance with program and organisation requirements",
+       "d",
+       []
+      ],
+      [
+       "Support consumers toward documented, person-centred, goal-directed outcomes",
+       "d",
+       []
+      ],
+      [
+       "Complete reporting requirements as required",
+       "d",
+       []
+      ],
+      [
+       "Manage feedback to resolve complaints and celebrate successes",
+       "d",
+       []
+      ],
+      [
+       "Manage individualised consumer budgets as directed in writing by management",
+       "d",
+       []
+      ],
+      [
+       "Apply high-level skills, knowledge, experience and qualifications to provide high customer service",
+       "d",
+       []
+      ],
+      [
+       "Work in partnership with consumers, evidenced in dated notes, supervision and client feedback",
+       "d",
+       []
+      ],
+      [
+       "Implement organisational processes in a Consumer Directed Care environment for best client outcomes",
+       "d",
+       []
+      ],
+      [
+       "Meet divisional targets for HCPs",
+       "d",
+       []
+      ],
+      [
+       "Achieve measurable outcomes with clients, colleagues and stakeholders by modelling Guiding Principles",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Administration",
+     [
+      [
+       "Record all enquiries in the database and set up consumer files when required",
+       "d",
+       []
+      ],
+      [
+       "Record data on consumer enquiries and HCP movements",
+       "d",
+       []
+      ],
+      [
+       "Manage referrals, upgrades and client updates in the My Aged Care portal",
+       "d",
+       []
+      ],
+      [
+       "Enter consumer notes on the Client Information System (CIS)",
+       "d",
+       []
+      ],
+      [
+       "Enter direct and indirect client contact statistics on the CIS",
+       "d",
+       []
+      ],
+      [
+       "Complete the Aged Care Entry Record in Medicare online",
+       "d",
+       []
+      ],
+      [
+       "Keep accurate, current administrative records that meet funder audit standards",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Quality and risk",
+     [
+      [
+       "Follow the organisation's practice framework",
+       "g",
+       []
+      ],
+      [
+       "Offer HCP consumers a Consumer Directed Care model",
+       "d",
+       []
+      ],
+      [
+       "Prepare in-home risk assessments",
+       "d",
+       []
+      ],
+      [
+       "Prepare consumer information forms, including emergency information",
+       "d",
+       []
+      ],
+      [
+       "Collect and collate client feedback",
+       "d",
+       []
+      ],
+      [
+       "Recommend improvements to service delivery",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "People and teams",
+     [
+      [
+       "Attend regular supervision and performance reviews with the line manager, giving feedback to promote collaboration",
+       "g",
+       []
+      ],
+      [
+       "Promote and raise the profile of the organisation",
+       "d",
+       []
+      ],
+      [
+       "Join projects or groups as required",
+       "d",
+       []
+      ],
+      [
+       "Maintain a positive, respectful, enthusiastic work environment",
+       "g",
+       []
+      ],
+      [
+       "Maintain the highest professional conduct in line with the organisation's values",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Legal requirements & risk management",
+     [
+      [
+       "Report serious risks to the next-level supervisor and work to mitigate them",
+       "d",
+       []
+      ],
+      [
+       "Work according to government regulations and guidelines",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Personal accountability",
+     [
+      [
+       "Comply with the organisation's values, code of conduct, policies, procedures and relevant legislation",
+       "g",
+       []
+      ],
+      [
+       "Cooperate to ensure the safety, protection and wellbeing of children who come into contact with the organisation",
+       "g",
+       []
+      ],
+      [
+       "Ensure appropriate use of resources",
+       "g",
+       []
+      ],
+      [
+       "Work collaboratively with employees and external stakeholders in line with the organisation's values",
+       "g",
+       []
+      ],
+      [
+       "Take part in initiatives that build a positive, collaborative workplace",
+       "g",
+       []
+      ],
+      [
+       "Identify opportunities to work across teams",
+       "g",
+       []
+      ],
+      [
+       "Take reasonable care of your own and others' health and safety",
+       "g",
+       []
+      ],
+      [
+       "Contribute to health and safety consultation and communication",
+       "g",
+       []
+      ],
+      [
+       "Promptly report hazards, incidents and near misses to line management",
+       "g",
+       []
+      ],
+      [
+       "Attend mandatory training, including equal opportunity, health and safety, and position-specific training",
+       "g",
+       []
+      ],
+      [
+       "Declare anything that may impede your suitability to work with children or young people",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "5. Performance indicators",
+     []
+    ],
+    [
+     "Team Work",
+     [
+      [
+       "Ensure customer-centric, person-centred practice is followed",
+       "x"
+      ],
+      [
+       "Support colleagues by managing enquiries and sharing Case Manager Team duty",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "Promotion",
+     [
+      [
+       "Use consistent messages when promoting and marketing HCPs",
+       "x"
+      ],
+      [
+       "Participate in promotional activities",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "6. Person specification",
+     []
+    ],
+    [
+     "Qualifications",
+     [
+      [
+       "Associate Diploma in Social Work or a Health or Welfare discipline; degree level desirable",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Experience",
+     [
+      [
+       "Experience working with aged or disabled people who want to stay at home or in their community",
+       "o"
+      ],
+      [
+       "Demonstrated experience with billable hours",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Core selection criteria",
+     [
+      [
+       "Values alignment: demonstrate and authentically promote the organisation's values",
+       "o"
+      ],
+      [
+       "Knowledge of HCP, community services and supports for the ageing and disability health sectors",
+       "o"
+      ],
+      [
+       "Experience delivering person-centred practices",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Skills",
+     [
+      [
+       "Ability to help clients increase their confidence, capacity, choices and wellbeing",
+       "o"
+      ],
+      [
+       "Ability to work autonomously and as part of a team",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Attributes",
+     [
+      [
+       "Be self-confident, focused, and able to set appropriate personal boundaries",
+       "o"
+      ],
+      [
+       "Raise concerns promptly with team members or supervisors in a positive, solution-oriented way",
+       "o"
+      ],
+      [
+       "Be flexible and adaptable in a fast-paced environment",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "7. We are a child safe organisation",
+     [
+      [
+       "Employment requires satisfactory police, Working With Children and NDIS Worker Screening checks before starting",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "8. Acknowledgement",
+     [
+      [
+       "The employee confirms they have read, understood and accepted the position description",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Marketing and communications coordinator (children's charity)",
+   "code": "2251",
+   "example": "ngo",
+   "url": "https://shepherdcentre.org.au/wp-content/uploads/2018/04/PD-Marketing-and-Communications-Coordinator-April-2018.pdf",
+   "set": "held",
+   "style": "bullets",
+   "sections": [
+    [
+     "POSITION DESCRIPTION",
+     [
+      [
+       "Reports to the Senior Communications Manager, who covers its duties during absence",
+       "o"
+      ],
+      [
+       "Key internal relationships are with fundraising, operations and clinical staff",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "CONTEXT",
+     [
+      [
+       "A charity serving children who are deaf or have hearing loss",
+       "o"
+      ],
+      [
+       "Services and research will grow rapidly to reach children not yet in suitable programs",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "ROLE",
+     [
+      [
+       "Supports the Senior Communications Manager with internal and external communications",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "DIRECT REPORTS",
+     [
+      [
+       "None",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "SPECIFIC RESPONSIBILITIES",
+     [
+      [
+       "Develop promotional material for events, appeals, programs and services, and brief external agencies",
+       "d",
+       []
+      ],
+      [
+       "Create varied content and help update the website",
+       "d",
+       []
+      ],
+      [
+       "Support the Senior Communications Manager across all marketing and communications areas",
+       "d",
+       []
+      ],
+      [
+       "Collate stories and images for newsletters to families and stakeholders",
+       "d",
+       []
+      ],
+      [
+       "Research and support the Australian Father of the Year award, related media and events",
+       "d",
+       []
+      ],
+      [
+       "Liaise with families about potential media opportunities",
+       "d",
+       []
+      ],
+      [
+       "Prepare regular media and other reports",
+       "d",
+       []
+      ],
+      [
+       "Develop content and advertising for social media platforms",
+       "d",
+       []
+      ],
+      [
+       "Provide PR and communications support for fundraising, including Loud Shirt Day",
+       "d",
+       []
+      ],
+      [
+       "Support branding and positioning, ensuring consistency across the organisation",
+       "d",
+       []
+      ],
+      [
+       "Establish and maintain digital asset management for communications",
+       "d",
+       []
+      ],
+      [
+       "Attend and help at events as required",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "KEY PERFORMANCE OUTCOMES",
+     [
+      [
+       "Grow social media engagement against monthly KPIs",
+       "x"
+      ],
+      [
+       "Create newsletter content according to the schedule",
+       "x"
+      ],
+      [
+       "Complete all relevant reporting on time",
+       "x"
+      ],
+      [
+       "Keep website content current and SEO optimised",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "FLEXIBLE WORKING",
+     [
+      [
+       "Position is based in Newtown",
+       "o"
+      ],
+      [
+       "Works 76 hours per fortnight under the HR policy, with possible after-hours events for profile and funds",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "DECISION AUTHORITIES",
+     [
+      [
+       "Full authority over communications and social media decisions, unless directed otherwise",
+       "o"
+      ],
+      [
+       "Financial decisions: nil",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "CORE RESPONSIBILITIES, EXPERTISE & BEHAVIOUR",
+     [
+      [
+       "Actively support the organisation's vision and mission",
+       "g",
+       []
+      ],
+      [
+       "Behave according to the organisation's values, Code of Ethics and Conduct policy, and Staff Charter",
+       "g",
+       []
+      ],
+      [
+       "Actively contribute to the ongoing operational goals listed below",
+       "g",
+       []
+      ],
+      [
+       "Be an employer of choice for people passionate about the mission",
+       "g",
+       []
+      ],
+      [
+       "Build a culture supporting passion, respect, responsibility and effectiveness",
+       "g",
+       []
+      ],
+      [
+       "Increase net income to assist more children on a sustainable basis",
+       "g",
+       []
+      ],
+      [
+       "Continuously improve efficiency, excellence and service impact",
+       "g",
+       []
+      ],
+      [
+       "Comply with regulatory and funding requirements",
+       "g",
+       []
+      ],
+      [
+       "Support the success of other staff and teams, including fundraising when requested",
+       "g",
+       []
+      ],
+      [
+       "Act in accordance with all applicable organisation policies",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "AREAS OF COMPETANCIES AND KNOWLEDGE",
+     [
+      [
+       "Tertiary qualification or equivalent professional experience in communications or journalism",
+       "o"
+      ],
+      [
+       "High-level written skills and strong oral communication skills",
+       "o"
+      ],
+      [
+       "Understanding of SEO and SEM",
+       "o"
+      ],
+      [
+       "Ability to manage multiple projects and deadlines under pressure",
+       "o"
+      ],
+      [
+       "Experience in Adobe Photoshop",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "POTENTIAL ROLE PROGRESSION",
+     [
+      [
+       "Next role under typical progression is Communications Manager",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "ESSENTIAL QUALIFICATIONS, CERTIFICATES AND LICENSES",
+     [
+      [
+       "Must be maintained, or employment in the role ends: legal right to work in Australia",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "WORKPLACE SAFETY",
+     [
+      [
+       "Take proactive measures to promote health and safety and minimise work-related injury risk",
+       "g",
+       []
+      ],
+      [
+       "Follow the organisation's workplace policies and procedures",
+       "g",
+       []
+      ],
+      [
+       "Notify hazards and incidents through the designated workplace safety address",
+       "g",
+       []
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Student services officer (training organisation)",
+   "code": "5311",
+   "example": "rto",
+   "url": "https://deafconnect.org.au/wp-content/uploads/2024/09/PD-Student-Services-Officer.pdf",
+   "set": "held",
+   "style": "bullets",
+   "sections": [
+    [
+     "Position Purpose",
+     [
+      [
+       "The officer proactively handles administration so the RTO's practices give learners a positive experience",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "Position – Key Result Areas",
+     [
+      [
+       "Holds direct responsibility for recommending, advising and interpreting, and shares responsibility with others",
+       "o"
+      ],
+      [
+       "Provides information and is accountable for key result areas 1 to 4",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "RTO Administration",
+     [
+      [
+       "Manage enrolments and student data in the aXcelerate student management system",
+       "d",
+       []
+      ],
+      [
+       "Support enrolment into and upkeep of the Moodle and GoReact learning systems",
+       "d",
+       []
+      ],
+      [
+       "Handle student enquiries, enrolments, fee payments, engagement and daily management questions",
+       "d",
+       []
+      ],
+      [
+       "Check eligibility and language, literacy and numeracy results, and notify students when needed",
+       "d",
+       []
+      ],
+      [
+       "Collate enrolment data to spot support needs and pass them on promptly to relevant teams",
+       "d",
+       []
+      ],
+      [
+       "Connect students with support and resources to improve individual learning outcomes",
+       "d",
+       []
+      ],
+      [
+       "Create templates and automated emails for key stages of the learning journey",
+       "d",
+       []
+      ],
+      [
+       "Set up invoices and payment plans in aXcelerate",
+       "d",
+       []
+      ],
+      [
+       "Work with Finance to keep invoicing accurate, track fees and chase overdue payments",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "General",
+     [
+      [
+       "Book venues and interpreters as needed",
+       "d",
+       []
+      ],
+      [
+       "Create Zoom meetings for online classes",
+       "d",
+       []
+      ],
+      [
+       "Reply to the shared RTO inbox promptly and per internal standards",
+       "d",
+       []
+      ],
+      [
+       "Help the Team Leader organise information sessions, enrolment days and events, and attend them",
+       "d",
+       []
+      ],
+      [
+       "Provide admin support for booking, registering, advertising and running Auslan Only Weekend camps",
+       "d",
+       []
+      ],
+      [
+       "Keep student records complete and log communication notes against profiles in aXcelerate",
+       "d",
+       []
+      ],
+      [
+       "Prepare statistics for the Team Leader's reporting",
+       "d",
+       []
+      ],
+      [
+       "Answer phone and email enquiries accurately, or refer them appropriately",
+       "d",
+       []
+      ],
+      [
+       "Give Moodle and GoReact technical support to students",
+       "d",
+       []
+      ],
+      [
+       "Complete other admin tasks at the Team Leader's discretion",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Other duties as required:",
+     [
+      [
+       "Attend some Auslan Only Weekend camps on the first evening, which may involve travel outside the metro area and evening work",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Decision Making",
+     [
+      [
+       "Decisions cover recommendations, policy and service directions, and priorities",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Primary Relationships",
+     [
+      [
+       "Internally, coordinate and supervise with the Team Leader, Student Services",
+       "o"
+      ],
+      [
+       "Externally, provide information and direction to visitors and stakeholders",
+       "o"
+      ],
+      [
+       "The position has no direct reports",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Knowledge and Skills - Critical Skills",
+     [
+      [
+       "Planning is listed as a skill requirement",
+       "o"
+      ],
+      [
+       "Data gathering is listed as a skill requirement",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Selection Criteria",
+     []
+    ],
+    [
+     "Essential",
+     [
+      [
+       "Strong customer service skills",
+       "o"
+      ],
+      [
+       "Ability to work independently",
+       "o"
+      ],
+      [
+       "Attention to detail",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Desirable",
+     [
+      [
+       "Experience with aXcelerate and Moodle, especially workflow processes",
+       "o"
+      ],
+      [
+       "Ability to work well in a team environment",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Salary",
+     [
+      [
+       "Pay depends on qualifications and experience, with salary packaging available",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Please sign below your agreement of the above position description.",
+     [
+      [
+       "Signature block for name, signature and date",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Fashion retail associate (template for employers)",
+   "code": "6211",
+   "example": "fashion",
+   "url": "https://www.rosterelf.com/downloads/RosterElf-fashion-retail-associate-job-description.pdf",
+   "set": "held",
+   "style": "bullets",
+   "sections": [
+    [
+     "DISCLAIMER",
+     [
+      [
+       "Provided for general information only; it is not legal advice",
+       "o"
+      ],
+      [
+       "Tailor it to your business, retail type, modern award, and specific requirements",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "1. Position Overview",
+     []
+    ],
+    [
+     "1.1 Position Title",
+     [
+      [
+       "Titles include fashion retail associate, fashion sales associate, and sales consultant",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "1.2 Position Summary",
+     [
+      [
+       "The role blends customer service, styling expertise, and sales ability into one position",
+       "o"
+      ],
+      [
+       "Associates act as brand ambassadors, representing the store through presentation and customer interactions",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "1.3 Reporting Structure",
+     [
+      [
+       "Reports to the store manager, assistant manager, or shift supervisor or team leader",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "1.4 Employment Type",
+     [
+      [
+       "May be offered as full-time permanent, part-time permanent, or casual",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "2. Key Responsibilities",
+     []
+    ],
+    [
+     "2.1 Customer Service",
+     [
+      [
+       "Welcome customers and offer help in a friendly, approachable way",
+       "d",
+       []
+      ],
+      [
+       "Build rapport to learn customers' style preferences and needs",
+       "d",
+       []
+      ],
+      [
+       "Advise on products, including sizing, fit, fabric, and care",
+       "d",
+       []
+      ],
+      [
+       "Help customers in fitting rooms with sizing and alternative suggestions",
+       "d",
+       []
+      ],
+      [
+       "Handle enquiries, complaints, and returns professionally",
+       "d",
+       []
+      ],
+      [
+       "Create shopping experiences that build customer loyalty",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "2.2 Styling and Sales",
+     [
+      [
+       "Give styling advice suited to customer needs and occasions",
+       "d",
+       []
+      ],
+      [
+       "Suggest complementary items to complete outfits",
+       "d",
+       []
+      ],
+      [
+       "Keep up with current fashion trends and seasonal collections",
+       "d",
+       []
+      ],
+      [
+       "Demonstrate product features and benefits effectively",
+       "d",
+       []
+      ],
+      [
+       "Work toward individual and store sales targets",
+       "d",
+       []
+      ],
+      [
+       "Process transactions accurately on POS systems",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "2.3 Visual Merchandising",
+     [
+      [
+       "Maintain store presentation and visual merchandising standards",
+       "d",
+       []
+      ],
+      [
+       "Ensure products are correctly sized, hung, and displayed",
+       "d",
+       []
+      ],
+      [
+       "Arrange attractive displays that showcase merchandise",
+       "d",
+       []
+      ],
+      [
+       "Help change window and in-store displays",
+       "d",
+       []
+      ],
+      [
+       "Keep the sales floor neat, organised, and well stocked",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "2.4 Stock Management",
+     [
+      [
+       "Restock the sales floor throughout the day",
+       "d",
+       []
+      ],
+      [
+       "Process deliveries and unpack merchandise",
+       "d",
+       []
+      ],
+      [
+       "Assist with stock counts and inventory management",
+       "d",
+       []
+      ],
+      [
+       "Keep back-of-house and stockroom areas organised",
+       "d",
+       []
+      ],
+      [
+       "Report stock discrepancies or issues to management",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "2.5 Store Operations",
+     [
+      [
+       "Support store opening and closing procedures",
+       "d",
+       []
+      ],
+      [
+       "Keep the store clean and tidy throughout trading",
+       "d",
+       []
+      ],
+      [
+       "Manage fitting rooms, including garment counts and tidying",
+       "d",
+       []
+      ],
+      [
+       "Follow security and loss prevention procedures",
+       "d",
+       []
+      ],
+      [
+       "Assist with other operational tasks as required",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "3. Required Skills and Attributes",
+     []
+    ],
+    [
+     "3.1 Essential Skills",
+     []
+    ],
+    [
+     "Fashion Awareness",
+     [
+      [
+       "Requires genuine interest in fashion, trends, and personal styling",
+       "o"
+      ],
+      [
+       "Must understand varied style preferences and recommend suitable items",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Customer Service",
+     [
+      [
+       "Requires a friendly manner and the ability to build customer rapport",
+       "o"
+      ],
+      [
+       "Must handle enquiries and complaints with patience and professionalism",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Sales Ability",
+     [
+      [
+       "Comfortable with active selling and suggesting add-on items",
+       "o"
+      ],
+      [
+       "Works toward targets without being pushy",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Communication Skills",
+     [
+      [
+       "Communicates clearly with customers and colleagues",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "3.2 Personal Attributes",
+     [
+      [
+       "Maintains professional presentation and a positive attitude",
+       "o"
+      ],
+      [
+       "Is reliable and punctual",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "4. Qualifications and Requirements",
+     []
+    ],
+    [
+     "4.1 Required Qualifications",
+     [
+      [
+       "Customer service experience in retail, hospitality, or similar work",
+       "o"
+      ],
+      [
+       "Available for weekends, evenings, and peak trading periods",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "4.2 Desirable Qualifications",
+     [
+      [
+       "Certificate II or III in Retail or Fashion",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "5. Working Conditions",
+     []
+    ],
+    [
+     "5.1 Hours of Work",
+     [
+      [
+       "Work covers retail trading hours, including weekdays, evenings, and weekends",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "5.2 Physical Requirements",
+     [
+      [
+       "Stand and walk for extended periods",
+       "o"
+      ],
+      [
+       "Lift and move stock within safe limits",
+       "o"
+      ],
+      [
+       "Use equipment such as steamers, tagging guns, and ladders",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "5.3 Presentation Standards",
+     [
+      [
+       "Wear current season stock when required",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "6. Award Information",
+     []
+    ],
+    [
+     "6.1 Modern Award Coverage",
+     [
+      [
+       "The award sets minimum pay rates, penalty rates, allowances, and conditions",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "6.2 Classification Level",
+     [
+      [
+       "Level 2 covers employees with product knowledge who can advise customers",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "7. Expected Behaviours",
+     []
+    ],
+    [
+     "7.1 Customer Focus",
+     [
+      [
+       "Put customer experience first in every interaction",
+       "x"
+      ],
+      [
+       "Listen to needs and give relevant recommendations",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "7.2 Professional Conduct",
+     [
+      [
+       "Be punctual and reliable for rostered shifts",
+       "x"
+      ],
+      [
+       "Follow company policies and procedures",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "7.3 Teamwork",
+     [
+      [
+       "Cooperate with colleagues to reach store goals",
+       "x"
+      ],
+      [
+       "Help build a positive, supportive team environment",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "8. Application Process",
+     []
+    ],
+    [
+     "8.1 How to Apply",
+     [
+      [
+       "Submit a résumé or CV that highlights relevant experience",
+       "o"
+      ],
+      [
+       "Include a brief cover letter explaining interest in fashion retail",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "8.2 Selection Process",
+     [
+      [
+       "Candidates attend an interview with management",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Position Acknowledgement",
+     [
+      [
+       "Employee confirms they have read and understood the job description",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Rostering coordinator (disability and out-of-home care)",
+   "code": "5111",
+   "example": "ndis",
+   "url": "https://employmenthero.com/jobs/position/lumiere-foundation-limited-rostering-coordinator-ndis-wzp6x/",
+   "set": "held",
+   "style": "bullets",
+   "sections": [
+    [
+     "AI Job Summary",
+     [
+      [
+       "Requires at least one year of rostering experience, preferably NDIS or OOHC",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Role Type",
+     [
+      [
+       "On-site, permanent, full-time, associate level",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Description",
+     [
+      [
+       "Helping people navigate supports, reach goals, and live more independently",
+       "o"
+      ],
+      [
+       "Seeks an experienced rostering coordinator who cares about empowering participants",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Why Join Us?",
+     [
+      [
+       "A not-for-profit supporting people facing disadvantage, trauma, and complex challenges",
+       "o"
+      ],
+      [
+       "Supplies skilled staff to disability and out-of-home care services",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About Our Partner",
+     [
+      [
+       "Established in 2010 as a specialist community services provider in NSW",
+       "o"
+      ],
+      [
+       "Delivers out-of-home care, crisis support, and disability services across several NSW regions",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About the Role",
+     [
+      [
+       "Manages day-to-day rostering for NDIS and OOHC programs with the partner organisation",
+       "x"
+      ],
+      [
+       "A hands-on role for someone who solves problems and handles changing plans calmly",
+       "o"
+      ],
+      [
+       "Offers chances to develop skills and grow into leadership over time",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "In This Role, You Will",
+     [
+      [
+       "Build and manage rosters for disability and OOHC services using MYP",
+       "d",
+       []
+      ],
+      [
+       "Respond to last-minute changes, sick leave, emergencies, and staffing gaps",
+       "d",
+       []
+      ],
+      [
+       "Match staff to shifts based on skills, availability, and client needs",
+       "d",
+       []
+      ],
+      [
+       "Communicate clearly with frontline staff and managers about shifts and changes",
+       "d",
+       []
+      ],
+      [
+       "Ensure rosters comply with awards, agreements, legislation, and policies",
+       "d",
+       []
+      ],
+      [
+       "Maintain accurate records in rostering and payroll systems",
+       "d",
+       []
+      ],
+      [
+       "Prepare reports on staffing, hours worked, and roster efficiency",
+       "d",
+       []
+      ],
+      [
+       "Support continuous improvement of rostering processes and systems",
+       "d",
+       []
+      ],
+      [
+       "Forecast staffing needs and provide insights for cost-effective rostering",
+       "d",
+       []
+      ],
+      [
+       "Take part in a rotating fortnightly on-call roster",
+       "d",
+       []
+      ],
+      [
+       "Collaborate with the team to keep services running and support staff on the ground",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "What You'll Bring",
+     [
+      [
+       "At least one year of rostering experience, preferably NDIS or OOHC",
+       "o"
+      ],
+      [
+       "Strong understanding of the SCHADS Award",
+       "o"
+      ],
+      [
+       "Calm, clear communication, especially under pressure",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Essential Requirements",
+     [
+      [
+       "Full Australian working rights",
+       "o"
+      ],
+      [
+       "Current National Police Check",
+       "o"
+      ],
+      [
+       "Access to a reliable, insured, roadworthy vehicle",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "What We Offer",
+     [
+      [
+       "Salary packaging of up to $15,900 pre-tax each year",
+       "o"
+      ],
+      [
+       "A supportive team with chances to grow skills and leadership",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Apply Now",
+     [
+      [
+       "Join a team where your work creates meaningful change every day",
+       "o"
+      ],
+      [
+       "Apply through the Apply Now button, or contact the recruitment team for more information",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Company Overview",
+     [
+      [
+       "Supports people and communities facing complex challenges across Australia",
+       "o"
+      ],
+      [
+       "Builds capable, consistent, and supported workforces that deliver safe, high-quality care",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Bookkeeper and accounts officer",
+   "code": "5512",
+   "example": "mower",
+   "url": "https://employmenthero.com/jobs/position/wombat-food-group-pty-ltd-bookkeeperaccounts-officer-hyr75/",
+   "set": "held",
+   "style": "bullets",
+   "sections": [
+    [
+     "AI Job Summary",
+     [
+      [
+       "Needs prior experience as a bookkeeper or in a similar role",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Role Type",
+     [
+      [
+       "On-site, permanent, full-time, associate-level position",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Our Company",
+     [
+      [
+       "An Australian, family-owned foodservice company",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "The Role",
+     [
+      [
+       "The company seeks a detail-oriented bookkeeper/accounts officer to keep financial records accurate",
+       "o"
+      ],
+      [
+       "The role oversees accounting and compliance processes for the company",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "Key Responsibilities",
+     [
+      [
+       "Oversee monthly management accounts, including profit and loss, balance sheet, and cash flow",
+       "d",
+       []
+      ],
+      [
+       "Find ways to improve reporting, operational efficiency, and financial systems",
+       "d",
+       []
+      ],
+      [
+       "Oversee BAS, FBT, payroll tax, depreciation schedules, and statutory reporting",
+       "d",
+       []
+      ],
+      [
+       "Keep financial records, documentation, internal controls, and audit readiness in order",
+       "d",
+       []
+      ],
+      [
+       "Keep senior management updated through regular financial reports",
+       "d",
+       []
+      ],
+      [
+       "Work with other departments to make sure financial information is accurate",
+       "d",
+       []
+      ],
+      [
+       "Help reconcile bank statements and confirm all transactions are recorded",
+       "d",
+       []
+      ],
+      [
+       "Oversee aged payables and receivables",
+       "d",
+       []
+      ],
+      [
+       "Handle general data entry and administrative tasks as needed",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Qualifications",
+     []
+    ],
+    [
+     "Required",
+     [
+      [
+       "Strong communication and interpersonal skills",
+       "o"
+      ],
+      [
+       "Solid understanding of accounting principles and practices",
+       "o"
+      ],
+      [
+       "Proficient in accounting software such as Xero",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Preferred",
+     [
+      [
+       "A relevant accounting or finance qualification, such as a Certificate IV in Bookkeeping or equivalent",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "What we offer",
+     [
+      [
+       "Stable full-time role, 8am to 4pm, Monday to Friday",
+       "o"
+      ],
+      [
+       "Free on-site parking in Lytton",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "How to Apply",
+     [
+      [
+       "Apply with a résumé that includes contactable references, plus a cover letter",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Small engine technician and warehouse manager",
+   "code": "3212",
+   "example": "mower",
+   "url": "https://employmenthero.com/jobs/position/mathiou-services-small-engine-service-technician-warehouse-manager-wvh6n",
+   "set": "held",
+   "style": "bullets",
+   "sections": [
+    [
+     "Small Engine Service Technician & Warehouse Manager",
+     [
+      [
+       "Job location is Burleigh Heads, Queensland, Australia, and the post is full-time",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Description",
+     [
+      [
+       "The company wants a small engine mechanic and warehouse staff member at its Burleigh Heads head office and Elanora warehouse",
+       "o"
+      ],
+      [
+       "The job can be full-time or part-time, based on the best candidate's availability, inside the warehouse",
+       "o"
+      ],
+      [
+       "Repair and service a range of equipment such as mowers, line trimmers, and chainsaws",
+       "d",
+       []
+      ],
+      [
+       "Handle moving stock and materials into the warehouse and out to job sites by hand",
+       "d",
+       []
+      ],
+      [
+       "Keep the warehouse equipment and stock in good order",
+       "d",
+       []
+      ],
+      [
+       "Look after the company vehicle fleet, including stock, equipment, and servicing needs",
+       "d",
+       []
+      ],
+      [
+       "Work with the purchasing team to keep stock levels right",
+       "d",
+       []
+      ],
+      [
+       "Do some gardening and general maintenance for local clients",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Must have:",
+     [
+      [
+       "Trade qualification or working experience as a small engine mechanic, or prior maintenance or service work",
+       "o"
+      ],
+      [
+       "Hands-on experience with small engines",
+       "o"
+      ],
+      [
+       "Ability to work alone without supervision and also as part of a team",
+       "o"
+      ],
+      [
+       "A current manual driver's licence, since company vehicles are manual",
+       "o"
+      ],
+      [
+       "Willingness to undergo a police check",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Role Type",
+     [
+      [
+       "Listed as on-site, temporary, full-time, and associate",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Administration officer (family centre)",
+   "code": "5311",
+   "example": "ngo",
+   "url": "https://ethicaljobs.com.au/members/cfc/administration-officer",
+   "set": "held",
+   "style": "bullets",
+   "sections": [
+    [
+     "Administration Officer",
+     [
+      [
+       "Location: Melbourne, Ashburton",
+       "o"
+      ],
+      [
+       "Sector: Not For Profit (NFP)",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About the centre:",
+     [
+      [
+       "The Centre is a community organisation supporting individuals and families locally",
+       "o"
+      ],
+      [
+       "It runs occasional childcare, 3- and 4-year-old kindergarten, playgroups, community programs, and leisure activities",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "The position parameters",
+     [
+      [
+       "The Administration Officer reports to the Executive Director and handles centre administration, reception, and enrolments",
+       "d",
+       []
+      ],
+      [
+       "The role manages Children's Services enrolments and the waiting list, and helps families access Child Care Subsidy",
+       "d",
+       []
+      ],
+      [
+       "All community engagement must be professional and project a positive image of the Centre",
+       "g",
+       []
+      ],
+      [
+       "The role helps prepare program materials, share information, answer public enquiries, and manage room hire",
+       "d",
+       []
+      ],
+      [
+       "It supports day-to-day administration for Children's Services and Neighbourhood House",
+       "d",
+       []
+      ],
+      [
+       "The position is accountable to the Committee via the Executive Director",
+       "o"
+      ],
+      [
+       "It builds relationships with staff, community groups, City of Boroondara, agencies, members, and the public",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Qualifications and experience",
+     [
+      [
+       "Hold a Certificate III or above in Children's Services",
+       "o"
+      ],
+      [
+       "Know the systems Qikkids, MYOB, KIMS, and CANVA",
+       "o"
+      ],
+      [
+       "Hold a current Victorian driver's licence",
+       "o"
+      ],
+      [
+       "Hours are negotiable up to 32 per week, with school holidays off negotiable",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Supporting Materials",
+     [
+      [
+       "An attached document, \"Administration Officer - Position Description 2024\", is available to download",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "How to apply",
+     [
+      [
+       "This job ad has expired, and applications are no longer accepted",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Disability support worker (small provider)",
+   "code": "4231",
+   "example": "ndis",
+   "url": "https://employmenthero.com/jobs/position/im-with-you-disability-support-worker-y2f93",
+   "set": "held",
+   "style": "bullets",
+   "sections": [
+    [
+     "AI Job Summary",
+     [
+      [
+       "Give daily support to NDIS participants and families, covering personal care, household tasks, and community access",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "Role Type",
+     [
+      [
+       "On-site, permanent, part-time, entry level",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Position Overview",
+     [
+      [
+       "The worker supports NDIS participants and families under Registered Nurse or Manager supervision, using personalised, person-centred care",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "Key Responsibilities",
+     []
+    ],
+    [
+     "Direct Client Support and Care",
+     [
+      [
+       "Provide daily support to NDIS participants and families per roster and support plans",
+       "d",
+       []
+      ],
+      [
+       "Support participants in age-appropriate activities, planning and implementing them safely",
+       "d",
+       []
+      ],
+      [
+       "Encourage all clients to actively take part, as set out in their support plans",
+       "d",
+       []
+      ],
+      [
+       "Help clients with daily living at home, including personal care, household tasks, and community access",
+       "d",
+       []
+      ],
+      [
+       "Carry out positive behaviour support plans under guidance from nurses and allied health staff",
+       "d",
+       []
+      ],
+      [
+       "Support participants in community activities and outings, following their care plans",
+       "d",
+       []
+      ],
+      [
+       "Keep activities and outings on schedule and within appointment times",
+       "d",
+       []
+      ],
+      [
+       "Deliver care that respects client preferences, choices, and individual goals",
+       "d",
+       []
+      ],
+      [
+       "Build trusting, professional relationships with clients and their families",
+       "d",
+       []
+      ],
+      [
+       "Support independence and capacity building in line with NDIS goals",
+       "d",
+       []
+      ],
+      [
+       "Adjust support approaches to each client's needs and preferences",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Care Planning and Coordination",
+     [
+      [
+       "Take part in developing individual support plans",
+       "d",
+       []
+      ],
+      [
+       "Monitor, evaluate, and review client progress and plan effectiveness",
+       "d",
+       []
+      ],
+      [
+       "Help coordinate daily activities with other staff supporting NDIS participants",
+       "d",
+       []
+      ],
+      [
+       "Work within a multidisciplinary team, including nurses, physiotherapists, occupational therapists, and other health professionals",
+       "d",
+       []
+      ],
+      [
+       "Coordinate client activities to ensure smooth service delivery",
+       "d",
+       []
+      ],
+      [
+       "Communicate client needs and progress to clinical leadership",
+       "d",
+       []
+      ],
+      [
+       "Help put allied health recommendations into practice",
+       "d",
+       []
+      ],
+      [
+       "Take part in client review meetings and case conferences when required",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Compliance and Safety",
+     [
+      [
+       "Follow medication administration policies and procedures",
+       "g",
+       []
+      ],
+      [
+       "Follow all work health and safety procedures",
+       "g",
+       []
+      ],
+      [
+       "Uphold client rights, including privacy and confidentiality",
+       "d",
+       []
+      ],
+      [
+       "Complete all tasks in line with organisational policies and procedures",
+       "g",
+       []
+      ],
+      [
+       "Keep environments safe and hygienic at all times",
+       "d",
+       []
+      ],
+      [
+       "Comply with all company policies and procedures",
+       "g",
+       []
+      ],
+      [
+       "Follow NDIS Practice Standards and quality requirements",
+       "g",
+       []
+      ],
+      [
+       "Report incidents promptly and accurately through proper channels",
+       "d",
+       []
+      ],
+      [
+       "Maintain professional boundaries at all times",
+       "g",
+       []
+      ],
+      [
+       "Follow infection control and hygiene protocols",
+       "g",
+       []
+      ],
+      [
+       "Carry out risk assessments and put risk management strategies in place",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Documentation and Administration",
+     [
+      [
+       "Record all tasks and activities accurately for assessment and review",
+       "d",
+       []
+      ],
+      [
+       "Update reports promptly, as organisational requirements specify",
+       "d",
+       []
+      ],
+      [
+       "Keep accurate records in company practice management software and digital systems",
+       "d",
+       []
+      ],
+      [
+       "Keep all communication professional and polite with internal and external stakeholders",
+       "d",
+       []
+      ],
+      [
+       "Complete shift notes and progress reports to organisational standards",
+       "d",
+       []
+      ],
+      [
+       "Promptly document client observations, incidents, and changes in condition",
+       "d",
+       []
+      ],
+      [
+       "Maintain confidentiality in all written and electronic communications",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Professional Development and Team Collaboration",
+     [
+      [
+       "Complete ongoing professional development programmes",
+       "g",
+       []
+      ],
+      [
+       "Reflect on practice and keep learning continuously",
+       "g",
+       []
+      ],
+      [
+       "Work effectively as a team member in a virtual office environment",
+       "g",
+       []
+      ],
+      [
+       "Adopt and embrace the organisation's values and person-centred care philosophy",
+       "g",
+       []
+      ],
+      [
+       "Meet client, family, and organisational expectations with commitment",
+       "g",
+       []
+      ],
+      [
+       "Attend team meetings, supervision sessions, and training opportunities",
+       "g",
+       []
+      ],
+      [
+       "Complete personalised training specific to individual client needs",
+       "g",
+       []
+      ],
+      [
+       "Seek guidance from nurses and clinical leadership when needed",
+       "g",
+       []
+      ],
+      [
+       "Contribute to a positive, collaborative team culture",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Communication and Stakeholder Engagement",
+     [
+      [
+       "Communicate effectively with clients, families, and support networks",
+       "d",
+       []
+      ],
+      [
+       "Maintain professional relationships with healthcare and allied health providers",
+       "d",
+       []
+      ],
+      [
+       "Respond promptly and professionally to client and family enquiries",
+       "d",
+       []
+      ],
+      [
+       "Escalate concerns to appropriate supervisors in a timely manner",
+       "d",
+       []
+      ],
+      [
+       "Take part in handovers and information sharing with team members",
+       "d",
+       []
+      ],
+      [
+       "Represent the organisation professionally in all interactions",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Essential Requirements",
+     []
+    ],
+    [
+     "Personal Attributes",
+     [
+      [
+       "Punctual, reliable, and committed to service delivery",
+       "o"
+      ],
+      [
+       "Professional communication style with all stakeholders",
+       "o"
+      ],
+      [
+       "Acts with integrity and can be trusted",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Preferred Qualifications",
+     [
+      [
+       "Certificate IV in Disability Support or higher",
+       "o"
+      ],
+      [
+       "Training in positive behaviour support",
+       "o"
+      ],
+      [
+       "Diabetes management",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Key Competencies",
+     [
+      [
+       "Person-centred care approach",
+       "o"
+      ],
+      [
+       "Risk assessment and management skills",
+       "o"
+      ],
+      [
+       "Teamwork and collaboration",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "NDIS Alignment",
+     [
+      [
+       "Supports participants' choice and control",
+       "o"
+      ],
+      [
+       "Supports capacity building and independence",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Company Overview",
+     [
+      [
+       "The organisation delivers high-quality services to people with disability",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Trainer and assessor (early childhood)",
+   "code": "2422",
+   "example": "rto",
+   "url": "https://employmenthero.com/jobs/position/kktc-education-pty-ltd-trainer-and-assessor-ehzw9/",
+   "set": "held",
+   "style": "bullets",
+   "sections": [
+    [
+     "AI Job Summary",
+     [
+      [
+       "Requires a minimum TAE Certificate IV qualification",
+       "o"
+      ],
+      [
+       "Requires current first aid and CPR certificates",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Role Type",
+     [
+      [
+       "The role is on-site, permanent, full-time, and entry level",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Description",
+     []
+    ],
+    [
+     "POSITION PURPOSE",
+     [
+      [
+       "Mentor and coach self-funded trainees and apprentices at centres through all training and assessment",
+       "d",
+       []
+      ],
+      [
+       "Carry out on-the-job assessments at least monthly for each student you manage",
+       "d",
+       []
+      ],
+      [
+       "Mentor students through study groups and one-on-one consultations",
+       "d",
+       []
+      ],
+      [
+       "Make sure each student completes at least one unit a month, unless the manager agrees otherwise",
+       "d",
+       []
+      ],
+      [
+       "Actively recruit new students for the college",
+       "d",
+       []
+      ],
+      [
+       "Complete assessment and training paperwork under company policy and ASQA standards",
+       "d",
+       []
+      ],
+      [
+       "Keep student records current in the student management software and to compliance standards",
+       "d",
+       []
+      ],
+      [
+       "Visit unserviced centres to create training opportunities and educate centres about the company's strengths",
+       "d",
+       []
+      ],
+      [
+       "Build strong relationships with centre managers, educational leaders, and room supervisors",
+       "d",
+       []
+      ],
+      [
+       "Report any changes in centre management in weekly reports",
+       "d",
+       []
+      ],
+      [
+       "Attend sector team meetings and external networking events",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "KEY RELATIONSHIPS",
+     [
+      [
+       "Internal: work with executives, training and commercial managers, finance, team leads, trainer support, and student services",
+       "o"
+      ],
+      [
+       "External: liaise with students, work placement supervisors, key client representatives, and apprenticeship centre staff",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "KEY RESPONSIBILITIES",
+     []
+    ],
+    [
+     "Student Tuition",
+     [
+      [
+       "Make sure students finish units so the course is completed on time",
+       "d",
+       []
+      ],
+      [
+       "Help students reach competency to the company's expected standard",
+       "d",
+       []
+      ],
+      [
+       "Update student databases weekly",
+       "d",
+       []
+      ],
+      [
+       "Deliver training that follows company policy and ASQA standards",
+       "d",
+       []
+      ],
+      [
+       "Help students build practical knowledge of each unit's required elements",
+       "d",
+       []
+      ],
+      [
+       "Report student concerns or grievances to management",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Compliance",
+     [
+      [
+       "Complete monthly administrative submissions, including required signatures, dates, and supervisor comments",
+       "d",
+       []
+      ],
+      [
+       "Visually mark all assessments",
+       "d",
+       []
+      ],
+      [
+       "Plan visits in your calendar and actively record student notes in the system",
+       "d",
+       []
+      ],
+      [
+       "Process assessment forms promptly through the designated cloud platform",
+       "d",
+       []
+      ],
+      [
+       "Keep all assessment and review documents current and checked as compliance instructs",
+       "d",
+       []
+      ],
+      [
+       "Keep all student training plans up to date",
+       "d",
+       []
+      ],
+      [
+       "Do not issue more than two units at a time without approval",
+       "d",
+       []
+      ],
+      [
+       "Meet evidence-gathering and unit sign-off standards under VET rules and management direction",
+       "d",
+       []
+      ],
+      [
+       "Escalate students falling behind their unit timelines to compliance",
+       "d",
+       []
+      ],
+      [
+       "Keep professional development and the trainer matrix current under company policy",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Operations",
+     [
+      [
+       "Build strong connections with students and centres to improve training outcomes",
+       "d",
+       []
+      ],
+      [
+       "Convert most visits into productive units and minimise missed or unproductive visits",
+       "d",
+       []
+      ],
+      [
+       "Visit each student at least once a month and log those visits in the system",
+       "d",
+       []
+      ],
+      [
+       "Keep real-time reporting at 90% or above at all times",
+       "d",
+       []
+      ],
+      [
+       "Return new enrolment paperwork in full within 14 days",
+       "d",
+       []
+      ],
+      [
+       "Review progression reports and act on students below benchmarks",
+       "d",
+       []
+      ],
+      [
+       "Give students feedback on assessments within seven days of submission",
+       "d",
+       []
+      ],
+      [
+       "Notify managers and student services promptly about employer or compliance issues",
+       "d",
+       []
+      ],
+      [
+       "Work with management to optimise performance and keep students progressing",
+       "d",
+       []
+      ],
+      [
+       "Use the RTO's software effectively",
+       "d",
+       []
+      ],
+      [
+       "Attend all scheduled trainer meetings",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Professional Development",
+     [
+      [
+       "Complete professional development and maintain industry currency",
+       "g",
+       []
+      ],
+      [
+       "Update the trainer matrix and give compliance a copy at least every six months",
+       "g",
+       []
+      ],
+      [
+       "Finish your qualification upgrade or recognition of prior learning within agreed timelines",
+       "g",
+       []
+      ],
+      [
+       "Attend company-provided professional development sessions",
+       "g",
+       []
+      ],
+      [
+       "Maintain current first aid and CPR certificates",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "KNOWLEDGE AND EXPERIENCE",
+     [
+      [
+       "Hold an ECEC qualification",
+       "o"
+      ],
+      [
+       "Hold a Blue Card or Working with Children Check",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "ACKNOWLEDGEMENT",
+     [
+      [
+       "The position description may change as business needs evolve",
+       "o"
+      ],
+      [
+       "Employee confirms they have read and understood the position description",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  }
+ ]
+}
