@@ -128,6 +128,13 @@ class AIWW_Public {
 			&& in_array( $r['ai_role'] ?? '', array( 'primary', 'contributing' ), true )
 			&& in_array( $r['category'] ?? '', array( 'jobs_eliminated', 'reductions_announced' ), true )
 			&& null !== $out['au_jobs_min'];
+		// Strength of the AI link and the AI-washing check: a separate layer, never part of "counted".
+		$s                        = AIWW_Signals::of( $r );
+		$out['ai_link']           = $s['grade'];
+		$out['ai_link_by']        = implode( ', ', $s['linked_by'] );
+		$out['ai_link_tech']      = $s['technology'];
+		$out['employer_response'] = $s['employer_response'];
+		$out['washing_signs']     = null === $s['washing'] ? null : implode( ', ', $s['washing'] );
 		return $out;
 	}
 
@@ -137,7 +144,7 @@ class AIWW_Public {
 	 */
 	public static function to_csv( array $rows ) {
 		if ( ! $rows ) {
-			return implode( ',', array_merge( self::EXPORT_FIELDS, array( 'counted' ) ) ) . "\r\n";
+			return implode( ',', array_merge( self::EXPORT_FIELDS, array( 'counted', 'ai_link', 'ai_link_by', 'ai_link_tech', 'employer_response', 'washing_signs' ) ) ) . "\r\n";
 		}
 		$cell = static function ( $v ) {
 			if ( is_bool( $v ) ) {
@@ -251,8 +258,8 @@ class AIWW_Public {
 		if ( $s['reductions_events'] && $s['reductions_other'] ) {
 			$notes[] = sprintf( __( 'In %1$s of the %2$s counted events, the employer also gave other reasons, such as cost cutting or weaker demand.', 'ai-workwatch' ), self::n( $s['reductions_other'] ), self::n( $s['reductions_events'] ) );
 		}
-		if ( $s['inferred_events'] ) {
-			$notes[] = sprintf( _n( '%1$s further event (%2$s jobs) was linked to AI only by journalists or analysts and is not counted.', '%1$s further events (%2$s jobs) were linked to AI only by journalists or analysts and are not counted.', $s['inferred_events'], 'ai-workwatch' ), self::n( $s['inferred_events'] ), self::n( $s['inferred_total'] ) );
+		if ( AIWW_Signals::unconfirmed_rounds() ) {
+			$notes[] = __( 'Cuts that only others linked to AI are graded by strength and shown separately. They are not counted here.', 'ai-workwatch' );
 		}
 		if ( $s['events_unknown_num'] ) {
 			$notes[] = sprintf( _n( '%s further event reported cuts without a number and is not counted.', '%s further events reported cuts without a number and are not counted.', $s['events_unknown_num'], 'ai-workwatch' ), self::n( $s['events_unknown_num'] ) );
@@ -291,10 +298,10 @@ class AIWW_Public {
 		if ( (int) $s['planned_total'] > 0 ) {
 			$items[] = array( 'warn', sprintf( __( 'A further %s jobs have been announced but not yet carried out. They are followed up after six months.', 'ai-workwatch' ), self::n( $s['planned_total'] ) ) );
 		}
-		$left = (int) $s['inferred_events'] + (int) $s['events_unknown_num'];
+		$left = AIWW_Signals::unconfirmed_rounds();
 		if ( $left > 0 ) {
 			$items[] = array( 'muted', sprintf(
-				_n( '%s more event was reported but is not counted, because only others linked it to AI or no number was given.', '%s more events were reported but are not counted, because only others linked them to AI or no number was given.', $left, 'ai-workwatch' ),
+				_n( 'In %s more round of cuts AI was raised, but the employer has not said it was a reason. It is graded by strength and not counted.', 'In %s more rounds of cuts AI was raised, but the employer has not said it was a reason. They are graded by strength and not counted.', $left, 'ai-workwatch' ),
 				self::n( $left )
 			) );
 		}
@@ -323,10 +330,10 @@ class AIWW_Public {
 			) ) . '</p>';
 		}
 		return '<p class="aiww-scale">' . esc_html( sprintf(
-			__( 'Of %1$s reported Australian redundancy rounds logged and verified, the employer itself linked %2$s to AI: %3$s%% (95%% interval %4$s%% to %5$s%%). In %6$s more, only journalists, unions or analysts made the link.', 'ai-workwatch' ),
+			__( 'Of %1$s reported Australian redundancy rounds logged and verified, the employer itself linked %2$s to AI: %3$s%% (95%% interval %4$s%% to %5$s%%). In %6$s more, AI was raised but the employer did not give it as a reason.', 'ai-workwatch' ),
 			self::n( $sh['n'] ), self::n( $sh['k'] ),
 			number_format_i18n( 100 * $sh['ci'][0], 0 ), number_format_i18n( 100 * $sh['ci'][1], 0 ), number_format_i18n( 100 * $sh['ci'][2], 0 ),
-			self::n( $sh['reported'] )
+			self::n( AIWW_Signals::unconfirmed_rounds() )
 		) ) . '</p>';
 	}
 
@@ -366,17 +373,23 @@ class AIWW_Public {
 	}
 
 	public static function events( $atts = array() ) {
-		$a    = shortcode_atts( array( 'wrap' => 1, 'limit' => 10, 'category' => '', 'scope' => '', 'ai_only' => 0 ), $atts );
+		$a    = shortcode_atts( array( 'wrap' => 1, 'limit' => 10, 'category' => '', 'scope' => '', 'ai_only' => 0, 'signal' => '' ), $atts );
+		$sig  = in_array( $a['signal'], AIWW_Signals::GRADES, true ) ? $a['signal'] : '';
 		$lim  = min( 100, max( 1, (int) $a['limit'] ) );
 		$rows = AIWW_Events::query( array(
 			'status'   => 'verified',
-			'limit'    => $a['ai_only'] ? 100 : $lim,
+			'limit'    => $sig ? 5000 : ( $a['ai_only'] ? 100 : $lim ),
 			'category' => array_key_exists( $a['category'], AIWW_Events::CATEGORIES ) ? $a['category'] : '',
 			'scope'    => in_array( $a['scope'], AIWW_Events::SCOPES, true ) ? $a['scope'] : '',
 		) );
 		if ( $a['ai_only'] ) {
 			$rows = array_slice( array_values( array_filter( $rows, static function ( $e ) {
 				return ! in_array( $e['category'], array( 'reductions_not_ai', 'unrelated' ), true );
+			} ) ), 0, $lim );
+		}
+		if ( $sig ) {
+			$rows = array_slice( array_values( array_filter( $rows, static function ( $e ) use ( $sig ) {
+				return $sig === AIWW_Signals::of( $e )['grade'];
 			} ) ), 0, $lim );
 		}
 		$h = $a['wrap'] ? self::open() : '';
@@ -391,6 +404,7 @@ class AIWW_Public {
 			$is_cut  = in_array( $e['category'], array( 'jobs_eliminated', 'reductions_announced' ), true );
 			$counted = $row['counted'] && ! ( 'planned' === $e['change_status'] && 'reversed' === ( $e['followup_outcome'] ?? '' ) );
 			$title   = (string) $e['title'];
+			$link    = AIWW_Signals::of( $e );
 			$org     = (string) $e['organisation'];
 			$flag    = $counted ? '<span class="aiww-flag is-counted">' . esc_html__( 'Counted', 'ai-workwatch' ) . '</span>'
 				: ( $is_cut ? '<span class="aiww-flag">' . esc_html__( 'Not counted', 'ai-workwatch' ) . '</span>' : '' );
@@ -402,7 +416,8 @@ class AIWW_Public {
 				. '<div class="aiww-ev-title">' . esc_html( $title ) . '</div>'
 				. '<div class="aiww-ev-chips"><span class="aiww-ev-num' . ( $known ? '' : ' is-unknown' ) . '">' . esc_html( $num ) . '</span>'
 				. '<span>' . esc_html( 'occurred' === $e['change_status'] ? __( 'Occurred', 'ai-workwatch' ) : __( 'Planned', 'ai-workwatch' ) ) . '</span>'
-				. '<span>' . esc_html( AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'] ) . '</span>' . $flag . '</div>'
+				. ( 'none' === $link['grade'] ? '<span>' . esc_html( AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'] ) . '</span>' : AIWW_Signals::chip( $link ) ) . $flag . '</div>'
+				. AIWW_Signals::detail( $link )
 				. ( $e['other_reasons'] ? '<div class="aiww-facts">' . esc_html( sprintf( __( 'Other reasons given: %s', 'ai-workwatch' ), $e['other_reasons'] ) ) . '</div>' : '' )
 				. ( 'planned' === $e['change_status'] && $e['followup_outcome'] ? '<div class="aiww-facts">' . esc_html( sprintf( __( 'Follow-up: %s', 'ai-workwatch' ), AIWW_Events::FOLLOWUP[ $e['followup_outcome'] ] ?? '' ) ) . '</div>' : '' )
 				. ( $e['source_url'] ? '<a class="aiww-src" href="' . esc_url( $e['source_url'] ) . '" rel="nofollow noopener" target="_blank">' . esc_html( $e['source_name'] ? $e['source_name'] : __( 'Source', 'ai-workwatch' ) ) . '</a>' : '' )
@@ -665,6 +680,8 @@ class AIWW_Public {
 
 		$h .= $sec( __( '1. What is measured (relevance)', 'ai-workwatch' ), array(
 			__( 'The counter records Australian job cuts that the employer itself has linked to AI, as documented in verified public reports. It measures what employers say, not what caused the cuts: companies can blame AI for cuts made for other reasons, and researchers call this "AI washing".', 'ai-workwatch' ),
+			__( 'Beside the counter, every round of cuts that raises AI is graded by who made the link: stated by the employer, reported by others, possible, or disputed by the employer. The weaker grades are signals to watch. They are never added to the counter or used in the tests.', 'ai-workwatch' ),
+			AIWW_Signals::washing_definition() . ' ' . __( 'The tracker lists warning signs that readers can check. It cannot see an employer\'s motives, so it never says that an employer is AI washing.', 'ai-workwatch' ),
 			__( 'It is not an estimate of all jobs lost to AI. Research that measures AI\'s effect on employment compares occupations more and less exposed to AI over time; see "What the research says".', 'ai-workwatch' ),
 			__( 'Exposure scores rate how strongly AI could affect an occupation\'s tasks. They are not a share of tasks or working hours, or the probability that workers will lose their jobs.', 'ai-workwatch' ),
 			__( 'Online job advertisement data (such as the Internet Vacancy Index) measures recruitment demand, not job losses.', 'ai-workwatch' ),
@@ -736,6 +753,7 @@ class AIWW_Public {
 			array( __( 'Job ads by occupation', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'Monthly', 'ai-workwatch' ), __( 'In use. Tested on our own data: ads do move ahead of jobs, but only slightly, and they did not improve our predictions. Still a candidate.', 'ai-workwatch' ) ),
 			array( __( 'Employers\' own view of AI and vacancies (ABS)', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'Quarterly, from August 2026', 'ai-workwatch' ), __( 'Being followed. In August 2026, 4% said AI had cut their vacancies and 8% expected it to within a year. Employers\' plans have not forecast unemployment well in the past.', 'ai-workwatch' ) ),
 			array( __( 'Announced job cuts not yet made', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'As reported', 'ai-workwatch' ), __( 'In use. Each is checked again after six months.', 'ai-workwatch' ) ),
+			array( __( 'Weaker AI links: reported and possible', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'As reported', 'ai-workwatch' ), __( 'New, and recorded daily from now. Not yet tested. The test is whether these links are later confirmed by the employer.', 'ai-workwatch' ) ),
 			array( __( 'Entry-level hiring and young workers', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'Quarterly', 'ai-workwatch' ), __( 'In use (H2). No clear result, and young people\'s jobs also swing with the economy.', 'ai-workwatch' ) ),
 			array( __( 'What AI can do', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'As models are released', 'ai-workwatch' ), __( 'In use (H8). It has grown quickly without a matching change in jobs.', 'ai-workwatch' ) ),
 			array( __( 'AI skills asked for in job ads', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'To be decided', 'ai-workwatch' ), __( 'Planned, as a measure of use rather than exposure. Suggested by Australian research, but not yet tested against later jobs.', 'ai-workwatch' ) ),

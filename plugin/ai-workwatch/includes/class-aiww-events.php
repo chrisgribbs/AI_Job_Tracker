@@ -475,6 +475,8 @@ class AIWW_Events {
 		global $wpdb;
 		self::flush_cache();
 		$s = self::stats();
+		// Kept daily so a later test can ask whether weaker links come before confirmed ones.
+		$s['signals'] = AIWW_Signals::stats();
 		$wpdb->query( $wpdb->prepare(
 			'INSERT IGNORE INTO ' . AIWW_DB::t( 'snapshots' ) . ' (snap_date, method_version, stats, created_at) VALUES (%s, %s, %s, %s)',
 			$s['today'], AIWW_METHOD_VERSION, wp_json_encode( $s ), current_time( 'mysql', true )
@@ -493,6 +495,7 @@ class AIWW_Events {
 	public static function flush_cache() {
 		delete_transient( 'aiww_stats' );
 		delete_transient( 'aiww_reliability' );
+		delete_transient( 'aiww_signal_stats' );
 	}
 
 	private static function actor() {

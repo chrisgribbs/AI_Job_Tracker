@@ -58,6 +58,23 @@ Required: `event_key`, `organisation`, `title`, `summary`, `announcement_date` a
 
 Rules: one entry per real-world event (not per article); never estimate a missing number; Australian figures only in `au_jobs_*` (a global figure goes in `global_jobs` and is never shared out); `evidence` must be the source's exact words; when figures are revised, edit the same `event_key` (WordPress keeps the old version and sends it back to review). A correction an editor makes in WordPress is kept until the feed itself changes that event.
 
+## data/signals.json
+
+Strength of the AI link and the AI-washing check, coded to [CODEBOOK.md](CODEBOOK.md) sections 3a and 3b. **When you add or revise a redundancy round in `events.json` that raises AI, add or update its entry here in the same commit.** It is a separate file so that a grade can be corrected without sending an approved event back to review.
+
+```json
+{
+  "version": 1,
+  "updated": "2026-12-24",
+  "signals": {
+    "examplebank-2026-11-cuts": { "signal": "reported", "linked_by": ["union"], "technology": "ai", "employer_response": "not_confirmed", "note": "Who said what, in one or two sentences." },
+    "exampleco-2026-10-cuts": { "washing_signs": ["no_ai_use_described", "work_moved"], "note": "…" }
+  }
+}
+```
+
+Keys are `event_key` values. Use `signal` and its codes when the employer has not linked the cuts to AI, and `washing_signs` when it has. `signal` is `reported`, `possible` or `disputed`; `stated` is set by code and ignored here. `disputed` always goes with `employer_response` `denied`. Unknown codes are dropped. An event with no entry gets the weaker grade its attribution allows. `php tests/signals.php` checks the file.
+
 ## data/occupations.json
 
 ```json

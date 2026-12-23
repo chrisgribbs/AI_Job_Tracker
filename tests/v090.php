@@ -20,6 +20,7 @@ function get_option( $k, $d = false ) { global $OPT; return $OPT[ $k ] ?? $d; }
 $dir = __DIR__ . '/../plugin/ai-workwatch/includes/';
 require $dir . 'class-aiww-reliability.php';
 require $dir . 'class-aiww-events.php';
+require $dir . 'class-aiww-signals.php';
 require $dir . 'class-aiww-public.php';
 require $dir . 'class-aiww-feed.php';
 
