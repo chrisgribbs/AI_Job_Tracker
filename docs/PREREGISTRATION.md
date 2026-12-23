@@ -453,3 +453,92 @@ Measured from the method's own weighted earlier quarters, the gap between the mo
 ## 16. Note on dates (24 December 2026)
 
 Every mention of ChatGPT in this document means its public release on **30 November 2022** ([OpenAI's announcement](https://openai.com/index/chatgpt/)). Sections 1 and 13 already say so. Other sections say only "before ChatGPT" or "since ChatGPT", and are left as written because this is the dated record of the plan. The break in the models stays at 2022 Q4, with 2023 Q1 as the sensitivity check in section 13. No hypothesis, rule, test or result changes.
+
+## 17. Media-attention check: does news about AI make reports link job cuts to AI? (fixed 24 December 2026, before any news counts were collected)
+
+The principal researcher approved these rules on 24 December 2026, before any news counts were collected and before the search in 17.3 was run. Any later change is dated here and reported as a deviation.
+
+### 17.1 What it is for
+
+When AI is in the headlines, reporters, unions and others may be quicker to raise it in stories about job cuts. If so, some weaker AI links in this tracker reflect the news of the day. This is a check on a possible bias. **It never changes the counter, a grade, a hypothesis test or a verdict, and it is not a leading indicator.**
+
+**Question.** In months when AI takes up more of the news than usual for that year, is AI raised more often in reports of Australian job cuts?
+
+### 17.2 What had been seen before this was written
+
+The plan is not blind to the job-cut records. On 24 December 2026 the feed held 113 rounds. In 11 the employer gave AI as a reason. In 27 of the other 102, someone other than the employer raised AI. These patterns had also been looked at:
+
+- AI was raised, other than as the employer's stated reason, in 11 of 18 rounds sourced to Information Age and 4 of 36 sourced to ABC News.
+- AI was raised in any way in 10 of 30 rounds announced since 24 September 2026, and in 6 of 13 in the three months before.
+
+A small trial search on 24 December 2026 looked at how many past rounds could be found (17.4). It read headlines, search results and lists. Some of those headlines mention AI. No AI link was coded.
+
+### 17.3 Rounds
+
+- **Period.** Rounds announced from 1 January 2023. Earlier rounds are left out because ChatGPT was released on 30 November 2022. A comparison across that date would mix two things: more news about AI, and AI tools becoming available.
+- **Search that ignores AI.** For each month, the same searches are run on the same outlets, using only words for job cuts: "job cuts", "redundancies", "jobs to go", "retrenched", and "closure" with "jobs". No search may include AI, automation, technology or a product name. Outlets: ABC News, Guardian Australia, Information Age, iTnews, SmartCompany and Mediaweek. Every round that meets CODEBOOK.md section 2a goes in, whether or not AI is mentioned.
+- **The same search covers every month**, including 2025 and 2026, which are already logged. The main result uses only rounds that this search finds. Rounds logged by other routes are added in a repeat analysis. Without this, older and newer rounds would have been found in different ways.
+- **Kept apart.** Past rounds go in their own file. They do not enter the counter through this check. If one has an employer-stated AI link, it goes to the normal review.
+- **How complete it is.** The rounds found for 2023 and 2024 are compared with a list made by someone else (WorkforceSignal had 15 for those years on 24 December 2026), and the share found is published. Rounds per month are published too.
+
+### 17.4 How many rounds, and when
+
+The trial search looked at March 2023 and August 2024. From results and lists only, it suggested about three to five usable rounds a month. For 2023 and 2024 that would be **about 70 to 120 rounds**. This is a rough estimate from two months, and no round was checked against the codebook.
+
+**The test is run once, when 220 rounds are ready**, not counting those where the employer itself gave AI as a reason. It is not run earlier, and it is not repeated to get a clearer answer. If 220 have not been reached by 31 December 2028, it is run on what there is.
+
+| Rounds | Chance of detecting a 15-point rise | Chance of detecting a 20-point rise |
+|---|---|---|
+| 102 (logged now) | 35% | 52% |
+| 172 (70 past rounds added) | 55% | 81% |
+| 222 (120 past rounds added) | 71% | 91% |
+| 322 (120 past rounds, and 100 new ones over two years) | 80% | 97% |
+
+A 15-point rise means, for example, from 20% of rounds to 35%. These figures come from made-up data (`analysis/attention_power.py`), with a false alarm in about 4% to 5% of runs. The rates assumed for 2023 and 2024 are guesses. **So 220 rounds can show a large effect but could miss a moderate one.** Waiting for about 320 would add little for the extra time.
+
+### 17.5 Measures
+
+- **News attention.** The share of all stories, not the number, that mention "artificial intelligence" or "AI" as a word, in the 28 days before the announcement. The announcement day is left out. Stories about job cuts are left out of both sides of the share, so the cuts cannot create the attention.
+- **Source.** Guardian Australia, through its article search service, which returns articles by date. It has not been tried from here. If it cannot give these counts, the source is chosen again, and the change is dated here, before any count is compared with a round. One outlet is a narrow measure, so the result is repeated with ABC News if its stories can be counted in the same way.
+- **High or low.** A round is "high attention" if its 28-day share is above the middle value for rounds announced in the same calendar year. Comparing within a year keeps the steady growth of AI, and of AI news, from being read as an effect of news.
+- **Outcome.** Yes if someone other than the employer raised AI (grade reported, possible or disputed, with `linked_by` other than `employer_general`). Otherwise no. Rounds where the employer gave AI as a reason are left out of the main result, because the coding does not record whether others raised it too.
+
+### 17.6 Guardrails on the coding
+
+- All AI links are coded, and the coding saved in a dated commit, **before** any news count is collected.
+- **Unlikely cause.** Some cuts are unlikely to have been caused by AI: shop, plant and mine closures, the end of a contract, and insolvency. They are marked from the employer, date and stated reasons only, **without seeing the AI link**.
+- AI does the first coding. The principal researcher checks a random 40 rounds against the sources, and the share they agree with is published.
+- Unknown stays unknown. A round without a clear announcement date is left out and counted.
+
+### 17.7 Calculation
+
+An ordinary regression (linear probability model) on rounds:
+
+`AI raised (0 or 1) = high attention (0 or 1) + outlet group + size of cut + calendar year`
+
+- Outlet group: ABC News, specialist press, all others. Size: unknown, under 100, 100 to 499, 500 or more Australian jobs.
+- The figure for high attention is the answer: the difference in percentage points. Its margin of error is clustered by month, because rounds in the same month share the same news. The range is the estimate plus or minus 2.2 standard errors. That is wider than the usual 2.0, which gave too many false alarms in trials.
+
+### 17.8 How the result is read (fixed in advance)
+
+| Reading | Rule |
+|---|---|
+| News attention appears to matter | The whole range is above zero, and the estimate stays above zero when each outlet group is left out in turn |
+| No large effect | The whole range is below 15 points |
+| Cannot tell | Anything else |
+
+If the first two both apply, both are reported.
+
+Reported beside it, as description only:
+
+- the same result for the "unlikely cause" rounds. A rise there points more clearly to news attention, because AI is an unlikely reason
+- the same calculation with the employer's own stated AI reason as the outcome, using all rounds
+- the share of stories about AI agents acting on their own, month by month.
+
+Until the test is run, only the number of rounds collected is published.
+
+### 17.9 What it cannot show
+
+- That a report was wrong to raise AI, or that AI did or did not cause any cut.
+- An effect of news alone. New AI products create both news and real change, and comparing within a year reduces this problem without removing it.
+- Cuts nobody can find now. Small, regional and paywalled stories are harder to find the older they are, and remembered cuts may be the more dramatic ones. If old stories that mention AI are easier to find, AI links in 2023 and 2024 will look too common.
