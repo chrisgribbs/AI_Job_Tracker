@@ -47,9 +47,9 @@ class AIWW_SEO {
 	public static function copy() {
 		return array(
 			'overview'    => array(
-				'title' => __( 'AI Jobs Tracker Australia: AI job cuts, exposure and data', 'ai-workwatch' ),
-				'h1'    => __( 'AI jobs tracker for Australia', 'ai-workwatch' ),
-				'desc'  => __( 'Independent tracker of AI and jobs in Australia: verified AI-linked job cuts, new AI jobs, occupation exposure and ABS data, with sources for every case.', 'ai-workwatch' ),
+				'title' => __( 'AI Jobs Tracker Australia: job cuts, research, employer tools', 'ai-workwatch' ),
+				'h1'    => __( 'AI jobs tracker for Australia: job cuts, research and employer tools', 'ai-workwatch' ),
+				'desc'  => __( 'Is AI changing Australian jobs? See AI-linked job cuts with sources, check AI exposure by occupation, read the research and use free workforce planning tools.', 'ai-workwatch' ),
 			),
 			'explorer'    => array(
 				'title' => __( 'AI job cuts in Australia by industry, employer and occupation', 'ai-workwatch' ),

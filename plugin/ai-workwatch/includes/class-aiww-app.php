@@ -764,7 +764,7 @@ class AIWW_App {
 			return number_format_i18n( (int) $v );
 		};
 
-		$h  = '<div class="aiww-welcome"><h1>' . esc_html( class_exists( 'AIWW_SEO' ) ? AIWW_SEO::get( 'h1', 'overview' ) : __( 'AI jobs tracker for Australia', 'ai-workwatch' ) ) . '</h1><p>' . esc_html__( 'An independent, evidence-based record of Australian jobs that employers say AI has changed.', 'ai-workwatch' ) . '</p>'
+		$h  = '<div class="aiww-welcome"><h1>' . esc_html( class_exists( 'AIWW_SEO' ) ? AIWW_SEO::get( 'h1', 'overview' ) : __( 'AI jobs tracker for Australia: job cuts, research and employer tools', 'ai-workwatch' ) ) . '</h1><p>' . esc_html__( 'Independent research into whether, and how, AI is changing Australian work. Follow job cuts linked to AI, see which occupations are most exposed, read what our tests have found, and plan for your own workforce.', 'ai-workwatch' ) . '</p>'
 			. '<button type="button" class="aiww-btn" data-aiww-help>' . AIWW_Icons::svg( 'help' ) . esc_html__( 'New here? How to read this', 'ai-workwatch' ) . '</button></div>';
 		// Lead with what the data shows: who is most and least exposed, and how their job ads and employment are moving.
 		$lines = class_exists( 'AIWW_Trends' ) ? AIWW_Trends::overview_lines() : array();
