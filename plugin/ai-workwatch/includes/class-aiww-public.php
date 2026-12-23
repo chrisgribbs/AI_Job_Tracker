@@ -744,9 +744,9 @@ class AIWW_Public {
 			array( __( 'Verified AI-attributed job cuts', 'ai-workwatch' ), __( 'Lags', 'ai-workwatch' ), __( 'As reported', 'ai-workwatch' ), __( 'In use: the counter.', 'ai-workwatch' ) ),
 		);
 		$h = '<h4>' . esc_html__( 'Looking ahead: leading and lagging measures', 'ai-workwatch' ) . '</h4><p>' . esc_html__( 'A measure that may move first is only a candidate until it has been shown to do so in past Australian data. Until then it is a prompt to look closer, never evidence that AI has affected jobs.', 'ai-workwatch' ) . '</p>'
-			. '<div class="aiww-scroll"><table class="aiww-table"><thead><tr><th scope="col">' . esc_html__( 'Measure', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html__( 'Timing', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html__( 'New data', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html__( 'Where it stands', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+			. '<div class="aiww-scroll"><table class="aiww-table aiww-ind"><thead><tr><th scope="col">' . esc_html__( 'Measure', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html__( 'Timing', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html__( 'New data', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html__( 'Where it stands', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
 		foreach ( $rows as $r ) {
-			$h .= '<tr><th scope="row">' . esc_html( $r[0] ) . '</th><td>' . esc_html( $r[1] ) . '</td><td>' . esc_html( $r[2] ) . '</td><td>' . esc_html( $r[3] ) . '</td></tr>';
+			$h .= '<tr><th scope="row">' . esc_html( $r[0] ) . '</th><td data-label="' . esc_attr__( 'Timing', 'ai-workwatch' ) . '">' . esc_html( $r[1] ) . '</td><td data-label="' . esc_attr__( 'New data', 'ai-workwatch' ) . '">' . esc_html( $r[2] ) . '</td><td>' . esc_html( $r[3] ) . '</td></tr>';
 		}
 		return $h . '</tbody></table></div><p class="aiww-note"><a href="https://www.abs.gov.au/media-centre/media-releases/ai-has-low-impact-job-vacancies-august" target="_blank" rel="noopener">' . esc_html__( 'ABS on AI and job vacancies, August 2026', 'ai-workwatch' ) . '</a></p>';
 	}
