@@ -1,6 +1,17 @@
 {
   "briefings": [
     {
+      "date": "2026-12-24",
+      "title": "Six 2026 redundancy rounds the tracker had missed",
+      "body": "<p>No new AI-attributed Australian job cuts were found in the past day. The tracker adds six earlier rounds, found by checking its list against a Reuters summary of 2026 job cuts.</p><p>Peter Warren Automotive said on 23 November it had removed about 200 roles. Integrated Research said on 24 November it would cut about 24% of its global workforce. IDP Education announced 1,250 role cuts worldwide on 20 August. Endeavour Group said on 4 May it would cut support-office headcount. Santos said on 18 February it was targeting a reduction of around 10%. None was linked to AI in the reports; all are logged as comparison rounds.</p><p>Praemium announced on 16 February a technology restructure cutting Australian headcount by about 15%. Its chief executive mentioned AI and automation when acknowledging the impact on staff, but the stated reason was duplicate roles after an acquisition, so it is not counted.</p>",
+      "sources": [
+        "https://www.marketscreener.com/news/job-cuts-mount-at-australian-companies-in-2026-ce7851dad18bf12d",
+        "https://www.globalbankingandfinance.com/ielts-exam-co-owner-idp-education-shares-hit-record-low/",
+        "https://www.indailyqld.com.au/news/business/2026/02/18/santos-to-cut-one-in-10-workers-as-profit-slides",
+        "https://www.techpartner.news/news/australian-wealth-management-tech-company-praemium-reduces-it-headcount-623680"
+      ]
+    },
+    {
       "date": "2026-12-23",
       "title": "Cue to close all stores; Albemarle, Telstra and NAB records added or updated",
       "body": "<p>Cue Clothing Co, which owns Cue and Veronika Maine, will close all stores on 31 January 2027 after a rescue deal fell through. AAP reports more than 350 staff were told by email. The business also operated in New Zealand and no Australian-only figure was given.</p><p>The tracker also adds two rounds it had missed. Albemarle said in December it will not restart its Kemerton lithium refinery in Western Australia; the ABC reports the remaining 100 workers' jobs will end from February 2027. In February, Telstra proposed cutting up to 650 roles as work moves to Infosys and its Accenture joint venture. The ABC reported some of that work will be taken over by AI; Telstra said it had not proposed that any of the roles be replaced by AI, so the round is not counted.</p><p>NAB's record now has its actual announcement date, 20 October. HR Leader reported in November that, according to the Finance Sector Union, forced redundancies are delayed until 27 January 2027. The plan to cut up to 2,500 jobs still stands.</p>",
