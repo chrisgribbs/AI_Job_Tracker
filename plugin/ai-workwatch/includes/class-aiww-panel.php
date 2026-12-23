@@ -28,7 +28,7 @@ class AIWW_Panel {
 
 	const OPT            = 'aiww_hypotheses';
 	const RUNS_OPT       = 'aiww_panel_runs';
-	const PROMPT_VERSION = 'panel-v2';
+	const PROMPT_VERSION = 'panel-v3';
 	const KEEP_RUNS      = 24;
 	const MAX_TOKENS     = 4000;
 	const ALPHA          = 0.2; // 80% ranges.
@@ -237,74 +237,68 @@ class AIWW_Panel {
 		} );
 		if ( $tested > 0 && ! $supported && ( null !== $emp || null !== $ads ) ) {
 			$head = 'lower' === $da
-				? __( 'No clear AI effect on Australian jobs yet. Job ads have fallen more in AI-exposed jobs, but the formal tests cannot yet tell that apart from other causes.', 'ai-workwatch' )
+				? __( 'No clear AI effect on Australian jobs yet. Job ads have fallen most in the jobs most open to AI, but we cannot yet say AI is the cause.', 'ai-workwatch' )
 				: __( 'No clear AI effect on Australian jobs yet: the formal tests are inconclusive.', 'ai-workwatch' );
 		}
 
-		$found = $q['leading'] ?? array();
+		$known = (array) ( $q['findings'] ?? array() );
+		$first = array(); // Plain figures computed from the loaded data, by outcome.
+		$fig   = array(); // The matching technical figures.
 		if ( $emp ) {
-			$e     = $ds['employment'];
-			$found[] = sprintf(
+			$e                   = $ds['employment'];
+			$fig['employment'][] = sprintf(
 				/* translators: 1: latest period, 2: change per SD, 3: low, 4: high, 5: occupations */
-				__( 'Employment: in %1$s, for each step up in AI exposure (one standard deviation), employment in an occupation stood %2$s its own 2014 to 2019 path, with a 95%% range of %3$s to %4$s, across %5$d occupations. %6$s', 'ai-workwatch' ),
+				__( 'Latest data, %1$s: employment stood %2$s its own 2014 to 2019 path for each step up in exposure (95%% range %3$s to %4$s, %5$d occupations). %6$s', 'ai-workwatch' ),
 				self::month( $e['latest'] ), self::updown( $emp['slope'] ), self::lpct( $emp['lo95'] ), self::lpct( $emp['hi95'] ), (int) $e['occupations'],
 				'unclear' === $de ? __( 'That range includes zero, so there is no measurable AI effect on employment yet.', 'ai-workwatch' ) : ( 'lower' === $de ? __( 'The whole range is below zero.', 'ai-workwatch' ) : __( 'The whole range is above zero.', 'ai-workwatch' ) )
 			);
 		}
 		if ( $ads ) {
-			$a  = $ds['ads'];
-			$q1 = null;
-			$q5 = null;
-			foreach ( (array) $a['quintiles'] as $qq ) {
-				if ( 1 === (int) $qq['quintile'] ) {
-					$q1 = $qq;
-				}
-				if ( 5 === (int) $qq['quintile'] ) {
-					$q5 = $qq;
-				}
-			}
-			$ln      = $trends['lines']['ads'] ?? null;
-			$fifths  = '';
+			$ln = $trends['lines']['ads'] ?? null;
 			if ( ! empty( $ln['most']['index'] ) && ! empty( $ln['least']['index'] ) ) {
-				$fifths = sprintf(
-					/* translators: 1: base month, 2: latest month, 3: change in the most exposed fifth, 4: in the least exposed fifth */
-					__( 'from %1$s to %2$s, online job ads changed %3$s in the most exposed fifth of jobs and %4$s in the least exposed fifth (each fifth holds a fifth of 2021 employment).', 'ai-workwatch' ),
+				$first['ads'] = sprintf(
+					/* translators: 1: base month, 2: latest month, 3: "fell 39.0%" for the most exposed fifth, 4: the same for the least exposed fifth */
+					__( 'From %1$s to %2$s, online job ads %3$s in the fifth of jobs most open to AI. In the fifth least open to it, they %4$s.', 'ai-workwatch' ),
 					self::month( $ln['base'] ), self::month( $ln['latest'] ),
-					sprintf( '%+.1f%%', end( $ln['most']['index'] ) - 100 ), sprintf( '%+.1f%%', end( $ln['least']['index'] ) - 100 )
+					self::moved( end( $ln['most']['index'] ) - 100 ), self::moved( end( $ln['least']['index'] ) - 100 )
 				);
+				$fig['ads'][] = __( 'Each fifth holds a fifth of 2021 employment, ranked by exposure score.', 'ai-workwatch' );
 			}
-			$found[] = sprintf(
-				__( 'Job ads: %1$s Against the 2014 to 2019 path, ads were %2$s lower for each step up in exposure, up to %6$s (95%% range %3$s to %4$s). %5$s', 'ai-workwatch' ),
-				$fifths,
-				ltrim( self::lpct( $ads['slope'] ), '+-' ), self::lpct( $ads['lo95'] ), self::lpct( $ads['hi95'] ),
-				( 'lower' === $da ? __( 'That range is below zero, but it describes the data rather than testing it.', 'ai-workwatch' ) : __( 'The range includes zero, so this is not yet a measurable effect.', 'ai-workwatch' ) )
-					. ' ' . __( 'Job ads boomed after COVID and peaked in 2022, and a hindsight check found job-ad gaps this large at fake dates before ChatGPT, so this is not yet evidence of an AI effect.', 'ai-workwatch' ),
-				self::month( $a['latest'] )
+			$fig['ads'][] = sprintf(
+				/* translators: 1: latest period, 2: change per SD, 3: low, 4: high */
+				__( 'Latest data, %1$s: job ads stood %2$s their own 2014 to 2019 path for each step up in exposure (95%% range %3$s to %4$s). %5$s', 'ai-workwatch' ),
+				self::month( $ds['ads']['latest'] ), self::updown( $ads['slope'] ), self::lpct( $ads['lo95'] ), self::lpct( $ads['hi95'] ),
+				'unclear' === $da ? __( 'The range includes zero, so this is not yet a measurable effect.', 'ai-workwatch' ) : __( 'That range does not include zero, but this figure only describes the data. It is not one of the formal tests, and job ads have moved this much for other reasons before.', 'ai-workwatch' )
 			);
 		}
 
 		$h  = '<section class="aiww-report"><p class="aiww-kicker">' . esc_html__( 'Our study: main findings so far', 'ai-workwatch' ) . '</p>';
 		$h .= '<h2 class="aiww-headline">' . esc_html( $head ) . '</h2>';
-		$h .= '<p class="aiww-lead">' . esc_html__( 'This study asks whether AI is changing work in Australia, by comparing occupations that AI could do more of with those it could do less of, using official ABS employment and Jobs and Skills Australia job-ads data.', 'ai-workwatch' ) . '</p>';
+		$h .= '<p class="aiww-lead">' . esc_html__( 'Is AI changing work in Australia? To find out, we compare jobs that AI could do a lot of, such as general clerks, receptionists and accountants, with jobs it could do little of, such as carers, truck drivers and electricians. If AI were already replacing people, the first group should be falling behind the second.', 'ai-workwatch' ) . '</p>';
+		$h .= '<p>' . esc_html__( 'The figures are official: employment from the Australian Bureau of Statistics (ABS), and online job ads and AI exposure scores from Jobs and Skills Australia. "Open to AI" or "exposed" means AI could do more of the job\'s tasks. It does not mean AI is doing them.', 'ai-workwatch' ) . '</p>';
 		$h .= '<h3>' . esc_html__( 'What we have found', 'ai-workwatch' ) . '</h3>';
-		foreach ( array_filter( $found ) as $f ) {
-			$h .= '<p>' . esc_html( $f ) . '</p>';
-		}
-		if ( ! array_filter( $found ) ) {
+		if ( ! $emp && ! $ads && ! $known && empty( $q['leading'] ) ) {
 			$h .= '<p class="aiww-empty">' . esc_html__( 'The historical data has not been loaded yet.', 'ai-workwatch' ) . '</p>';
 		} else {
+			if ( $known ) {
+				foreach ( $known as $id => $x ) {
+					$h .= self::finding( $x['title'], array_merge( array_filter( array( $first[ $id ] ?? '' ) ), $x['plain'] ), $x['meaning'], array_merge( $x['detail'], $fig[ $id ] ?? array() ) );
+				}
+			} else { // Feed synced before findings had plain wording.
+				$h .= self::finding( '', array_merge( $q['leading'] ?? array(), array_values( $first ) ), '', array_merge( $fig['employment'] ?? array(), $fig['ads'] ?? array() ) );
+			}
 			$h .= '<p class="aiww-note">' . esc_html__( 'ChatGPT was released publicly on 30 November 2022.', 'ai-workwatch' ) . ' <a href="https://openai.com/index/chatgpt/" target="_blank" rel="noopener">' . esc_html__( 'OpenAI\'s announcement', 'ai-workwatch' ) . '</a></p>';
 		}
-		$h .= self::tests_summary( $q, $tested );
+		$h .= self::tests_summary( $q, $tested ) . self::glossary();
 		$h .= '<h3>' . esc_html__( 'Limits of the study', 'ai-workwatch' ) . '</h3><ul class="aiww-limits">';
 		foreach ( array(
 			__( 'It shows patterns, not proof of cause: other changes since 2022, such as interest rates or the end of the post-COVID hiring boom, may also hit some occupations harder.', 'ai-workwatch' ),
 			__( 'Exposure measures what AI could do in a job, not whether employers are actually using it.', 'ai-workwatch' ),
 			__( 'Occupation-level employment comes from a survey and is noisy for small jobs; the ABS stopped publishing it at this detail after February 2026.', 'ai-workwatch' ),
 			__( 'Job ads measure hiring plans, not jobs, and cover only online ads.', 'ai-workwatch' ),
-			__( 'The formal tests have little statistical power: they can reliably detect only effects of about 6.5% per step of exposure for employment and 15% for job ads, so smaller effects would usually be missed, and "inconclusive" is the expected result while effects are small.', 'ai-workwatch' ),
+			__( 'Small effects would usually be missed. The tests can reliably pick up only a difference of about 6.5% in employment, or 15% in job ads, for each step up in exposure, so "inconclusive" is the result to expect while effects are small.', 'ai-workwatch' ),
 			__( 'Exposure scores were measured in 2025 and applied to every year, so they assume occupations ranked the same in 2022.', 'ai-workwatch' ),
-			__( 'It has less data than the large US studies (Stanford uses payroll records for millions of workers), so small effects may not show up yet.', 'ai-workwatch' ),
+			__( 'It has less data than the large US studies. Stanford, for example, uses payroll records for millions of workers.', 'ai-workwatch' ),
 		) as $l ) {
 			$h .= '<li>' . esc_html( $l ) . '</li>';
 		}
@@ -315,7 +309,55 @@ class AIWW_Panel {
 		return $h . '</section>';
 	}
 
-	/** Plain-English paragraph on the formal tests: when they were fixed and what they found. */
+	/** "fell 39.0%", "rose 2.1%" or "did not change" from a percent change. */
+	private static function moved( $pct ) {
+		if ( abs( $pct ) < 0.05 ) {
+			return __( 'did not change', 'ai-workwatch' );
+		}
+		return sprintf( $pct < 0 ? __( 'fell %s%%', 'ai-workwatch' ) : __( 'rose %s%%', 'ai-workwatch' ), number_format( abs( $pct ), 1 ) );
+	}
+
+	/** One finding: plain words, what it means, and the technical figures folded beneath. */
+	private static function finding( $title, array $plain, $meaning, array $detail ) {
+		$h = '<div class="aiww-finding">' . ( $title ? '<h4>' . esc_html( $title ) . '</h4>' : '' );
+		foreach ( $plain as $p ) {
+			$h .= '<p>' . esc_html( $p ) . '</p>';
+		}
+		if ( $meaning ) {
+			$h .= '<p class="aiww-meaning"><strong>' . esc_html__( 'What this means:', 'ai-workwatch' ) . '</strong> ' . esc_html( $meaning ) . '</p>';
+		}
+		return $h . self::technical( $detail ) . '</div>';
+	}
+
+	/** Technical figures in a closed panel, for research readers. */
+	private static function technical( array $lines, $label = '' ) {
+		if ( ! $lines ) {
+			return '';
+		}
+		$h = '<details class="aiww-figs aiww-tech"><summary>' . esc_html( $label ? $label : __( 'The figures, for research readers', 'ai-workwatch' ) ) . '</summary><ul>';
+		foreach ( $lines as $l ) {
+			$h .= '<li>' . esc_html( $l ) . '</li>';
+		}
+		return $h . '</ul></details>';
+	}
+
+	/** The research terms used on the page, each in plain words. */
+	private static function glossary() {
+		$h = '<details class="aiww-figs aiww-tech"><summary>' . esc_html__( 'What the research terms mean', 'ai-workwatch' ) . '</summary><dl>';
+		foreach ( array(
+			array( __( 'Exposure', 'ai-workwatch' ), __( 'A score from 0 to 1 by Jobs and Skills Australia for how far AI could do a job\'s tasks. It is not how much AI is used, and not the chance of losing the job.', 'ai-workwatch' ) ),
+			array( __( 'One step up in exposure', 'ai-workwatch' ), __( 'One standard deviation, a common measure of how spread out scores are. Here it is about 0.16, roughly the gap between accountants (0.54) and general clerks (0.71).', 'ai-workwatch' ) ),
+			array( __( '95% range', 'ai-workwatch' ), __( 'The range of true values that fit the data reasonably well. If it includes zero, no difference at all also fits, so we do not call it an effect. Researchers call it a 95% confidence interval.', 'ai-workwatch' ) ),
+			array( __( '2014 to 2019 path', 'ai-workwatch' ), __( 'Where a job would be now if it had kept growing or shrinking as it did in those years. Comparing each job with its own path strips out changes that were already under way before COVID.', 'ai-workwatch' ) ),
+			array( __( 'Placebo-date test', 'ai-workwatch' ), __( 'A check on the method. We run the same test on real figures from earlier years, as if AI had arrived then. Generative AI cannot be the cause of anything it finds, so it shows how much the figures move for other reasons.', 'ai-workwatch' ) ),
+			array( __( 'Inconclusive', 'ai-workwatch' ), __( 'The data cannot tell a small AI effect from none. It is not a finding of no effect.', 'ai-workwatch' ) ),
+		) as $t ) {
+			$h .= '<dt>' . esc_html( $t[0] ) . '</dt><dd>' . esc_html( $t[1] ) . '</dd>';
+		}
+		return $h . '</dl></details>';
+	}
+
+	/** The formal tests in plain words: when they were fixed, what they found, and the detail beneath. */
 	public static function tests_summary( array $q, $tested ) {
 		$n     = count( $q['hypotheses'] );
 		$fixed = $q['fixed'] ?? null;
@@ -331,18 +373,24 @@ class AIWW_Panel {
 				$by[ $hy['id'] ] = $hy['result']['verdict'];
 			}
 		}
-		$p = sprintf(
-			/* translators: 1: descriptive caveat, 2: fixed sentence, 3: tested, 4: total, 5: supported, 6: rejected, 7: inconclusive */
-			__( 'These are descriptive patterns. %1$s The formal tests have now been run on %2$d of the %3$d hypotheses: %4$d supported, %5$d rejected (no effect of a size that matters) and %6$d inconclusive.', 'ai-workwatch' ),
-			$when, $tested, $n, $count['supported'], $count['rejected'], $count['inconclusive']
+		$plain  = array(
+			__( 'Before testing, we wrote down our questions (called hypotheses) and the rules for what would count as an answer, so we could not change our minds after seeing the results.', 'ai-workwatch' ),
+			sprintf(
+				/* translators: 1: tested, 2: total, 3: supported, 4: rejected, 5: inconclusive */
+				__( 'We have now tested %1$d of the %2$d: %3$d supported, %4$d rejected (no effect of a size that matters) and %5$d inconclusive.', 'ai-workwatch' ),
+				$tested, $n, $count['supported'], $count['rejected'], $count['inconclusive']
+			) . ( $count['inconclusive'] > 0 ? ' ' . __( '"Inconclusive" means the data cannot yet tell a small AI effect from none. It is not the same as "no effect".', 'ai-workwatch' ) : '' ),
 		);
+		$detail = array_filter( array( $when ) );
 		if ( $count['inconclusive'] === $tested ) {
-			$p .= ' ' . __( 'None is clear enough to call yet: the data cannot yet tell a small AI effect apart from none, which the power check expected for effects this small. "Inconclusive" is not the same as "no effect".', 'ai-workwatch' );
+			$detail[] = __( 'The check of statistical power, done before the tests, expected inconclusive results for effects this small.', 'ai-workwatch' );
 		}
 		if ( isset( $by['H6'] ) && 'rejected' !== $by['H6'] ) {
-			$p .= ' ' . __( 'The placebo check (H6), the same test at a fake date before ChatGPT, did not come out clean: it could not rule out an "effect" before ChatGPT existed. With data this noisy it could not have come out clean, because its range is wider than the smallest effect it had to rule out. Under the rules fixed in advance, that means none of H1 to H5 can yet be treated as credible evidence about AI, whatever its estimate.', 'ai-workwatch' );
+			$plain[]  = __( 'We also tested the method itself, by running it as if AI had arrived in late 2018. It should have found nothing. The figures were too noisy to be sure of that, so under our own rules none of the main results can yet be treated as credible evidence about AI, for or against.', 'ai-workwatch' );
+			$detail[] = __( 'That check is the placebo test, H6. Its start date is four years before ChatGPT\'s release on 30 November 2022. It was not passed because the range of its estimate is wider than the smallest effect it had to rule out. Under the rules fixed in advance, none of H1 to H5 can yet be treated as credible evidence about AI, whatever its estimate.', 'ai-workwatch' );
 		}
-		return '<p>' . esc_html( $p ) . '</p>';
+		$title = $count['inconclusive'] === $tested ? __( 'Our formal tests: no clear answer yet', 'ai-workwatch' ) : __( 'Our formal tests', 'ai-workwatch' );
+		return self::finding( $title, $plain, '', $detail );
 	}
 
 	/** A hypothesis label with a hover (and keyboard-focus) explanation in plain English. */
@@ -420,6 +468,22 @@ class AIWW_Panel {
 		);
 	}
 
+	/** The main findings: plain words first, the technical figures kept apart. Keyed by outcome. */
+	private static function findings( $list ) {
+		$texts = static function ( $v ) {
+			return array_values( array_filter( array_map( static function ( $x ) { return is_scalar( $x ) ? self::txt( $x ) : ''; }, is_array( $v ) ? $v : array() ), 'strlen' ) );
+		};
+		$out   = array();
+		foreach ( is_array( $list ) ? $list : array() as $x ) {
+			$id    = is_array( $x ) ? sanitize_key( (string) ( $x['id'] ?? '' ) ) : '';
+			$plain = $id ? $texts( $x['plain'] ?? null ) : array();
+			if ( $plain && '' !== trim( (string) ( $x['title'] ?? '' ) ) ) {
+				$out[ $id ] = array( 'title' => self::txt( $x['title'] ), 'plain' => $plain, 'meaning' => self::txt( $x['meaning'] ?? '' ), 'detail' => $texts( $x['detail'] ?? null ) );
+			}
+		}
+		return $out;
+	}
+
 	/** The hindsight check of the method (docs/BACKTEST.md): what it found and the rules it added. */
 	private static function backtest( $b ) {
 		if ( ! is_array( $b ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', (string) ( $b['date'] ?? '' ) ) || '' === trim( (string) ( $b['summary'] ?? '' ) ) ) {
@@ -443,6 +507,7 @@ class AIWW_Panel {
 	/** The hindsight check as a short block on the Research page. */
 	private static function render_backtest( array $b, $review = false ) {
 		$h = '<div class="aiww-backtest"><h4>' . esc_html( $b['title'] ? $b['title'] : ( $review ? __( 'Checks added after the literature review', 'ai-workwatch' ) : __( 'Hindsight check', 'ai-workwatch' ) ) ) . '</h4><p>' . esc_html( $b['summary'] ) . '</p>';
+		$h .= '<details class="aiww-figs aiww-tech"><summary>' . esc_html__( 'What the checks found, for research readers', 'ai-workwatch' ) . '</summary>';
 		if ( $b['findings'] ) {
 			$h .= '<ul>';
 			foreach ( $b['findings'] as $f ) {
@@ -458,7 +523,7 @@ class AIWW_Panel {
 			$h .= '</ol>';
 		}
 		$h .= '<p class="aiww-note">' . esc_html( $b['rules_note'] ) . ( $b['url'] ? ' <a href="' . esc_url( $b['url'] ) . '">' . ( $review ? esc_html__( 'The review and full figures', 'ai-workwatch' ) : esc_html__( 'Full back-test and figures', 'ai-workwatch' ) ) . '</a>.' : '' ) . '</p>';
-		return $h . '</div>';
+		return $h . '</details></div>';
 	}
 
 	/** "20 December 2026" from a Y-m-d date. */
@@ -483,6 +548,7 @@ class AIWW_Panel {
 			'leading'       => array_values( array_filter( array_map( static function ( $x ) {
 				return is_scalar( $x ) ? self::txt( $x ) : '';
 			}, is_array( $d['leading'] ?? null ) ? $d['leading'] : array() ), 'strlen' ) ),
+			'findings'      => self::findings( $d['findings'] ?? null ),
 			'hypotheses'    => array(),
 			'forecasts'     => array(),
 		);
@@ -495,6 +561,7 @@ class AIWW_Panel {
 			if ( is_array( $h['result'] ?? null ) && in_array( $h['result']['verdict'] ?? '', self::VERDICTS, true ) ) {
 				$res = array(
 					'verdict'  => $h['result']['verdict'],
+					'plain'    => self::txt( $h['result']['plain'] ?? '' ),
 					'estimate' => self::txt( $h['result']['estimate'] ?? '' ),
 					'date'     => sanitize_text_field( (string) ( $h['result']['date'] ?? '' ) ),
 				);
@@ -1070,6 +1137,7 @@ class AIWW_Panel {
 			. 'Then review the method: its main strengths, its main weaknesses and one concrete improvement (at most 80 words each). '
 			. 'Then review the outcomes so far: the historical trends, statistical results and baselines in the packet, all computed in code (at most 80 words). '
 			. 'With each reason, give one to three reason_tags from the fixed list, and with the method review one to three weakness_tags, so answers can be compared across models. '
+			. 'ChatGPT was released publicly on 30 November 2022. Whenever you date anything by ChatGPT or by the arrival of generative AI, give that date in full. '
 			. 'Be calibrated: say inconclusive where the evidence will be thin. Do not invent data.';
 	}
 
@@ -1307,14 +1375,23 @@ class AIWW_Panel {
 			return $h . '<p class="aiww-empty">' . esc_html__( 'The research plan has not been loaded yet.', 'ai-workwatch' ) . '</p></section>';
 		}
 		$h .= ( $q['intro'] ? '<p>' . esc_html( $q['intro'] ) . '</p>' : '' )
-			. '<ol class="aiww-steps"><li><strong>' . esc_html__( 'Identify trends.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Compare each occupation with its own pre-2020 path in historical ABS and job-ad data (below).', 'ai-workwatch' ) . '</li>'
-			. '<li><strong>' . esc_html__( 'Test the hypotheses.', 'ai-workwatch' ) . '</strong> ' . esc_html( $q['method'] ) . '</li>'
-			. '<li><strong>' . esc_html__( 'Forecast with ranges.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Official series are projected as 80% and 95% ranges, checked against past accuracy.', 'ai-workwatch' ) . '</li>'
+			. '<ol class="aiww-steps"><li><strong>' . esc_html__( 'Identify trends.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Compare each occupation with the path it was on from 2014 to 2019, using official employment and job-ad figures.', 'ai-workwatch' ) . '</li>'
+			. '<li><strong>' . esc_html__( 'Test the hypotheses.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Check whether jobs more open to AI have moved differently from other jobs since ChatGPT was released on 30 November 2022, after allowing for the path each was already on, the economy, and changes that hit whole groups of occupations.', 'ai-workwatch' ) . '</li>'
+			. '<li><strong>' . esc_html__( 'Forecast with ranges.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Give the likely range for official figures, not a single number, and check how accurate past ranges were.', 'ai-workwatch' ) . '</li>'
 			. '<li><strong>' . esc_html__( 'Compare AI models.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Five AI models answer the same questions and review the method and results; they are scored when results arrive.', 'ai-workwatch' ) . '</li></ol>'
-			. ( $q['verdict_rules'] ? '<p class="aiww-facts"><strong>' . esc_html__( 'Verdict rules, fixed in advance:', 'ai-workwatch' ) . '</strong> ' . esc_html( $q['verdict_rules'] ) . '</p>' : '' )
-			. '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Hypothesis', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Test', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Smallest effect worth detecting', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Result', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+			. '<p>' . esc_html__( 'Each result is one of three. Supported: the data clearly show the change we predicted, and it is big enough to matter. Rejected: the data show that any change is too small to matter. Inconclusive: the data cannot tell.', 'ai-workwatch' ) . '</p>'
+			. self::technical( array_filter( array( $q['method'], $q['verdict_rules'] ? __( 'Verdict rules, fixed in advance:', 'ai-workwatch' ) . ' ' . $q['verdict_rules'] : '' ) ), __( 'The full method and verdict rules, for research readers', 'ai-workwatch' ) )
+			. '<table class="aiww-table aiww-hyp"><thead><tr><th>' . esc_html__( 'What we asked', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'What we found', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
 		foreach ( $q['hypotheses'] as $hy ) {
-			$h .= '<tr><td>' . self::hlabel( $hy ) . ' ' . esc_html( $hy['statement'] ) . ( ! empty( $hy['plain'] ) ? '<br><span class="aiww-plain">' . esc_html( sprintf( __( 'In plain words: %s', 'ai-workwatch' ), $hy['plain'] ) ) . '</span>' : '' ) . '</td><td>' . esc_html( $hy['test'] ) . '</td><td>' . esc_html( $hy['smallest_effect'] ) . '</td><td>' . ( $hy['result'] ? '<strong>' . esc_html( ucfirst( $hy['result']['verdict'] ) ) . '</strong>' . ( $hy['result']['estimate'] ? '<br><span class="aiww-plain">' . esc_html( $hy['result']['estimate'] ) . '</span>' : '' ) : esc_html__( 'Not yet tested', 'ai-workwatch' ) ) . '</td></tr>';
+			$plain = ! empty( $hy['plain'] ) ? $hy['plain'] : $hy['statement'];
+			$found = $hy['result'] ? '<strong>' . esc_html( ucfirst( $hy['result']['verdict'] ) ) . '</strong>' . ( ! empty( $hy['result']['plain'] ) ? '<br>' . esc_html( $hy['result']['plain'] ) : '' ) : esc_html__( 'Not yet tested', 'ai-workwatch' );
+			$h    .= '<tr><td>' . self::hlabel( $hy ) . ' ' . esc_html( $plain )
+				. self::technical( array_filter( array(
+					sprintf( __( 'Hypothesis as fixed: %s', 'ai-workwatch' ), $hy['statement'] ),
+					$hy['test'] ? sprintf( __( 'Test: %s', 'ai-workwatch' ), $hy['test'] ) : '',
+					$hy['smallest_effect'] ? sprintf( __( 'Smallest effect worth detecting: %s', 'ai-workwatch' ), $hy['smallest_effect'] ) : '',
+				) ), __( 'Exact wording and test', 'ai-workwatch' ) )
+				. '</td><td>' . $found . ( $hy['result'] && $hy['result']['estimate'] ? self::technical( array( $hy['result']['estimate'] ), __( 'The figures', 'ai-workwatch' ) ) : '' ) . '</td></tr>';
 		}
 		$h .= '</tbody></table>';
 		if ( ! empty( $q['fixed'] ) ) {

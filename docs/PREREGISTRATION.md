@@ -4,7 +4,7 @@
 
 **Disclosure.** The occupation outcome files (ABS EQ08 employment and hours by unit group to February 2026, and the JSA Internet Vacancy Index by occupation) were added to `data/history/` by the v0.9.1 data work, and the tracker's descriptive trend view (method 2.1, step 1) can display them. So this plan was not written blind to the post-2022 data. What it fixes is the model, the hypotheses, the verdict rules and the code **before any of the tests below was run**. Only pre-2020 data was used to measure noise for the power check (section 7).
 
-The hypotheses are the ones in [`data/hypotheses.json`](../data/hypotheses.json) (H1 to H7). This document fixes how they are tested. Any change after 20 December 2026 is reported as a deviation, with results shown both ways.
+The hypotheses are the ones in [`data/hypotheses.json`](../data/hypotheses.json) (H1 to H7). This document fixes how they are tested. Any change after 20 December 2026 is reported as a deviation, with results shown both ways. Where the text dates something by ChatGPT, it means the public release on 30 November 2022 (note added 24 December 2026, section 16).
 
 ## 1. Question
 
@@ -449,3 +449,7 @@ Measured from the method's own weighted earlier quarters, the gap between the mo
 - The comparison is across broad groups (for example office work against manual work), while Model 1 compares occupations within them. That may explain much of the difference from H4.
 
 **What this means.** The job-ads gap is the strongest signal in the project and the one to watch. It is not yet evidence of an AI effect. The next fixed test should ask whether it holds within broad groups, and against a comparison that was not already pulling away.
+
+## 16. Note on dates (24 December 2026)
+
+Every mention of ChatGPT in this document means its public release on **30 November 2022** ([OpenAI's announcement](https://openai.com/index/chatgpt/)). Sections 1 and 13 already say so. Other sections say only "before ChatGPT" or "since ChatGPT", and are left as written because this is the dated record of the plan. The break in the models stays at 2022 Q4, with 2023 Q1 as the sensitivity check in section 13. No hypothesis, rule, test or result changes.

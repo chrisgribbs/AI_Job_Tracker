@@ -155,7 +155,7 @@
      "id": "F20",
      "group": "research",
      "label": "[hui-2024] The Short-Term Effects of Generative Artificial Intelligence on Employment: Evidence from an Online Labor Market (2024, peer reviewed, Difference-in-differences, 92,547 freelancers)",
-     "value": "Covers 1 people in the list. Finding: After ChatGPT's release, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
+     "value": "Covers 1 people in the list. Finding: After ChatGPT's release on 30 November 2022, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
     },
     {
      "id": "F21",
@@ -167,7 +167,7 @@
      "id": "F22",
      "group": "research",
      "label": "[kauhanen-2025] Assessing early labour market effects of generative AI: evidence from population data (2025, economy-wide, peer reviewed)",
-     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT. Limits: Short run; exposure measures what AI could do, not whether it is used."
+     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT's release on 30 November 2022. Limits: Short run; exposure measures what AI could do, not whether it is used."
     },
     {
      "id": "F23",
@@ -209,7 +209,7 @@
      "id": "F29",
      "group": "research",
      "label": "[H1] WorkWatch's own Australian test: Are AI-exposed occupations growing more slowly in Australia?",
-     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before ChatGPT. With a break at 2023 Q1, the first quarter wholly after ChatGPT's release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
+     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT's release on 30 November 2022, instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before that date. With a break at 2023 Q1, the first quarter wholly after the release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
     },
     {
      "id": "F30",
@@ -221,7 +221,7 @@
      "id": "F31",
      "group": "research",
      "label": "[H4] WorkWatch's own Australian test: Do job ads for exposed occupations fall first?",
-     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found at fake dates before ChatGPT."
+     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found when the same test was run as if AI had arrived at the end of each year from 2012 to 2016, years before ChatGPT's release on 30 November 2022 (a placebo-date test)."
     },
     {
      "id": "F32",
@@ -866,7 +866,7 @@
      "id": "F21",
      "group": "research",
      "label": "[kauhanen-2025] Assessing early labour market effects of generative AI: evidence from population data (2025, economy-wide, peer reviewed)",
-     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT. Limits: Short run; exposure measures what AI could do, not whether it is used."
+     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT's release on 30 November 2022. Limits: Short run; exposure measures what AI could do, not whether it is used."
     },
     {
      "id": "F22",
@@ -908,7 +908,7 @@
      "id": "F28",
      "group": "research",
      "label": "[H1] WorkWatch's own Australian test: Are AI-exposed occupations growing more slowly in Australia?",
-     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before ChatGPT. With a break at 2023 Q1, the first quarter wholly after ChatGPT's release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
+     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT's release on 30 November 2022, instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before that date. With a break at 2023 Q1, the first quarter wholly after the release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
     },
     {
      "id": "F29",
@@ -920,7 +920,7 @@
      "id": "F30",
      "group": "research",
      "label": "[H4] WorkWatch's own Australian test: Do job ads for exposed occupations fall first?",
-     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found at fake dates before ChatGPT."
+     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found when the same test was run as if AI had arrived at the end of each year from 2012 to 2016, years before ChatGPT's release on 30 November 2022 (a placebo-date test)."
     },
     {
      "id": "F31",
@@ -1544,13 +1544,13 @@
      "id": "F21",
      "group": "research",
      "label": "[demirci-2025] Who Is AI Replacing? The Impact of Generative AI on Online Freelancing Platforms (2025, peer reviewed, Difference-in-differences on job posts)",
-     "value": "Covers 1 people in the list. Finding: About eight months after ChatGPT, posts for automation-prone writing and coding work fell 21% relative to manual-skill work, and image-generation tools cut image-creation posts by 17%. The posts that remained were more complex and paid more. Limits: One platform; posts measure demand for freelance work, not employment."
+     "value": "Covers 1 people in the list. Finding: About eight months after ChatGPT's release on 30 November 2022, posts for automation-prone writing and coding work fell 21% relative to manual-skill work, and image-generation tools cut image-creation posts by 17%. The posts that remained were more complex and paid more. Limits: One platform; posts measure demand for freelance work, not employment."
     },
     {
      "id": "F22",
      "group": "research",
      "label": "[hui-2024] The Short-Term Effects of Generative Artificial Intelligence on Employment: Evidence from an Online Labor Market (2024, peer reviewed, Difference-in-differences, 92,547 freelancers)",
-     "value": "Covers 1 people in the list. Finding: After ChatGPT's release, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
+     "value": "Covers 1 people in the list. Finding: After ChatGPT's release on 30 November 2022, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
     },
     {
      "id": "F23",
@@ -1568,7 +1568,7 @@
      "id": "F25",
      "group": "research",
      "label": "[kauhanen-2025] Assessing early labour market effects of generative AI: evidence from population data (2025, economy-wide, peer reviewed)",
-     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT. Limits: Short run; exposure measures what AI could do, not whether it is used."
+     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT's release on 30 November 2022. Limits: Short run; exposure measures what AI could do, not whether it is used."
     },
     {
      "id": "F26",
@@ -1610,7 +1610,7 @@
      "id": "F32",
      "group": "research",
      "label": "[H1] WorkWatch's own Australian test: Are AI-exposed occupations growing more slowly in Australia?",
-     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before ChatGPT. With a break at 2023 Q1, the first quarter wholly after ChatGPT's release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
+     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT's release on 30 November 2022, instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before that date. With a break at 2023 Q1, the first quarter wholly after the release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
     },
     {
      "id": "F33",
@@ -1622,7 +1622,7 @@
      "id": "F34",
      "group": "research",
      "label": "[H4] WorkWatch's own Australian test: Do job ads for exposed occupations fall first?",
-     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found at fake dates before ChatGPT."
+     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found when the same test was run as if AI had arrived at the end of each year from 2012 to 2016, years before ChatGPT's release on 30 November 2022 (a placebo-date test)."
     },
     {
      "id": "F35",
@@ -1698,7 +1698,7 @@
       {
        "id": "C5",
        "kind": "implication",
-       "text": "Freelance posts for writing and coding work fell 21% after ChatGPT, so online marketing roles will disappear.",
+       "text": "Freelance posts for writing and coding work fell 21% after ChatGPT's release on 30 November 2022, so online marketing roles will disappear.",
        "sources": [
         "F21"
        ]
@@ -1755,7 +1755,7 @@
       {
        "id": "C5",
        "kind": "finding",
-       "text": "On one freelance platform, posts for automation-prone writing and coding work fell 21% relative to manual-skill work after ChatGPT.",
+       "text": "On one freelance platform, posts for automation-prone writing and coding work fell 21% relative to manual-skill work after ChatGPT's release on 30 November 2022.",
        "sources": [
         "F21"
        ]
@@ -1888,7 +1888,7 @@
       {
        "id": "C5",
        "kind": "finding",
-       "text": "On one freelance platform, posts for automation-prone writing and coding work fell 21% relative to manual-skill work after ChatGPT. That measures demand for freelance work, not employment in a shop.",
+       "text": "On one freelance platform, posts for automation-prone writing and coding work fell 21% relative to manual-skill work after ChatGPT's release on 30 November 2022. That measures demand for freelance work, not employment in a shop.",
        "sources": [
         "F21"
        ]
@@ -2025,7 +2025,7 @@
       {
        "id": "C5",
        "kind": "finding",
-       "text": "On one freelance platform, posts for automation-prone writing and coding work fell 21% relative to manual-skill work after ChatGPT. That measures demand for freelance work, not employment in a shop.",
+       "text": "On one freelance platform, posts for automation-prone writing and coding work fell 21% relative to manual-skill work after ChatGPT's release on 30 November 2022. That measures demand for freelance work, not employment in a shop.",
        "sources": [
         "F21"
        ]
@@ -2325,13 +2325,13 @@
      "id": "F30",
      "group": "research",
      "label": "[hui-2024] The Short-Term Effects of Generative Artificial Intelligence on Employment: Evidence from an Online Labor Market (2024, peer reviewed, Difference-in-differences, 92,547 freelancers)",
-     "value": "Covers 2 people in the list. Finding: After ChatGPT's release, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
+     "value": "Covers 2 people in the list. Finding: After ChatGPT's release on 30 November 2022, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
     },
     {
      "id": "F31",
      "group": "research",
      "label": "[kauhanen-2025] Assessing early labour market effects of generative AI: evidence from population data (2025, economy-wide, peer reviewed)",
-     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT. Limits: Short run; exposure measures what AI could do, not whether it is used."
+     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT's release on 30 November 2022. Limits: Short run; exposure measures what AI could do, not whether it is used."
     },
     {
      "id": "F32",
@@ -2373,7 +2373,7 @@
      "id": "F38",
      "group": "research",
      "label": "[H1] WorkWatch's own Australian test: Are AI-exposed occupations growing more slowly in Australia?",
-     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before ChatGPT. With a break at 2023 Q1, the first quarter wholly after ChatGPT's release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
+     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT's release on 30 November 2022, instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before that date. With a break at 2023 Q1, the first quarter wholly after the release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
     },
     {
      "id": "F39",
@@ -2385,7 +2385,7 @@
      "id": "F40",
      "group": "research",
      "label": "[H4] WorkWatch's own Australian test: Do job ads for exposed occupations fall first?",
-     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found at fake dates before ChatGPT."
+     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found when the same test was run as if AI had arrived at the end of each year from 2012 to 2016, years before ChatGPT's release on 30 November 2022 (a placebo-date test)."
     },
     {
      "id": "F41",
@@ -3104,13 +3104,13 @@
      "id": "F25",
      "group": "research",
      "label": "[demirci-2025] Who Is AI Replacing? The Impact of Generative AI on Online Freelancing Platforms (2025, peer reviewed, Difference-in-differences on job posts)",
-     "value": "Covers 1 people in the list. Finding: About eight months after ChatGPT, posts for automation-prone writing and coding work fell 21% relative to manual-skill work, and image-generation tools cut image-creation posts by 17%. The posts that remained were more complex and paid more. Limits: One platform; posts measure demand for freelance work, not employment."
+     "value": "Covers 1 people in the list. Finding: About eight months after ChatGPT's release on 30 November 2022, posts for automation-prone writing and coding work fell 21% relative to manual-skill work, and image-generation tools cut image-creation posts by 17%. The posts that remained were more complex and paid more. Limits: One platform; posts measure demand for freelance work, not employment."
     },
     {
      "id": "F26",
      "group": "research",
      "label": "[hui-2024] The Short-Term Effects of Generative Artificial Intelligence on Employment: Evidence from an Online Labor Market (2024, peer reviewed, Difference-in-differences, 92,547 freelancers)",
-     "value": "Covers 1 people in the list. Finding: After ChatGPT's release, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
+     "value": "Covers 1 people in the list. Finding: After ChatGPT's release on 30 November 2022, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
     },
     {
      "id": "F27",
@@ -3122,7 +3122,7 @@
      "id": "F28",
      "group": "research",
      "label": "[kauhanen-2025] Assessing early labour market effects of generative AI: evidence from population data (2025, economy-wide, peer reviewed)",
-     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT. Limits: Short run; exposure measures what AI could do, not whether it is used."
+     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT's release on 30 November 2022. Limits: Short run; exposure measures what AI could do, not whether it is used."
     },
     {
      "id": "F29",
@@ -3164,7 +3164,7 @@
      "id": "F35",
      "group": "research",
      "label": "[H1] WorkWatch's own Australian test: Are AI-exposed occupations growing more slowly in Australia?",
-     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before ChatGPT. With a break at 2023 Q1, the first quarter wholly after ChatGPT's release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
+     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT's release on 30 November 2022, instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before that date. With a break at 2023 Q1, the first quarter wholly after the release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
     },
     {
      "id": "F36",
@@ -3176,7 +3176,7 @@
      "id": "F37",
      "group": "research",
      "label": "[H4] WorkWatch's own Australian test: Do job ads for exposed occupations fall first?",
-     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found at fake dates before ChatGPT."
+     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found when the same test was run as if AI had arrived at the end of each year from 2012 to 2016, years before ChatGPT's release on 30 November 2022 (a placebo-date test)."
     },
     {
      "id": "F38",
@@ -3904,19 +3904,19 @@
      "id": "F27",
      "group": "research",
      "label": "[demirci-2025] Who Is AI Replacing? The Impact of Generative AI on Online Freelancing Platforms (2025, peer reviewed, Difference-in-differences on job posts)",
-     "value": "Covers 1 people in the list. Finding: About eight months after ChatGPT, posts for automation-prone writing and coding work fell 21% relative to manual-skill work, and image-generation tools cut image-creation posts by 17%. The posts that remained were more complex and paid more. Limits: One platform; posts measure demand for freelance work, not employment."
+     "value": "Covers 1 people in the list. Finding: About eight months after ChatGPT's release on 30 November 2022, posts for automation-prone writing and coding work fell 21% relative to manual-skill work, and image-generation tools cut image-creation posts by 17%. The posts that remained were more complex and paid more. Limits: One platform; posts measure demand for freelance work, not employment."
     },
     {
      "id": "F28",
      "group": "research",
      "label": "[hui-2024] The Short-Term Effects of Generative Artificial Intelligence on Employment: Evidence from an Online Labor Market (2024, peer reviewed, Difference-in-differences, 92,547 freelancers)",
-     "value": "Covers 1 people in the list. Finding: After ChatGPT's release, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
+     "value": "Covers 1 people in the list. Finding: After ChatGPT's release on 30 November 2022, freelance writers lost 2% of monthly jobs and 5.2% of monthly earnings relative to other freelancers; image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much. Limits: One freelance platform and the short run; employees in firms may be affected differently."
     },
     {
      "id": "F29",
      "group": "research",
      "label": "[kauhanen-2025] Assessing early labour market effects of generative AI: evidence from population data (2025, economy-wide, peer reviewed)",
-     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT. Limits: Short run; exposure measures what AI could do, not whether it is used."
+     "value": "Finding: No statistically significant difference in employment or earnings between more and less AI-exposed occupations in Finland in the first two years after ChatGPT's release on 30 November 2022. Limits: Short run; exposure measures what AI could do, not whether it is used."
     },
     {
      "id": "F30",
@@ -3958,7 +3958,7 @@
      "id": "F36",
      "group": "research",
      "label": "[H1] WorkWatch's own Australian test: Are AI-exposed occupations growing more slowly in Australia?",
-     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before ChatGPT. With a break at 2023 Q1, the first quarter wholly after ChatGPT's release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
+     "value": "Verdict: Inconclusive. For planning: Not established. A high exposure score is not, on its own, a reason to plan for fewer people. Figures: Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT's release on 30 November 2022, instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before that date. With a break at 2023 Q1, the first quarter wholly after the release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more."
     },
     {
      "id": "F37",
@@ -3970,7 +3970,7 @@
      "id": "F38",
      "group": "research",
      "label": "[H4] WorkWatch's own Australian test: Do job ads for exposed occupations fall first?",
-     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found at fake dates before ChatGPT."
+     "value": "Verdict: Inconclusive. For planning: Not established. Read a fall in job ads as a sign of the wider hiring market, not of AI. Figures: Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found when the same test was run as if AI had arrived at the end of each year from 2012 to 2016, years before ChatGPT's release on 30 November 2022 (a placebo-date test)."
     },
     {
      "id": "F39",

@@ -30,7 +30,7 @@ Nothing here changes a verdict already published. The checks are:
 3. The event-study average against the pooled estimate. The pooled Model 1
    compares the post-break years with all pre-break years; the event study
    compares them with the year before the break. A large difference means
-   the gap opened before ChatGPT.
+   the gap opened before ChatGPT's release (30 November 2022).
 
     python -I analysis/robustness.py --out analysis/results/robustness-v1.json
 

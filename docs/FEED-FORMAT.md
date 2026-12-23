@@ -174,7 +174,8 @@ Pre-registered hypotheses and forecast questions for the exposure gradient monit
 |---|---|
 | `version`, `updated`, `status` | Version of the question set; `status` is `draft` until the specification is registered, then `registered`. |
 | `intro`, `method`, `verdict_rules` | Plain-language description shown on the Research page and sent to every model. |
-| `hypotheses[]` | `id` (H1…), `statement`, `test`, `smallest_effect`, and `result`: `null` until the statistical test is run, then `{ "verdict": "supported" \| "rejected" \| "inconclusive", "estimate": "…", "date": "YYYY-MM-DD" }`. Results come from code, never from a model. |
+| `findings[]` | The main findings in everyday words: `id`, `title`, `plain[]` (what was found), `meaning` (what it means for a reader) and `detail[]` (the technical figures, shown folded beneath with a glossary). Plugins before 0.47.0 read `leading` instead. |
+| `hypotheses[]` | `id` (H1…), `statement`, `test`, `smallest_effect`, and `result`: `null` until the statistical test is run, then `{ "verdict": "supported" \| "rejected" \| "inconclusive", "estimate": "…", "plain": "…", "date": "YYYY-MM-DD" }`. `plain` is the result in everyday words, shown before the technical `estimate`. Results come from code, never from a model. |
 | `forecasts[]` | `id` (F1…), `question`, ABS `dataflow` and `key`, `target_period` (`YYYY-MM`), `unit`, and `baseline` with `lo80`, `hi80`, `lo95`, `hi95`, `method` and `computed`. A forecast without a complete 80% baseline range is dropped. |
 
 When a hypothesis result or a forecast's ABS figure arrives, each model's earlier answer is scored in code (Brier score; hit and interval score).

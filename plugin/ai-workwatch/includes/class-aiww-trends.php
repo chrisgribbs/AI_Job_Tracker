@@ -941,7 +941,7 @@ class AIWW_Trends {
 	public static function render() {
 		$r = self::results();
 		$h = '<section class="aiww-trends"><h3>' . esc_html__( 'Trends in the historical data', 'ai-workwatch' ) . '</h3>'
-			. '<p>' . esc_html__( 'Step one of the method: before any test, WorkWatch AI checks how each occupation has moved against its own 2014 to 2019 path, comparing the same month each year, and whether occupations more exposed to AI have moved differently. These figures are computed in code from official data. They are descriptive, not proof of cause.', 'ai-workwatch' ) . '</p>';
+			. '<p>' . esc_html__( 'These tables sort jobs into five equal groups, from least to most open to AI, and show how each group has moved. If AI were replacing work, the most exposed groups should be doing worse. The figures come from official data. They are descriptive, not proof of cause.', 'ai-workwatch' ) . '</p>';
 		if ( empty( $r['datasets'] ) ) {
 			return $h . '<p class="aiww-empty">' . esc_html__( 'Historical occupation data has not been loaded yet.', 'ai-workwatch' ) . '</p></section>';
 		}
@@ -953,17 +953,22 @@ class AIWW_Trends {
 				continue;
 			}
 			$g  = $a['gradient']['deviation_weighted'];
-			$h .= '<p>' . esc_html( sprintf(
-				__( 'For each standard deviation of AI automation exposure, %1$s in %2$s stood %3$s against its pre-2020 path (95%% interval %4$s to %5$s), across %6$d occupations.', 'ai-workwatch' ),
-				self::NOUNS[ $ds ] ?? $ds, self::month( $a['latest'] ), self::pc( $g['slope'] ), self::pc( $g['lo95'] ), self::pc( $g['hi95'] ), $a['occupations']
-			) ) . '</p>';
 			$from = self::month( $a['base'] );
 			$to   = self::month( $a['latest'] );
+			$lo   = reset( $a['quintiles'] );
+			$hi   = end( $a['quintiles'] );
+			if ( $lo && $hi ) {
+				/* translators: 1: base month, 2: latest month, 3: change in the most exposed band, 4: in the least exposed band */
+				$h .= '<p>' . esc_html( sprintf( __( 'From %1$s to %2$s, the average change was %3$s in the most exposed jobs and %4$s in the least exposed.', 'ai-workwatch' ), $from, $to, self::pc( $hi['change'] ), self::pc( $lo['change'] ) ) ) . '</p>';
+			}
 			$h .= '<table class="aiww-table"><thead><tr><th>' . esc_html__( 'Exposure band', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'AI exposure score', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'Occupations', 'ai-workwatch' ) . '</th><th>' . esc_html( sprintf( __( 'Change, %1$s to %2$s', 'ai-workwatch' ), $from, $to ) ) . '</th><th>' . esc_html__( 'Compared with the 2014 to 2019 trend', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
 			foreach ( $a['quintiles'] as $q ) {
 				$h .= '<tr><td>' . (int) $q['quintile'] . ' ' . esc_html( self::band_label( $q['quintile'] ) ) . '</td><td>' . esc_html( number_format( $q['exposure_min'], 2 ) . '–' . number_format( $q['exposure_max'], 2 ) ) . '</td><td>' . (int) $q['occupations'] . '</td><td>' . esc_html( self::pc( $q['change'] ) ) . '</td><td>' . esc_html( self::pc( $q['deviation'] ) ) . '</td></tr>';
 			}
-			$h .= '</tbody></table><p class="aiww-note">' . esc_html( sprintf( __( 'How to read the last two columns: the change column is the average change in each band from %1$s to the latest %2$s, the same month each year because the data are not seasonally adjusted. ChatGPT was released on 30 November 2022, so this period %3$s. The trend column compares the latest figure with where the band’s 2014 to 2019 straight-line path would have put it, so it strips out growth that was already happening. Each band holds a fifth of 2021 employment, the weights the fixed test plan uses; the overview uses the same bands. Occupations left out: %4$d without an exposure score, %5$d without enough history; %6$d split or merged occupations scored by the average of their parts.', 'ai-workwatch' ), $from, $a['month_name'], self::base_note( $a['base'] ), $a['skipped']['no_exposure'], $a['skipped']['short_history'], $a['skipped']['split_or_merged'] ) ) . '</p>';
+			$h .= '</tbody></table><details class="aiww-figs aiww-tech"><summary>' . esc_html__( 'How to read the table, and the figures for research readers', 'ai-workwatch' ) . '</summary><p>' . esc_html( sprintf(
+				__( 'For each step up in AI automation exposure (one standard deviation), %1$s in %2$s stood %3$s against its 2014 to 2019 path (95%% range %4$s to %5$s), across %6$d occupations.', 'ai-workwatch' ),
+				self::NOUNS[ $ds ] ?? $ds, self::month( $a['latest'] ), self::pc( $g['slope'] ), self::pc( $g['lo95'] ), self::pc( $g['hi95'] ), $a['occupations']
+			) ) . '</p><p>' . esc_html( sprintf( __( 'The change column is the average change in each band from %1$s to the latest %2$s, the same month each year because the data are not seasonally adjusted. ChatGPT was released on 30 November 2022, so this period %3$s. The trend column compares the latest figure with where the band’s 2014 to 2019 straight-line path would have put it, so it strips out growth that was already happening. Each band holds a fifth of 2021 employment, the weights the fixed test plan uses; the overview uses the same bands. Occupations left out: %4$d without an exposure score, %5$d without enough history; %6$d split or merged occupations scored by the average of their parts.', 'ai-workwatch' ), $from, $a['month_name'], self::base_note( $a['base'] ), $a['skipped']['no_exposure'], $a['skipped']['short_history'], $a['skipped']['split_or_merged'] ) ) . '</p></details>';
 			$h    .= self::bands( $a['quintiles'], self::NOUNS[ $ds ] ?? $ds, $a['month_name'] . ' ' . self::BASE_YEAR, $first );
 			$first = false;
 		}
