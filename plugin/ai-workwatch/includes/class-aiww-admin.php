@@ -914,6 +914,7 @@ class AIWW_Admin {
 			}
 			echo '</tbody></table>';
 		}
+		echo AIWW_Planner_Assist::match_box(); // phpcs:ignore WordPress.Security.EscapeOutput
 	}
 
 	public static function do_second_code() {
@@ -1125,6 +1126,7 @@ class AIWW_Admin {
 		$check( 'planner_chat', 'Planner question helper', 'Let people ask an AI about the question they are on in the guided planner, or describe their workplace and have it suggest answers. It helps only with the planner. Needs OpenRouter; without it, people still see the built-in explanations.' );
 		$text( 'planner_chat_daily_budget', 'Helper daily spend cap (USD)', 'Across everyone, separate from the AI engine\'s budget. Spent today: US$' . number_format( AIWW_OpenRouter::spend( gmdate( 'Y-m-d 00:00:00' ), 'planner_chat' ), 3 ) . '. The day resets at 10am Brisbane time.', 'small-text', 'number' );
 		$text( 'planner_chat_per_day', 'Helper questions per visitor a day', 'Counted by connection, using a salted hash kept for a day.', 'small-text', 'number' );
+		$check( 'planner_match', 'Match position descriptions', 'Let people have an AI match the duties in their position description to official tasks. Works only once its test on the Quality tab has passed with the model in use. Only the duties they tick are sent. Uses the helper\'s model, spend cap and daily limit. Without it, people choose the matches themselves.' );
 		$check( 'planner_pay', 'Planner pay check', 'Let people have an AI look up award and advertised pay for their roles with a web search. Role titles and type of work are sent. Results are kept for a month, so a common role is paid for once.' );
 		$text( 'planner_pay_daily_budget', 'Pay check daily spend cap (USD)', 'Its own pot. A new role costs about 1.5 US cents for its two searches, by our estimate. Spent today: US$' . number_format( AIWW_OpenRouter::spend( gmdate( 'Y-m-d 00:00:00' ), 'planner_pay' ), 3 ) . '.', 'small-text', 'number' );
 		$text( 'planner_pay_per_day', 'Pay checks per visitor a day', 'Roles, not searches.', 'small-text', 'number' );
@@ -1142,7 +1144,7 @@ class AIWW_Admin {
 		$def = AIWW_Settings::defaults();
 		$out = array();
 		foreach ( $def as $k => $d ) {
-			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email', 'employer_show_pricing', 'planner_chat', 'planner_pay', 'planner_accounts', 'planner_signup' ), true ) ) {
+			if ( is_int( $d ) && in_array( $k, array( 'feed_trust_status', 'ai_enabled', 'gdelt_enabled', 'auto_update', 'cost_alert_email', 'employer_show_pricing', 'planner_chat', 'planner_pay', 'planner_match', 'planner_accounts', 'planner_signup' ), true ) ) {
 				$out[ $k ] = empty( $in[ $k ] ) ? 0 : 1;
 			} elseif ( ! array_key_exists( $k, $in ) ) {
 				continue;

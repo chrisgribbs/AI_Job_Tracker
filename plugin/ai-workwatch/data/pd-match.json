@@ -1,0 +1,700 @@
+{
+ "note": "Position descriptions and job advertisements published online by Australian employers, for organisations like the six examples. Duties are close paraphrases made by an AI reading tool, not the employers' wording; the section headings follow the originals. match: numbers of the official ANZSCO tasks that would be fair (from 0), empty where none is, labelled by Claude (AI) and not checked by a person.",
+ "docs": [
+  {
+   "title": "Small engine mechanic",
+   "code": "3212",
+   "url": "https://employmenthero.com/jobs/position/hutcheon-pearce-small-engine-mechanic-smgik",
+   "duties": [
+    [
+     "Perform diagnostics, routine servicing, and repairs on small agricultural and turf machines, commercial mowers, and golf course equipment",
+     [
+      0,
+      3,
+      2
+     ]
+    ],
+    [
+     "Maintain the condition of workshop assets, including service vehicles, tools, equipment, and parts stock",
+     []
+    ],
+    [
+     "Finish required documentation, reports, and service records accurately and on schedule",
+     []
+    ],
+    [
+     "Log labour time and materials used on each job for workflow and service transparency",
+     []
+    ]
+   ]
+  },
+  {
+   "title": "Case manager",
+   "code": "2725",
+   "url": "https://unitingvictas.org.au/wp-content/uploads/Case-Manager-PD-April-2024.pdf",
+   "duties": [
+    [
+     "Complete participant assessments, referrals, ongoing case management, case notes and administration",
+     [
+      4,
+      8,
+      7
+     ]
+    ],
+    [
+     "Give case conferencing support to operational staff as needed",
+     []
+    ],
+    [
+     "Help operational staff build tailored supports to address employment barriers",
+     [
+      5,
+      0
+     ]
+    ],
+    [
+     "Assist with vocational counselling for returning participants through intervention strategies",
+     [
+      5
+     ]
+    ],
+    [
+     "Work with consumers, funders, education, community, health, AOD and other stakeholders to achieve engagement outcomes",
+     [
+      3,
+      0
+     ]
+    ],
+    [
+     "Maintain and report statistics on services and activities",
+     [
+      8
+     ]
+    ],
+    [
+     "Carry out consumer engagement and stakeholder tasks as directed by management",
+     []
+    ],
+    [
+     "Build and maintain internal and external community stakeholder relationships to increase referrals",
+     [
+      3
+     ]
+    ],
+    [
+     "Develop and maintain effective stakeholder relationships, including with participants, Centrelink and peak bodies",
+     [
+      3,
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Disability support worker",
+   "code": "4231",
+   "url": "https://www.unitingvictas.org.au/wp-content/uploads/Disability-Support-Worker-SIL-PD.pdf",
+   "duties": [
+    [
+     "Support consumers to achieve their goals and aspirations through quality service and active engagement",
+     []
+    ],
+    [
+     "Provide support in all aspects of daily living, respecting how each consumer wishes to be supported",
+     [
+      0,
+      5,
+      1
+     ]
+    ],
+    [
+     "Provide support with personal care, mobility, meal assistance, household tasks and engagement with home and community",
+     [
+      5,
+      1,
+      2,
+      4
+     ]
+    ],
+    [
+     "Empower consumers to make decisions, exercise personal choice, initiative and self-expression",
+     []
+    ],
+    [
+     "Ensure consumers are always accorded respect, dignity, privacy and confidentiality",
+     []
+    ],
+    [
+     "Maintain awareness of consumers' support needs",
+     []
+    ],
+    [
+     "Actively promote a home-like environment that enhances wellbeing and welcomes families, friends and others",
+     []
+    ],
+    [
+     "Demonstrate sensitivity and respect for diversity and differences in the consumer cohort",
+     []
+    ],
+    [
+     "Ensure documentation is detailed, accurate and timely, and that documentation obligations are met",
+     []
+    ],
+    [
+     "Ensure responses to requests are timely and support open disclosure, continuous improvement and learning",
+     []
+    ],
+    [
+     "Provide feedback to more senior employees on issues requiring their attention",
+     []
+    ]
+   ]
+  },
+  {
+   "title": "Trainer and assessor",
+   "code": "2422",
+   "url": "https://www.busyatwork.com.au/wp-content/uploads/2022/04/RTO-Trainer-Position-Description-v02.pdf",
+   "duties": [
+    [
+     "Deliver quality training and conduct assessments per quality systems and AQTF requirements",
+     [
+      4,
+      5
+     ]
+    ],
+    [
+     "Develop and maintain training plans/schedules so apprentices, trainees and employers understand training duration",
+     [
+      2,
+      0
+     ]
+    ],
+    [
+     "Discuss and confirm delivery and assessment methods with apprentices, trainees, participants and employers",
+     [
+      1,
+      3
+     ]
+    ],
+    [
+     "Monitor apprentice/trainee progress and report needed improvements",
+     [
+      5,
+      6
+     ]
+    ],
+    [
+     "Maintain apprentice/trainee training record books and review training plans quarterly",
+     [
+      6
+     ]
+    ],
+    [
+     "Contribute to developing training resources, including assessment tools",
+     [
+      2
+     ]
+    ],
+    [
+     "Develop training plans with employers and trainees and review them quarterly",
+     [
+      2,
+      1
+     ]
+    ],
+    [
+     "Conduct workplace induction training",
+     [
+      4
+     ]
+    ],
+    [
+     "Monitor trainee progress and report needed improvements",
+     [
+      5,
+      6
+     ]
+    ],
+    [
+     "Review the Training Record Book with trainee and employer quarterly",
+     [
+      6
+     ]
+    ],
+    [
+     "Complete Employer Resource Assessments",
+     [
+      1
+     ]
+    ],
+    [
+     "Deliver non-accredited courses industry identifies as needed",
+     [
+      4
+     ]
+    ],
+    [
+     "Develop a delivery schedule",
+     [
+      2
+     ]
+    ],
+    [
+     "Deliver training and assessment services",
+     [
+      4,
+      5
+     ]
+    ],
+    [
+     "Ensure delivery meets quality systems, User Choice, apprenticeship, AQTF and other contract requirements",
+     []
+    ],
+    [
+     "Complete assessment tools to meet training plan and User Choice budget requirements",
+     [
+      5
+     ]
+    ],
+    [
+     "Maintain files, training rolls, assessment tools and records meeting AQTF and policy standards",
+     [
+      6
+     ]
+    ],
+    [
+     "Assist with AQTF and User Choice audits",
+     []
+    ],
+    [
+     "Develop or contribute to learning and assessment materials",
+     [
+      2
+     ]
+    ],
+    [
+     "Help advance training methods and skills within the organisation",
+     []
+    ],
+    [
+     "Promote training, assessment products and employment services to external clients",
+     []
+    ],
+    [
+     "Build and directly manage business relationships with customers, partners and stakeholders",
+     [
+      1
+     ]
+    ],
+    [
+     "Market the RTO and its services to attract and retain customers and support growth",
+     []
+    ],
+    [
+     "Promote the benefits of apprenticeships and traineeships to industry and the community",
+     []
+    ],
+    [
+     "Identify new customers and business opportunities",
+     []
+    ]
+   ]
+  },
+  {
+   "title": "Retail sales assistant",
+   "code": "6211",
+   "url": "https://employmenthero.com/jobs/position/billy-j-boutique-sales-assistant-fbfj3/",
+   "duties": [
+    [
+     "Welcome shoppers and help them complete their purchases",
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     "Share product expertise and suggestions with customers",
+     [
+      0,
+      1
+     ]
+    ],
+    [
+     "Handle sales payments accurately and quickly",
+     [
+      3
+     ]
+    ],
+    [
+     "Keep the shop premises tidy and orderly",
+     []
+    ],
+    [
+     "Keep displays attractive, current, and well stocked",
+     [
+      5,
+      4
+     ]
+    ],
+    [
+     "Support arranging merchandise and display setups",
+     [
+      5
+     ]
+    ],
+    [
+     "Address customer complaints and fix problems promptly",
+     []
+    ],
+    [
+     "Reach and surpass sales goals",
+     [
+      2
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Store manager",
+   "code": "1421",
+   "url": "https://employmenthero.com/jobs/position/blue-illusion-store-manager-6v5xl/",
+   "duties": [
+    [
+     "Drive sales targets through merchandising, product knowledge, and customer service",
+     [
+      3,
+      2
+     ]
+    ],
+    [
+     "Analyse sales trends and implement strategies to maximise profitability",
+     [
+      0,
+      1
+     ]
+    ],
+    [
+     "Develop and maintain strong relationships with the local community",
+     []
+    ],
+    [
+     "Plan and run events that boost the boutique's presence and engage customers",
+     [
+      2
+     ]
+    ],
+    [
+     "Represent the brand with enthusiasm, embodying its values and French-inspired style",
+     []
+    ],
+    [
+     "Actively promote the boutique within the local community",
+     [
+      2
+     ]
+    ],
+    [
+     "Build lasting customer relationships through personalised service",
+     [
+      3
+     ]
+    ],
+    [
+     "Implement initiatives that improve customer experience and satisfaction",
+     [
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Marketing and communications coordinator",
+   "code": "2251",
+   "url": "https://employmenthero.com/jobs/position/share-the-dignity-limited-marketing-and-communications-coordinator-0vh99/",
+   "duties": [
+    [
+     "Source and create persuasive written and digital material for all digital and media channels",
+     [
+      2
+     ]
+    ],
+    [
+     "Produce polished written pieces such as newsletters, press releases, reports, features, opinion columns and articles",
+     []
+    ],
+    [
+     "Run the organisation's social media accounts",
+     []
+    ],
+    [
+     "Manage, track and improve paid online ad campaigns on Meta and Google",
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     "Help with media relations work and initiatives",
+     []
+    ],
+    [
+     "Organise advertising and help build brand-awareness and tactical campaigns",
+     [
+      0,
+      2
+     ]
+    ],
+    [
+     "Handle marketing-related data segmentation",
+     [
+      3,
+      5
+     ]
+    ],
+    [
+     "Communicate clearly with staff and volunteers internally and with stakeholders externally",
+     []
+    ],
+    [
+     "Track marketing results, prepare monthly and campaign reports, and offer useful insights",
+     [
+      5,
+      3
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Bookkeeper and payroll officer",
+   "code": "5512",
+   "url": "https://employmenthero.com/jobs/position/taldumande-youth-services-limited-senior-bookkeeper-payroll-officer-ub1v9/",
+   "duties": [
+    [
+     "Handle routine bookkeeping: supplier bills, customer receivables, invoice production, and account reconciliations",
+     [
+      0,
+      3,
+      4
+     ]
+    ],
+    [
+     "Run fortnightly payroll for about 60 staff in Employment Hero, including payroll tax and superannuation obligations",
+     []
+    ],
+    [
+     "Keep Xero records accurate by coding transactions and allocating them across programs, funding sources, and cost centres",
+     [
+      0
+     ]
+    ],
+    [
+     "Reconcile bank and corporate credit card accounts, reviewing transactions and chasing supporting documents",
+     [
+      4
+     ]
+    ],
+    [
+     "Check financial transactions and accounts for accuracy and completeness before the external accountants' month-end work",
+     [
+      5
+     ]
+    ],
+    [
+     "Act as the main contact for the external accounting firm, supplying financial information and resolving their queries",
+     []
+    ],
+    [
+     "Help management interpret monthly reports by explaining results, variances, and trends in plain language",
+     [
+      2
+     ]
+    ],
+    [
+     "Identify discrepancies, resolve issues, and help improve financial processes and systems",
+     [
+      5
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Student services officer",
+   "code": "5311",
+   "url": "https://employmenthero.com/jobs/position/access-training-centre-student-services-officer-kts9b/",
+   "duties": [
+    [
+     "Handle all student enquiries by email, phone, and in person",
+     [
+      7,
+      5
+     ]
+    ],
+    [
+     "Give prospective and current learners professional, timely, accurate information",
+     [
+      7
+     ]
+    ],
+    [
+     "Respond to enquiries through phone, email, online platforms, and face-to-face contact",
+     [
+      7,
+      5
+     ]
+    ],
+    [
+     "Help learners understand course requirements, enrolment steps, fees, funding, and support services",
+     [
+      7
+     ]
+    ],
+    [
+     "Keep a positive, respectful, learner-focused approach in all interactions",
+     []
+    ],
+    [
+     "Process student applications and enrolments accurately and efficiently",
+     [
+      0,
+      6
+     ]
+    ],
+    [
+     "Verify student identity and supporting documents",
+     []
+    ],
+    [
+     "Make sure enrolment documentation is complete and compliant",
+     []
+    ],
+    [
+     "Maintain accurate learner records in the Student Management System",
+     [
+      0,
+      6
+     ]
+    ],
+    [
+     "Identify learners who need extra support and refer them to the right area",
+     []
+    ],
+    [
+     "Promote student wellbeing through respectful, inclusive, responsive service",
+     []
+    ],
+    [
+     "Maintain accurate learner records as regulatory requirements demand",
+     [
+      0
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Rostering coordinator",
+   "code": "5111",
+   "url": "https://employmenthero.com/jobs/position/forward-ability-support-rostering-coordinator-ytbqg/",
+   "duties": [
+    [
+     "Serve as the first contact for clients and families on rostering and service delivery",
+     [
+      1
+     ]
+    ],
+    [
+     "Build and maintain rosters that keep coverage and continuity strong",
+     []
+    ],
+    [
+     "Work with clients, families and PSWs to match needs and preferences",
+     []
+    ],
+    [
+     "Respond calmly and quickly to last-minute absences, cancellations and urgent requests",
+     [
+      1
+     ]
+    ],
+    [
+     "Keep rosters compliant with the SCHADS Award, Fair Work and NDIS requirements",
+     []
+    ],
+    [
+     "Coordinate brokered care and liaise with external agencies",
+     [
+      5
+     ]
+    ],
+    [
+     "Work with clinical, client services, payroll, finance and People & Culture teams",
+     [
+      3
+     ]
+    ],
+    [
+     "Take part in PSW recruitment",
+     []
+    ],
+    [
+     "Keep accurate roster and service delivery records",
+     [
+      2
+     ]
+    ],
+    [
+     "Help improve rostering systems and processes",
+     []
+    ],
+    [
+     "Join after-hours handover and on-call support when needed",
+     []
+    ],
+    [
+     "Work with the WHS Business Partner to set appropriate return-to-work schedules",
+     []
+    ]
+   ]
+  },
+  {
+   "title": "Administrative officer",
+   "code": "5311",
+   "url": "https://www.bayside.nsw.gov.au/sites/default/files/2021-07/PD%20Administrative%20Officer.pdf",
+   "duties": [
+    [
+     "Collect and compile information, then prepare documents, correspondence, and meeting agendas, presentations, and minutes to meet quality standards",
+     [
+      0,
+      3,
+      6
+     ]
+    ],
+    [
+     "Complete routine financial transactions and purchasing in line with agency policies and procedures",
+     []
+    ],
+    [
+     "Respond to email and phone enquiries, explain services, and resolve, escalate, or redirect issues",
+     [
+      7,
+      5
+     ]
+    ],
+    [
+     "Update and maintain records and databases so information is accurate, stored correctly, and accessible",
+     [
+      0,
+      6
+     ]
+    ],
+    [
+     "Review unit administrative practices, systems, and procedures to improve efficiency and outcomes",
+     []
+    ],
+    [
+     "Work with and assist the team, manager, and stakeholders to meet unit goals and Council priorities",
+     []
+    ]
+   ]
+  }
+ ]
+}

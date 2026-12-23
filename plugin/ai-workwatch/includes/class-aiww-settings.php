@@ -93,6 +93,8 @@ class AIWW_Settings {
 			'planner_pay'                => 1,
 			'planner_pay_daily_budget'   => 1.0, // USD a day across everyone, its own pot.
 			'planner_pay_per_day'        => 40,  // Roles per visitor address a day.
+			// Matching duties from a position description to official tasks. Off until its test passes (Quality tab).
+			'planner_match'              => 0,
 			// Saving plans to a WordPress user account (AIWW_Planner_Accounts).
 			'planner_accounts'           => 1,
 			'planner_signup'             => 1,   // Whether new people can create an account.

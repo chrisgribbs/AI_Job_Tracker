@@ -420,7 +420,7 @@
 	/* Tasks the employer typed in, beside the official ones. */
 	function ownTasks(r) {
 		var items = r.tasks && r.tasks.items || {};
-		return Object.keys(items).filter(function (k) { return k.indexOf('own:') === 0 && items[k].on; }).map(function (k) { return { key: k, task: items[k].text, type: items[k].type || 'unknown' }; });
+		return Object.keys(items).filter(function (k) { return k.indexOf('own:') === 0 && items[k].on; }).map(function (k) { return { key: k, task: items[k].text, type: items[k].type || 'unknown', pd: items[k].src === 'pd', like: items[k].like || '' }; });
 	}
 	/*
 	 * Every task the role does, with its share of working time. Where nobody has entered
@@ -512,9 +512,90 @@
 			+ (isNum(it.share) ? '<label>How do you know? <select data-time="' + esc(key) + '" data-tf="basis">' + opts(BASIS, it.basis || 'assumed') + '</select></label><label>Evidence <input type="text" maxlength="160" data-time="' + esc(key) + '" data-tf="ref" value="' + esc(it.ref || '') + '" placeholder="e.g. two-week time sheet, March"></label><small>Confidence: ' + CONF[engine.confidence(it.basis)] + '</small>' : '');
 	}
 	function ownHtml(r, kinds) {
-		return ownTasks(r).map(function (x) { return '<li class="aiww-plan-own"><p>' + esc(x.task) + ' <button type="button" class="aiww-linkbtn" data-a="own-drop" data-key="' + x.key + '">Remove</button></p><label>Kind <select data-time="' + x.key + '" data-tf="type">' + opts(kinds, x.type) + '</select></label><div class="aiww-plan-time">' + timeInputs(r, x.key) + '</div></li>'; }).join('');
+		return ownTasks(r).map(function (x) { return '<li class="aiww-plan-own"><label>Task <textarea rows="2" maxlength="200" data-time="' + x.key + '" data-tf="text">' + esc(x.task) + '</textarea></label>' + (x.pd ? '<p class="aiww-note">From your position description' + (x.like ? '. Closest official task: ' + esc(x.like) : '. No official task chosen') + '.</p>' : '') + '<p><button type="button" class="aiww-linkbtn" data-a="own-drop" data-key="' + x.key + '">Remove this task</button></p><label>Kind <select data-time="' + x.key + '" data-tf="type">' + opts(kinds, x.type) + '</select></label><div class="aiww-plan-time">' + timeInputs(r, x.key) + '</div></li>'; }).join('');
 	}
 	function ownAdd() { return '<p class="aiww-plan-ownadd"><label>Add a task that isn\'t listed <input type="text" maxlength="200" data-own placeholder="e.g. Open and close the shop"></label> <button type="button" class="aiww-btn aiww-btn-quiet" data-a="own-add">Add task</button></p>'; }
+	/*
+	 * Tasks from a position description. The file or text is read in this browser
+	 * (aiww-pd.js) and forgotten when the page closes. What it finds is a draft the
+	 * person edits before it replaces the role's list. ui.pd holds the draft.
+	 */
+	var PDKINDS = { unknown: 'Not sure', auto: 'AI could do it', aug: 'AI could help', soft: 'Our software already does it', human: 'People keep it' };
+	function pdHtml(r) {
+		if (!window.aiwwPD || gallery || !r.code) { return ''; }
+		var d = ui.pd && ui.pd.id === r.id && ui.pd.code === r.code ? ui.pd : null, T = taskCache[r.code], h;
+		if (!d || !d.items) {
+			return '<details class="aiww-plan-pd"' + (d ? ' open' : '') + '><summary>Use a position description instead</summary>'
+				+ '<p>Open or paste the position description for this role and I\'ll draft its task list from it. You check and change every task before it is used.</p>'
+				+ '<p><label class="aiww-btn aiww-btn-quiet aiww-plan-file">Open a Word or PDF file<input type="file" accept=".docx,.pdf,.txt" data-pd="file" class="aiww-iv-file"></label></p>'
+				+ '<label>Or paste the text <textarea rows="5" maxlength="60000" data-pd="text" placeholder="Paste the whole description, or just the duties">' + esc(d && d.text || '') + '</textarea></label>'
+				+ '<p><button type="button" class="aiww-btn" data-a="pd-read"' + (d && d.busy ? ' disabled' : '') + '>Find the tasks</button></p>'
+				+ '<p role="status"' + (d && d.msg ? ' class="aiww-plan-warn"' : '') + '>' + esc(d ? (d.busy ? 'Reading the file…' : d.msg || '') : '') + '</p>'
+				+ '<p class="aiww-note">The document is read in this browser. It is not sent anywhere or kept.</p></details>'
+				+ (r.pdOld ? '<p class="aiww-plan-pdback"><button type="button" class="aiww-linkbtn" data-a="pd-back">Put back the list from before the position description</button></p>' : '');
+		}
+		var on = d.items.filter(function (x) { return x.on; }), gen = d.items.filter(function (x) { return x.general; }).length, none = on.filter(function (x) { return x.type === 'unknown'; }).length, used = {}, pick = { '': 'None of these' };
+		if (Array.isArray(T)) { T.forEach(function (t) { pick['t' + t.i] = t.task; }); }
+		on.forEach(function (x) { if (x.like !== null) { used[x.like] = 1; } });
+		h = '<div class="aiww-plan-pd is-draft"><h4>Tasks found for ' + esc(r.title) + '</h4><p>I found ' + d.items.length + ' task' + (d.items.length === 1 ? '' : 's') + '. This is a draft: untick what doesn\'t belong, and change any wording.'
+			+ (gen ? ' The ' + gen + ' unticked at the end ' + (gen === 1 ? 'is an obligation' : 'are obligations') + ' most jobs share, such as following policies.' : '') + (d.how === 'verbs' ? ' There was no clear duties heading, so check this list closely.' : '') + (d.more ? ' The description lists more than ' + d.items.length + ', and I left out the last ' + d.more + '.' : '') + '</p>';
+		if (boot.match) {
+			h += '<p><button type="button" class="aiww-btn" data-a="pd-match"' + (d.busy || !on.length || !Array.isArray(T) ? ' disabled' : '') + '>' + (d.busy ? 'Matching…' : 'Match them to official tasks for me') + '</button></p><p class="aiww-note">An AI compares the ticked tasks with the official list for this occupation, and can be wrong. Only the ticked tasks and the occupation are sent, through OpenRouter. Please take out any names first.</p>';
+		} else { h += '<p class="aiww-note">Where a task is the same work as an official one, choose it. That brings in Jobs and Skills Australia\'s rating. Otherwise choose the kind yourself.</p>'; }
+		h += '<p role="status"' + (d.msg ? ' class="aiww-iv-reply"' : '') + '>' + esc(d.msg || '') + '</p><ul class="aiww-plan-pdl">' + d.items.map(function (x, i) {
+			return '<li data-task="pd' + i + '"' + (x.on ? '' : ' class="is-off"') + '><label class="aiww-plan-pdon"><input type="checkbox" data-pd="on" data-i="' + i + '"' + (x.on ? ' checked' : '') + '> <span>Use this task</span></label><textarea rows="2" maxlength="200" data-pd="task" data-i="' + i + '" aria-label="Task ' + (i + 1) + '">' + esc(x.text) + '</textarea>'
+				+ (x.on ? '<div class="aiww-plan-time"><label>Closest official task <select data-pd="like" data-i="' + i + '">' + opts(pick, x.like === null ? '' : 't' + x.like) + '</select></label><label>Kind <select data-pd="type" data-i="' + i + '">' + opts(PDKINDS, x.type) + '</select></label></div>' : '') + '</li>';
+		}).join('') + '</ul><p><button type="button" class="aiww-linkbtn" data-a="pd-add">Add another task</button></p>';
+		if (d.left.length) { h += '<details class="aiww-plan-pdx" data-pdk="left"' + (d.show.left ? ' open' : '') + '><summary>Lines I left out (' + d.left.length + ')</summary><p class="aiww-note">Add any that are really tasks.</p><ul>' + d.left.map(function (t, i) { return '<li>' + esc(t) + ' <button type="button" class="aiww-linkbtn" data-a="pd-left" data-i="' + i + '">Add</button></li>'; }).join('') + '</ul></details>'; }
+		if (Array.isArray(T)) {
+			var rest = T.filter(function (t) { return !used[t.i]; });
+			if (rest.length) { h += '<details class="aiww-plan-pdx" data-pdk="rest"' + (d.show.rest ? ' open' : '') + '><summary>Official tasks not linked to your description (' + rest.length + ')</summary><p class="aiww-note">These come off the role\'s list unless you tick them.</p><ul>' + rest.map(function (t) { return '<li><label><input type="checkbox" data-pd="keep" data-i="' + t.i + '"' + (d.keep[t.i] ? ' checked' : '') + '> ' + esc(t.task) + '</label></li>'; }).join('') + '</ul></details>'; }
+		}
+		return h + (none ? '<p class="aiww-note">' + none + ' ticked task' + (none === 1 ? ' is' : 's are') + ' marked "Not sure". Not sure counts as work AI doesn\'t change until you sort it.</p>' : '')
+			+ '<p class="aiww-iv-go"><button type="button" class="aiww-btn" data-a="pd-use"' + (on.length && !d.busy ? '' : ' disabled') + '>Use ' + (on.length === 1 ? 'this task' : 'these ' + on.length + ' tasks') + '</button> <button type="button" class="aiww-btn aiww-btn-quiet" data-a="pd-stop">Cancel</button></p><p class="aiww-note">You can still change, add or remove tasks afterwards.</p></div>';
+	}
+	/* Redraw after something arrives, but not while someone is typing. */
+	function pdDraw() {
+		var a = document.activeElement;
+		if (a && root.contains(a) && (a.tagName === 'TEXTAREA' || (a.tagName === 'INPUT' && a.type !== 'checkbox' && a.type !== 'file'))) { a.addEventListener('blur', function () { setTimeout(render, 0); }, { once: true }); return; }
+		render();
+	}
+	function pdFound(d, text) {
+		var got = window.aiwwPD.parse(text), item = function (t) { return { text: t.text, on: !t.general, general: t.general, like: null, type: 'unknown' }; };
+		d.busy = false; d.text = text.slice(0, 60000);
+		if (!got.tasks.length) { d.msg = 'I couldn\'t find any duties in that. Try pasting only the duties, one on each line.'; return; }
+		d.items = got.tasks.filter(function (t) { return !t.general; }).concat(got.tasks.filter(function (t) { return t.general; })).map(item);
+		d.left = got.left; d.more = got.more; d.how = got.how; d.keep = {}; d.show = {}; d.msg = ''; d.text = '';
+		if (!taskCache[d.code] || taskCache[d.code] === 'error') { fetchTasks(d.code); }
+	}
+	function pdLink(d, x, i) { var t = OCC[d.code].t.charAt(i); x.like = i; x.type = KIND[t] || 'unknown'; }
+	function pdMatch(d) {
+		var on = d.items.filter(function (x) { return x.on && x.text; }).slice(0, 60), sent = on.map(function (x) { return x.text; }), oops = 'I could not match them just now. Try again in a moment, or choose them yourself.';
+		d.busy = true; d.msg = ''; render();
+		fetch(boot.match, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: d.code, duties: sent }) })
+			.then(function (r) { return r.json().then(function (j) { if (!r.ok) { throw { say: j && j.message }; } return j.match || []; }); })
+			.then(function (m) {
+				var n = 0;
+				// A task reworded or already linked by the person while waiting is left alone.
+				on.forEach(function (x, i) { if (typeof m[i] === 'number' && x.text === sent[i] && x.like === null && x.type === 'unknown' && m[i] < OCC[d.code].t.length) { pdLink(d, x, m[i]); x.ai = true; n++; } });
+				d.msg = n ? 'I matched ' + n + ' of ' + on.length + '. Please check each one. For the rest, choose the kind yourself or leave them as not sure.' : 'None of them is clearly the same as an official task. Choose the kind for each one yourself.';
+			}, function (e) { d.msg = e && e.say || oops; })
+			.then(function () { d.busy = false; if (ui.pd === d) { pdDraw(); } });
+	}
+	/* The draft becomes the role's list. The old list is kept so it can be put back. */
+	function pdUse(d, r) {
+		var T = taskCache[r.code], types = OCC[r.code].t;
+		r.pdOld = r.pdOld || JSON.stringify([r.tasks || null, r.list || null]);
+		r.tasks = r.tasks || { items: {}, extra: [] }; r.list = { set: {}, ok: false }; r.sign = null;
+		Object.keys(r.tasks.items).forEach(function (k) { if (k.indexOf('own:') === 0 ? r.tasks.items[k].src === 'pd' : k.indexOf(r.code + ':') === 0) { delete r.tasks.items[k]; } });
+		types.split('').forEach(function (t, i) { if (!d.keep[i] || d.items.some(function (x) { return x.on && x.like === i; })) { setListTask(r, i, 'off'); } });
+		d.items.forEach(function (x) {
+			if (!x.on || !x.text) { return; }
+			var o = Array.isArray(T) && x.like !== null ? T.filter(function (t) { return t.i === x.like; })[0] : null;
+			r.tasks.items['own:' + (S.seq++)] = { on: true, text: x.text, type: x.type, src: 'pd', like: o ? o.task : '' };
+		});
+		ui.pd = null;
+	}
 	function signHtml(r) {
 		var gaps = signGaps(r), s = r.sign || {}, was = r.sign && !signOk(r);
 		if (signOk(r)) { return '<div class="aiww-plan-sign"><p><span class="aiww-emp-conf is-exact">Signed off</span> by ' + esc(s.name) + ', ' + esc(s.pos) + ', ' + esc(s.date) + '. <button type="button" class="aiww-linkbtn" data-a="sign-no">Undo</button></p></div>'; }
@@ -990,8 +1071,13 @@
 		var h = '<div class="aiww-plan-tasks" data-row="' + esc(r.id) + '"><p><strong>Task list.</strong> These are the official ANZSCO tasks for the occupation, sorted by a suggestion from JSA\'s scores. Untick what this role doesn\'t do and change any that are sorted wrongly: <em>automation</em> (AI performs a defined part), <em>augmentation</em> (a person stays responsible and AI helps), <em>existing software</em> (fixed rules, macros or standard features already do it, with no AI), <em>human-led</em> (largely unchanged, or AI is inappropriate) or <em>unknown</em>. Then confirm the list. If you know how long each task takes, enter shares of working time (they cannot overlap), and the role\'s automation and augmentation shares come from those instead. JSA\'s scores rate potential exposure, never time saved.</p><p>' + (listOk(r) ? 'You have confirmed this list. <button type="button" class="aiww-linkbtn" data-a="list-no">Mark it as not confirmed</button>' : '<span class="aiww-emp-conf is-possible">Suggested, please confirm</span> <button type="button" class="aiww-btn" data-a="list-yes">Confirm this list</button>') + '</p>';
 		var missing = codes.filter(function (c) { return !taskCache[c]; });
 		if (missing.length) { missing.forEach(fetchTasks); return h + '<p class="aiww-note">Loading tasks…</p></div>'; }
+		h += pdHtml(r);
+		if (ui.pd && ui.pd.id === r.id && ui.pd.items) { return h + '</div>'; }
 		var items = (r.tasks && r.tasks.items) || {};
 		var sel = [], types = listTypes(r) || [];
+		/* Tasks from a position description come first: they are the role's own list. */
+		var own = '<ul class="aiww-plan-owns">' + ownHtml(r, { auto: TTYPES.auto, aug: TTYPES.aug, soft: TTYPES.soft, human: TTYPES.human, unknown: TTYPES.unknown }) + '</ul>' + ownAdd();
+		if (r.pdOld) { h += '<h4>From your position description</h4>' + own + '<p class="aiww-note">Below are the official tasks for the occupation. Tick any this role also does.</p>'; }
 		codes.forEach(function (c) {
 			if (taskCache[c] === 'error' || taskCache[c] === 'loading') { h += '<p class="aiww-stale">Tasks for ' + esc(c) + (taskCache[c] === 'error' ? ' could not be loaded.' : ' are loading.') + '</p>'; return; }
 			h += '<h4>' + esc(OCC[c].n) + ' <small>' + c + '</small>' + (c !== r.code ? ' <button type="button" class="aiww-linkbtn" data-a="drop-occ" data-code="' + c + '">Remove these tasks</button>' : '') + '</h4>';
@@ -1010,14 +1096,14 @@
 		var ts = taskShares(r);
 		var ma = sel.length ? sel.reduce(function (s, t) { return s + t.auto; }, 0) / sel.length : null;
 		var mg = sel.length ? sel.reduce(function (s, t) { return s + t.aug; }, 0) / sel.length : null;
-		h += '<div class="aiww-plan-tsum"><p><strong>' + sel.length + '</strong> tasks ticked.';
+		h += '<div class="aiww-plan-tsum"><p><strong>' + (sel.length + ownTasks(r).length) + '</strong> tasks on this list.';
 		if (ts) {
 			h += ' Time entered <strong>' + num(ts.covered, 0) + '%</strong>: automation <strong>' + num(ts.auto, 1) + '%</strong>, augmentation <strong>' + num(ts.aug, 1) + '%</strong>, existing software ' + num(ts.soft, 1) + '%, human-led ' + num(ts.human, 1) + '%, unknown or unclassified ' + num(ts.unclassified, 1) + '%.';
 			if (ts.over) { h += ' <span class="aiww-plan-warn">Shares add to more than 100%; fix them to use this inventory.</span>'; }
 		} else { h += ' No time shares entered, so every task counts the same.'; }
 		h += '</p>';
 		if (ma !== null) { h += '<p>JSA exposure of the ticked tasks, averaged the way JSA averages an occupation: automation <strong>' + num(ma, 2) + '</strong>, augmentation <strong>' + num(mg, 2) + '</strong> (occupation: ' + num(OCC[r.code].a, 2) + ' and ' + num(OCC[r.code].u, 2) + '). They suggest the kind of task and never set a share, adoption or saving.</p>'; }
-		h += timeTotal(r) + '<ul class="aiww-plan-owns">' + ownHtml(r, { auto: TTYPES.auto, aug: TTYPES.aug, soft: TTYPES.soft, human: TTYPES.human, unknown: TTYPES.unknown }) + '</ul>' + ownAdd() + oscaHtml(r) + signHtml(r);
+		h += timeTotal(r) + (r.pdOld ? '' : own) + oscaHtml(r) + signHtml(r);
 		h += '<label>Add tasks from another occupation <input type="search" data-a="task-search" placeholder="e.g. bookkeeper" value=""></label><ul class="aiww-plan-tadd"></ul>';
 		h += '<p><button type="button" class="aiww-linkbtn" data-a="clear-tasks">Remove the time shares</button> · <button type="button" class="aiww-linkbtn" data-a="close-tasks">Done</button></p></div>';
 		return h;
@@ -2450,7 +2536,7 @@
 		var mo = document.getElementById('aiww-plan-money'); if (mo) { mo.innerHTML = moneyPanel(); labelCells(mo); }
 		save();
 	}
-	root.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.hasAttribute && d.hasAttribute('data-step')) { ui.closed[d.getAttribute('data-step')] = !d.open; } }, true);
+	root.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.hasAttribute && d.hasAttribute('data-pdk') && ui.pd && ui.pd.show) { ui.pd.show[d.getAttribute('data-pdk')] = d.open; } if (d && d.hasAttribute && d.hasAttribute('data-step')) { ui.closed[d.getAttribute('data-step')] = !d.open; } }, true);
 	root.addEventListener('click', function (ev) {
 		var jump = ev.target.closest('.aiww-plan-nav a');
 		if (jump) { ev.preventDefault(); goStep(jump.hash.replace('#aiww-step-', '')); return; }
@@ -2476,6 +2562,16 @@
 			case 'close-tasks': ui.open = null; break;
 			case 'osca-yes': r.osca = { c: oscaOf(r).c, ok: true }; break;
 			case 'own-add': var ow = tr.querySelector('[data-own]'), ot = ow.value.trim().slice(0, 200); if (!ot) { ow.focus(); return; } r.tasks = r.tasks || { items: {}, extra: [] }; r.tasks.items['own:' + (S.seq++)] = { on: true, text: ot, type: 'human' }; break;
+			case 'pd-read':
+				var pt = tr.querySelector('[data-pd="text"]').value;
+				ui.pd = { id: r.id, code: r.code, items: null, text: pt, msg: '' };
+				if (pt.trim()) { pdFound(ui.pd, pt); } else { ui.pd.msg = 'Open a file or paste some text first.'; } break;
+			case 'pd-match': if (ui.pd && !ui.pd.busy) { pdMatch(ui.pd); } return;
+			case 'pd-add': ui.pd.items.push({ text: '', on: true, general: false, like: null, type: 'unknown' }); render(); var nt = root.querySelectorAll('[data-pd="task"]'); if (nt.length) { nt[nt.length - 1].focus(); } return;
+			case 'pd-left': ui.pd.items.push({ text: ui.pd.left.splice(Number(b.getAttribute('data-i')), 1)[0], on: true, general: false, like: null, type: 'unknown' }); break;
+			case 'pd-use': pdUse(ui.pd, r); break;
+			case 'pd-stop': ui.pd = null; break;
+			case 'pd-back': var po = JSON.parse(r.pdOld); r.tasks = po[0]; r.list = po[1]; r.sign = null; delete r.pdOld; break;
 			case 'own-drop': delete r.tasks.items[b.getAttribute('data-key')]; break;
 			case 'sign-yes': var sg = {}; ['name', 'pos'].forEach(function (k) { sg[k] = tr.querySelector('[data-sign="' + k + '"]').value.trim().slice(0, 80); }); if (!sg.name || !sg.pos) { tr.querySelector('[data-sign="' + (sg.name ? 'pos' : 'name') + '"]').focus(); return; } sg.date = new Date().toISOString().slice(0, 10); sg.sig = signSig(r); r.sign = sg; break;
 			case 'sign-no': r.sign = null; break;
@@ -2592,6 +2688,21 @@
 			if (t.getAttribute('data-tk') === 'st') { if (t.value === 'none') { delete S.tested[tn]; } else { tv.sig = testSig(tn); tv.date = new Date().toISOString().slice(0, 10); } }
 			render(); return;
 		}
+		if (tr && t.hasAttribute('data-pd')) {
+			var pw = t.getAttribute('data-pd'), pr = rowById(tr.getAttribute('data-row')), px = ui.pd && ui.pd.items && ui.pd.items[Number(t.getAttribute('data-i'))];
+			if (pw === 'text') { ui.pd = { id: pr.id, code: pr.code, items: null, text: t.value, msg: '' }; return; }
+			if (pw === 'file') {
+				if (!t.files || !t.files[0]) { return; }
+				var pd = ui.pd = { id: pr.id, code: pr.code, items: null, text: '', msg: '', busy: true };
+				window.aiwwPD.read(t.files[0], boot.pdfUrl).then(function (x) { pdFound(pd, x); }, function (e) { pd.busy = false; pd.msg = e && e.say || 'That file could not be read. Please paste the text.'; }).then(function () { if (ui.pd === pd) { pdDraw(); } });
+				render(); return;
+			}
+			if (pw === 'keep') { ui.pd.keep[t.getAttribute('data-i')] = t.checked; return; }
+			if (!px) { return; }
+			if (pw === 'on') { px.on = t.checked; } else if (pw === 'task') { px.text = t.value.replace(/\s+/g, ' ').trim().slice(0, 200); if (!px.text) { px.on = false; } }
+			else if (pw === 'type') { px.type = t.value; } else if (pw === 'like') { if (t.value) { pdLink(ui.pd, px, Number(t.value.slice(1))); } else { px.like = null; px.type = 'unknown'; } }
+			render(); return;
+		}
 		if (tr && t.hasAttribute('data-osca')) {
 			var oc = t.value.replace(/\D/g, ''), or = rowById(tr.getAttribute('data-row'));
 			if (t.getAttribute('data-osca') === 'code' && !OSCA.occ[oc]) { t.setCustomValidity('No OSCA occupation has that code.'); t.reportValidity(); t.setCustomValidity(''); return; }
@@ -2602,7 +2713,8 @@
 			tw.tasks = tw.tasks || { items: {}, extra: [] };
 			ti = tw.tasks.items[tkey] = tw.tasks.items[tkey] || {};
 			if (what === 'share') { own_i = parseNum(t.value); ti.share = isNum(own_i) ? Math.max(0, Math.min(100, own_i)) : null; if (isNum(ti.share)) { ti.on = true; if (!ti.type) { ti.type = tkey.indexOf(tw.code + ':') === 0 ? listTypes(tw)[Number(tkey.split(':')[1])] : 'unknown'; } } }
-			else { ti[what] = t.value.trim().slice(0, 200); }
+			else if (what === 'text' && !t.value.trim()) { render(); return; } // An emptied task keeps its wording; Remove takes it away.
+			else { ti[what] = t.value.replace(/\s+/g, ' ').trim().slice(0, 200); }
 			render(); return;
 		}
 		if (tr && t.hasAttribute('data-f')) {
@@ -2630,7 +2742,7 @@
 			root: root, boot: boot, iv: boot.interview, engine: engine, ui: ui, OCC: OCC,
 			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, benchmarkHtml: benchmarkHtml, warnings: warnings, HR: HR, readiness: readinessState, roadmap: roadmap, canReport: canReport, reportOffer: reportOffer, depts: depts, own: own, estimated: estimated,
 			listTypes: listTypes, listMix: listMix, listOk: listOk, setListTask: setListTask, confirmList: confirmList, listNote: listNote, tasksOf: function (r) { return taskCache[r.code]; }, loadTasks: function (then) { loadTasks(roleCodes(), then); }, outlook: outlook, outlookHtml: outlookHtml, outlookWhy: outlookWhy, returnHeld: returnHeld, heldText: heldText,
-			oscaHtml: oscaHtml, oscaOk: oscaOk, signOk: signOk, signHtml: signHtml, timeInputs: timeInputs, timeTotal: timeTotal, ownHtml: ownHtml, ownAdd: ownAdd, testHtml: testHtml, testLevel: testLevel, MINV: MINV,
+			oscaHtml: oscaHtml, oscaOk: oscaOk, signOk: signOk, signHtml: signHtml, timeInputs: timeInputs, timeTotal: timeTotal, ownHtml: ownHtml, ownAdd: ownAdd, pdHtml: pdHtml, pdOpen: function (r) { return !!(ui.pd && ui.pd.id === r.id && ui.pd.items); }, testHtml: testHtml, testLevel: testLevel, MINV: MINV,
 			mapper: mapper, severalNote: severalNote, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
 			esc: esc, num: num, hours: hours, isNum: isNum, parseNum: parseNum, money: money, weekHours: WEEK_HOURS,
 			FIELDS: FIELDS, QUESTIONS: QUESTIONS, DOMAINS: DOMAINS, EVIDENCE: EVIDENCE, CAPS: CAPS, CAP_EVIDENCE: CAP_EVIDENCE, SYS_CATS: SYS_CATS, SENS: SENS, AIUSE: AIUSE, INTEG: INTEG, FIN: FIN

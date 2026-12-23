@@ -103,6 +103,35 @@ WorkWatch Pro is kept visibly apart from the research tracker. It is reached fro
 
 **Not done from the brief:** a gold-standard evaluation of title-to-occupation mapping, user pilots, and payments.
 
+### Task lists from a position description (v0.45.0)
+
+Under any role's task list, *Use a position description instead* takes a Word file (.docx), a PDF or pasted text and drafts the role's tasks. It is a draft: the person unticks, rewords, sorts and adds before pressing *Use these tasks*, can edit the list afterwards, and can put the earlier list back. The list then needs confirming, and any sign-off lapses.
+
+**Two separate steps.**
+
+1. **Finding the duties** uses fixed rules in the visitor's browser (`assets/aiww-pd.js`), not AI. The same text always gives the same list. The document is not sent anywhere or kept. Lines left out are shown so they can be added back. Obligations most jobs share (follow policies, safety, other duties as directed) are listed last and unticked.
+2. **Linking a duty to an official ANZSCO task** brings in JSA's rating, which suggests the kind of task. The person can choose the closest task from a list. Where it is switched on, the AI helper's model can suggest the links (`POST planner/match`): it is asked twice, the second time with both lists reversed, and a link is kept only when both answers agree. Only the ticked duties and the occupation code are sent. A duty with no link starts as *not sure* and is treated as work AI does not change until someone sorts it. No model rates a task.
+
+**Benchmark for finding duties** (`tests/pd-benchmark.json`, `node tests/pd.js`). 27 position descriptions and job advertisements published by Australian employers, for organisations like the six examples. Rules were written on 11. Ten more were then added, and after a second round of changes, six more that had not been seen. Each was run once before any further change:
+
+| First run on unseen descriptions | Duties found | Of the lines listed, really duties |
+|---|---|---|
+| Ten held back, any bullets | 89.2% (215 of 241) | 95.6% |
+| Six final, any bullets | 98.9% (94 of 95) | 90.4% |
+| Six final, no bullets | 90.5% (86 of 95) | 88.7% |
+
+The six final descriptions are the fair test. Small changes followed, so the figures the test prints now (about 97% and above) are no longer from unseen text. Shared obligations are told apart from real duties about 80% of the time.
+
+Read through the real browser code from files we generated (27 of each type), 98.4% of duties were found from Word files and ordinary PDFs, 95.7% from PDFs whose bullets carry no text, and 94.5% from two-column tables.
+
+**Employers' own PDFs.** Five originals (Uniting, RMIT, Bayside Council) were used to look for faults and showed two that the generated files had hidden: a page header repeated on every page ended the duties early, and lines under a small bullet were cut off. With both fixed and the rules frozen, eight more originals from the same three employers were each read once: 177 lines listed, of which 171 were duties and 6 were not. Nothing left out was judged to be a duty. Claude did the judging, against the text of each PDF. These eight come from only three employers' templates, so other layouts may do worse.
+
+**Limits.** The benchmark wording is a close paraphrase made by an AI reading tool, the labels were made by Claude, and no person has checked them. Six descriptions is a small test. Scanned PDFs, locked files and old .doc files are refused with a message. Limits are 10 MB, 20 PDF pages and 60 tasks.
+
+**Test for the AI links.** `data/pd-match.json` holds labelled duties from 11 of the descriptions. An administrator runs the test on the live model from the Quality tab. The marks were set before any run: at least 80% of links right and at least 90% of answers the same twice. The option under Settings, Employer tools is off by default and works only while the last test is complete, passed, and used the current model and prompt. It has not been run yet.
+
+PDFs are read with PDF.js 6.5.438 (Mozilla, Apache-2.0, `assets/pdfjs/`), loaded only when someone opens a PDF.
+
 ## AI cross-check
 
 Code: `includes/class-aiww-crosscheck.php`, `assets/aiww-crosscheck.js`; tests: `tests/crosscheck.php`. Admin: WorkWatch → Cross-check.
@@ -174,7 +203,7 @@ Code: `includes/class-aiww-planner-accounts.php`, `assets/aiww-accounts.js`; tes
 
 ## Privacy
 
-The Detailed workplace planner runs in the browser. Its workforce, assumptions and task breakdowns are kept in that browser's local storage and are not sent to the site unless the person saves the plan to an account (see *Planner accounts*). The other exception is the question helper: a message someone chooses to send goes to an AI model through OpenRouter with the question they are on, the recent messages about it, and their listed answers for type of work, size and AI level. The site does not store it. Clear removes them. It asks for roles and FTE, never names or details of individual staff, and nothing ranks or targets individual employees.
+The Detailed workplace planner runs in the browser. Its workforce, assumptions and task breakdowns are kept in that browser's local storage and are not sent to the site unless the person saves the plan to an account (see *Planner accounts*). A position description is read in the browser and never sent; if someone presses *Match them to official tasks for me*, only the ticked duties and the occupation code go to an AI model through OpenRouter. The other exception is the question helper: a message someone chooses to send goes to an AI model through OpenRouter with the question they are on, the recent messages about it, and their listed answers for type of work, size and AI level. The site does not store it. Clear removes them. It asks for roles and FTE, never names or details of individual staff, and nothing ranks or targets individual employees.
 
 Only the role, headcount, team and code columns are read; every other column (names, emails, salaries) is dropped and listed as ignored. The list is analysed in the same request and is not saved, logged or sent anywhere. A per-visitor daily limit stores only a salted hash of the IP address for one day.
 

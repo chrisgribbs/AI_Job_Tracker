@@ -570,11 +570,13 @@
 			h += '<div class="aiww-iv-tls">' + has.map(function (r) {
 				var T = P.tasksOf(r), types = P.listTypes(r), ok = P.listOk(r), id = 'tl:' + r.id, body;
 				if (!Array.isArray(T)) { body = '<p class="aiww-note">' + (T === 'error' ? 'I couldn\'t load these tasks just now. Reload the page to try again.' : 'Loading the tasks…') + '</p>'; }
+				else if (P.pdOpen(r)) { body = P.pdHtml(r); }
 				else {
-					body = '<ul>' + T.map(function (t) {
+					var own = P.ownHtml(r, { auto: 'AI could do it', aug: 'AI could help', soft: 'Our software already does it', human: 'People keep it', unknown: 'Not sure' }), pd = !!r.pdOld;
+					body = P.pdHtml(r) + (pd ? '<h5>From your position description</h5><ul>' + own + '</ul><h5>Official tasks for this occupation</h5><p class="aiww-note">Choose a kind for any this role also does.</p>' : '') + '<ul>' + T.map(function (t) {
 						return '<li data-task="' + esc(r.id + ':' + t.i) + '" role="group" aria-label="' + esc(t.task) + '"><p>' + esc(t.task) + '</p>' + chips('data-iv="tkind" data-k="' + t.i + '"', TKIND, types[t.i]) + (types[t.i] === 'off' ? '' : '<div class="aiww-plan-time">' + P.timeInputs(r, r.code + ':' + t.i, 100 / Math.max(1, (P.listMix(r) || { n: 1 }).n)) + '</div>')
 							+ '<details><summary>Why?</summary><p>JSA scored it ' + num(t.auto, 2) + ' for automation and ' + num(t.aug, 2) + ' for helping a person, out of 1.</p><p><strong>Automation:</strong> ' + esc(t.why_auto) + '</p><p><strong>Helping a person:</strong> ' + esc(t.why_aug) + '</p><p class="aiww-note">JSA\'s reasons were written by an AI model.</p></details></li>';
-					}).join('') + P.ownHtml(r, { auto: 'AI could do it', aug: 'AI could help', soft: 'Our software already does it', human: 'People keep it', unknown: 'Not sure' }) + '</ul>' + P.ownAdd() + P.timeTotal(r) + '<p>' + (ok ? 'You confirmed this list. <button type="button" class="aiww-linkbtn" data-iv="tlno">Undo that</button>' : '<button type="button" class="aiww-btn" data-iv="tlok"' + (P.listMix(r) ? '' : ' disabled') + '>This list is right</button>') + '</p>' + P.oscaHtml(r) + P.signHtml(r);
+					}).join('') + (pd ? '' : own) + '</ul>' + P.ownAdd() + P.timeTotal(r) + '<p>' + (ok ? 'You confirmed this list. <button type="button" class="aiww-linkbtn" data-iv="tlno">Undo that</button>' : '<button type="button" class="aiww-btn" data-iv="tlok"' + (P.listMix(r) ? '' : ' disabled') + '>This list is right</button>') + '</p>' + P.oscaHtml(r) + P.signHtml(r);
 				}
 				return '<details class="aiww-iv-tl" data-row="' + esc(r.id) + '" data-iv-keep="' + esc(id) + '"' + (ui.ivOpen === id ? ' open' : '') + '><summary data-iv-sum="' + esc(id) + '"><strong>' + esc(r.title) + '</strong> <span class="aiww-emp-conf ' + (P.signOk(r) ? 'is-exact">Signed off' : (ok ? 'is-exact">Confirmed' : 'is-possible">Suggested')) + '</span><small>' + mixLine(r) + '</small></summary>' + body + '</details>';
 			}).join('') + '</div>';
