@@ -13,7 +13,7 @@
       "finding": "Little evidence to date of material AI disruption. Job ads fell in every exposure group since late 2022, most in the most exposed; employment and hours grew in most groups but more weakly in the most exposed, with hours for 15-24-year-olds falling in the two most exposed groups.",
       "limitations": "Descriptive, not causal. Youth outcomes are volatile and the 2022 starting point was an unusually tight labour market; exposure measures potential, not actual, AI use.",
       "url": "https://rba.gov.au/publications/insights/australian-economy/2026/monitoring-early-effects-of-ai-on-the-labour-market.html",
-      "compare": "Agrees. Our pre-registered tests point the same way: employment −3.7% and job ads −7.3% per step up in automation exposure (H1, H4), but neither is statistically clear yet. On young workers we find no clear gap in employment (H2); the RBA's youth finding is about hours, which we do not split by age. A check added after our literature review shows most of our employment gap opened between 2019 and 2022, before ChatGPT was released on 30 November 2022: against the year before it, the gap since is −0.3%.",
+      "compare": "Agrees. Our own tests also find no clear effect yet. Employment and job ads are lower in jobs more exposed to AI (−3.7% and −7.3% for each step up in exposure, H1 and H4), but neither difference is clear enough to rule out chance. On young workers we find no clear gap in employment (H2); the RBA's youth finding is about hours, which we do not split by age. A check added after our literature review shows most of our employment gap opened between 2019 and 2022, before ChatGPT was released on 30 November 2022: compared with the year before it, the gap since is only −0.3%.",
       "evidence": "report"
     },
     {
@@ -83,7 +83,7 @@
       "finding": "Generative AI is more likely to augment jobs than replace them. Automation potential is concentrated in routine roles.",
       "limitations": "Scores show potential assuming full adoption, not actual use or job losses. No uncertainty ranges are published.",
       "url": "https://www.jobsandskills.gov.au/studies/generative-artificial-intelligence-capacity-study/our-gen-ai-transition-exposure",
-      "compare": "These are the exposure scores our tests use. In our data, augmentation exposure goes with slightly faster employment growth (+5.7%) and automation exposure with slower growth (−7.1%) (H3), consistent with AI assisting more than replacing.",
+      "compare": "These are the exposure scores our tests use. In our data, employment is slightly higher in jobs AI could help with (+5.7% for each step up in that score) and lower in jobs AI could do (−7.1%). The result is inconclusive (H3), so it does not show which effect is winning.",
       "evidence": "report"
     },
     {
@@ -182,7 +182,7 @@
       "finding": "No statistically significant difference in employment or earnings between more and less exposed occupations; results are similar within occupational groups.",
       "limitations": "Short run (two years); exposure measures what AI could do, not whether it is used.",
       "url": "https://www.etla.fi/en/publications/academic-publications/assessing-early-labour-market-effects-of-generative-ai-evidence-from-population-data/",
-      "compare": "Agrees. Australia shows no clear employment gap by exposure either (H1: −3.7%, 95% range −8.4% to +1.0%), and most of that opened before ChatGPT was released on 30 November 2022. The same kind of synthetic comparison, run on 23 December 2026 for the most and least exposed fifths, gives +2.4% (95% range −6.2% to +11.0%)."
+      "compare": "Agrees. Australia shows no clear employment gap by exposure either (H1: −3.7%, 95% range −8.4% to +1.0%), and most of that opened before ChatGPT was released on 30 November 2022. A comparison built the same way, run on 23 December 2026 for the most and least exposed fifths, gives +2.4% (95% range −6.2% to +11.0%)."
     },
     {
       "title": "The Short-Term Effects of Generative Artificial Intelligence on Employment: Evidence from an Online Labor Market",
@@ -196,7 +196,7 @@
       "finding": "After ChatGPT's release on 30 November 2022, writing freelancers lost 2% of monthly jobs and 5.2% of monthly earnings relative to others. Image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much.",
       "limitations": "One platform, about five months after ChatGPT's release on 30 November 2022, and only freelancers still active when the data were collected. The drop in earnings among people who kept working is not statistically clear, and the result for higher-quality freelancers is suggestive.",
       "url": "https://pubsonline.informs.org/doi/10.1287/orsc.2023.18441",
-      "compare": "Shows substitution where AI can do the whole task. Our H3 points the same way for automation exposure (−7.1% per SD), but that is one inconclusive estimate on national data, not a platform."
+      "compare": "Shows AI replacing paid work where it can do the whole task. Our own test leans the same way for jobs AI could do more of (−7.1% for each step up in exposure, H3), but that result is inconclusive, and it covers the whole country rather than one platform."
     },
     {
       "title": "Who Is AI Replacing? The Impact of Generative AI on Online Freelancing Platforms",
@@ -224,7 +224,7 @@
       "finding": "Issues resolved per hour rose about 15%, and about 36% for the least skilled; the most skilled gained little and their quality slipped slightly. Customer sentiment improved and staff turnover fell.",
       "limitations": "One firm, one job and an earlier model than ChatGPT, used in 2020 and 2021. Does not measure wages, hiring or the number of jobs.",
       "url": "https://doi.org/10.1093/qje/qjae044",
-      "compare": "Evidence of augmentation. Our H3 finds occupations more exposed to augmentation slightly above their path (+5.7% per SD), consistent with this, though not conclusive."
+      "compare": "Evidence of AI helping people do their work better. In our data, employment in jobs AI could help with is slightly above its earlier path (+5.7% for each step up in that score, H3). That fits, but it is not conclusive."
     },
     {
       "title": "GPTs are GPTs: Labor market impact potential of LLMs",

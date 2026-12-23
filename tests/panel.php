@@ -284,7 +284,7 @@ $plan = AIWW_Panel::plan();
 ok( false !== strpos( $plan, 'Hindsight check since 2022' ) && false !== strpos( $plan, 'Rules added for every test from now on:' ) && 3 === substr_count( $plan, '<li>Job ads:' ) + substr_count( $plan, '<li>Shuffle test:' ) + substr_count( $plan, '<li>Two-year minimum:' ) && false !== strpos( $plan, 'docs/BACKTEST.md' ), 'the research plan shows the hindsight check, its findings and the three added rules' );
 ok( null === AIWW_Panel::clean( array( 'backtest' => array( 'date' => '2026-12-21' ) ) )['backtest'] && '' === AIWW_Panel::clean( array( 'backtest' => array( 'date' => '2026-12-21', 'summary' => 'x', 'url' => 'javascript:alert(1)', 'rules' => array( array( 'bad' ), '<b>r</b>' ) ) ) )['backtest']['url'] && array( 'r' ) === AIWW_Panel::clean( array( 'backtest' => array( 'date' => '2026-12-21', 'summary' => 'x', 'rules' => array( array( 'bad' ), '<b>r</b>' ) ) ) )['backtest']['rules'], 'a back-test without a summary, a bad link or a non-text rule is dropped' );
 ok( false !== strpos( AIWW_Panel::hlabel( array( 'id' => 'H1', 'statement' => 'Old stored copy' ) ), 'data-tip="Old stored copy"' ), 'a hypothesis saved before plain-English text existed falls back to its statement, without warnings' );
-ok( false !== strpos( $plan, 'class="aiww-hlabel"' ) && false !== strpos( $plan, 'data-tip="Are jobs that AI could do more of growing more slowly' ) && false !== strpos( $plan, 'In plain words:' ), 'each hypothesis label explains itself in plain words on hover' );
+ok( false !== strpos( $plan, 'class="aiww-hlabel"' ) && false !== strpos( $plan, 'data-tip="Are jobs that AI could do more of growing more slowly' ) && false !== strpos( $plan, 'Hypothesis as fixed: Employment in more automation-exposed occupations' ), 'each hypothesis label explains itself in plain words on hover' );
 // Main report, built from the computed trends.
 $g = static function ( $s, $se ) { return array( 'slope' => $s, 'se' => $se, 'lo95' => $s - 1.96 * $se, 'hi95' => $s + 1.96 * $se, 'n' => 300 ); };
 $tr = array( 'time' => '2026-12-20 10:00:00', 'datasets' => array(
@@ -293,13 +293,23 @@ $tr = array( 'time' => '2026-12-20 10:00:00', 'datasets' => array(
 ) );
 $tr['lines'] = array( 'ads' => array( 'base' => '2022-11', 'latest' => '2026-11', 'most' => array( 'index' => array( 100, 57.3 ) ), 'least' => array( 'index' => array( 100, 72.5 ) ) ) );
 $rep = AIWW_Panel::report( $tr );
-ok( false !== strpos( $rep, 'No clear AI effect on Australian jobs yet. Job ads have fallen more in AI-exposed jobs, but the formal tests cannot yet tell that apart from other causes.' ), 'with every formal test inconclusive, the headline says no clear effect, whatever the descriptive interval' );
-ok( false !== strpos( $rep, 'from November 2022 to November 2026, online job ads changed -42.7% in the most exposed fifth of jobs and -27.5% in the least exposed fifth' ) && false !== strpos( $rep, 'no measurable AI effect on employment yet' ), 'the summary gives the overview\'s own fifths figures in plain words' );
-ok( false !== strpos( $rep, '(a placebo-date test). So a gap in job ads is not, on its own, evidence of an AI effect' ) && false === strpos( $rep, 'fake date' ) && false === strpos( $rep, 'without weighting' ), 'job ads are read against the placebo dates in plain words, and the unweighted run never drives the wording' );
-ok( false !== strpos( $rep, 'Most of the employment gap opened before ChatGPT was released publicly on 30 November 2022' ) && false !== strpos( $rep, 'https://openai.com/index/chatgpt/' ), 'the comparison against the year before ChatGPT leads the findings, with the exact release date and its source' );
+ok( false !== strpos( $rep, 'No clear AI effect on Australian jobs yet. Job ads have fallen most in the jobs most open to AI, but we cannot yet say AI is the cause.' ), 'with every formal test inconclusive, the headline says no clear effect, whatever the descriptive interval' );
+ok( false !== strpos( $rep, 'From November 2022 to November 2026, online job ads fell 42.7% in the fifth of jobs most open to AI. In the fifth least open to it, they fell 27.5%.' ) && false !== strpos( $rep, 'no measurable AI effect on employment yet' ), 'the summary gives the overview\'s own fifths figures in plain words' );
+ok( false !== strpos( $rep, 'as if AI had arrived at the end of each year from 2012 to 2016' ) && false === strpos( $rep, 'fake date' ) && false === strpos( $rep, 'without weighting' ), 'job ads are read against the placebo dates in plain words, and the unweighted run never drives the wording' );
+ok( false !== strpos( $rep, 'But most of that slip came between 2019 and 2022, before ChatGPT was released' ) && false !== strpos( $rep, 'https://openai.com/index/chatgpt/' ), 'the comparison against the year before ChatGPT leads the findings, with the exact release date and its source' );
 ok( false !== strpos( $rep, 'fixed on 20 December 2026, before the tests were run' ) && false !== strpos( $rep, '0 supported, 0 rejected (no effect of a size that matters) and 7 inconclusive' ) && false !== strpos( $rep, 'Limits of the study' ) && false !== strpos( $rep, 'not proof of cause' ), 'the summary says when the tests were fixed, what they found, and the limits' );
 ok( false !== strpos( $rep, 'none of H1 to H5 can yet be treated as credible' ) && false !== strpos( $rep, 'is not the same as' ), 'an unclean placebo and all-inconclusive results are explained in plain words' );
+$parts = explode( '<details', $rep );
+$open  = array_shift( $parts );
+foreach ( $parts as $x ) { $open .= substr( $x, strpos( $x, '</details>' ) ); }
+ok( ! preg_match( '/95%|standard deviation|per step|for each step|placebo|synthetic|bootstrap|per SD/', substr( $open, 0, strpos( $open, 'Limits of the study' ) ) ), 'the findings a visitor sees first use no test jargon; it stays in the folded panels' );
+ok( false !== strpos( $rep, '−0.3% in employment for each step up' ) && false !== strpos( $rep, '95% range −14.9% to +0.7%' ) && false !== strpos( $rep, 'One standard deviation' ), 'the technical figures and what their terms mean are still on the page' );
 $saved = $OPT[ AIWW_Panel::OPT ];
+$old   = $saved;
+unset( $old['findings'] );
+$OPT[ AIWW_Panel::OPT ] = $old;
+ok( false !== strpos( AIWW_Panel::report( $tr ), 'Most of the employment gap opened before ChatGPT was released publicly on 30 November 2022' ), 'a feed saved before the plain findings still shows its findings' );
+$OPT[ AIWW_Panel::OPT ] = $saved;
 $draft = $saved;
 $draft['fixed'] = null;
 foreach ( $draft['hypotheses'] as $i => $hh ) { $draft['hypotheses'][ $i ]['result'] = null; }
