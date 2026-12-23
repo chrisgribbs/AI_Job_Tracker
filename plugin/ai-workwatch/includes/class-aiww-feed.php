@@ -21,7 +21,7 @@ class AIWW_Feed {
 	 * although the sync reported no error. JSON escapes those characters as
 	 * \uXXXX, so it survives any character set. Model runs already do this.
 	 */
-	const STORED = array( 'aiww_occupations', 'aiww_briefings', 'aiww_research', 'aiww_context', 'aiww_recall', 'aiww_guidance', 'aiww_creation', 'aiww_hypotheses', 'aiww_trends' );
+	const STORED = array( 'aiww_occupations', 'aiww_briefings', 'aiww_research', 'aiww_context', 'aiww_recall', 'aiww_guidance', 'aiww_creation', 'aiww_hypotheses', 'aiww_trends', 'aiww_signals' );
 
 	/** Reads decode the JSON, so every get_option() caller still gets an array. */
 	public static function init() {
@@ -179,6 +179,15 @@ class AIWW_Feed {
 			$clean = self::clean_recall( $recall );
 			self::save( 'aiww_recall', $clean );
 			$report['recall'] = count( $clean['items'] );
+		}
+
+		$signals = self::fetch_json( 'data/signals.json' );
+		if ( is_wp_error( $signals ) ) {
+			$report['errors'][] = $signals->get_error_message();
+		} elseif ( is_array( $signals ) ) {
+			$clean = AIWW_Signals::clean( $signals );
+			self::save( AIWW_Signals::OPT, $clean );
+			$report['signals'] = count( $clean['signals'] );
 		}
 
 		if ( class_exists( 'AIWW_Guidance' ) ) {
