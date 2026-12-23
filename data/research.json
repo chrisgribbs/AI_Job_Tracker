@@ -23,11 +23,11 @@
       "country": "Australia",
       "type": "causal",
       "data": "ABS Labour Force Survey; JSA Internet Vacancy Index; JSA Generative AI Capacity Study",
-      "method": "Statistical model of employment in 355 occupations, quarterly from February 2015 to February 2026: compares occupations more and less exposed to generative AI automation (JSA scores) with their pre-ChatGPT trends. Published with a wider set of descriptive labour market indicators",
-      "finding": "No evidence yet of broad AI-driven labour market upheaval. In the main model, an occupation one step (one SD) above average in automation exposure had about 2% lower employment by February 2026 than its pre-ChatGPT trend implied. The authors call the evidence suggestive, not definitive.",
-      "limitations": "Sensitive to modelling choices: the gap is not statistically significant with two other AI exposure measures, or when the COVID period is left out of the years before ChatGPT. It does not prove that AI caused the gap.",
+      "method": "Statistical model of employment in 355 occupations, quarterly from February 2015 to February 2026: compares occupations more and less exposed to generative AI automation (JSA scores) with their trends before ChatGPT's release on 30 November 2022. Published with a wider set of descriptive labour market indicators",
+      "finding": "No evidence yet of broad AI-driven labour market upheaval. In the main model, an occupation one step (one SD) above average in automation exposure had about 2% lower employment by February 2026 than its trend before ChatGPT's release on 30 November 2022 implied. The authors call the evidence suggestive, not definitive.",
+      "limitations": "Sensitive to modelling choices: the gap is not statistically significant with two other AI exposure measures, or when the COVID period is left out of the years before ChatGPT's release on 30 November 2022. It does not prove that AI caused the gap.",
       "url": "https://www.dewr.gov.au/node/17696",
-      "compare": "DEWR's test came first. It was published in July 2026 and uses the same exposure scores and the same ABS survey as our H1, so ours is not the first Australian test. The results point the same way: about −2% per step up in exposure in DEWR's model and −3.7% in ours (95% range −8.4% to +1.0%), which is not conclusive. The models differ in detail, including how they treat the COVID period. A check added after our literature review shows most of our gap opened between 2019 and 2022, before ChatGPT was released on 30 November 2022: against the year before it, the gap since is −0.3%. What we add is a test plan fixed in public before the tests were run, checks at fake dates, and open code and data.",
+      "compare": "DEWR's test came first. It was published in July 2026 and uses the same exposure scores and the same ABS survey as our H1, so ours is not the first Australian test. The results point the same way: about −2% per step up in exposure in DEWR's model and −3.7% in ours (95% range −8.4% to +1.0%), which is not conclusive. The models differ in detail, including how they treat the COVID period. A check added after our literature review shows most of our gap opened between 2019 and 2022, before ChatGPT was released on 30 November 2022: against the year before it, the gap since is −0.3%. What we add is a test plan fixed in public before the tests were run, placebo-date checks (running the same test as if AI had arrived years earlier), and open code and data.",
       "evidence": "report"
     },
     {
@@ -178,7 +178,7 @@
       "type": "causal",
       "evidence": "peer_reviewed",
       "data": "Register data on all Finnish wage earners",
-      "method": "Synthetic difference-in-differences comparing occupations more and less exposed to generative AI, two years after ChatGPT",
+      "method": "Synthetic difference-in-differences comparing occupations more and less exposed to generative AI, two years after ChatGPT's release on 30 November 2022",
       "finding": "No statistically significant difference in employment or earnings between more and less exposed occupations; results are similar within occupational groups.",
       "limitations": "Short run (two years); exposure measures what AI could do, not whether it is used.",
       "url": "https://www.etla.fi/en/publications/academic-publications/assessing-early-labour-market-effects-of-generative-ai-evidence-from-population-data/",
@@ -192,9 +192,9 @@
       "type": "causal",
       "evidence": "peer_reviewed",
       "data": "92,547 Upwork freelancers, January 2022 to April 2023",
-      "method": "Difference-in-differences: writing freelancers against less affected freelancers, before and after ChatGPT",
-      "finding": "After ChatGPT, writing freelancers lost 2% of monthly jobs and 5.2% of monthly earnings relative to others. Image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much.",
-      "limitations": "One platform, about five months after ChatGPT, and only freelancers still active when the data were collected. The drop in earnings among people who kept working is not statistically clear, and the result for higher-quality freelancers is suggestive.",
+      "method": "Difference-in-differences: writing freelancers against less affected freelancers, before and after ChatGPT's release on 30 November 2022",
+      "finding": "After ChatGPT's release on 30 November 2022, writing freelancers lost 2% of monthly jobs and 5.2% of monthly earnings relative to others. Image-generating AI had similar effects on designers. Higher-quality freelancers were hurt at least as much.",
+      "limitations": "One platform, about five months after ChatGPT's release on 30 November 2022, and only freelancers still active when the data were collected. The drop in earnings among people who kept working is not statistically clear, and the result for higher-quality freelancers is suggestive.",
       "url": "https://pubsonline.informs.org/doi/10.1287/orsc.2023.18441",
       "compare": "Shows substitution where AI can do the whole task. Our H3 points the same way for automation exposure (−7.1% per SD), but that is one inconclusive estimate on national data, not a platform."
     },
@@ -206,11 +206,11 @@
       "type": "causal",
       "evidence": "peer_reviewed",
       "data": "Job posts on a large global freelancing platform",
-      "method": "Difference-in-differences: automation-prone against manual-skill job posts, before and after ChatGPT and image-generating AI",
-      "finding": "About eight months after ChatGPT, posts for automation-prone writing and coding jobs fell 21% relative to manual-skill jobs; image-generation tools cut image-creation posts by 17%. Remaining posts were more complex and paid more.",
+      "method": "Difference-in-differences: automation-prone against manual-skill job posts, before and after ChatGPT's release on 30 November 2022 and the arrival of image-generating AI",
+      "finding": "About eight months after ChatGPT's release on 30 November 2022, posts for automation-prone writing and coding jobs fell 21% relative to manual-skill jobs; image-generation tools cut image-creation posts by 17%. Remaining posts were more complex and paid more.",
       "limitations": "One platform; posts measure demand, not employment.",
       "url": "https://pubsonline.informs.org/doi/10.1287/mnsc.2024.05420",
-      "compare": "It measures job posts only, so it cannot show whether posts fall before jobs do. Our own test of that finds a small lead. The gap in job ads between our most and least exposed jobs has widened each year since 2022, but it began before ChatGPT."
+      "compare": "It measures job posts only, so it cannot show whether posts fall before jobs do. Our own test of that finds a small lead. The gap in job ads between our most and least exposed jobs has widened each year since 2022, but it began before ChatGPT's release on 30 November 2022."
     },
     {
       "title": "Generative AI at Work",
@@ -280,7 +280,7 @@
       "finding": "Hours worked per person have not fallen, and the pace of change has not sped up. Routine manual jobs fell by 10.9 points as a share of employment from 1986 to 2021, and routine office and sales jobs by 5.0 points since the early 2000s.",
       "limitations": "Not peer-reviewed. Covers digital technology in general, before generative AI.",
       "url": "https://www.rba.gov.au/publications/other-confs/abs-and-rba-joint-conferences/2022/pdf/abs-rba-conference-2022-borland-coelli.pdf",
-      "compare": "Some routine jobs were shrinking long before ChatGPT. That is why we compare each occupation with its own past, and why a widening gap alone is not evidence of an AI effect."
+      "compare": "Some routine jobs were shrinking long before ChatGPT's release on 30 November 2022. That is why we compare each occupation with its own past, and why a widening gap alone is not evidence of an AI effect."
     },
     {
       "title": "Generative AI and Jobs: A Refined Global Index of Occupational Exposure",

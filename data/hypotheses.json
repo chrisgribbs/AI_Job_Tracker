@@ -13,11 +13,11 @@
       "smallest_effect": "1% lower employment per standard deviation of JSA automation exposure.",
       "result": {
         "verdict": "inconclusive",
-        "estimate": "Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before ChatGPT. With a break at 2023 Q1, the first quarter wholly after ChatGPT's release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more.",
+        "estimate": "Employment −3.7% per step up in automation exposure (one SD) against each occupation's pre-2020 path (95% range −8.4% to +1.0%, 357 occupations). Sub-major groups: −3.0% (95% range −6.9% to +0.9%). Secondary check S1, JSA's five expected losers against its five expected gainers: +1.7% (95% range −5.9% to +9.3%), inconclusive. Added 21 December 2026 (amendment 3): against the year just before ChatGPT's release on 30 November 2022, instead of the 2014 to 2019 path, the change is −0.3% (95% range −3.6% to +3.0%), so most of the −3.7% opened before that date. With a break at 2023 Q1, the first quarter wholly after the release, the estimate is −3.8%. This test can reliably detect (80% power) only effects of about 6.5% per SD or more.",
         "date": "2026-12-20",
         "details": "analysis/results/hypotheses-v1.json"
       },
-      "plain": "Are jobs that AI could do more of growing more slowly than they used to, since ChatGPT arrived in late 2022?"
+      "plain": "Are jobs that AI could do more of growing more slowly than they used to, since ChatGPT was released on 30 November 2022?"
     },
     {
       "id": "H2",
@@ -52,7 +52,7 @@
       "smallest_effect": "Ads coefficient at least twice the employment coefficient, with a lead of 1 to 4 quarters.",
       "result": {
         "verdict": "inconclusive",
-        "estimate": "Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found at fake dates before ChatGPT.",
+        "estimate": "Job ads −7.3% per SD (95% range −19.0% to +4.3%) against employment −3.7% (95% range −8.4% to +1.0%). Added 21 December 2026 (amendment 3): this test can reliably detect only job-ad effects of about 15% per SD or more, and the estimate sits inside the −13% to +11% range found when the same test was run as if AI had arrived at the end of each year from 2012 to 2016, years before ChatGPT's release on 30 November 2022 (a placebo-date test).",
         "date": "2026-12-20",
         "details": "analysis/results/hypotheses-v1.json"
       },
@@ -78,11 +78,11 @@
       "smallest_effect": "1% per standard deviation, as H1.",
       "result": {
         "verdict": "inconclusive",
-        "estimate": "Fake break at 2018 Q4: +2.7% (95% range −0.8% to +6.2%); jobs AI barely touches: +2.1% (95% range −4.7% to +8.9%). For this check, Rejected is the good outcome: it means the placebo found no effect. Added 21 December 2026 (amendment 3): with data this noisy the fake-break check could not have come out Rejected: its 90% range is ±2.8% wide, and Rejected needs it inside ±1%. So 'not credible' for H1 to H5 follows from the noise, not only from a pre-AI 'effect'.",
+        "estimate": "Run as if AI had arrived in 2018 Q4 (a placebo date): +2.7% (95% range −0.8% to +6.2%); jobs AI barely touches: +2.1% (95% range −4.7% to +8.9%). For this check, Rejected is the good outcome: it means the placebo found no effect. Added 21 December 2026 (amendment 3): with data this noisy the placebo-date check could not have come out Rejected: its 90% range is ±2.8% wide, and Rejected needs it inside ±1%. So 'not credible' for H1 to H5 follows from the noise, not only from a pre-AI 'effect'.",
         "date": "2026-12-20",
         "details": "analysis/results/hypotheses-v1.json"
       },
-      "plain": "A check on the method: the same test at a fake date (late 2018, before ChatGPT) or on jobs AI barely touches should find nothing. If it does, the method is picking up something other than AI."
+      "plain": "A check on the method, called a placebo test. Run as if AI had arrived in late 2018, four years before ChatGPT's release on 30 November 2022, or on jobs AI barely touches, the same test should find nothing. If it finds something, the method is picking up something other than AI."
     },
     {
       "id": "H7",
@@ -96,7 +96,7 @@
       "statement": "Secondary test, fixed on 21 December 2026 before it was run: since 2022 Q4 the gap between more and less automation-exposed occupations has widened in step with frontier AI capability (METR's 50% task time horizon), beyond a one-off shift at the break.",
       "test": "Model 1 with a second term: exposure times the number of doublings of the frontier METR time horizon since 2022 Q4 (recomputed in code from METR's raw runs), keeping the one-off step term. Job ads (H8a) and employment (H8b), unit groups, data to 2026 Q1, Holm-corrected as a pair. To be credited to capability rather than to a steady post-2022 trend, the capability term must also hold up with a straight-line time trend beside it, and for job ads lie outside the pre-AI placebo spread. Outside the H1 to H5 family; it changes no other verdict. Plan: PREREGISTRATION.md section 14.",
       "smallest_effect": "0.25% per SD of exposure for each doubling of the frontier time horizon (1% for every four doublings, matching H1 and H4 over the period).",
-      "plain": "As AI has grown more capable since late 2022 (the length of task the best model can do alone has doubled about nine times), have AI-exposed jobs fallen further behind, step by step with it?",
+      "plain": "As AI has grown more capable since late 2022 (ChatGPT was released on 30 November 2022; the length of task the best model can do alone has doubled about nine times), have AI-exposed jobs fallen further behind, step by step with it?",
       "result": {
         "verdict": "inconclusive",
         "estimate": "Job ads +0.06% per step up in exposure (one SD) for each doubling of the frontier AI time horizon (95% range −0.84% to +0.96%); employment −0.26% (95% range −0.92% to +0.40%), over 9.4 doublings from late 2022 to early 2026. The job-ads gap appeared in one step after 2022 and has not widened as AI capability grew; employment leans the expected way but cannot be told from zero. The Epoch capability index and lags of up to a year give the same picture.",
@@ -148,16 +148,16 @@
   "backtest": {
     "date": "2026-12-21",
     "title": "Hindsight check since 2022",
-    "summary": "We re-ran the method as it would have looked at each half-year since ChatGPT (November 2022), pointed it at fake AI arrival dates before AI existed, and gave occupations each other's exposure scores at random. This was a check on the method, done after the tests; it did not shape the hypotheses.",
+    "summary": "We checked the method in three ways. We re-ran it as it would have looked at each half-year since ChatGPT's release on 30 November 2022. We ran it as if AI had arrived in earlier years, before generative AI was in public use, so any gap it found could not be caused by generative AI (a placebo-date test). And we gave occupations each other's exposure scores at random (a shuffle test). These checks were done after the tests and did not shape the hypotheses.",
     "findings": [
-      "It never overclaimed: at no point since ChatGPT would it have reported an AI effect, and its estimates settled within about a year (employment about −3% to −4% per step up in exposure, job ads about −7% to −8%).",
+      "It never overclaimed: at no point since ChatGPT's release on 30 November 2022 would it have reported an AI effect, and its estimates settled within about a year (employment about −3% to −4% per step up in exposure, job ads about −7% to −8%).",
       "Early readings mislead: after six months JSA's expected losers looked 5% behind its expected gainers; by 2026 the gap had reversed to +1.7%.",
-      "Job ads are the weak point: at fake dates before AI, the same test found job-ad gaps from −13% to +11%, and one fake date (2015) would have been a false 'Supported'. The real −7.3% sits inside that range.",
+      "Job ads are the weak point. Run as if AI had arrived at the end of each year from 2012 to 2016, the same test found ads in more exposed jobs anywhere from 13% lower to 11% higher per step up in exposure, with no generative AI to cause it. For 2015 it would have wrongly reported an AI effect. The real −7.3% sits inside that range.",
       "With exposure scores shuffled at random, an effect as large as the real one turned up about 1 time in 7, so the real estimates lean the expected way but are not unusual."
     ],
     "rules": [
-      "Job ads: a job-ad result is reported against the spread of pre-AI placebo estimates as well as its bootstrap interval, and is called Supported only if it also lies outside that spread.",
-      "Shuffle test: every main estimate is published with a shuffled-exposure p-value (500 within-group shuffles) beside the bootstrap one.",
+      "Job ads: a job-ad result is reported against the range found at placebo dates (made-up AI start dates before generative AI) as well as its own 95% range, and is called Supported only if it also lies outside the placebo range.",
+      "Shuffle test: every main estimate is published with how often randomly shuffled exposure scores give a result as large (500 shuffles within broad occupation groups), beside its usual p-value.",
       "Two-year minimum: no verdict is published on less than two years of data after the break."
     ],
     "rules_note": "Rules added on 21 December 2026 after the back-test, for every test run from now on. Applied to the current results they change nothing: every verdict stays as published.",
@@ -168,8 +168,8 @@
     "title": "Checks added after the literature review",
     "summary": "We reviewed 20 peer-reviewed studies of AI and jobs. They showed two weak points in our test: one slope across all exposure levels assumes more than we had stated, and a single placebo check can miss a broken trend. We added a check for each, after the main tests were run, and kept the original results beside the new ones.",
     "findings": [
-      "Most of the employment gap opened before ChatGPT was released publicly on 30 November 2022. Against the ABS surveys of February, May and August 2022, employment in more exposed occupations has moved −0.3% per step up in exposure since (95% range −3.6% to +3.0%). The −3.7% in H1 mostly reflects a shift between 2019 and 2022, which is why the fake-date check (H6) could not be passed.",
-      "Job ads are the only measure with a gap since 2022: −7.1% against the year before ChatGPT (−14.9% to +0.7%). It is still not conclusive, and it sits inside the range found at fake dates before AI.",
+      "Most of the employment gap opened before ChatGPT was released publicly on 30 November 2022. Against the ABS surveys of February, May and August 2022, employment in more exposed occupations has moved −0.3% per step up in exposure since (95% range −3.6% to +3.0%). The −3.7% in H1 mostly reflects a shift between 2019 and 2022, which is why the placebo check (H6, run as if AI had arrived in late 2018) could not be passed.",
+      "Job ads are the only measure with a gap since 2022: −7.1% against the year before ChatGPT's release on 30 November 2022 (−14.9% to +0.7%). It is still not conclusive, and it sits inside the range the same kind of test found at placebo dates, when it was run as if AI had arrived at the end of each year from 2012 to 2016.",
       "Split into fifths by exposure, the most exposed fifth of job ads is 27% below the least exposed fifth, but the fifths do not fall in a steady line and this comparison was not fixed in advance. It is a lead for the next test, not a finding.",
       "Hours per worker show no gap by exposure on any check."
     ],
@@ -182,7 +182,7 @@
   },
   "leading": [
     "Most of the employment gap opened before ChatGPT was released publicly on 30 November 2022. Against the ABS surveys of February, May and August 2022, the last three before the release that the test uses as its starting point, employment in more AI-exposed occupations has moved −0.3% per step up in exposure since (95% range −3.6% to +3.0%). The −3.7% gap against each occupation's 2014 to 2019 path mostly opened between 2019 and 2022.",
-    "Job ads are the only measure with a gap since ChatGPT: −7.1% per step against the year before it (95% range −14.9% to +0.7%). That is inside the range found at fake dates before ChatGPT, so it is not yet evidence of an AI effect."
+    "Job ads are the only measure with a gap since ChatGPT's release on 30 November 2022: −7.1% per step against the year before it (95% range −14.9% to +0.7%). To see how much job ads move without generative AI, we ran the study's main test as if AI had arrived at the end of each year from 2012 to 2016 (a placebo-date test). Ads in more exposed jobs still ranged from 13% lower to 11% higher per step. The gap since ChatGPT's release is inside that range, so this test cannot tell it apart from ordinary swings in hiring. A second comparison, of the most and least exposed fifths of jobs (run on 23 December 2026), found a larger gap of about 22%, outside the range at its own placebo dates. But that gap was already widening before the release, so it is not yet evidence of an AI effect either."
   ],
   "amendment": {
     "date": "2026-12-21",
@@ -191,12 +191,12 @@
     "findings": [
       "The published results reproduce exactly from the code and data in the repository.",
       "How large an effect the tests can see: about 6.5% per step up in exposure for employment, 15% for job ads and 1.7% for hours per worker (80% power). Smaller effects would usually be missed, so Inconclusive is not the same as no effect.",
-      "The fake-break check (H6) could not have come out clean with data this noisy: its 90% range is ±2.8% wide and a clean result needs it inside ±1%.",
-      "Break date: the quarter we called the first after ChatGPT (2022 Q4) is the November 2022 survey, collected before ChatGPT's release on 30 November. Starting at 2023 Q1 instead changes almost nothing: employment −3.8%, job ads −7.3%, hours +0.7% per step.",
+      "The placebo check (H6), which runs the test as if AI had arrived in late 2018, could not have been passed with data this noisy: its 90% range is ±2.8% wide and a pass needs it inside ±1%.",
+      "Break date: the quarter we called the first after ChatGPT's release on 30 November 2022 (2022 Q4) is the November 2022 survey, collected before that release. Starting at 2023 Q1 instead changes almost nothing: employment −3.8%, job ads −7.3%, hours +0.7% per step.",
       "The overview and research pages now use the same exposure fifths, each holding a fifth of 2021 employment, so their job-ad figures describe the same groups."
     ],
     "rules": [
-      "The comparison against the year before ChatGPT leads the public findings; the fixed result against the 2014 to 2019 path is shown beside it.",
+      "The comparison against the year before ChatGPT's release on 30 November 2022 leads the public findings; the fixed result against the 2014 to 2019 path is shown beside it.",
       "Every main result is published with the size of effect its test could detect.",
       "While no formal test is Supported, the headline says there is no clear AI effect, whatever the descriptive figures show."
     ],

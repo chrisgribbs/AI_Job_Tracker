@@ -56,6 +56,9 @@ ok( (bool) preg_match( '/\[[a-z0-9-]+\] /', implode( ' ', array_column( array_fi
 
 // Numbers.
 ok( array( '1234', '42', '0.62', '-15', '2022' ) === AIWW_CrossCheck::numbers( 'About 1,234 people, 42% of staff, 0.62 exposure, −15% ads since 2022.' ), 'reads numbers from text' );
+$date = static function ( $t ) { return AIWW_CrossCheck::verify( array( array( 'id' => 'C1', 'kind' => 'caveat', 'text' => $t, 'sources' => array() ) ), array() )['claims'][0]['ok']; };
+ok( $date( 'Freelance posts fell after ChatGPT\'s release on 30 November 2022.' ), 'ChatGPT\'s release date needs no source' );
+ok( ! $date( 'Posts fell from 30 November 2022.' ) && ! $date( 'Posts fell 21% after ChatGPT\'s release on 30 November 2022.' ), 'other dates and figures still do' );
 ok( AIWW_CrossCheck::number_in( '0.6', array( '0.62' ) ) && AIWW_CrossCheck::number_in( '42', array( '42' ) ) && ! AIWW_CrossCheck::number_in( '43', array( '42' ) ) && ! AIWW_CrossCheck::number_in( '0.62', array( '0.6' ) ), 'a number may be rounded from a fact, never made more precise or changed' );
 
 // Code check.

@@ -28,7 +28,7 @@ class AIWW_Panel {
 
 	const OPT            = 'aiww_hypotheses';
 	const RUNS_OPT       = 'aiww_panel_runs';
-	const PROMPT_VERSION = 'panel-v2';
+	const PROMPT_VERSION = 'panel-v3';
 	const KEEP_RUNS      = 24;
 	const MAX_TOKENS     = 4000;
 	const ALPHA          = 0.2; // 80% ranges.
@@ -278,7 +278,7 @@ class AIWW_Panel {
 				$fifths,
 				ltrim( self::lpct( $ads['slope'] ), '+-' ), self::lpct( $ads['lo95'] ), self::lpct( $ads['hi95'] ),
 				( 'lower' === $da ? __( 'That range is below zero, but it describes the data rather than testing it.', 'ai-workwatch' ) : __( 'The range includes zero, so this is not yet a measurable effect.', 'ai-workwatch' ) )
-					. ' ' . __( 'Job ads boomed after COVID and peaked in 2022, and a hindsight check found job-ad gaps this large at fake dates before ChatGPT, so this is not yet evidence of an AI effect.', 'ai-workwatch' ),
+					. ' ' . __( 'Job ads boomed after COVID and peaked in 2022, so some of any fall may be that boom ending. Job ads in more exposed jobs also rose and fell against other jobs years before ChatGPT\'s release on 30 November 2022, when we ran the study\'s main test as if AI had arrived at the end of each year from 2012 to 2016 (a placebo-date test). So a gap in job ads is not, on its own, evidence of an AI effect.', 'ai-workwatch' ),
 				self::month( $a['latest'] )
 			);
 		}
@@ -340,7 +340,7 @@ class AIWW_Panel {
 			$p .= ' ' . __( 'None is clear enough to call yet: the data cannot yet tell a small AI effect apart from none, which the power check expected for effects this small. "Inconclusive" is not the same as "no effect".', 'ai-workwatch' );
 		}
 		if ( isset( $by['H6'] ) && 'rejected' !== $by['H6'] ) {
-			$p .= ' ' . __( 'The placebo check (H6), the same test at a fake date before ChatGPT, did not come out clean: it could not rule out an "effect" before ChatGPT existed. With data this noisy it could not have come out clean, because its range is wider than the smallest effect it had to rule out. Under the rules fixed in advance, that means none of H1 to H5 can yet be treated as credible evidence about AI, whatever its estimate.', 'ai-workwatch' );
+			$p .= ' ' . __( 'The placebo check (H6) runs the same test as if AI had arrived in late 2018, four years before ChatGPT\'s release on 30 November 2022. It should find nothing. It was not passed: the data are too noisy to rule out a small "effect" at that date, because the range of the estimate is wider than the smallest effect it had to rule out. Under the rules fixed in advance, that means none of H1 to H5 can yet be treated as credible evidence about AI, whatever its estimate.', 'ai-workwatch' );
 		}
 		return '<p>' . esc_html( $p ) . '</p>';
 	}
@@ -1070,6 +1070,7 @@ class AIWW_Panel {
 			. 'Then review the method: its main strengths, its main weaknesses and one concrete improvement (at most 80 words each). '
 			. 'Then review the outcomes so far: the historical trends, statistical results and baselines in the packet, all computed in code (at most 80 words). '
 			. 'With each reason, give one to three reason_tags from the fixed list, and with the method review one to three weakness_tags, so answers can be compared across models. '
+			. 'ChatGPT was released publicly on 30 November 2022. Whenever you date anything by ChatGPT or by the arrival of generative AI, give that date in full. '
 			. 'Be calibrated: say inconclusive where the evidence will be thin. Do not invent data.';
 	}
 

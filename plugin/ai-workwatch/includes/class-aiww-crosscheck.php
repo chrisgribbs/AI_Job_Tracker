@@ -44,7 +44,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class AIWW_CrossCheck {
 
-	const PROMPT_VERSION = 'crosscheck-1';
+	const PROMPT_VERSION = 'crosscheck-2';
 	const RUN_TTL        = 3600;
 	const MAX_FACTS      = 80;
 	const MAX_CLAIMS     = 14;
@@ -340,6 +340,9 @@ class AIWW_CrossCheck {
 	/** Numbers any claim may use without a source: the year in "Fair Work Act 2009". */
 	const ALWAYS_OK = array( '2009' );
 
+	/** ChatGPT's release date beside its name (rule 11): a dated reference point, not a report figure. */
+	const RELEASE_DATE = '/(ChatGPT[^.;]{0,40}?)\b30 November 2022\b/u';
+
 	/** Wording that predicts or overstates job losses. Applies to every pass. */
 	const OVERREACH = array(
 		'/\bwill\s+(?:be\s+)?(?:lose|lost|replace[ds]?|eliminate[ds]?|cut|automate[ds]?|disappear|made\s+redundant)\b/i',
@@ -382,7 +385,7 @@ class AIWW_CrossCheck {
 			foreach ( $known as $s ) {
 				$pool = array_merge( $pool, self::numbers( $by[ $s ]['label'] . ' ' . $by[ $s ]['value'] ) );
 			}
-			$nums     = array_values( array_diff( self::numbers( $c['text'] ?? '' ), self::ALWAYS_OK ) );
+			$nums     = array_values( array_diff( self::numbers( preg_replace( self::RELEASE_DATE, '$1', (string) ( $c['text'] ?? '' ) ) ), self::ALWAYS_OK ) );
 			$checked += count( $nums );
 			$added    = array();
 			$notes    = array();
@@ -453,7 +456,8 @@ class AIWW_CrossCheck {
 		. "7. Do not understate either: if a large share of the workforce is in the Redesign pattern, or a study found a large effect, say so plainly.\n"
 		. "8. Say when coverage is incomplete (unmatched people, missing job-ad data). Unknown is unknown: never treat missing data as zero, low or high.\n"
 		. "9. Plain Australian English for an HR director or board. Each claim is one or two sentences. Any change to roles is subject to the Fair Work Act and consultation; give no legal advice.\n"
-		. "10. Another model agreeing with a claim is not evidence for it. Only the FACTS are evidence. Do not keep a claim because a previous pass accepted it.";
+		. "10. Another model agreeing with a claim is not evidence for it. Only the FACTS are evidence. Do not keep a claim because a previous pass accepted it.\n"
+		. "11. ChatGPT was released publicly on 30 November 2022. If a claim dates something by ChatGPT, write the date in full, as in \"after ChatGPT's release on 30 November 2022\". This date needs no source.";
 
 	private static function facts_text( array $facts ) {
 		$l = array();
