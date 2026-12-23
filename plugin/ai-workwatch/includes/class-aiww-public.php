@@ -690,6 +690,7 @@ class AIWW_Public {
 			__( 'Beside the counter, every round of cuts that raises AI is graded by who made the link: stated by the employer, reported by others, possible, or disputed by the employer. The weaker grades are signals to watch. They are never added to the counter or used in the tests.', 'ai-workwatch' ),
 			AIWW_Signals::washing_definition() . ' ' . __( 'The tracker lists warning signs that readers can check. It cannot see an employer\'s motives, so it never says that an employer is AI washing.', 'ai-workwatch' ),
 			AIWW_Signals::unstated_definition() . ' ' . __( 'If this happens often, the formal count is too low. The weaker levels are where it could show. Our searches found no Australian study that measures how often employers overstate or leave out AI.', 'ai-workwatch' ),
+			__( 'Stories about AI agents acting on their own raise real questions about safety. This research asks a different question: what are Australian employers doing with AI, and what is happening to jobs? A dramatic failure does not show that jobs are being lost, and a lack of job losses does not show that AI is safe.', 'ai-workwatch' ),
 			__( 'It is not an estimate of all jobs lost to AI. Research that measures AI\'s effect on employment compares occupations more and less exposed to AI over time; see "What the research says".', 'ai-workwatch' ),
 			__( 'Exposure scores rate how strongly AI could affect an occupation\'s tasks. They are not a share of tasks or working hours, or the probability that workers will lose their jobs.', 'ai-workwatch' ),
 			__( 'Online job advertisement data (such as the Internet Vacancy Index) measures recruitment demand, not job losses.', 'ai-workwatch' ),
@@ -705,6 +706,7 @@ class AIWW_Public {
 		$h .= self::reliability_section();
 		$h .= $sec( __( '4. Coverage and bias', 'ai-workwatch' ), array(
 			__( 'Events found through the news are a biased sample: large and listed companies are reported far more than small businesses, the public sector or contractors. The counter is therefore a lower bound of documented cases.', 'ai-workwatch' ),
+			__( 'Many of our records come from news reports. When AI is in the headlines, reporters may be quicker to connect job cuts with it, and employers may be quicker to give it as a reason. We record who made the link and what the employer said, and we show weaker links separately. We have not yet measured how large this effect is.', 'ai-workwatch' ),
 			__( 'If more sources are monitored, the count rises without any change in the world. Comparisons between periods are only meaningful on the fixed source panel figure, when one is shown.', 'ai-workwatch' ),
 		) );
 		$h .= self::recall_section();

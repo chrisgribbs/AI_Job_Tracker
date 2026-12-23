@@ -1,13 +1,14 @@
 # AI WorkWatch codebook
 
-Version 2.5 (December 2026). This is the rulebook every coder follows: the editor who verifies an event, the blind second coder, and the AI draft. If two trained coders reading the same source would disagree, the rule below is not clear enough. Fix the rule, record the change in [METHODOLOGY.md](METHODOLOGY.md), and bump the method version.
+Version 2.6 (December 2026). This is the rulebook every coder follows: the editor who verifies an event, the blind second coder, and the AI draft. If two trained coders reading the same source would disagree, the rule below is not clear enough. Fix the rule, record the change in [METHODOLOGY.md](METHODOLOGY.md), and bump the method version.
 
 ## 1. What counts as one event
 
 - **One event = one decision by one organisation**, however many outlets report it. Syndicated and follow-up stories are extra sources for the same event, not new events.
 - A later announcement that **revises** the figures of the same programme is the same event: edit it, giving a reason. History is kept.
 - A **new phase** of a programme with its own decision, date and number is a new event. Link the earlier one in the summary.
-- If unsure, treat it as the same event and leave a note. Double counting is the worse error.
+- **A story about an AI agent failing, or acting without permission, is not a job event.** Log it only if a named employer changes Australian jobs because of it, and code it from what the employer says.
+- If unsure whether two reports are the same event, treat them as the same event and leave a note. Double counting is the worse error.
 
 ## 2. Category
 
