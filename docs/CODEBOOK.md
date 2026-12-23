@@ -1,6 +1,6 @@
 # AI WorkWatch codebook
 
-Version 2.3 (December 2026). This is the rulebook every coder follows: the editor who verifies an event, the blind second coder, and the AI draft. If two trained coders reading the same source would disagree, the rule below is not clear enough. Fix the rule, record the change in [METHODOLOGY.md](METHODOLOGY.md), and bump the method version.
+Version 2.4 (December 2026). This is the rulebook every coder follows: the editor who verifies an event, the blind second coder, and the AI draft. If two trained coders reading the same source would disagree, the rule below is not clear enough. Fix the rule, record the change in [METHODOLOGY.md](METHODOLOGY.md), and bump the method version.
 
 ## 1. What counts as one event
 
@@ -55,7 +55,53 @@ Rules:
 - **The evidence quote** for an employer attribution must be the employer's own words, copied exactly, and **must itself name AI, artificial intelligence or automation**. A quote about cost, technology in general or "the way we work" does not qualify, even if the article is about AI. (CI rejects an employer-attributed reduction whose quote names none of these.)
 - **A reporter's paraphrase is not the employer's words.** "The company said the cuts were needed to keep pace with AI", with no direct quote, is `reported_inference`, unless the employer's own release or a direct quote names AI. Upgrade the event when you find one.
 - **General remarks do not count.** A statement about AI in the industry or "around the world" is not an attribution of these cuts, unless the same statement ties them together.
-- Researchers call it "AI washing" when cuts made for cost or demand reasons are blamed on AI. We cannot test a company's motives. We record who said what, and list every other stated reason.
+- We cannot test a company's motives. We record who said what, list every other stated reason, and code warning signs of AI washing (section 3b).
+
+## 3a. Strength of the AI link (`data/signals.json`)
+
+Attribution decides what is counted. It leaves out cuts where AI may be involved but the employer has not said so. Every logged redundancy round that raises AI therefore also gets a strength grade. **Grades never change the counter, the hypothesis tests or H7, which still needs 30 counted events.**
+
+Take the first that applies.
+
+| Grade | Rule | Example |
+|---|---|---|
+| `stated` | The employer gives AI as the reason or one of the reasons (section 3). Set by code from `attribution` and `ai_role`; never entered by hand. | "Self-fund further investment in AI" |
+| `disputed` | Someone else raises AI and the employer says it is not the reason. | "Not proposing that any roles be replaced by AI" |
+| `reported` | A journalist, union, staff member, commentator or official review says AI is a reason for **these** cuts, or a reporter paraphrases the employer as saying so. No denial. | "It is understood AI is playing a role" |
+| `possible` | AI, automation or "technological change" comes up, but no one says AI caused these cuts. This includes warnings, questions, fears and general remarks about the industry. | "Rapid technological change" |
+
+A round where the employer denies an AI link that no one has made has no grade.
+
+Also code, for every grade except `stated`:
+
+- `linked_by`: `journalist`, `union`, `staff`, `commentator` (academic, analyst, competitor), `official_review`, or `employer_general` (the employer spoke of AI or technology, but not as a reason for these cuts).
+- `technology`: **what the source actually names.** `ai` only if it says AI or artificial intelligence, or names a product that is plainly AI. `automation` for robotics, driverless vehicles or workflow automation. `technology` for software, digital or "technological change". Better software is not AI unless the source says so. If only automation or technology is named, the grade is `possible` at most.
+- `employer_response`: `denied`, `not_confirmed` (asked or quoted, but neither confirmed nor denied), `other_reasons` (gave different reasons), `not_quoted`.
+- `note`: one or two plain sentences saying who said what.
+
+If a link could be `reported` or `possible`, choose `possible`. When an employer later gives AI as a reason, change `attribution`; the grade follows. Jobs already cut and jobs announced are shown apart. Reversed cuts, "up to" figures and unknown numbers add no jobs.
+
+## 3b. AI washing
+
+**Definition.** *AI washing, for job cuts, means giving AI as a reason for cutting jobs when AI played no real part, or a much smaller part than stated.*
+
+- The term was first used for products and investments that overstate their use of AI. This project uses it only for reasons given for job cuts.
+- It describes a gap between what is said and what happened. It does not require an intention to mislead.
+- The opposite also happens: AI plays a part and the employer does not say so. That is not AI washing. Section 3a is there to catch it.
+
+**We do not label any employer as AI washing**, because public sources cannot show how much of the work AI really took over. For `stated` rounds, code the warning signs in `washing_signs`:
+
+| Sign | Use when |
+|---|---|
+| `no_ai_use_described` | The source does not record the employer saying what work AI now does. |
+| `work_moved` | The work goes to other people, through outsourcing or offshoring. |
+| `future_ai` | AI is a plan, an investment or a skill to be gained, not something already doing the work. |
+| `mixed_message` | The employer also says AI is not replacing people. |
+| *Other reasons* | Added by code when `other_reasons` is not empty. |
+
+An empty list means "checked, none found". Leave the field out if it has not been checked. More signs mean more reason to look closer. There is no score or cut-off, because none has been tested. The signs are this project's own and have not been validated.
+
+Sources for the definition: usage reported by [the Washington Post](https://finance.yahoo.com/economy/articles/what-layoffs-hide-about-the-real-problem-with-the-job-market-105409943.html) (as quoted on Wikipedia's "AI washing" page) and [Fortune](https://fortune.com/2026/02/02/ai-labor-market-yale-budget-lab-ai-washing/), a [working paper by Noor](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6523802) (SSRN, not peer-reviewed, abstract only read), and [MinterEllison](https://www.minterellison.com/insights/2026/05/contentious-ai-the-legal-risk-of-ai-washing) on the product sense. No agreed academic definition for job cuts was found. Grading weaker links has a precedent: the US firm Challenger, Gray & Christmas keeps "Technological Update (possibly AI)" apart from cuts employers attribute to AI ([July 2026 report](https://www.challengergray.com/wp-content/uploads/2026/08/Challenger-Report-July-2026.pdf)).
 
 ## 4. AI role (`ai_role`)
 

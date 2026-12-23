@@ -673,7 +673,10 @@ class AIWW_App {
 		$terms = array(
 			__( 'Counted cut', 'ai-workwatch' )             => __( 'A verified job cut in Australia where the employer itself said AI was the reason or one of the reasons, and gave a number. Only these add to the red totals.', 'ai-workwatch' ),
 			__( 'Announced, not yet carried out', 'ai-workwatch' ) => __( 'A counted cut the employer has announced for the future. It moves to the cut totals when it takes effect, and is followed up after six months.', 'ai-workwatch' ),
-			__( 'Linked by others', 'ai-workwatch' )        => __( 'Cuts that journalists, unions or analysts connected to AI but the employer did not. They are listed for transparency and never counted.', 'ai-workwatch' ),
+			__( 'Reported link', 'ai-workwatch' )           => AIWW_Signals::meaning( 'reported' ) . ' ' . __( 'Shown beside the counter, never in it.', 'ai-workwatch' ),
+			__( 'Possible link', 'ai-workwatch' )           => AIWW_Signals::meaning( 'possible' ),
+			__( 'Disputed link', 'ai-workwatch' )           => AIWW_Signals::meaning( 'disputed' ),
+			__( 'AI washing', 'ai-workwatch' )              => AIWW_Signals::washing_definition(),
 			__( 'Verified', 'ai-workwatch' )                => __( 'An editor has checked the event against its source. Nothing appears on the site until it is verified.', 'ai-workwatch' ),
 			__( 'Comparison round', 'ai-workwatch' )        => __( 'A redundancy round with no AI link, logged so the tracker can show what share of all rounds cite AI.', 'ai-workwatch' ),
 			__( 'Automation exposure', 'ai-workwatch' )     => __( 'From Jobs and Skills Australia: a rating from 0 to 1, averaged over an occupation\'s tasks, of how well generative AI could do them. Not a share of tasks or hours, and not the chance of losing a job.', 'ai-workwatch' ),
@@ -682,7 +685,7 @@ class AIWW_App {
 		);
 		$faq = array(
 			__( 'Why does "Took effect today" often show 0?', 'ai-workwatch' ) => __( 'Most cuts are announced well before they take effect, and few employers name AI. A zero means none was documented for today, not that no jobs changed.', 'ai-workwatch' ),
-			__( 'Why is a layoff I read about not counted?', 'ai-workwatch' ) => __( 'It is counted only if the employer itself links it to AI and a number of Australian jobs is reported. Otherwise it may be listed as "linked by others" or logged for comparison. Check the Events page.', 'ai-workwatch' ),
+			__( 'Why is a layoff I read about not counted?', 'ai-workwatch' ) => __( 'It is counted only if the employer itself links it to AI and a number of Australian jobs is reported. Otherwise it may be graded as a reported, possible or disputed link, or logged for comparison. Check the Events page.', 'ai-workwatch' ),
 			__( 'How often is the data updated?', 'ai-workwatch' ) => __( 'New events are checked and added several times a day. Official statistics follow the ABS release calendar. The date in the top bar shows the last update.', 'ai-workwatch' ),
 			__( 'Is this research made by AI?', 'ai-workwatch' ) => __( 'Partly. WorkWatch AI research is AI-assisted throughout and some of it is AI-generated: an AI model wrote the analysis code, drafted the method and the literature review, and wrote most of the text here. A person sets the questions, approves every change and checks every counted event, and every statistic is computed in code from official ABS and JSA data. Methodology has the details.', 'ai-workwatch' ),
 			__( 'Can I use the data?', 'ai-workwatch' ) => __( 'Yes. Every verified event is open data under CC BY 4.0, as JSON or CSV from the links in the footer. Please cite the method version.', 'ai-workwatch' ),
@@ -770,6 +773,7 @@ class AIWW_App {
 			$h .= '<div class="aiww-grid aiww-grid-2 aiww-trend-grid">' . $trend . '</div>';
 		}
 		$h .= '<div class="aiww-panel aiww-panel-hero">' . AIWW_Public::counter( array( 'wrap' => 0 ) ) . '</div>';
+		$h .= AIWW_Signals::panel();
 		$h .= '<div class="aiww-grid aiww-grid-2">' . self::mini_ranking();
 		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'events' ) . esc_html__( 'Latest AI-linked events', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'events' ) ) . '">' . esc_html__( 'All events', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 4, 'ai_only' => 1 ) ) . '</section>';
 		$h .= '</div>';
@@ -816,7 +820,7 @@ class AIWW_App {
 			$counted = $is_cut && $by_emp && null !== $e['au_jobs_min'] && '' !== (string) $e['au_jobs_min'] && ! $reverse;
 			$why     = '';
 			if ( $is_cut && ! $counted ) {
-				$why = ! $by_emp ? __( 'Linked to AI by journalists or analysts only, or not confirmed', 'ai-workwatch' )
+				$why = ! $by_emp ? __( 'The employer has not linked it to AI', 'ai-workwatch' )
 					: ( $reverse ? __( 'Announced, then reversed', 'ai-workwatch' ) : ( ! empty( $e['au_jobs_max'] ) ? __( 'Only a ceiling ("up to") was reported', 'ai-workwatch' ) : __( 'No exact number of Australian jobs reported', 'ai-workwatch' ) ) );
 			}
 			$out['events'][] = array(
@@ -832,7 +836,7 @@ class AIWW_App {
 				'approx'   => 'approximate' === $e['number_precision'],
 				'label'    => AIWW_Public::jobs_label( $e ),
 				'status'   => (string) $e['change_status'],
-				'attr'     => AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'],
+				'attr'     => AIWW_Signals::label( AIWW_Signals::of( $e )['grade'] ) ?: ( AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'] ),
 				'industry' => (string) $e['industry'],
 				'occs'     => array_values( array_filter( array_map( 'trim', explode( ',', (string) $e['occupations'] ) ) ) ),
 				'scope'    => (string) ( AIWW_Events::SCOPE_LABELS[ $e['scope'] ] ?? $e['scope'] ),
@@ -1086,9 +1090,16 @@ class AIWW_App {
 	private static function view_events() {
 		$cat  = isset( $_GET['aiww_cat'] ) ? sanitize_key( wp_unslash( $_GET['aiww_cat'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
 		$cat  = isset( AIWW_Events::CATEGORIES[ $cat ] ) ? $cat : '';
+		$sig  = isset( $_GET['aiww_signal'] ) ? sanitize_key( wp_unslash( $_GET['aiww_signal'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+		$sig  = in_array( $sig, AIWW_Signals::GRADES, true ) ? $sig : '';
 		$h    = self::intro( __( 'Documented events', 'ai-workwatch' ), __( 'Australian employment changes linked to AI in public reports, each checked by an editor against its source. Only events where the employer itself links the change to AI are added to the counter.', 'ai-workwatch' ) );
+		$h   .= '<p class="aiww-chips-l">' . esc_html__( 'By strength of the AI link', 'ai-workwatch' ) . '</p><div class="aiww-chips" role="list">';
+		foreach ( AIWW_Signals::GRADES as $k ) {
+			$h .= '<a role="listitem" href="' . esc_url( self::url( 'events', array( 'aiww_signal' => $k ) ) ) . '"' . ( $k === $sig ? ' aria-current="true"' : '' ) . '>' . esc_html( AIWW_Signals::label( $k ) ) . '</a>';
+		}
+		$h   .= '</div><p class="aiww-chips-l">' . esc_html__( 'By type of change', 'ai-workwatch' ) . '</p>';
 		$h   .= '<div class="aiww-chips" role="list">';
-		$h   .= '<a role="listitem" href="' . esc_url( self::url( 'events' ) ) . '"' . ( '' === $cat ? ' aria-current="true"' : '' ) . '>' . esc_html__( 'All', 'ai-workwatch' ) . '</a>';
+		$h   .= '<a role="listitem" href="' . esc_url( self::url( 'events' ) ) . '"' . ( '' === $cat && '' === $sig ? ' aria-current="true"' : '' ) . '>' . esc_html__( 'All', 'ai-workwatch' ) . '</a>';
 		foreach ( AIWW_Events::CATEGORIES as $k => $label ) {
 			if ( 'unrelated' === $k ) {
 				continue;
@@ -1096,7 +1107,7 @@ class AIWW_App {
 			$h .= '<a role="listitem" href="' . esc_url( self::url( 'events', array( 'aiww_cat' => $k ) ) ) . '"' . ( $k === $cat ? ' aria-current="true"' : '' ) . '>' . esc_html( preg_replace( '/^AI-related /', '', $label ) ) . '</a>';
 		}
 		$h .= '</div>';
-		return $h . '<div class="aiww-panel">' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 100, 'category' => $cat ) ) . '</div>';
+		return $h . ( $sig ? '<p>' . esc_html( AIWW_Signals::meaning( $sig ) ) . '</p>' : '' ) . '<div class="aiww-panel">' . AIWW_Public::events( array( 'wrap' => 0, 'limit' => 100, 'category' => $sig ? '' : $cat, 'signal' => $sig ) ) . '</div>';
 	}
 
 	private static function view_new_jobs() {

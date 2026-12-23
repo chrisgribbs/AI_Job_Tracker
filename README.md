@@ -13,6 +13,7 @@ No Laravel, no separate server. Everything runs inside WordPress:
 | **Claude data feed** | Claude curates `data/*.json` in this repo. The plugin pulls them on schedule or on demand (WorkWatch → Data sources → Sync). |
 | **Review queue** | Every new or changed event lands as *pending*. Only events you approve appear publicly or count. |
 | **Counter** | Documented AI-attributed job cuts (employer's own attribution only) today / month / year / all time, planned cuts (followed up after six months) and jobs created, all calculated in SQL. Shown beside ABS employment and retrenchment figures, with a daily snapshot history. |
+| **Strength of the AI link** | Rounds of cuts that raise AI are graded as stated by the employer, reported, possible or disputed, with a check for warning signs of AI washing. Shown beside the counter and never added to it. From `data/signals.json`. |
 | **Research panel** | "What the research says": curated studies with method and limits, from `data/research.json`. |
 | **Quality checks** | Blind second coding, Krippendorff's alpha, AI-draft accuracy, and planned cuts due for follow-up (WorkWatch → Quality checks). |
 | **ABS statistics** | Pulls series you choose from the ABS Data API (no key). Dataflow search is built in. |

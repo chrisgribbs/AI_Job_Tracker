@@ -211,6 +211,7 @@ class AIWW_Admin {
 			$attr    = AIWW_Events::ATTRIBUTION[ $e['attribution'] ] ?? $e['attribution'];
 			$counted = in_array( $e['attribution'], AIWW_Events::COUNTED_ATTRIBUTION, true );
 			$dups    = AIWW_Events::possible_duplicates( $e );
+			$link    = AIWW_Signals::of( $e );
 			$badge = self::STATUS_BADGE[ $e['review_status'] ] ?? array( ucfirst( $e['review_status'] ), '#50575e', '#f0f0f1' );
 			echo '<div class="aiww-card st-' . esc_attr( $e['review_status'] ) . ( $missing ? ' blocked' : '' ) . '" id="ev-' . (int) $e['id'] . '" style="--c:' . esc_attr( $badge[1] ) . ';--bg:' . esc_attr( $badge[2] ) . '">';
 			echo '<div class="aiww-status"><span class="aiww-badge">' . esc_html( $badge[0] ) . '</span> <span class="aiww-who">' . esc_html( self::reviewed_line( $e ) ) . '</span></div>';
@@ -229,6 +230,7 @@ class AIWW_Admin {
 				. '<dt>Australian jobs</dt><dd>' . esc_html( $num ) . '</dd>'
 				. '<dt>Global jobs</dt><dd>' . ( null !== $e['global_jobs'] && '' !== $e['global_jobs'] ? esc_html( number_format_i18n( (int) $e['global_jobs'] ) ) . ' (never shared out to Australia)' : $ns ) . '</dd>'
 				. '<dt>Who links it to AI</dt><dd>' . esc_html( $attr ) . ' · AI role: ' . esc_html( $e['ai_role'] ) . ' · <strong>' . ( $counted ? 'counts in headline' : 'not counted' ) . '</strong></dd>'
+				. '<dt>Strength of AI link</dt><dd>' . esc_html( AIWW_Signals::label( $link['grade'] ) ?: 'None (comparison round or not a cut)' ) . ( $link['note'] ? ' · ' . esc_html( $link['note'] ) : '' ) . ( $link['washing'] ? '<br>AI-washing warning signs: ' . esc_html( implode( '; ', array_map( array( 'AIWW_Signals', 'sign_label' ), $link['washing'] ) ) ) : '' ) . '</dd>'
 				. '<dt>Other stated reasons</dt><dd>' . ( $e['other_reasons'] ? esc_html( $e['other_reasons'] ) : $ns ) . '</dd>'
 				. '<dt>Scope · industry</dt><dd>' . esc_html( ( $e['scope'] ? $e['scope'] : 'not stated' ) . ' · ' . ( $e['industry'] ? $e['industry'] : 'not stated' ) ) . '</dd>'
 				. '<dt>Occupations</dt><dd>' . ( $e['occupations'] ? esc_html( $e['occupations'] ) : $ns ) . '</dd>'

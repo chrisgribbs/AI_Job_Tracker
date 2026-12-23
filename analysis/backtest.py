@@ -10,7 +10,7 @@ questions, using only the files in data/history/:
    Generative AI only reached the labour market at scale from late 2022, so
    2022 Q4 stays the break throughout; there is nothing to replay before it.
 
-2. Placebo back-test. Before ChatGPT there was no generative AI to find. So
+2. Placebo back-test. Before ChatGPT (released 30 November 2022) there was no generative AI to find. So
    if the method is pointed at fake "AI arrival" dates in years with no AI,
    it should find nothing about 95% of the time. Job ads go back to 2006,
    so they give several fake dates (2012 to 2016); employment by unit group

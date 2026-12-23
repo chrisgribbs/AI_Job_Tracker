@@ -1,0 +1,342 @@
+{
+ "version": 1,
+ "updated": "2026-12-24",
+ "note": "Strength of the AI link and the AI-washing check for logged redundancy rounds. See docs/CODEBOOK.md sections 3a and 3b. First coded by AI from the source articles; not yet checked by a second person.",
+ "signals": {
+  "bunnings-2026-11-tcs-350": {
+   "signal": "reported",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "not_quoted",
+   "note": "The reporter wrote that Bunnings said the cuts were needed to keep pace with the AI revolution. No Bunnings quote names AI."
+  },
+  "cba-2026-04-119-roles": {
+   "signal": "reported",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "ai",
+   "employer_response": "not_quoted",
+   "note": "The Finance Sector Union tied the cuts to the bank's push for AI efficiencies. The article carries no CBA statement."
+  },
+  "bendigo-2026-09-137-redundancies": {
+   "signal": "reported",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "ai",
+   "employer_response": "not_confirmed",
+   "note": "The union said the losses have a strong documented relationship to AI, automation or broader technological change. The bank would not confirm it."
+  },
+  "bendigo-2026-04-infosys-genpact": {
+   "signal": "reported",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "not_quoted",
+   "note": "Reuters described an efficiency drive underpinned by AI. The bank is not quoted on AI."
+  },
+  "vicgov-2025-12-vps-review-197fte": {
+   "signal": "reported",
+   "linked_by": [
+    "official_review"
+   ],
+   "technology": "ai",
+   "employer_response": "not_confirmed",
+   "note": "An independent review forecast this reduction from digital platforms, shared services and AI together. The government's response does not repeat the figure."
+  },
+  "cba-2025-07-voicebot-45": {
+   "signal": "reported",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "ai",
+   "employer_response": "not_confirmed",
+   "note": "The union linked the roles to a named AI voice bot. The bank said only that some roles and work can change, then reversed the cuts."
+  },
+  "cba-2025-07-tech-283": {
+   "signal": "reported",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "ai",
+   "employer_response": "not_quoted",
+   "note": "The union blamed offshoring and the introduction of AI together."
+  },
+  "seek-2026-12-140-roles": {
+   "signal": "reported",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "not_quoted",
+   "note": "The ABC reported an unsourced understanding that AI is playing a role."
+  },
+  "sca-2025-10-regional-newsroom-cuts": {
+   "signal": "reported",
+   "linked_by": [
+    "staff"
+   ],
+   "technology": "ai",
+   "employer_response": "not_confirmed",
+   "note": "Unnamed insiders tied the redundancies to a new AI-assisted model. The company described the platform as a newsroom tool."
+  },
+  "wisetech-2026-02-ai-restructure": {
+   "signal": "reported",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "not_confirmed",
+   "note": "Reuters tied the cuts to AI. The company's quoted words do not name it."
+  },
+  "block-2026-02-4000": {
+   "signal": "reported",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "not_confirmed",
+   "note": "The press read \"intelligence tools\" as AI. The founder's quoted words do not name it."
+  },
+  "telstra-2024-05-enterprise-reset-2800": {
+   "signal": "reported",
+   "linked_by": [
+    "commentator",
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "not_quoted",
+   "note": "A competitor's executive said Telstra was replacing staff with AI. Telstra's announcement does not mention AI."
+  },
+  "boq-2025-09-capgemini-200": {
+   "signal": "possible",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "ai",
+   "employer_response": "not_confirmed",
+   "note": "The union blamed an outsourcing deal for these cuts and named AI and automation as further threats, not as the cause."
+  },
+  "kpmg-2026-08-360": {
+   "signal": "possible",
+   "linked_by": [
+    "employer_general"
+   ],
+   "technology": "ai",
+   "employer_response": "other_reasons",
+   "note": "The chief executive said AI is reshaping the industry but gave weak demand and conduct matters as the reasons for the cuts."
+  },
+  "nab-2026-10-up-to-2500": {
+   "signal": "possible",
+   "linked_by": [
+    "commentator"
+   ],
+   "technology": "technology",
+   "employer_response": "not_confirmed",
+   "note": "NAB cited \"rapid technological change\" and did not name AI. A governance academic said the cuts raise questions about how much work will go to AI."
+  },
+  "cba-2026-07-276-roles": {
+   "signal": "possible",
+   "linked_by": [
+    "employer_general"
+   ],
+   "technology": "automation",
+   "employer_response": "other_reasons",
+   "note": "CBA is reported as citing workflow automation among several reasons. AI is not mentioned."
+  },
+  "officeworks-2026-06-offshoring": {
+   "signal": "possible",
+   "linked_by": [
+    "employer_general"
+   ],
+   "technology": "ai",
+   "employer_response": "not_confirmed",
+   "note": "The company said it would use more AI and automation, and did not answer directly when asked whether AI would replace work."
+  },
+  "bhp-2026-08-mac-autonomous-haulage": {
+   "signal": "possible",
+   "linked_by": [
+    "employer_general"
+   ],
+   "technology": "automation",
+   "employer_response": "other_reasons",
+   "note": "The cuts follow driverless haulage, which is automation. No one calls it AI."
+  },
+  "qantas-2025-12-leadership-restructure": {
+   "signal": "possible",
+   "linked_by": [
+    "employer_general"
+   ],
+   "technology": "ai",
+   "employer_response": "not_confirmed",
+   "note": "The chief executive was paraphrased as saying the changes support AI investment."
+  },
+  "cultureamp-2025-11-60": {
+   "signal": "possible",
+   "linked_by": [
+    "employer_general"
+   ],
+   "technology": "ai",
+   "employer_response": "other_reasons",
+   "note": "The company said the cuts would speed up its AI products. It did not say AI does the work."
+  },
+  "acm-2025-01-print-production-9": {
+   "signal": "possible",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "ai",
+   "employer_response": "not_quoted",
+   "note": "The union voiced fears that AI would replace journalists. It did not say AI caused these cuts."
+  },
+  "woolworths-2026-06-corporate-offshoring": {
+   "signal": "possible",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "other_reasons",
+   "note": "The report noted a recent focus on AI tools. No one said AI caused the cuts."
+  },
+  "telstra-2026-04-international-8-au-roles": {
+   "signal": "disputed",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "The report tied the cuts to an AI push. Telstra said it was not proposing that any roles be replaced by AI."
+  },
+  "qantas-2026-02-mascot-30": {
+   "signal": "disputed",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "The union said staff were told AI would replace the roles. Qantas said that was not the case."
+  },
+  "atlassian-2025-07-support-150": {
+   "signal": "disputed",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "Media coverage made the link. Atlassian said the roles were not being replaced by AI."
+  },
+  "canva-2025-03-technical-writers": {
+   "signal": "disputed",
+   "linked_by": [
+    "staff"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "Staff pointed to a push to use generative AI. Canva is reported as not seeing the cuts as a result of AI."
+  },
+  "telstra-2026-02-infosys-accenture-650": {
+   "signal": "disputed",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "The ABC reported that AI would take over some of the work. Telstra said it had not proposed replacing any role with AI."
+  },
+  "telstra-2025-07-550": {
+   "signal": "disputed",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "The union accused Telstra of using AI as a smokescreen. Telstra said the cuts were not a result of adopting AI."
+  },
+  "telstra-2025-h2-1000-roles": {
+   "signal": "disputed",
+   "linked_by": [
+    "staff"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "Staff had raised concerns about AI. The chief executive said she could not name a role directly replaced by AI, but that AI is making Telstra more efficient."
+  },
+  "microsoft-2026-07-4800": {
+   "signal": "disputed",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "Microsoft said AI is changing how work gets done, but that the jobs were not being replaced by AI."
+  },
+  "cba-2026-02-300": {
+   "signal": "disputed",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "CBA said AI is changing some tasks but is not the driver of these role changes."
+  },
+  "qantas-2026-11-accenture-850": {
+   "washing_signs": [
+    "no_ai_use_described",
+    "work_moved",
+    "future_ai"
+   ],
+   "note": "Work moves to Accenture, mostly in India. Qantas spoke of gaining AI skills and responding to AI, not of AI doing this work."
+  },
+  "atlassian-2026-03-1600-ai-investment": {
+   "washing_signs": [
+    "no_ai_use_described",
+    "future_ai",
+    "mixed_message"
+   ],
+   "note": "The savings are to fund investment in AI and sales. Atlassian said its approach is not \"AI replaces people\", but also that AI changes the number of roles needed in some areas."
+  },
+  "finder-2026-04-54-roles": {
+   "washing_signs": [
+    "no_ai_use_described"
+   ],
+   "note": "Finder said AI is changing the landscape. It did not say what work AI now does."
+  },
+  "envato-2026-03-up-to-200": {
+   "washing_signs": [
+    "no_ai_use_described",
+    "future_ai"
+   ],
+   "note": "Costs are cut so the company can invest in product, marketing and AI."
+  },
+  "coles-2026-08-accenture-offshoring": {
+   "washing_signs": [
+    "no_ai_use_described",
+    "work_moved",
+    "future_ai"
+   ],
+   "note": "Work moves to Accenture, largely in India. The deal is meant to speed up the use of AI later."
+  },
+  "nine-2026-11-streaming-broadcast": {
+   "washing_signs": [
+    "no_ai_use_described"
+   ],
+   "note": "The memo says AI is used to find workflow efficiencies. It does not say which work AI now does."
+  },
+  "wisetech-2025-07-efficiency-review": {
+   "washing_signs": [
+    "no_ai_use_described"
+   ],
+   "note": "The company cited efficiency through automation and AI, without saying which work."
+  },
+  "woodside-2026-11-500": {
+   "washing_signs": [
+    "no_ai_use_described"
+   ],
+   "note": "Woodside listed faster use of AI among several changes. Its transcript does not say what work AI now does."
+  }
+ }
+}

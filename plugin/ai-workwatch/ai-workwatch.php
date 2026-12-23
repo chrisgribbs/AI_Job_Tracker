@@ -22,11 +22,12 @@ define( 'AIWW_URL', plugin_dir_url( __FILE__ ) );
 define( 'AIWW_DB_VERSION', '5' );
 // Public methodology version. Change it whenever a counting rule changes,
 // and add an entry to docs/METHODOLOGY.md.
-define( 'AIWW_METHOD_VERSION', '2.7 (December 2026)' );
+define( 'AIWW_METHOD_VERSION', '2.8 (December 2026)' );
 
 require_once AIWW_DIR . 'includes/class-aiww-settings.php';
 require_once AIWW_DIR . 'includes/class-aiww-db.php';
 require_once AIWW_DIR . 'includes/class-aiww-events.php';
+require_once AIWW_DIR . 'includes/class-aiww-signals.php';
 require_once AIWW_DIR . 'includes/class-aiww-reliability.php';
 require_once AIWW_DIR . 'includes/class-aiww-feed.php';
 require_once AIWW_DIR . 'includes/class-aiww-abs.php';

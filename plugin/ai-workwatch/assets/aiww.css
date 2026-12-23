@@ -1402,3 +1402,19 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 	.aiww-ind tbody th,.aiww-ind tbody td{padding:2px 0;border:0}
 	.aiww-ind td[data-label]::before{content:attr(data-label) ": ";font-weight:600}
 }
+
+/* Strength of the AI link: filled when the employer said it, fading to an outline for weaker links. */
+.aiww-app .aiww-sig,.aiww .aiww-sig{display:inline-block;font-size:.8rem;font-weight:600;line-height:1.35;padding:3px 9px;border-radius:999px;border:1px solid var(--aiww-line);color:var(--aiww-fg);text-decoration:none}
+.aiww-sig.is-stated{background:color-mix(in srgb,var(--aiww-bad) 22%,transparent);border-color:var(--aiww-bad)}
+.aiww-sig.is-reported{background:color-mix(in srgb,var(--aiww-neg) 18%,transparent);border-color:var(--aiww-neg)}
+.aiww-sig.is-possible{background:transparent;border-color:var(--aiww-neg);border-style:dashed}
+.aiww-sig.is-disputed{background:transparent;border-color:var(--aiww-muted);border-style:dashed}
+.aiww-app a.aiww-sig:hover,.aiww-app a.aiww-sig:focus-visible{text-decoration:underline}
+.aiww-links .aiww-sig-d{display:block;margin-top:5px;font-weight:400;font-size:.85rem;color:var(--aiww-muted);max-width:60ch}
+.aiww-app .aiww-links .aiww-ind tbody th{font-family:inherit;text-transform:none;letter-spacing:0;white-space:normal}
+.aiww-app .aiww-links a.aiww-sig{color:var(--aiww-fg)}
+.aiww-links .aiww-scroll{margin-bottom:14px}
+.aiww-links h4{margin-top:18px}
+@media (max-width:600px){.aiww-app .aiww-links .aiww-ind td.num{text-align:left;padding:1px 8px}}
+.aiww-signs{margin:0 0 8px;padding-left:20px}
+.aiww-chips-l{margin:12px 0 4px;font-size:.85rem;color:var(--aiww-muted)}
