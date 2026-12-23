@@ -1,5 +1,5 @@
 {
- "note": "Position descriptions and job advertisements published online by Australian employers, for organisations like the six examples. Duties are close paraphrases made by an AI reading tool, not the employers' wording; the section headings follow the originals. kind: d a duty, g an obligation nearly every job shares, o not a duty, x arguable and not scored. Set: tune was used to write the rules, held was collected after they were fixed (long lists of requirements were shortened). Only the tune set has match labels. match: numbers of the official ANZSCO tasks that would be a fair match (from 0), empty where none is. Kinds and matches were labelled by Claude (AI) and have not been checked by a person.",
+ "note": "Position descriptions and job advertisements published online by Australian employers, for organisations like the six examples. Duties are close paraphrases made by an AI reading tool, not the employers' wording; the section headings follow the originals. kind: d a duty, g an obligation nearly every job shares, o not a duty, x arguable and not scored. Set: tune was used to write the rules, held was collected after they were first fixed and then used to improve them, final was collected after that (long lists of requirements were shortened). Only the tune set has match labels. match: numbers of the official ANZSCO tasks that would be a fair match (from 0), empty where none is. Kinds and matches were labelled by Claude (AI) and have not been checked by a person.",
  "updated": "2026-12-23",
  "docs": [
   {
@@ -4578,6 +4578,1178 @@
       ],
       [
        "Employee confirms they have read and understood the position description",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Marketing coordinator (health charity)",
+   "code": "2251",
+   "example": "ngo",
+   "url": "https://www.cancer.org.au/assets/pdf/jobs/pd_marketing_coordinator_licensing_division.pdf",
+   "set": "final",
+   "style": "bullets",
+   "sections": [
+    [
+     "POSITION DESCRIPTION",
+     [
+      [
+       "Job is Marketing Coordinator in the Licensing division, based in Sydney, full-time permanent",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Organisational context",
+     [
+      [
+       "Its strategic priorities include research, prevention, support, policy, advocacy, and sustainability",
+       "o"
+      ],
+      [
+       "Licensing has run for over 20 years, placing trusted sun protection products in major retail channels",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Role description",
+     [
+      [
+       "The Marketing Coordinator protects the brand across all licensed products",
+       "x"
+      ],
+      [
+       "The role supports commercial and marketing results while keeping the brand consistently protected",
+       "x"
+      ],
+      [
+       "It keeps licensee campaigns and retail activations on time and on brand",
+       "x"
+      ],
+      [
+       "It supports the National Licensing Marketing Manager in maintaining brand guidelines, permissions, and approvals",
+       "x"
+      ],
+      [
+       "It works with licensees, retail stores, and the wider Marketing, Campaigns and Communications function",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "Primary Accountabilities",
+     [
+      [
+       "Plan and deliver brand-led licensee marketing campaigns, from briefs through delivery, and integrate retail promotions",
+       "d",
+       []
+      ],
+      [
+       "Develop collateral such as e-newsletters, videos, and influencer packs, and brief creatives or agencies",
+       "d",
+       []
+      ],
+      [
+       "Review proposed influencer plans and coordinate photoshoots and events, including locations, talent, and run sheets",
+       "d",
+       []
+      ],
+      [
+       "Manage the shop's Instagram channel, driving traffic and sales to the shop",
+       "d",
+       []
+      ],
+      [
+       "Deliver organic content and community management, support paid social in key campaigns, and manage influencer content",
+       "d",
+       []
+      ],
+      [
+       "Support integrating social media with the Shopify platform and bring content into the channel",
+       "d",
+       []
+      ],
+      [
+       "Monitor retail, licensing, category, customer, and competitor trends, including charity partnership programs, with quarterly reporting",
+       "d",
+       []
+      ],
+      [
+       "Compile campaign and licensee results into regular reports, and help create case studies showing program value",
+       "d",
+       []
+      ],
+      [
+       "Provide day-to-day administration: meetings, minutes, invoices, product orders, select complaints, and presentations",
+       "d",
+       []
+      ],
+      [
+       "Track licensee agreement dates and deliverables, and support vendor management and monitoring of marketing spend",
+       "d",
+       []
+      ],
+      [
+       "Act as day-to-day brand guardian, maintain licensee compliance, keep the permissions register and asset library current",
+       "d",
+       []
+      ],
+      [
+       "Triage the Licensing inbox and flag compliance or brand risks to the National Marketing Manager",
+       "d",
+       []
+      ],
+      [
+       "Undertake other reasonable duties consistent with the role's level and scope",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Other Accountabilities",
+     [
+      [
+       "Contribute to the overall Licensing vision using past experience and ongoing market monitoring",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Main Challenges",
+     [
+      [
+       "Working hybrid in a small team needs autonomy, balancing commercial decisions and stakeholders with public health guidelines",
+       "o"
+      ],
+      [
+       "Resolving conflicts and engaging with external stakeholders",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Key Relationships",
+     [
+      [
+       "The role reports to the National Licensing Marketing Manager",
+       "o"
+      ],
+      [
+       "It works closely with licensees, retail stores and the Digital & Content Team",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Selection Criteria",
+     []
+    ],
+    [
+     "Essential",
+     [
+      [
+       "Experience planning, developing, and implementing marketing campaigns",
+       "o"
+      ],
+      [
+       "Demonstrated stakeholder management and engagement",
+       "o"
+      ],
+      [
+       "Ability to work autonomously",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Desirable",
+     [
+      [
+       "Skills in video creation and design using Canva or InDesign, plus Word, Excel, and PowerPoint",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "APPROVAL",
+     [
+      [
+       "Document approved by the Chief Executive Officer",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Administrative officer, enrolment and fees",
+   "code": "5311",
+   "example": "rto",
+   "url": "https://www.rmit.edu.au/content/dam/rmit/au/en/careers/position-descriptions/pd-administrative-officer-enrolment-and-fees1.pdf",
+   "set": "final",
+   "style": "bullets",
+   "sections": [
+    [
+     "Position Details",
+     [
+      [
+       "It is a full-time, continuing HEW5 position",
+       "o"
+      ],
+      [
+       "It reports to the Coordinator, Enrolment and Fees and has no direct reports",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About the University",
+     [
+      [
+       "It aims to create transformative student experiences and meaningful research, innovation and engagement impact",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Why Join Us?",
+     [
+      [
+       "It values innovation, collaboration and impact in its work",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Organisational Accountabilities",
+     [
+      [
+       "Staff must comply with relevant legislation and policies on equal opportunity, safety and privacy",
+       "g",
+       []
+      ],
+      [
+       "Appointees must complete all required training and keep their teams current on compliance obligations",
+       "g",
+       []
+      ],
+      [
+       "Staff must understand and support child safe practices as part of their work",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "Leadership",
+     [
+      [
+       "Leadership is a shared responsibility held by all staff, regardless of title",
+       "o"
+      ],
+      [
+       "Staff are expected to apply the Leadership Model in their daily work",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Education Portfolio",
+     [
+      [
+       "It plans and implements strategies for academic programs and the student experience",
+       "o"
+      ],
+      [
+       "It supports program quality, including staff development and learning and teaching outcomes",
+       "o"
+      ],
+      [
+       "It manages learning and research information sources",
+       "o"
+      ],
+      [
+       "It helps students access education and take an active part in university life",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Students Group",
+     [
+      [
+       "The Students Group designs and delivers student services and experiences",
+       "o"
+      ],
+      [
+       "It works with students, academics, professional staff, industry and the community",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Position Summary",
+     [
+      [
+       "The role provides a high level of service across student enrolment and financial systems",
+       "x"
+      ],
+      [
+       "Daily work includes resolving enquiries from students and staff about enrolment and fees",
+       "x"
+      ],
+      [
+       "It involves data validation to keep student administrative processes running smoothly",
+       "x"
+      ],
+      [
+       "It gives expert advice on these matters to stakeholders across the university",
+       "x"
+      ],
+      [
+       "It works with professional staff to improve the student enrolment experience",
+       "x"
+      ],
+      [
+       "It supports enrolment activities across the team as required",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "Key Accountabilities",
+     [
+      [
+       "Undertake daily, recurring and ad hoc enrolment and financial tasks under broad direction",
+       "d",
+       []
+      ],
+      [
+       "Communicate accurately and promptly with colleges, schools and external agencies",
+       "d",
+       []
+      ],
+      [
+       "Give specific, accurate advice while protecting confidentiality and meeting reporting requirements",
+       "d",
+       []
+      ],
+      [
+       "Identify and recommend process improvements that create a positive student experience",
+       "d",
+       []
+      ],
+      [
+       "Build working relationships and respond well to a wide range of queries",
+       "d",
+       []
+      ],
+      [
+       "Apply policies and standards to organise work and solve problems in the role",
+       "d",
+       []
+      ],
+      [
+       "Prepare written communications and advise on issues, using persuasion with contacts",
+       "d",
+       []
+      ],
+      [
+       "Work accurately with detailed data, including entry, validation and issue resolution",
+       "d",
+       []
+      ],
+      [
+       "Validate student record files exchanged with campuses and government agencies",
+       "d",
+       []
+      ],
+      [
+       "Contribute to team goals by completing tasks accurately and on time",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Key Selection Criteria",
+     [
+      [
+       "Show ability to improve systems and processes in a student administration environment",
+       "o"
+      ],
+      [
+       "Build and maintain working relationships through negotiation, liaison, conflict resolution and communication",
+       "o"
+      ],
+      [
+       "Analyse and interpret information and communicate complex issues clearly",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Qualifications",
+     [
+      [
+       "A degree in a relevant discipline, and/or significant relevant experience, is required",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Working with Children Check",
+     [
+      [
+       "Appointment requires a valid Victorian Working with Children Check and any other role-specific checks",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Out-of-home care case manager",
+   "code": "2725",
+   "example": "community",
+   "url": "https://wesleymission.org.au/hubfs/crm-properties-file-values/Position%20Description%20%20Case%20Manager%20(1)-1.pdf",
+   "set": "final",
+   "style": "bullets",
+   "sections": [
+    [
+     "1. Overview of the organisation",
+     [
+      [
+       "The organisational plan rests on four key result areas: clients, people, operations, and financials",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "2. Overview of Out of Home Care",
+     [
+      [
+       "It supports children entering care, along with their carers and birth families",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "3. Overview of role",
+     [
+      [
+       "The primary function is promoting the welfare and interests of children, young people in care, and their families",
+       "x"
+      ],
+      [
+       "Support children and young people in care",
+       "x"
+      ],
+      [
+       "Support carers and maintain placements for children in care",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "4. Relationships",
+     [
+      [
+       "The role reports to the Team Leader and the OOHC Program Manager",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "5. Major role responsibilities",
+     [
+      [
+       "Provide safe, stable, suitable placements that respect Permanent Placement Principles and meet daily care needs",
+       "d",
+       []
+      ],
+      [
+       "Ensure children, young people, carers, and families receive integrated, coordinated, quality support through case management",
+       "d",
+       []
+      ],
+      [
+       "Help children in care access services that support their placement, carers, and birth families",
+       "d",
+       []
+      ],
+      [
+       "With the Team Leader, Program Manager, and Wrap-Around team, develop case plans covering social, emotional, educational, cultural, and health needs",
+       "d",
+       []
+      ],
+      [
+       "Ensure case reviews occur on schedule, addressing case plan and financial plan needs to meet accreditation standards",
+       "d",
+       []
+      ],
+      [
+       "Improve placement stability through timely, effective case management support for families",
+       "d",
+       []
+      ],
+      [
+       "Understand Child Protection Principles, the Code of Conduct, and the foster carer statement so carers know their requirements",
+       "g",
+       []
+      ],
+      [
+       "Know procedures to meet documentation standards and keep service consistent",
+       "g",
+       []
+      ],
+      [
+       "Lead development of case plan goals that are achievable within set timeframes and reported in management KPIs",
+       "d",
+       []
+      ],
+      [
+       "Take a child-centred, family-focused approach that supports ongoing connections with birth family and significant others",
+       "d",
+       []
+      ],
+      [
+       "With other OOHC teams, assess referrals and discuss child matching with the Carer Recruitment Officer and Program Manager",
+       "d",
+       []
+      ],
+      [
+       "Follow the organisation's policies and guidelines, and collaborate with agencies to protect children",
+       "g",
+       []
+      ],
+      [
+       "Maintain confidentiality in all aspects of out-of-home care at all times",
+       "g",
+       []
+      ],
+      [
+       "Work with Team Leaders and Managers to make decisions that deliver integrated, coordinated services",
+       "d",
+       []
+      ],
+      [
+       "Take responsibility for the caseload, keeping files current, including plans, court orders, cultural plans, contact requirements, and case notes",
+       "d",
+       []
+      ],
+      [
+       "Write case notes in a strengths-based manner that respects the child or young person",
+       "d",
+       []
+      ],
+      [
+       "Facilitate and promote attendance at case reviews from birth family, children, carers, professionals, and other significant people",
+       "d",
+       []
+      ],
+      [
+       "Ensure all related documentation is completed according to policy and procedures",
+       "d",
+       []
+      ],
+      [
+       "Lead adoption processes where adoption is a case plan goal, working with Family and Community Services and completing documentation",
+       "d",
+       []
+      ],
+      [
+       "Create cultural support plans where appropriate to maintain a child's identity",
+       "d",
+       []
+      ],
+      [
+       "Ensure young people over 15 have a clear leaving care plan that uses external services for continuity",
+       "d",
+       []
+      ],
+      [
+       "Visit foster families at least monthly and the child in their care, and manage contingency payments for expenses",
+       "d",
+       []
+      ],
+      [
+       "Ensure all Carelink requirements are met on time and maintained regularly",
+       "d",
+       []
+      ],
+      [
+       "Support and encourage contact with the child's birth family where appropriate",
+       "d",
+       []
+      ],
+      [
+       "Work with the child and significant people to develop and maintain life story work",
+       "d",
+       []
+      ],
+      [
+       "Assist, as directed, with recruiting, training, and assessing prospective carers",
+       "d",
+       []
+      ],
+      [
+       "Assist, as directed, with delivering ongoing training to authorised carers",
+       "d",
+       []
+      ],
+      [
+       "Maintain all documentation professionally according to policy",
+       "d",
+       []
+      ],
+      [
+       "Attend inter-agency meetings as directed by the Team Leader or Program Manager",
+       "d",
+       []
+      ],
+      [
+       "Perform other duties as determined by the Team Leader or Program Manager",
+       "g",
+       []
+      ],
+      [
+       "Complete tasks within expected timeframes, multitasking and managing competing priorities efficiently",
+       "g",
+       []
+      ],
+      [
+       "Prioritise tasks independently, judge urgency, and inform management of critical client matters",
+       "g",
+       []
+      ],
+      [
+       "Handle difficult conversations with clients, carers, and families to reach common outcomes",
+       "d",
+       []
+      ],
+      [
+       "Take part in team meetings, service reviews, and evaluation",
+       "g",
+       []
+      ],
+      [
+       "When directed, provide ongoing support to a young person up to age 25",
+       "d",
+       []
+      ],
+      [
+       "Hold a current driver's licence, shown and copied annually, and report infringements or suspensions immediately",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "6. Professional responsibilities",
+     [
+      [
+       "Carry out other activities supporting the Business Plan and Strategic Plan, as requested",
+       "g",
+       []
+      ],
+      [
+       "Under the Work Health and Safety Act, protect the health and safety of others, and report hazards and injuries",
+       "g",
+       []
+      ],
+      [
+       "Take part in reviews and internal audits under policy and OCG standards",
+       "g",
+       []
+      ],
+      [
+       "Attend functions, meetings, seminars, and training courses directed by your supervisor",
+       "g",
+       []
+      ],
+      [
+       "Take part quarterly in the employee contribution and development process",
+       "g",
+       []
+      ],
+      [
+       "Take responsibility for your own career development and training",
+       "g",
+       []
+      ],
+      [
+       "Complete orientation and mandatory training covering EEO, affirmative action, privacy, and WHS",
+       "g",
+       []
+      ],
+      [
+       "Apply philosophies of care and the Child Protection Policy",
+       "g",
+       []
+      ],
+      [
+       "Use resources responsibly and report any impropriety",
+       "g",
+       []
+      ],
+      [
+       "Protect the reputation and integrity of the organisation at all times",
+       "g",
+       []
+      ]
+     ]
+    ],
+    [
+     "7. Selection Criteria",
+     []
+    ],
+    [
+     "Demonstrated Knowledge and behaviours",
+     [
+      [
+       "Knowledge of the Children and Young Persons (Care and Protection) Regulation 2012 and Act 1998",
+       "o"
+      ],
+      [
+       "Ability to work unsupervised and as an effective team player with a positive attitude",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Essential skills/knowledge",
+     [
+      [
+       "Skills in conflict resolution, change management, and financial management",
+       "o"
+      ],
+      [
+       "Thorough attention to detail",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Qualifications and Experience",
+     [
+      [
+       "A degree in Social Sciences or a related discipline is required",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Small engine mechanic (grounds maintenance)",
+   "code": "3212",
+   "example": "mower",
+   "url": "https://employmenthero.com/jobs/position/glascott-landscape-and-civil-pty-ltd-small-engines-mechanic-je1r9/",
+   "set": "final",
+   "style": "bullets",
+   "sections": [
+    [
+     "AI Job Summary",
+     [
+      [
+       "Requires a trade qualification as a mechanic or equivalent",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Role Type",
+     [
+      [
+       "Position is on-site, permanent, full-time, at associate level",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Description",
+     [
+      [
+       "Location is Yatala, Queensland",
+       "o"
+      ],
+      [
+       "The company wants an experienced small engine mechanic for its Yatala team",
+       "o"
+      ],
+      [
+       "Aim is minimising downtime and keeping the fleet safe and efficient, with variety and quality workmanship valued",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About Us",
+     [
+      [
+       "The company provides landscape and turf maintenance services across South East Queensland",
+       "o"
+      ],
+      [
+       "Company creates and maintains high-quality outdoor environments",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Key Responsibilities",
+     [
+      [
+       "Service, maintain, and repair handheld horticultural equipment",
+       "d",
+       []
+      ],
+      [
+       "Maintain commercial mowers, tractors, trailers, and specialised turf machinery",
+       "d",
+       []
+      ],
+      [
+       "Diagnose and repair faults in mechanical, hydraulic, electrical, and fuel systems",
+       "d",
+       []
+      ],
+      [
+       "Perform preventative maintenance to improve reliability and reduce downtime",
+       "d",
+       []
+      ],
+      [
+       "Complete rebuilds, component replacements, and scheduled servicing",
+       "d",
+       []
+      ],
+      [
+       "Carry out mobile servicing and breakdown repairs when needed",
+       "d",
+       []
+      ],
+      [
+       "Undertake basic welding and fabrication repairs",
+       "d",
+       []
+      ],
+      [
+       "Source and buy parts and consumables through approved suppliers",
+       "d",
+       []
+      ],
+      [
+       "Keep accurate service records and maintain workshop housekeeping to safety standards",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "About You",
+     [
+      [
+       "Recent experience servicing landscaping, horticultural, agricultural, or similar equipment",
+       "o"
+      ],
+      [
+       "Commercial mowers including ride-on, rotary, and cylinder types",
+       "o"
+      ],
+      [
+       "Diesel engine experience is highly regarded",
+       "o"
+      ],
+      [
+       "Commitment to keeping the workshop safe, clean, and organised",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "What We Offer",
+     [
+      [
+       "Full uniform and PPE provided",
+       "o"
+      ],
+      [
+       "Opportunities for career progression in a growing business",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Apply Now",
+     [
+      [
+       "Invites applicants to apply today and join the team",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Boutique manager",
+   "code": "1421",
+   "example": "fashion",
+   "url": "https://employmenthero.com/jobs/position/scanlan-theodore-boutique-manager-double-bay-g3sjh/",
+   "set": "final",
+   "style": "bullets",
+   "sections": [
+    [
+     "AI Job Summary",
+     [
+      [
+       "Prior experience working in a retail management role is needed",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About us",
+     [
+      [
+       "A long-established Australian house known for elegance and refined sophistication",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About the role",
+     [
+      [
+       "The Boutique Manager leads the store, builds client relationships and drives sales with the team",
+       "x"
+      ]
+     ]
+    ],
+    [
+     "You will take ownership as a leader to",
+     [
+      [
+       "Act as a key brand ambassador, upholding company policies and procedures",
+       "d",
+       []
+      ],
+      [
+       "Manage the boutique well and lead by example",
+       "d",
+       []
+      ],
+      [
+       "Drive the team toward success",
+       "d",
+       []
+      ],
+      [
+       "Inspire and motivate staff, recognising individual potential and offering development opportunities",
+       "d",
+       []
+      ],
+      [
+       "Build a positive team culture that supports high performance while keeping clients central",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "The ideal candidate will have",
+     [
+      [
+       "Previous experience in a retail management position",
+       "o"
+      ],
+      [
+       "A client-focused approach to customer service",
+       "o"
+      ],
+      [
+       "Full-time availability on a Tuesday to Saturday rotation",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Why work with us?",
+     [
+      [
+       "A competitive salary package",
+       "o"
+      ],
+      [
+       "Seasonal wardrobes",
+       "o"
+      ],
+      [
+       "Training and development opportunities",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Company Overview",
+     [
+      [
+       "It is an independent luxury brand defining a modern femininity through intelligent, timeless designs",
+       "o"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "title": "Rostering coordinator (aged care and disability)",
+   "code": "5111",
+   "example": "ndis",
+   "url": "https://employmenthero.com/jobs/position/careva-rostering-coordinator-5rh05/",
+   "set": "final",
+   "style": "bullets",
+   "sections": [
+    [
+     "AI Job Summary",
+     [
+      [
+       "Prior rostering or similar experience is considered a plus",
+       "o"
+      ],
+      [
+       "A valid driver's licence is needed",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Role Type",
+     [
+      [
+       "Permanent, full-time associate position",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "About the Role",
+     [
+      [
+       "The company seeks a dependable Rostering Coordinator for its NSW and QLD teams",
+       "o"
+      ],
+      [
+       "The role keeps participant support high while meeting Aged Care and NDIS practice standards",
+       "x"
+      ],
+      [
+       "You guide and motivate support workers, team leaders, and complex care workers",
+       "x"
+      ],
+      [
+       "You arrange rosters so essential services stay covered, stepping in for hands-on help when needed",
+       "x"
+      ],
+      [
+       "Out-of-hours and weekend emergency cover is shared on a rotating roster",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Key Responsibilities",
+     [
+      [
+       "Direct reports are gardeners, cleaners, and support workers",
+       "o"
+      ],
+      [
+       "Coordinate and supervise individual disability supports, including training and scheduling",
+       "d",
+       []
+      ],
+      [
+       "Help the P&C team recruit, induct, and train support staff",
+       "d",
+       []
+      ],
+      [
+       "Plan, manage, and evaluate aged care and disability services such as gardening, cleaning, social supports, and transport",
+       "d",
+       []
+      ],
+      [
+       "Make sure all staff meet best-practice standards",
+       "d",
+       []
+      ],
+      [
+       "Guide and supervise support staff and team leaders",
+       "d",
+       []
+      ],
+      [
+       "Resolve operational challenges alone or with P&C, the Rostering Lead, and Service Managers",
+       "d",
+       []
+      ],
+      [
+       "Keep direct-support skills current and fill shifts when required",
+       "d",
+       []
+      ],
+      [
+       "Provide out-of-hours and weekend emergency support on a rotating on-call schedule with allowance",
+       "d",
+       []
+      ]
+     ]
+    ],
+    [
+     "Key Requirements:",
+     [
+      [
+       "Prior rostering or similar experience is desirable",
+       "o"
+      ],
+      [
+       "Ability to work in a fast-paced setting, alone or in a team",
+       "o"
+      ],
+      [
+       "Able to assess priorities, multitask, and stay calm under pressure",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "The following will also be required of successful applicants:",
+     [
+      [
+       "Working rights in Australia",
+       "o"
+      ],
+      [
+       "NDIS Worker Screening, or willingness to obtain one",
+       "o"
+      ]
+     ]
+    ],
+    [
+     "Why Join Us?",
+     [
+      [
+       "Flexible work arrangements after the probation period",
+       "o"
+      ],
+      [
+       "Career progression opportunities in a growing organisation",
        "o"
       ]
      ]

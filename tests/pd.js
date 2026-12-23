@@ -37,7 +37,7 @@ function score(docs, layout) {
 	return r;
 }
 const pc = x => (100 * x).toFixed(1) + '%';
-['tune', 'held'].forEach(set => {
+['tune', 'held', 'final'].forEach(set => {
 	const docs = B.docs.filter(d => d.set === set);
 	if (!docs.length) { return; }
 	Object.keys(LAYOUT).forEach(l => {
