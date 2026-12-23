@@ -103,6 +103,25 @@ WorkWatch Pro is kept visibly apart from the research tracker. It is reached fro
 
 **Not done from the brief:** a gold-standard evaluation of title-to-occupation mapping, user pilots, and payments.
 
+### Staff lists from payroll systems (v0.51.0)
+
+There is no link to any payroll or HR system. Instead, ten short guides (`data/payroll-guides.json`, shown by `AIWW_Payroll::panel`) say how to get a staff list out of common Australian systems, and both upload boxes now read the files those systems make.
+
+- **Where the steps come from.** Each vendor's own help pages, checked 24 December 2026. We have not tried them inside the products. Where a page doesn't say something, such as whether a report shows job titles, the guide says so. For Xero, only a dated reply from Xero staff could be read, not its help page for the report.
+- **Reading the file (`assets/aiww-roster.js`).** Everything happens in the browser. It finds the heading row under a report title, treats one line as one person when the file has names, hours or repeated roles and no headcount, and adds people up by role and team. Weekly hours divided by 38 give FTE, at most 1 each. Hours over 60 are treated as unusable because they are probably fortnightly. If anyone in a role has no usable hours, that role's FTE is left blank, not understated. With no hours column, each person counts as full time and the role is marked to check. People whose end date has passed are left out.
+- **Traps it handles.** "Title" holding Mr or Ms is not a job title. Deputy's "Role" is an access level. "Staff" or "Employees" holding names is not a headcount.
+- **Privacy.** Only job title, team, headcount, FTE or hours, codes and yearly cost are kept. In the Quick workforce analysis, which sends its list to the site, the browser replaces the chosen file with roles, headcount, team and codes before anything is sent. Without JavaScript the server reads the file as before, so the guides still say to delete personal details first.
+
+### Industry comparison (v0.51.0)
+
+The planner's results, form and report can show how many Australian businesses in the same industry, and of the same size, use the same technology (`data/industry-benchmarks.json`, `assets/aiww-compare.js`).
+
+- **Source.** ABS, *Characteristics of Australian Business, 2024-25*, released 25 June 2026, data cube 6, tables 2 (technologies used), 4 (what limited technology use) and 5 (new training programs). A random sample of about 7,000 businesses, 87.9% response, year to 30 June 2025, CC BY 4.0. Figures are copied without change.
+- **Like with like.** The person ticks the same items the ABS asked about. An unticked item is never reported as "not used". The comparison is not a readiness score and changes no figure in the plan. The ABS question measures any use, not how much.
+- **Gaps.** The survey leaves out education and training and public administration, so those get a plain "no figure". Industry and size are not published together, so they are shown apart. The ABS flags estimates with a relative standard error of 10% or more (on a 50% base, so a standard error of 5 points); none used here is flagged, which still allows an error of up to about 10 points.
+- **Not used.** The National AI Centre's tracker (400 small and medium businesses a month, by Fifth Quadrant) shows industries each quarter, but its method page gives no sample size for each industry, margin of error or licence, and we found no download. Its 44% for February 2026 is mentioned once, with a warning not to compare it with the ABS's 12%. No source we found measures AI readiness by industry with questions like our 25, so there is no readiness benchmark.
+- **Tests.** `node tests/roster.js` covers both parts.
+
 ### Task lists from a position description (v0.45.0)
 
 Under any role's task list, *Use a position description instead* takes a Word file (.docx), a PDF or pasted text and drafts the role's tasks. It is a draft: the person unticks, rewords, sorts and adds before pressing *Use these tasks*, can edit the list afterwards, and can put the earlier list back. The list then needs confirming, and any sign-off lapses.
