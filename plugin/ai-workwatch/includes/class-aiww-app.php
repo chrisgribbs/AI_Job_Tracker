@@ -35,17 +35,32 @@ class AIWW_App {
 	public static function views() {
 		return array(
 			'overview'    => __( 'Overview', 'ai-workwatch' ),
+			'research'    => __( 'Research', 'ai-workwatch' ),
+			'hypotheses'  => __( 'Hypotheses', 'ai-workwatch' ),
+			'methodology' => __( 'Methodology', 'ai-workwatch' ),
 			'explorer'    => __( 'Explorer', 'ai-workwatch' ),
 			'events'      => __( 'Events', 'ai-workwatch' ),
 			'new-jobs'    => __( 'New jobs', 'ai-workwatch' ),
 			'occupations' => __( 'Occupations', 'ai-workwatch' ),
-			'employers'   => __( 'For employers', 'ai-workwatch' ),
-			'careers'     => __( 'Careers', 'ai-workwatch' ),
 			'statistics'  => __( 'Statistics', 'ai-workwatch' ),
-			'research'    => __( 'Research', 'ai-workwatch' ),
 			'briefings'   => __( 'Briefings', 'ai-workwatch' ),
-			'methodology' => __( 'Methodology', 'ai-workwatch' ),
+			'careers'     => __( 'Careers', 'ai-workwatch' ),
+			'employers'   => __( 'For employers', 'ai-workwatch' ),
 		);
+	}
+
+	/**
+	 * The heart of the research project: its findings, its pre-registered
+	 * hypotheses and its method. These lead the navigation everywhere and
+	 * stay visible on phones without opening a menu or scrolling sideways.
+	 */
+	public static function key_views() {
+		return array_intersect_key( self::views(), array_flip( array( 'research', 'hypotheses', 'methodology' ) ) );
+	}
+
+	/** The tracker's other sections: the data, the overview and guidance. */
+	public static function data_views() {
+		return array_diff_key( self::tracker_views(), self::key_views() );
 	}
 
 	/** The research tracker's own sections: every section except the employer tools. */
@@ -503,15 +518,23 @@ class AIWW_App {
 		if ( $pro && isset( $tools[ $tab ] ) ) {
 			$cur = $pron . ': ' . $tools[ $tab ]['label'];
 		}
-		$h  = '<nav class="aiww-nav" aria-label="' . esc_attr__( 'Main', 'ai-workwatch' ) . '"><div class="aiww-wrap aiww-nav-in">';
+		$h  = '<nav class="aiww-nav' . ( $pro ? ' is-pro' : '' ) . '" aria-label="' . esc_attr__( 'Main', 'ai-workwatch' ) . '"><div class="aiww-wrap aiww-nav-in">';
+		if ( ! $pro ) {
+			// The study itself, always in view: findings, hypotheses and method.
+			$h .= '<p class="aiww-nav-h" id="aiww-nav-h-key">' . esc_html__( 'The research', 'ai-workwatch' ) . '</p><ul class="aiww-nav-key" aria-labelledby="aiww-nav-h-key">';
+			foreach ( self::key_views() as $slug => $label ) {
+				$h .= '<li><a href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $view ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::svg( $slug ) . '</span>' . esc_html( $label ) . '</a></li>';
+			}
+			$h .= '</ul>';
+		}
 		$h .= '<button type="button" class="aiww-menu-btn" aria-expanded="false" aria-controls="aiww-nav-menu" hidden>' . AIWW_Icons::svg( 'menu' )
-			. '<span class="aiww-menu-l">' . esc_html__( 'Menu', 'ai-workwatch' ) . '</span><span class="aiww-menu-cur"><span class="aiww-sr">' . esc_html__( 'Current page:', 'ai-workwatch' ) . ' </span>' . esc_html( $cur ) . '</span>'
+			. '<span class="aiww-menu-l">' . esc_html( $pro ? __( 'Menu', 'ai-workwatch' ) : __( 'More', 'ai-workwatch' ) ) . '</span><span class="aiww-menu-cur' . ( $pro || isset( self::key_views()[ $view ] ) ? '' : ' aiww-sr' ) . '"><span class="aiww-sr">' . esc_html__( 'Current page:', 'ai-workwatch' ) . ' </span>' . esc_html( $cur ) . '</span>'
 			. AIWW_Icons::svg( 'down', 'aiww-menu-caret' ) . '</button>';
 		$h .= '<div class="aiww-nav-menu" id="aiww-nav-menu">';
 		// The research tracker's sections.
-		$track  = '<p class="aiww-nav-h" id="aiww-nav-h-tracker">' . esc_html( sprintf( __( '%s research tracker', 'ai-workwatch' ), $brand ) ) . '</p>';
+		$track  = '<p class="aiww-nav-h" id="aiww-nav-h-tracker">' . esc_html( $pro ? sprintf( __( '%s research tracker', 'ai-workwatch' ), $brand ) : __( 'Data and guides', 'ai-workwatch' ) ) . '</p>';
 		$track .= '<ul class="{cls}" aria-labelledby="aiww-nav-h-tracker">';
-		foreach ( self::tracker_views() as $slug => $label ) {
+		foreach ( ( $pro ? self::tracker_views() : self::data_views() ) as $slug => $label ) {
 			$track .= '<li><a href="' . esc_url( self::url( $slug ) ) . '"' . ( $slug === $view ? ' aria-current="page"' : '' ) . '><span class="aiww-nav-ic">' . AIWW_Icons::svg( $slug ) . '</span>' . esc_html( $label ) . '</a></li>';
 		}
 		$track .= '</ul>';
@@ -538,11 +561,14 @@ class AIWW_App {
 
 	/** Footer index of every page, in the same two groups as the menu. */
 	private static function footer_nav( $brand, $pron ) {
-		$h = '<nav class="aiww-foot-nav" aria-label="' . esc_attr__( 'All pages', 'ai-workwatch' ) . '"><div><p class="aiww-foot-h">' . esc_html__( 'Research tracker', 'ai-workwatch' ) . '</p><ul>';
-		foreach ( self::tracker_views() as $slug => $label ) {
-			$h .= '<li><a href="' . esc_url( self::url( $slug ) ) . '">' . esc_html( $label ) . '</a></li>';
+		$h = '<nav class="aiww-foot-nav" aria-label="' . esc_attr__( 'All pages', 'ai-workwatch' ) . '">';
+		foreach ( array( __( 'The research', 'ai-workwatch' ) => self::key_views(), __( 'Data and guides', 'ai-workwatch' ) => self::data_views() ) as $head => $list ) {
+			$h .= '<div><p class="aiww-foot-h">' . esc_html( $head ) . '</p><ul>';
+			foreach ( $list as $slug => $label ) {
+				$h .= '<li><a href="' . esc_url( self::url( $slug ) ) . '">' . esc_html( $label ) . '</a></li>';
+			}
+			$h .= '</ul></div>';
 		}
-		$h .= '</ul></div>';
 		if ( class_exists( 'AIWW_Employer' ) ) {
 			$h .= '<div class="aiww-foot-pro"><p class="aiww-foot-h">' . esc_html( sprintf( __( '%s for employers', 'ai-workwatch' ), $pron ) ) . '</p><ul>';
 			foreach ( AIWW_Employer::tools() as $k => $t ) {
@@ -557,16 +583,17 @@ class AIWW_App {
 	public static function view_blurbs() {
 		return array(
 			'overview'    => __( 'The headline counts, what they mean, and the latest events and briefing.', 'ai-workwatch' ),
+			'research'    => __( 'Our main findings, trends in the data, what published studies find, trends and model forecasts.', 'ai-workwatch' ),
+			'hypotheses'  => __( 'The questions the study tests, each fixed in advance with its test and the rule for calling a result, and where each stands.', 'ai-workwatch' ),
+			'methodology' => __( 'How events are found, checked and counted, and the limits of the figures.', 'ai-workwatch' ),
 			'explorer'    => __( 'Rank documented cuts by industry, employer or occupation, search, and select a bar to see the events behind it.', 'ai-workwatch' ),
 			'events'      => __( 'Every verified event with its source, filterable by type.', 'ai-workwatch' ),
 			'new-jobs'    => __( 'Jobs and roles that employers link to AI, and signals from job ads.', 'ai-workwatch' ),
 			'occupations' => __( 'Search all occupations and sort by how exposed their tasks are to AI.', 'ai-workwatch' ),
-			'employers'   => __( 'Check your own job titles, or your whole workforce, against AI exposure and the research.', 'ai-workwatch' ),
-			'careers'     => __( 'Practical, evidence-based steps for workers and students, with free official tools.', 'ai-workwatch' ),
 			'statistics'  => __( 'Official ABS labour market figures for scale: employment, unemployment, participation and vacancies.', 'ai-workwatch' ),
-			'research'    => __( 'What published studies find, the pre-registered research plan, trends and model forecasts.', 'ai-workwatch' ),
 			'briefings'   => __( 'Short notes on what changed and why it matters.', 'ai-workwatch' ),
-			'methodology' => __( 'How events are found, checked and counted, and the limits of the figures.', 'ai-workwatch' ),
+			'careers'     => __( 'Practical, evidence-based steps for workers and students, with free official tools.', 'ai-workwatch' ),
+			'employers'   => __( 'Check your own job titles, or your whole workforce, against AI exposure and the research.', 'ai-workwatch' ),
 		);
 	}
 
@@ -611,6 +638,11 @@ class AIWW_App {
 				__( 'Hover over or tap a label such as H1 to see what that hypothesis asks, in plain words.', 'ai-workwatch' ),
 				__( 'Other research is on its own tab. Studies there are labelled by type; comparison-group studies are the strongest evidence of cause and effect.', 'ai-workwatch' ),
 				__( 'Model forecasts are AI judgements, shown for comparison. They are not findings.', 'ai-workwatch' ),
+			),
+			'hypotheses'  => array(
+				__( 'Each hypothesis was written down, with its test and the rule for calling the result, in a public dated commit before any test was run.', 'ai-workwatch' ),
+				__( 'Hover over or tap a label such as H1 to see what it asks, in plain words.', 'ai-workwatch' ),
+				__( 'Inconclusive means the data cannot yet tell; it is not a finding of no effect.', 'ai-workwatch' ),
 			),
 			'briefings'   => array(
 				__( 'Newest first. Numbers in square brackets link to the sources.', 'ai-workwatch' ),
@@ -744,15 +776,16 @@ class AIWW_App {
 		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::svg( 'briefings' ) . esc_html__( 'Latest briefing', 'ai-workwatch' ) . '</h3><a href="' . esc_url( self::url( 'briefings' ) ) . '">' . esc_html__( 'All briefings', 'ai-workwatch' ) . AIWW_Icons::svg( 'arrow' ) . '</a></div>' . AIWW_Public::briefing( array( 'wrap' => 0 ) ) . '</section>';
 
 		$cards = array(
+			'research'    => array( empty( $res['studies'] ) ? __( 'Coming soon', 'ai-workwatch' ) : sprintf( __( '%s studies', 'ai-workwatch' ), $n( count( $res['studies'] ) ) ), __( 'Our findings so far, and what published research says about AI and jobs.', 'ai-workwatch' ) ),
+			'hypotheses'  => array( ( $nq = count( (array) ( AIWW_Panel::questions()['hypotheses'] ?? array() ) ) ) ? sprintf( _n( '%s hypothesis', '%s hypotheses', $nq, 'ai-workwatch' ), $n( $nq ) ) : __( 'Coming soon', 'ai-workwatch' ), __( 'What the study tests, fixed in advance, and where each test stands.', 'ai-workwatch' ) ),
+			'methodology' => array( sprintf( __( 'Version %s', 'ai-workwatch' ), AIWW_METHOD_VERSION ), __( 'Counting rules, coverage, reliability and limits.', 'ai-workwatch' ) ),
 			'explorer'    => array( __( 'Interactive', 'ai-workwatch' ), __( 'Rank and search cuts by industry, employer and occupation, and see AI exposure.', 'ai-workwatch' ) ),
 			'events'      => array( sprintf( _n( '%s verified event', '%s verified events', (int) $s['events_total'], 'ai-workwatch' ), $n( $s['events_total'] ) ), __( 'Every documented case, its source and how it was coded.', 'ai-workwatch' ) ),
 			'new-jobs'    => array( __( 'What is AI creating?', 'ai-workwatch' ), __( 'New roles, AI skills in demand and verified hiring announcements, with sources.', 'ai-workwatch' ) ),
 			'careers'     => array( __( 'Workers and students', 'ai-workwatch' ), __( 'Evidence-based steps and free official tools for deciding what to do next.', 'ai-workwatch' ) ),
 			'occupations' => array( empty( $occ['occupations'] ) ? __( 'Coming soon', 'ai-workwatch' ) : sprintf( __( '%s occupations', 'ai-workwatch' ), $n( count( $occ['occupations'] ) ) ), __( 'Official AI exposure measures for Australian occupations.', 'ai-workwatch' ) ),
 			'statistics'  => array( sprintf( __( '%s official series', 'ai-workwatch' ), $n( count( AIWW_ABS::series() ) ) ), __( 'Labour market data from the Australian Bureau of Statistics.', 'ai-workwatch' ) ),
-			'research'    => array( empty( $res['studies'] ) ? __( 'Coming soon', 'ai-workwatch' ) : sprintf( __( '%s studies', 'ai-workwatch' ), $n( count( $res['studies'] ) ) ), __( 'What published research says about AI and jobs.', 'ai-workwatch' ) ),
 			'briefings'   => array( sprintf( _n( '%s briefing', '%s briefings', count( $brief ), 'ai-workwatch' ), $n( count( $brief ) ) ), __( 'Short daily notes on what changed and why it matters.', 'ai-workwatch' ) ),
-			'methodology' => array( sprintf( __( 'Version %s', 'ai-workwatch' ), AIWW_METHOD_VERSION ), __( 'Counting rules, coverage, reliability and limits.', 'ai-workwatch' ) ),
 		);
 		$h .= '<div class="aiww-explore">';
 		foreach ( $cards as $slug => $c ) {
@@ -1131,7 +1164,7 @@ class AIWW_App {
 		}
 		$parts = array(
 			'aiww-r-report' => array( __( 'Main findings', 'ai-workwatch' ), AIWW_Panel::report() ),
-			'aiww-r-plan'   => array( __( 'How we are testing it', 'ai-workwatch' ), AIWW_Panel::plan() ),
+			'aiww-r-plan'   => array( __( 'How we are testing it', 'ai-workwatch' ), '<section class="aiww-plan"><h3>' . esc_html__( 'How we are testing it', 'ai-workwatch' ) . '</h3><p>' . esc_html__( 'The hypotheses, how each is tested and the rule for calling each result were fixed in a public dated commit before any test was run. Each has its own entry, with where it stands now.', 'ai-workwatch' ) . '</p><p><a class="aiww-btn" href="' . esc_url( self::url( 'hypotheses' ) ) . '">' . AIWW_Icons::svg( 'hypotheses' ) . esc_html__( 'See the hypotheses', 'ai-workwatch' ) . '</a> <a href="' . esc_url( self::url( 'methodology' ) ) . '">' . esc_html__( 'Read the methodology', 'ai-workwatch' ) . '</a></p></section>' ),
 			'aiww-r-trends' => array( __( 'Trends in the data', 'ai-workwatch' ), AIWW_Trends::render() ),
 		);
 		if ( self::MODEL_PANEL_PUBLIC ) {
@@ -1146,6 +1179,13 @@ class AIWW_App {
 			$h .= '<div class="aiww-panel" id="' . esc_attr( $id ) . '">' . $p[1] . '</div>';
 		}
 		return $h;
+	}
+
+	/** The pre-registered hypotheses: what is tested, how, and the verdict rules fixed in advance. */
+	private static function view_hypotheses() {
+		return self::intro( __( 'Hypotheses', 'ai-workwatch' ), __( 'What our study tests about AI and Australian jobs: each hypothesis, its test, the smallest effect worth detecting and the rule for calling the result, all fixed in advance.', 'ai-workwatch' ) )
+			. '<div class="aiww-panel" id="aiww-r-plan">' . AIWW_Panel::plan() . '</div>'
+			. '<p class="aiww-note"><a href="' . esc_url( self::url( 'research' ) ) . '">' . esc_html__( 'Main findings so far', 'ai-workwatch' ) . '</a> · <a href="' . esc_url( self::url( 'methodology' ) ) . '">' . esc_html__( 'Methodology', 'ai-workwatch' ) . '</a></p>';
 	}
 
 	private static function view_briefings() {
