@@ -176,7 +176,8 @@
 			var x = it.transform[4], y = it.transform[5], h = Math.abs(it.transform[3]) || it.height || 10, row = null;
 			for (var i = rows.length - 1; i >= 0 && i > rows.length - 40; i--) { if (Math.abs(rows[i].y - y) < h * 0.45) { row = rows[i]; break; } }
 			if (!row) { row = { y: y, h: h, bits: [] }; rows.push(row); }
-			row.bits.push({ x: x, end: x + it.width, s: it.str });
+			row.bits.push({ x: x, end: x + it.width, s: it.str, h: h });
+			row.h = Math.max(row.h, h); // A bullet can be set smaller than its text.
 		});
 		rows.sort(function (a, b) { return b.y - a.y; });
 		rows.forEach(function (r) {
@@ -184,8 +185,8 @@
 			var cur = null;
 			r.bits.forEach(function (b) {
 				var gap = cur ? b.x - cur.end : 0;
-				if (cur && (gap < r.h * 3 || BULLET.test(cur.s + ' ') && cur.s.trim().length < 3)) { if (cur.tx === null && BULLET.test(cur.s + ' ') && cur.s.trim().length < 4) { cur.tx = b.x; } cur.s += (gap > r.h * 0.15 && !/\s$/.test(cur.s) ? ' ' : '') + b.s; cur.end = b.end; return; }
-				cur = { x: b.x, end: b.end, s: b.s, y: r.y, h: r.h, tx: null }; segs.push(cur);
+				if (cur && (gap < r.h * 3 || BULLET.test(cur.s + ' ') && cur.s.trim().length < 3)) { if (cur.tx === null && BULLET.test(cur.s + ' ') && cur.s.trim().length < 4) { cur.tx = b.x; } cur.s += (gap > r.h * 0.15 && !/\s$/.test(cur.s) ? ' ' : '') + b.s; cur.end = b.end; cur.h = Math.max(cur.h, b.h); return; }
+				cur = { x: b.x, end: b.end, s: b.s, y: r.y, h: b.h, tx: null }; segs.push(cur);
 				if (gap) { gaps.push(b.x); }
 			});
 		});
@@ -218,6 +219,23 @@
 		});
 		return out.filter(Boolean).join('\n\n');
 	}
+	/* Takes out what is printed at the same spot on two or more pages: headers and footers. Left in, a repeated "Position Description" would end the duties at every page break. */
+	function unrepeat(pages) {
+		var seen = {}, rowsOf = pages.map(function (items) {
+			var rows = {};
+			items.forEach(function (it) { if (it.str && it.str.trim()) { var y = Math.round(it.transform[5]); (rows[y] = rows[y] || []).push(it); } });
+			return Object.keys(rows).map(function (y) {
+				var t = rows[y].map(function (it) { return it.str; }).join('').replace(/[\d\s]+/g, '').toLowerCase();
+				return { items: rows[y], y: +y, t: /[a-z]{4}/.test(t) && !DUTY.test(rows[y].map(function (it) { return it.str; }).join('')) ? t : '' };
+			});
+		});
+		rowsOf.forEach(function (rows, n) { rows.forEach(function (r) { if (r.t) { (seen[r.t] = seen[r.t] || []).push([n, r.y]); } }); });
+		return rowsOf.map(function (rows, n) {
+			return [].concat.apply([], rows.filter(function (r) {
+				return !r.t || !seen[r.t].some(function (o) { return o[0] !== n && Math.abs(o[1] - r.y) < 3; });
+			}).map(function (r) { return r.items; }));
+		});
+	}
 	function pdf(buf, base) {
 		return import(base + 'pdf.min.js').then(function (lib) {
 			lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
@@ -225,8 +243,8 @@
 			return task.promise.then(function (doc) {
 				var out = [], n = Math.min(doc.numPages, 20);
 				return (function page(i) {
-					if (i > n) { return out.join('\n'); }
-					return doc.getPage(i).then(function (p) { return p.getTextContent(); }).then(function (c) { out.push(pageText(c.items)); return page(i + 1); });
+					if (i > n) { return unrepeat(out).map(pageText).join('\n'); }
+					return doc.getPage(i).then(function (p) { return p.getTextContent(); }).then(function (c) { out.push(c.items); return page(i + 1); });
 				}(1));
 			}).then(function (t) { task.destroy(); return t; }, function (e) { task.destroy(); throw e; });
 		}).catch(function (e) {
