@@ -31,7 +31,7 @@ function rest_url( $p ) { return '/wp-json/' . $p; } function home_url() { retur
 function sanitize_key( $k ) { return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $k ) ); }
 require AIWW_DIR . 'includes/class-aiww-icons.php';
 require AIWW_DIR . 'includes/class-aiww-evidence.php';
-require AIWW_DIR . 'includes/class-aiww-employer.php';
+require AIWW_DIR . 'includes/class-aiww-titles.php'; require AIWW_DIR . 'includes/class-aiww-employer.php';
 require AIWW_DIR . 'includes/class-aiww-planner.php';
 require AIWW_DIR . 'includes/class-aiww-planner-chat.php';
 require AIWW_DIR . 'includes/class-aiww-planner-assist.php';

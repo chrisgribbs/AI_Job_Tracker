@@ -885,10 +885,8 @@
 		if (/^\d{4}$/.test(n) && OCC[n]) { return [OCC[n]]; }
 		var words = n.split(' ');
 		Object.keys(boot.titles).forEach(function (t) {
-			var c = boot.titles[t];
-			if (!OCC[c]) { return; }
 			var sc = t === n ? 100 : (t.indexOf(n) === 0 ? 60 : (t.indexOf(n) > -1 ? 40 : 0));
-			if (sc && (!out[c] || out[c] < sc)) { out[c] = sc; }
+			if (sc) { [].concat(boot.titles[t]).forEach(function (c) { if (OCC[c] && (!out[c] || out[c] < sc)) { out[c] = sc; } }); }
 		});
 		boot.occ.forEach(function (o) {
 			var nm = norm(o.n), hit = 0;
@@ -900,11 +898,25 @@
 		list.sort(function (a, b) { return b[0] - a[0] || a[1].n.localeCompare(b[1].n); });
 		return list.slice(0, 8).map(function (x) { return x[1]; });
 	}
-	function exact(title) { var c = boot.titles[norm(title)]; return c && OCC[c] ? c : null; }
+	/* The occupation a title is certain enough to be, or null: then the person picks. Same rules as the quick tools (aiww-titles.js). */
+	var titles = null;
+	function matchTitle(title) {
+		if (!titles && window.AIWWTitles) {
+			var names = {};
+			boot.occ.forEach(function (o) { names[o.c] = o.n; });
+			titles = new window.AIWWTitles(boot.titles, names);
+		}
+		return titles ? titles.match(title) : { code: '', how: '', alternatives: [] };
+	}
+	function exact(title) { return matchTitle(title).code || null; }
+	function severalNote(title) { return matchTitle(title).how === 'several' ? 'This title is used for different jobs, so I haven\'t guessed. Pick the one closest to the work.' : ''; }
 	function mapper(r) {
-		var q = ui.search !== '' ? ui.search : r.title;
-		var res = search(q);
-		var h = '<div class="aiww-plan-map"><label>Search occupations by title or code <input type="search" data-a="search" value="' + esc(q) + '"></label><ul>';
+		var q = ui.search !== '' ? ui.search : r.title, m = ui.search === '' ? matchTitle(r.title) : null;
+		// Until they search: the match and its close alternatives, then a word search only if there are none.
+		var res = m ? (m.code ? [m.code] : []).concat(m.alternatives).map(function (c) { return OCC[c]; }) : [];
+		if (!res.length) { res = search(q); }
+		var why = m && severalNote(r.title);
+		var h = (why ? '<p class="aiww-note">' + why + '</p>' : '') + '<div class="aiww-plan-map"><label>Search occupations by title or code <input type="search" data-a="search" value="' + esc(q) + '"></label><ul>';
 		res.forEach(function (o) {
 			h += '<li><button type="button" class="aiww-linkbtn" data-a="pick" data-code="' + o.c + '"><strong>' + esc(o.n) + '</strong> ' + o.c + '</button> <small>' + esc(o.g) + '</small></li>';
 		});
@@ -2728,7 +2740,7 @@
 			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, benchmarkHtml: benchmarkHtml, warnings: warnings, HR: HR, readiness: readinessState, roadmap: roadmap, canReport: canReport, reportOffer: reportOffer, depts: depts, own: own, estimated: estimated,
 			listTypes: listTypes, listMix: listMix, listOk: listOk, setListTask: setListTask, confirmList: confirmList, listNote: listNote, tasksOf: function (r) { return taskCache[r.code]; }, loadTasks: function (then) { loadTasks(roleCodes(), then); }, outlook: outlook, outlookHtml: outlookHtml, outlookWhy: outlookWhy, returnHeld: returnHeld, heldText: heldText,
 			oscaHtml: oscaHtml, oscaOk: oscaOk, signOk: signOk, signHtml: signHtml, timeInputs: timeInputs, timeTotal: timeTotal, ownHtml: ownHtml, ownAdd: ownAdd, pdHtml: pdHtml, pdOpen: function (r) { return !!(ui.pd && ui.pd.id === r.id && ui.pd.items); }, testHtml: testHtml, testLevel: testLevel, MINV: MINV,
-			mapper: mapper, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
+			mapper: mapper, severalNote: severalNote, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
 			esc: esc, num: num, hours: hours, isNum: isNum, parseNum: parseNum, money: money, weekHours: WEEK_HOURS,
 			FIELDS: FIELDS, QUESTIONS: QUESTIONS, DOMAINS: DOMAINS, EVIDENCE: EVIDENCE, CAPS: CAPS, CAP_EVIDENCE: CAP_EVIDENCE, SYS_CATS: SYS_CATS, SENS: SENS, AIUSE: AIUSE, INTEG: INTEG, FIN: FIN
 		});

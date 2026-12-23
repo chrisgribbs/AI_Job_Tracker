@@ -452,7 +452,8 @@ class AIWW_Planner {
 		wp_enqueue_script( 'aiww-accounts', AIWW_URL . 'assets/aiww-accounts.js', array(), AIWW_VERSION, true );
 		wp_enqueue_script( 'aiww-interview', AIWW_URL . 'assets/aiww-interview.js', array( 'aiww-accounts' ), AIWW_VERSION, true );
 		wp_enqueue_script( 'aiww-pd', AIWW_URL . 'assets/aiww-pd.js', array(), AIWW_VERSION, true );
-		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array( 'aiww-interview', 'aiww-pd' ), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-titles', AIWW_URL . 'assets/aiww-titles.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array( 'aiww-titles', 'aiww-interview', 'aiww-pd' ), AIWW_VERSION, true );
 		$json = wp_json_encode( self::boot_data(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
 		$h    = '<details class="aiww-panel aiww-plan-notice"><summary><span><strong>' . esc_html__( 'Experimental and indicative only.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Your answers stay in this browser unless you save them to an account. Read the limits, Fair Work and privacy notes', 'ai-workwatch' ) . '</span></summary>' . self::caveat()
 			. AIWW_Employer::fair_work()
