@@ -25,7 +25,7 @@ class AIWW_App { const QUERY_VAR = 'aiww_view'; static function url( $v = 'overv
 class AIWW_Public { static function period( $p ) { return (string) $p; } }
 require AIWW_DIR . 'includes/class-aiww-icons.php';
 require AIWW_DIR . 'includes/class-aiww-evidence.php';
-require AIWW_DIR . 'includes/class-aiww-employer.php';
+require AIWW_DIR . 'includes/class-aiww-titles.php'; require AIWW_DIR . 'includes/class-aiww-employer.php';
 
 $f = 0;
 function ok( $c, $m ) { global $f; echo ( $c ? 'PASS ' : 'FAIL ' ) . $m . "\n"; $f += $c ? 0 : 1; }
@@ -37,9 +37,7 @@ ok( count( $occ ) === count( $src['occupations'] ), 'parses every JSA occupation
 ok( 0.26 === $occ['1111']['auto'] && 'Low' === $occ['1111']['auto_band'] && 5.0 === $occ['1111']['skills'] && 13.0 === $occ['1111']['entry'], 'reads scores, skill change and entry-level share' );
 ok( array( 0.72, 'High' ) === AIWW_Employer::score( '0.72' ), 'derives the JSA band when the label is missing' );
 
-// Data files: every title and study points at a real occupation code.
-$bad = array_filter( AIWW_Employer::titles(), static function ( $c ) use ( $occ ) { return ! isset( $occ[ $c ] ); } );
-ok( count( AIWW_Employer::titles() ) > 800 && ! $bad, 'role-titles.json: ' . count( AIWW_Employer::titles() ) . ' titles, all valid codes' );
+// Data files: every study points at a real occupation code. Titles are checked in tests/titles.php.
 $ev = AIWW_Employer::evidence();
 $badev = array();
 foreach ( $ev as $s ) {
@@ -55,14 +53,16 @@ $cases = array(
 	'Software Developer' => '2613', 'Senior Software Engineer' => '2613', 'Payroll Officer - Casual (Brisbane)' => '5513', 'Accounts Payable Officer' => '5511',
 	'Customer Service Representative' => '5411', 'Registered Nurse' => '2544', 'Solicitor' => '2713', 'Electrician' => '3411', 'HR Business Partner' => '2231',
 	'Executive Assistant to the CEO' => '5211', 'Graduate Accountant' => '2211', 'Disability Support Worker' => '4231', 'Primary School Teachers' => '2412',
-	'Marketing Coordinator' => '2251', 'Truck Driver' => '7331', 'Platform engineer 2613' => '2613', 'Chefs' => '3513', 'Data Analyst' => '2249',
+	'Marketing Coordinator' => '2251', 'Truck Driver' => '7331', 'Platform engineer 2613' => '2613', 'Chefs' => '3513', 'Data Analyst' => '2241',
 );
 $miss = array();
 foreach ( $cases as $t => $c ) { $m = AIWW_Employer::match( $t ); if ( $m['code'] !== $c ) { $miss[] = "$t => {$m['code']}"; } }
 ok( ! $miss, 'matches common titles: ' . ( $miss ? implode( '; ', $miss ) : count( $cases ) . ' of ' . count( $cases ) ) );
 $m = AIWW_Employer::match( 'Payroll officer', '2211' ); ok( '2211' === $m['code'] && 'code' === $m['how'], 'an ANZSCO code overrides the title' );
 $m = AIWW_Employer::match( 'Zorblax wrangler' ); ok( '' === $m['code'] && 'none' === $m['confidence'], 'nonsense is not matched' );
-$m = AIWW_Employer::match( 'Hydrogeology specialist' ); ok( '' === $m['code'] || 'possible' === $m['confidence'] || 'likely' === $m['confidence'], 'word-only matches are flagged' );
+$m = AIWW_Employer::match( 'Hydrogeology specialist' ); ok( '' === $m['code'], 'a shared word is not a match' );
+$m = AIWW_Employer::match( 'Case manager' ); $card = AIWW_Employer::role_card( 'Case manager', $m, null, static function ( $t, $c ) { return '?c=' . $c; } );
+ok( '' === $m['code'] && false !== strpos( $card, 'used for different jobs' ) && false !== strpos( $card, '?c=2725' ) && false === strpos( $card, 'General Managers' ), 'a case manager is not matched to a manager: the card offers the jobs it could be' );
 
 // Reading.
 ok( 'redesign' === AIWW_Employer::pattern( array( 'auto' => 0.55, 'aug' => 0.7 ) ) && 'augment' === AIWW_Employer::pattern( array( 'auto' => 0.3, 'aug' => 0.6 ) ) && 'human' === AIWW_Employer::pattern( array( 'auto' => 0.2, 'aug' => 0.4 ) ), 'patterns follow the 0.5 cut-offs' );
@@ -116,7 +116,7 @@ ok( false !== strpos( $html, 'id="aiww-roles"' ) && false !== strpos( $html, 'Wo
 $_GET = array( 'aiww_roles' => "Software developer\nPayroll officer, Zorblax wrangler" );
 $html = AIWW_Employer::view();
 ok( 2 === substr_count( $html, 'Fair Work obligations apply' ), 'each matched role card carries the Fair Work notice' );
-ok( 3 === substr_count( $html, 'aiww-emp-card' ) && false !== strpos( $html, 'Effects of Generative AI on High-Skilled Work' ) && false !== strpos( $html, 'No occupation matched' ), 'quick check shows a card per role with its research' );
+ok( 3 === substr_count( $html, 'aiww-emp-card' ) && false !== strpos( $html, 'Effects of Generative AI on High-Skilled Work' ) && false !== strpos( $html, 'We could not tell which occupation' ), 'quick check shows a card per role with its research' );
 $_GET = array( 'aiww_roles' => 'a,b,c,d,e,f,g' ); $html = AIWW_Employer::view(); ok( false !== strpos( $html, 'Only the first 5' ), 'quick check stops at five roles' );
 $_GET = array( 'aiww_roles' => '<script>alert(1)</script>Nurse' ); $html = AIWW_Employer::view(); ok( false === strpos( $html, '<script>alert' ), 'escapes what visitors type' );
 $TRANS = array(); for ( $i = 0; $i < AIWW_Employer::QUICK_PER_DAY; $i++ ) { AIWW_Employer::limited( 'quick', AIWW_Employer::QUICK_PER_DAY ); }

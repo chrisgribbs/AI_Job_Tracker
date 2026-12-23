@@ -31,7 +31,7 @@ function wp_login_url( $r ) { return '/wp-login.php'; } function is_user_logged_
 class AIWW_OpenRouter { static function connected() { global $CONNECTED; return $CONNECTED; } }
 require AIWW_DIR . 'includes/class-aiww-icons.php';
 require AIWW_DIR . 'includes/class-aiww-evidence.php';
-require AIWW_DIR . 'includes/class-aiww-employer.php';
+require AIWW_DIR . 'includes/class-aiww-titles.php'; require AIWW_DIR . 'includes/class-aiww-employer.php';
 require AIWW_DIR . 'includes/class-aiww-crosscheck.php';
 
 $f = 0;

@@ -59,13 +59,28 @@ class AIWW_Employer {
 		return is_array( $d ) ? $d : array();
 	}
 
-	/** Job title => ANZSCO code, from data/role-titles.json. */
+	/**
+	 * Known job titles => ANZSCO code, a list of codes where a title is used for
+	 * several occupations, or '' where JSA has no score. The ABS's own titles
+	 * (data/official-titles.json) with our additions (data/role-titles.json).
+	 */
 	public static function titles() {
 		if ( null === self::$titles ) {
 			$d            = self::json( 'role-titles.json' );
-			self::$titles = (array) ( $d['titles'] ?? array() );
+			self::$titles = (array) ( $d['ask'] ?? array() ) + (array) ( $d['titles'] ?? array() ) + (array) ( self::json( 'official-titles.json' )['titles'] ?? array() );
 		}
 		return self::$titles;
+	}
+
+	private static $matcher = null;
+
+	private static function matcher() {
+		if ( null === self::$matcher ) {
+			self::$matcher = new AIWW_Titles( self::titles(), array_map( static function ( $o ) {
+				return $o['name'];
+			}, self::occupations() ) );
+		}
+		return self::$matcher;
 	}
 
 	private static $osca = null;
@@ -132,6 +147,7 @@ class AIWW_Employer {
 	public static function set_data( $occ = null, $titles = null, $evidence = null ) {
 		self::$occ      = $occ;
 		self::$titles   = $titles;
+		self::$matcher  = null;
 		self::$evidence = $evidence;
 	}
 
@@ -192,49 +208,12 @@ class AIWW_Employer {
 
 	/* ----------------------------- Matching ----------------------------- */
 
-	const QUALIFIERS = array( 'senior', 'snr', 'sr', 'junior', 'jnr', 'jr', 'graduate', 'grad', 'trainee', 'cadet', 'lead', 'leading', 'associate', 'principal', 'chief', 'deputy', 'assistant to the', 'casual', 'part', 'time', 'full', 'temporary', 'temp', 'contract', 'contractor', 'fixed', 'term', 'acting', 'interim', 'level', 'i', 'ii', 'iii', 'iv', 'v', '1', '2', '3', '4', '5', 'a', 'b', 'c', 'apac', 'anz', 'australia', 'national', 'state', 'regional', 'remote', 'hybrid', 'ft', 'pt', 'fte' );
-
-	const STOP = array( 'and', 'or', 'of', 'the', 'other', 'nec', 'workers', 'worker', 'professionals', 'professional', 'trades', 'n', 'in', 'to', 'for', 'a', 'an', 'specialists', 'specialist', 'officers', 'officer', 'related', 'general', 'miscellaneous', 'staff', 'team', 'member' );
-
-	public static function norm( $s ) {
-		$s = strtolower( html_entity_decode( (string) $s, ENT_QUOTES, 'UTF-8' ) );
-		$s = str_replace( array( '&', '+', '/' ), array( ' and ', ' and ', ' ' ), $s );
-		$s = preg_replace( '/\([^)]*\)/', ' ', $s );
-		$s = preg_replace( '/[^a-z0-9 ]+/', ' ', $s );
-		return trim( preg_replace( '/\s+/', ' ', $s ) );
-	}
-
-	/** The title without seniority, contract and location words. */
-	public static function core( $norm ) {
-		$w = array_values( array_diff( explode( ' ', $norm ), self::QUALIFIERS ) );
-		return $w ? implode( ' ', $w ) : $norm;
-	}
-
-	private static function stem( $w ) {
-		if ( strlen( $w ) > 4 && substr( $w, -3 ) === 'ies' ) {
-			return substr( $w, 0, -3 ) . 'y';
-		}
-		if ( strlen( $w ) > 3 && substr( $w, -1 ) === 's' && substr( $w, -2 ) !== 'ss' ) {
-			return substr( $w, 0, -1 );
-		}
-		return $w;
-	}
-
-	private static function tokens( $s ) {
-		$out = array();
-		foreach ( explode( ' ', self::norm( $s ) ) as $w ) {
-			if ( '' !== $w && ! in_array( $w, self::STOP, true ) && strlen( $w ) > 1 ) {
-				$out[] = self::stem( $w );
-			}
-		}
-		return array_values( array_unique( $out ) );
-	}
-
 	/**
 	 * Matches an employer's job title to an ANZSCO unit group.
-	 * Returns code ('' when nothing fits), how it was found, a confidence
-	 * (exact, likely, possible, none) and up to three alternatives.
-	 * A four-digit ANZSCO code, alone or after the title, always wins.
+	 * Returns code ('' when nothing is certain enough), how it was found, a
+	 * confidence (exact, likely, possible, none) and other occupations to
+	 * offer. The rules are in AIWW_Titles. A four-digit ANZSCO code, alone or
+	 * after the title, always wins.
 	 */
 	public static function match( $title, $code = '' ) {
 		$occ  = self::occupations();
@@ -249,100 +228,21 @@ class AIWW_Employer {
 				return array( 'code' => $code, 'how' => 'code', 'confidence' => 'exact', 'alternatives' => array() );
 			}
 		}
-		$titles = self::titles();
-		$n      = self::norm( $raw );
-		$core   = self::core( $n );
-		$sing   = implode( ' ', array_map( array( __CLASS__, 'stem' ), explode( ' ', $core ) ) );
-		foreach ( array_unique( array( $n, $core, $sing ) ) as $try ) {
-			if ( '' !== $try && isset( $titles[ $try ] ) && isset( $occ[ $titles[ $try ] ] ) ) {
-				return array( 'code' => $titles[ $try ], 'how' => 'title', 'confidence' => 'exact', 'alternatives' => self::near( $core, $titles[ $try ] ) );
-			}
-		}
-		// Longest known title inside the employer's title, e.g. "Payroll Officer - Casual (Brisbane)".
-		$best = '';
-		$hay  = ' ' . $n . ' ';
-		$hay2 = ' ' . $core . ' ';
-		$tail = false;
-		foreach ( $titles as $t => $c ) {
-			$t = (string) $t;
-			if ( strlen( $t ) < 4 || ! isset( $occ[ $c ] ) || ( false === strpos( $hay, ' ' . $t . ' ' ) && false === strpos( $hay2, ' ' . $t . ' ' ) ) ) {
-				continue;
-			}
-			// A title at the end of theirs names the job ("clinical nurse manager" is a manager), so it wins over a longer one elsewhere.
-			$end = substr( $hay2, -strlen( $t ) - 1 ) === $t . ' ' || substr( $hay, -strlen( $t ) - 1 ) === $t . ' ';
-			if ( ( $end && ! $tail ) || ( $end === $tail && strlen( $t ) > strlen( $best ) ) ) {
-				$best = $t;
-				$tail = $end;
-			}
-		}
-		if ( '' !== $best ) {
-			// A one-word title inside a longer one ("curator" in "quantum vibe curator") is only a possible match.
-			$conf = false !== strpos( $best, ' ' ) ? 'likely' : 'possible';
-			return array( 'code' => $titles[ $best ], 'how' => 'title', 'confidence' => $conf, 'alternatives' => self::near( $core, $titles[ $best ] ) );
-		}
-		$near = self::near( $core, '', 4 );
-		if ( $near && $near[0]['score'] >= 0.5 ) {
-			$top = array_shift( $near );
-			return array( 'code' => $top['code'], 'how' => 'words', 'confidence' => $top['score'] >= 0.75 ? 'likely' : 'possible', 'alternatives' => $near );
-		}
-		return array( 'code' => '', 'how' => '', 'confidence' => 'none', 'alternatives' => $near );
+		$m                 = self::matcher()->match( $raw );
+		$m['alternatives'] = array_map( static function ( $c ) {
+			return array( 'code' => $c );
+		}, $m['alternatives'] );
+		return $m;
 	}
 
-	/**
-	 * Other occupations the title could belong to, best first: occupations
-	 * with a known job title sharing the title's words, then occupations
-	 * whose names do. Weak one-word overlaps are left out.
-	 */
-	public static function near( $title, $skip = '', $limit = 3 ) {
-		$tw = self::tokens( $title );
-		if ( ! $tw ) {
-			return array();
+	/** Why a title has no match, in one sentence. */
+	private static function why_not( $how ) {
+		if ( 'several' === $how ) {
+			return __( 'This title is used for different jobs, so we have not guessed. Pick the one closest to the work.', 'ai-workwatch' );
 		}
-		$out = array();
-		$occ = self::occupations();
-		foreach ( self::titles() as $t => $c ) {
-			if ( (string) $c === (string) $skip || ! isset( $occ[ $c ] ) ) {
-				continue;
-			}
-			$kw  = self::tokens( (string) $t );
-			$hit = $kw ? count( array_intersect( $tw, $kw ) ) : 0;
-			if ( ! $hit || ( $hit < 2 && ! in_array( end( $tw ), $kw, true ) ) ) {
-				continue; // Share the job's head word ("developer", not "software"), or two words.
-			}
-			$sc = $hit / max( count( $tw ), count( $kw ) );
-			if ( $sc >= 0.5 ) {
-				// Occupations with several matching titles rank higher than a one-off.
-				$best      = $out[ $c ] ?? array( 'code' => (string) $c, 'score' => 0, 'sum' => 0 );
-				$best['score'] = max( $best['score'], round( $sc, 3 ) );
-				$best['sum']  += $sc;
-				$out[ $c ]     = $best;
-			}
-		}
-		$out = array_filter( $out, static function ( $x ) {
-			return $x['sum'] >= 1 || $x['score'] > 0.5;
-		} );
-		foreach ( self::occupations() as $c => $o ) {
-			if ( (string) $c === (string) $skip ) {
-				continue;
-			}
-			$ow  = self::tokens( $o['name'] . ' ' . $o['aliases'] );
-			$hit = count( array_intersect( $tw, $ow ) );
-			if ( ! $hit ) {
-				continue;
-			}
-			// Share of the title's words found, nudged by how specific the occupation name is.
-			$sc = $hit / count( $tw ) * 0.8 + $hit / max( 1, count( $ow ) ) * 0.2;
-			if ( $sc >= 0.5 && ! isset( $out[ $c ] ) ) {
-				$out[ $c ] = array( 'code' => (string) $c, 'score' => round( $sc, 3 ), 'sum' => $sc );
-			}
-		}
-		$out = array_values( $out );
-		usort( $out, static function ( $a, $b ) {
-			return $b['score'] <=> $a['score'] ?: $b['sum'] <=> $a['sum'] ?: strcmp( $a['code'], $b['code'] );
-		} );
-		return array_map( static function ( $x ) {
-			return array( 'code' => $x['code'], 'score' => $x['score'] );
-		}, array_slice( $out, 0, $limit ) );
+		return 'unscored' === $how
+			? __( 'This is an official job title, but Jobs and Skills Australia has not published AI exposure scores for it.', 'ai-workwatch' )
+			: __( 'We could not tell which occupation this is, so we have not guessed. Try a fuller title, or add its four-digit ANZSCO code after it (for example "Platform engineer 2613").', 'ai-workwatch' );
 	}
 
 	/* ----------------------------- Reading ----------------------------- */
@@ -612,7 +512,7 @@ class AIWW_Employer {
 			}
 			$teams[ $team ]['headcount'] += $n;
 			if ( '' === $m['code'] ) {
-				$unmatch[] = array( 'role' => $r['role'], 'team' => $r['team'], 'count' => $n, 'suggest' => $m['alternatives'] );
+				$unmatch[] = array( 'role' => $r['role'], 'team' => $r['team'], 'count' => $n, 'suggest' => $m['alternatives'], 'how' => $m['how'] );
 				continue;
 			}
 			$o        = $occ[ $m['code'] ];
@@ -974,8 +874,8 @@ class AIWW_Employer {
 		$h   = '<article class="aiww-emp-card">';
 		$h  .= '<header><span class="aiww-lbl">' . esc_html__( 'You entered', 'ai-workwatch' ) . '</span> <strong class="aiww-emp-entered">' . esc_html( $entered ) . '</strong></header>';
 		if ( '' === $m['code'] ) {
-			$h .= '<p class="aiww-empty">' . esc_html__( 'No occupation matched this title. Try a more common title, or add its four-digit ANZSCO code after it (for example "Platform engineer 2613").', 'ai-workwatch' ) . '</p>';
-			$h .= self::alternatives( $entered, $m['alternatives'], $alt_url );
+			$h .= '<p class="aiww-empty">' . esc_html( self::why_not( $m['how'] ) ) . '</p>';
+			$h .= self::alternatives( $entered, $m['alternatives'], $alt_url, 'several' === $m['how'] ? __( 'Which is closest?', 'ai-workwatch' ) : __( 'Perhaps:', 'ai-workwatch' ) );
 			return $h . '</article>';
 		}
 		$o  = $occ[ $m['code'] ];
@@ -1042,12 +942,12 @@ class AIWW_Employer {
 		return $h . '</ul></details>';
 	}
 
-	private static function alternatives( $entered, array $alts, $alt_url ) {
+	private static function alternatives( $entered, array $alts, $alt_url, $label = '' ) {
 		if ( ! $alts || ! $alt_url ) {
 			return '';
 		}
 		$occ = self::occupations();
-		$h   = '<p class="aiww-emp-alts">' . esc_html__( 'Not the right occupation? Try:', 'ai-workwatch' ) . ' ';
+		$h   = '<p class="aiww-emp-alts">' . esc_html( '' !== $label ? $label : __( 'Not the right occupation? Try:', 'ai-workwatch' ) ) . ' ';
 		$l   = array();
 		foreach ( $alts as $a ) {
 			if ( isset( $occ[ $a['code'] ] ) ) {
@@ -1594,7 +1494,7 @@ class AIWW_Employer {
 				. '<td>' . self::badge( $r['pattern'] ) . '</td></tr>';
 		}
 		$h .= '</tbody></table></div><p class="aiww-note" data-aiww-count></p><button type="button" class="aiww-btn" data-aiww-more hidden></button>'
-			. '<p class="aiww-note">' . esc_html__( 'Matches marked "please check" were found from shared words only. To fix any match, add an "anzsco" column with the four-digit code and run the analysis again.', 'ai-workwatch' ) . '</p></section>';
+			. '<p class="aiww-note">' . esc_html__( 'Matches marked "please check" come from similar titles, not an exact one. To fix any match, add an "anzsco" column with the four-digit code and run the analysis again.', 'ai-workwatch' ) . '</p></section>';
 
 		if ( $a['unmatched'] ) {
 			$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'info' ) . esc_html( sprintf( __( 'Roles not matched (%s)', 'ai-workwatch' ), number_format_i18n( count( $a['unmatched'] ) ) ) ) . '</h3></div><ul class="aiww-emp-list">';
@@ -1603,9 +1503,9 @@ class AIWW_Employer {
 				foreach ( $u['suggest'] as $s ) {
 					$sug[] = $occ[ $s['code'] ]['name'] . ' (' . $s['code'] . ')';
 				}
-				$h .= '<li><strong>' . esc_html( $u['role'] ) . '</strong> · ' . esc_html( self::num( $u['count'] ) ) . ( $sug ? ' · ' . esc_html( sprintf( __( 'perhaps %s', 'ai-workwatch' ), implode( ', ', $sug ) ) ) : '' ) . '</li>';
+				$h .= '<li><strong>' . esc_html( $u['role'] ) . '</strong> · ' . esc_html( self::num( $u['count'] ) ) . ( $sug ? ' · ' . esc_html( sprintf( 'several' === $u['how'] ? __( 'used for different jobs: %s', 'ai-workwatch' ) : __( 'perhaps %s', 'ai-workwatch' ), implode( ', ', $sug ) ) ) : '' ) . '</li>';
 			}
-			$h .= '</ul><p class="aiww-note">' . esc_html__( 'Unmatched roles are left out of the averages rather than guessed. Add an "anzsco" column with the four-digit code to include them.', 'ai-workwatch' ) . '</p></section>';
+			$h .= '</ul><p class="aiww-note">' . esc_html__( 'These roles are left out of the averages rather than guessed. Some titles, such as "case manager", are used for several different jobs. Pick the closest code and add it in an "anzsco" column to include them.', 'ai-workwatch' ) . '</p></section>';
 		}
 
 		// Optional AI-written commentary, cross-checked by four models; sends only aggregate figures, and only when asked.
@@ -1638,7 +1538,7 @@ class AIWW_Employer {
 	private static function method_panel() {
 		$n = count( self::evidence() );
 		return '<details id="aiww-emp-method" class="aiww-panel aiww-emp-more"><summary class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'methodology' ) . esc_html__( 'How this works and what it can tell you', 'ai-workwatch' ) . '</h3></summary><div class="aiww-emp-more-in">' . self::about() . '<dl class="aiww-gloss">'
-			. '<div><dt>' . esc_html__( 'Matching your titles', 'ai-workwatch' ) . '</dt><dd>' . esc_html( sprintf( __( 'Each title is matched to one of %1$s Australian occupations (ANZSCO v1.3 unit groups) using a list of about %2$s common job titles (drafted with AI assistance from the ANZSCO descriptions), then shared words. The match is always shown so you can change it; a four-digit ANZSCO code overrides it.', 'ai-workwatch' ), number_format_i18n( count( self::occupations() ) ), number_format_i18n( round( count( self::titles() ), -2 ) ) ) ) . '</dd></div>'
+			. '<div><dt>' . esc_html__( 'Matching your titles', 'ai-workwatch' ) . '</dt><dd>' . esc_html( sprintf( __( 'Each title is matched to one of %1$s Australian occupations (ANZSCO v1.3 unit groups) using about %2$s job titles: the Australian Bureau of Statistics\'s official title lists, plus everyday titles we added with AI assistance. Sharing a word such as "manager" is never enough. A title used for several jobs, such as "case manager", is not matched: you are shown the choices. The match is always shown so you can change it, and a four-digit ANZSCO code overrides it.', 'ai-workwatch' ), number_format_i18n( count( self::occupations() ) ), number_format_i18n( round( count( self::titles() ), -2 ) ) ) ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Automation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From Jobs and Skills Australia\'s Generative AI Capacity Study (2025): how well generative AI could potentially do an occupation\'s tasks on its own, rated from 0 to 1 and averaged over the tasks. It is not a share of tasks or working hours. JSA calls 0.7 and above high, 0.5 to 0.7 medium, 0.25 to 0.5 low and below 0.25 very low.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Augmentation exposure', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'From the same study: how well AI could help a person with the tasks, on the same scale.', 'ai-workwatch' ) . '</dd></div>'
 			. '<div><dt>' . esc_html__( 'Redesign, Augment, Human-centred', 'ai-workwatch' ) . '</dt><dd>' . esc_html__( 'Our grouping of the two scores: Redesign when automation exposure is 0.5 or more; Augment when automation is lower but augmentation is 0.5 or more; Human-centred when both are below 0.5. It is a planning aid, not a JSA category.', 'ai-workwatch' ) . '</dd></div>'
