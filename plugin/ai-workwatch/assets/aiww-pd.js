@@ -265,7 +265,7 @@
 		});
 	}
 
-	var api = { parse: parse, read: read, pageText: pageText, general: general };
+	var api = { parse: parse, read: read, pageText: pageText, unrepeat: unrepeat, general: general };
 	if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
 	window.aiwwPD = api;
 }());

@@ -46,5 +46,13 @@ const pc = x => (100 * x).toFixed(1) + '%';
 	});
 });
 ok(B.docs.every(d => Object.keys(LAYOUT).every(l => { const t = LAYOUT[l](d), a = JSON.stringify(PD.parse(t)); return [1, 2, 3, 4].every(() => JSON.stringify(PD.parse(t)) === a); })), 'the same text gives the same list every time');
+// Two faults found in employers' own PDFs: a header repeated on each page, and a bullet set smaller than its text.
+const at = (x, y, h, s, w) => ({ str: s, width: w || s.length * 5, transform: [h, 0, 0, h, x, y] });
+const pages = [
+	[at(40, 800, 11, 'Position Description'), at(40, 700, 11, 'Key responsibilities'), at(43, 672, 8, '•', 3), at(61, 672, 11, 'Process daily and recurring requests relating to student', 490), at(61, 659, 11, 'enrolment and fees.'), at(40, 20, 9, 'Page 1 of 2')],
+	[at(40, 800, 11, 'Position Description'), at(43, 760, 8, '•', 3), at(61, 760, 11, 'Prepare weekly reports for the manager'), at(43, 747, 8, '•', 3), at(61, 747, 11, 'Answer phone and counter enquiries'), at(40, 20, 9, 'Page 2 of 2')]
+];
+const read = PD.parse(PD.unrepeat(pages).map(PD.pageText).join('\n')).tasks.map(t => t.text);
+ok(JSON.stringify(read) === JSON.stringify(['Process daily and recurring requests relating to student enrolment and fees', 'Prepare weekly reports for the manager', 'Answer phone and counter enquiries']), 'a repeated page header does not end the duties, and a line under a small bullet stays with it');
 module.exports = { LAYOUT, B };
 process.exitCode = bad ? 1 : 0;

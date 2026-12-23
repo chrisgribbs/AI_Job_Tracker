@@ -124,7 +124,9 @@ The six final descriptions are the fair test. Small changes followed, so the fig
 
 Read through the real browser code from files we generated (27 of each type), 98.4% of duties were found from Word files and ordinary PDFs, 95.7% from PDFs whose bullets carry no text, and 94.5% from two-column tables.
 
-**Limits.** The benchmark wording is a close paraphrase made by an AI reading tool, the labels were made by Claude, and no person has checked them. The files were generated from that text, so employers' own PDFs have not been tested. Six descriptions is a small test. Scanned PDFs, locked files and old .doc files are refused with a message. Limits are 10 MB, 20 PDF pages and 60 tasks.
+**Employers' own PDFs.** Five originals (Uniting, RMIT, Bayside Council) were used to look for faults and showed two that the generated files had hidden: a page header repeated on every page ended the duties early, and lines under a small bullet were cut off. With both fixed and the rules frozen, eight more originals from the same three employers were each read once: 177 lines listed, of which 171 were duties and 6 were not. Nothing left out was judged to be a duty. Claude did the judging, against the text of each PDF. These eight come from only three employers' templates, so other layouts may do worse.
+
+**Limits.** The benchmark wording is a close paraphrase made by an AI reading tool, the labels were made by Claude, and no person has checked them. Six descriptions is a small test. Scanned PDFs, locked files and old .doc files are refused with a message. Limits are 10 MB, 20 PDF pages and 60 tasks.
 
 **Test for the AI links.** `data/pd-match.json` holds labelled duties from 11 of the descriptions. An administrator runs the test on the live model from the Quality tab. The marks were set before any run: at least 80% of links right and at least 90% of answers the same twice. The option under Settings, Employer tools is off by default and works only while the last test is complete, passed, and used the current model and prompt. It has not been run yet.
 
