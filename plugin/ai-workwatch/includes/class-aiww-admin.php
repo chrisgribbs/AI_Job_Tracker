@@ -890,6 +890,16 @@ class AIWW_Admin {
 			echo '<tr><td>AI draft vs editor</td><td>' . esc_html( $l ) . '</td>' . $fmt( $ai[ $k ] ) . '</tr>'; // phpcs:ignore
 		}
 		echo '</tbody></table>';
+		$pct = static function ( $w ) {
+			return null === $w[0] ? '—' : sprintf( '%d%% (95%% CI %d–%d%%)', round( 100 * $w[0] ), round( 100 * $w[1] ), round( 100 * $w[2] ) );
+		};
+		echo '<h3>Where the AI draft goes wrong</h3><p>Accepted events only. A miss is something the editor recorded and the AI left out. A false alarm is something the AI recorded and the editor removed. F1 is 1 when there are neither.</p>';
+		echo '<table class="widefat striped" style="max-width:900px"><thead><tr><th>Field</th><th>Events</th><th>Missed</th><th>False alarms</th><th>F1</th></tr></thead><tbody>';
+		foreach ( array( 'attribution' => 'Employer linked it to AI', 'number' => 'An Australian number was reported' ) as $k => $l ) {
+			$x = $ai['errors'][ $k ];
+			echo '<tr><td>' . esc_html( $l ) . '</td><td>' . (int) $x['n'] . '</td><td>' . esc_html( $x['miss'] . ', ' . $pct( $x['miss_rate'] ) ) . '</td><td>' . esc_html( $x['false_alarm'] . ', ' . $pct( $x['false_alarm_rate'] ) ) . '</td><td>' . esc_html( null === $x['f1'] ? '—' : number_format( $x['f1'], 2 ) ) . '</td></tr>';
+		}
+		echo '</tbody></table><p>' . esc_html( sprintf( 'Both gave a number: %d events. The numbers differed in %d.', $ai['errors']['number']['both'], $ai['errors']['number']['wrong'] ) ) . '</p>';
 		$rel = $ai['relevance'];
 		echo '<p>AI-drafted events accepted by editors: ' . ( $rel['n'] ? esc_html( sprintf( '%d of %d, %d%% (95%% CI %d–%d%%)', $rel['k'], $rel['n'], round( 100 * $rel['ci'][0] ), round( 100 * $rel['ci'][1] ), round( 100 * $rel['ci'][2] ) ) ) : 'none reviewed yet' ) . '. Check these figures before changing the model or prompt.</p>';
 

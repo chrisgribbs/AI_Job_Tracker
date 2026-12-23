@@ -249,6 +249,8 @@ This section fixes a new test, H8, as a dated amendment. It was written, with it
 
 Model 1 switches AI on in one step at 2022 Q4 and gives every occupation a fixed exposure score. But AI capability has kept compounding since, and the literature review (Casas et al. 2026) finds exposure rising in every occupation. If AI is changing work, the gap between more and less exposed occupations should widen as capability grows, not just shift once. H8 tests that.
 
+*Note added 23 December 2026, after the test: Casas and others (2026) could not be read in full and is no longer relied on. The plan is left as written. H8's result was inconclusive and no finding depends on the citation.*
+
 ### 14.2 Capability measure
 
 METR's 50% task-completion time horizon: the length of task, timed by skilled humans, that a model finishes alone half the time (Kwa et al. 2025, arXiv:2503.14499). It was chosen over benchmark averages because it measures autonomous work in hours, the closest published measure to an AI doing a piece of a job, and because METR publishes the raw runs, so every number can be recomputed in code.
@@ -366,7 +368,7 @@ The principal researcher asked on 23 December 2026 for the literature review's r
 ### 15.2 A second, peer-reviewed exposure index
 
 - **Index.** Tolan, Pesole, Martínez-Plumed, Fernández-Macías, Hernández-Orallo and Gómez (2021, *Journal of Artificial Intelligence Research*, 71), Table 8: an exposure percentile for 119 ISCO-08 minor groups. **This is a change from section 12**, which planned Felten and others (2021) or Eloundou and others (2024). Neither published version could be obtained in full, and the project now relies only on papers it can read in full.
-- **Mapping.** ANZSCO 2022 to ISCO-08 with the ABS correspondence (Table 4). A unit group's score is the mean over its 6-digit occupations of the mean score of their linked ISCO minor groups. Fourteen of 357 unit groups have no score (mainly farm labourers, defence and livestock farmers).
+- **Mapping.** ANZSCO 2022 to ISCO-08 with the ABS correspondence (Table 4). A unit group's score is the mean over its 6-digit occupations of the mean score of their linked ISCO minor groups. Fourteen of 357 unit groups have no score (mainly farm and forestry labourers, crop and mixed farmers, and defence).
 - **What it is not.** It measures research effort in all AI from 2008 to 2018, before generative AI, and it is a rank rather than an amount. It makes no claim about automation or replacement. It is a check on whether results depend on one organisation's scores, not a better measure.
 - **Tests.** H1, H4 and H5 with Model 1 unchanged, and the event-study average of section 12. JSA automation exposure is run again on the same 343 occupations, so any difference comes from the index and not the sample. Reported: the rank correlation of the two indices, and whether sign and verdict agree. It changes no verdict.
 
@@ -390,4 +392,60 @@ Exposure is not use. The preferred measure is the share of an occupation's Austr
 3. The measure is dated **before** the outcome it is compared with, so that use in one period is set against jobs in a later one.
 4. It enters beside exposure, not in place of it, and firms' or occupations' past ads are held fixed.
 
-The ABS now asks businesses in its quarterly Job Vacancies Survey whether AI has changed their vacancies. That is a measure of reported effect by industry, not of use, and will be tracked as described in METHODOLOGY.md section 6.
+The ABS now asks businesses in its quarterly Job Vacancies Survey whether AI has changed their vacancies. That is a measure of reported effect by industry, not of use, and will be tracked as described in METHODOLOGY.md section 8.
+
+### 15.5 Results (run 23 December 2026)
+
+Run with `python -I analysis/amendment4.py run` on the plan and code committed in `228d658`. One line was changed before any result was seen: the rank correlation needed a library that is not installed, so it is now computed from ranks directly. Every estimate is in [`analysis/results/amendment4-v1.json`](../analysis/results/amendment4-v1.json). **No verdict in sections 10 to 14 changes.** Log changes are shown as percentages in the same way as the earlier sections, except where noted.
+
+**Synthetic difference-in-differences: most against least exposed fifth**
+
+| Outcome | Estimate | 95% interval | Against H1, H4 or H5 |
+| --- | --- | --- | --- |
+| Employment | +2.4% | −6.2% to +11.0% | Opposite sign; both intervals include zero |
+| Job ads | −25.0 log points (about −22%) | −34.3 to −15.6 log points | Same sign; **this interval excludes zero, H4's does not** |
+| Hours per worker | +1.1% | −1.0% to +3.1% | Same sign; both intervals include zero |
+
+- The fake break at 2018 Q4 finds nothing for employment (−0.5%, −6.0% to +4.9%).
+- The five pre-AI fake breaks for job ads give −11.2 to +2.8 log points, so the real estimate lies outside them. Five is a small number to compare with, and each covers three years after the break against four for the real one.
+- Finland's published study found no significant employment difference with the same kind of method. The Australian employment result agrees.
+
+**Second exposure index** (343 occupations; 338 for job ads)
+
+The Tolan index ranks occupations only partly like JSA's: the rank correlation is 0.50 with automation and 0.70 with augmentation.
+
+| Outcome, per SD | JSA automation, same occupations | Tolan index | Tolan, against the year before the break |
+| --- | --- | --- | --- |
+| Employment | −3.9% (−8.7% to +0.9%) | +3.8% (0.0% to +7.5%) | +1.0% (−2.7% to +4.8%) |
+| Job ads | −7.6% (−18.6% to +3.4%) | −17.9% (−26.4% to −9.4%) | +2.0% (−4.7% to +8.8%) |
+| Hours per worker | +0.7% (−0.4% to +1.9%) | −0.1% (−1.2% to +1.0%) | +0.1% (−1.0% to +1.1%) |
+
+- **Employment changes sign with the index.** The H1 estimate depends on whose exposure scores are used, so it should not be read as leaning towards an AI effect.
+- **Job ads fall on both, but not at the same time.** On the Tolan index the pooled gap would meet section 5's rule for Supported. Its event study shows the gap was already there in the year before ChatGPT: the change since then is +2.0%, not clearly different from zero.
+
+**L1: do job ads lead employment?** Verdict: **Inconclusive**. Job ads stay a candidate leading indicator.
+
+| Quarters ahead | Employment change for each 1.00 log change in job ads over the past year | 95% interval |
+| --- | --- | --- |
+| 1 | 0.010 | −0.004 to 0.022 |
+| 2 | 0.014 | −0.006 to 0.035 |
+| 3 | 0.023 | 0.000 to 0.046 |
+| **4 (main)** | **0.043** | **0.019 to 0.066** |
+
+- Job ads do move first. The four-quarter interval excludes zero, and the reverse does not hold: past employment does not predict job ads (0.007, −0.016 to 0.030).
+- The lead is small, just under the 0.05 fixed as worth detecting. An occupation whose ads fell about 10% had employment about 0.4% lower a year later than similar occupations.
+- It is similar before COVID (0.049, 0.017 to 0.081) and weaker and unclear after it (0.031, −0.012 to 0.074).
+- **It did not improve prediction.** Adding job ads left the error of forecasts after COVID unchanged (ratio 0.9996 over 3,141 occupation-quarters). Noise in occupation-level employment swamps a lead this small.
+
+### 15.6 Follow-up not in the plan: when did the job-ads gap open?
+
+The synthetic result for job ads was larger than expected, so its yearly path was looked at **after** the estimate was seen. This is exploratory.
+
+Measured from the method's own weighted earlier quarters, the gap between the most and least exposed fifths was about +15 log points in 2019, −11 in early 2022, −17 in 2023, −22 in 2024, −30 in 2025 and −36 in 2026. So:
+
+- About 25 points of the move happened between 2019 and early 2022, **before** ChatGPT.
+- The gap has kept widening in every year since. That is a clearer pattern than H4 showed, and different from H8, which compares occupations within broad groups and finds no widening.
+- A gap that was already widening quickly breaks the assumption behind the method. The estimate cannot separate AI from whatever began earlier. A post-COVID rise in ads for in-person jobs is one possibility, not tested here.
+- The comparison is across broad groups (for example office work against manual work), while Model 1 compares occupations within them. That may explain much of the difference from H4.
+
+**What this means.** The job-ads gap is the strongest signal in the project and the one to watch. It is not yet evidence of an AI effect. The next fixed test should ask whether it holds within broad groups, and against a comparison that was not already pulling away.

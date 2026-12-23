@@ -231,5 +231,6 @@ ok( false !== strpos( AIWW_Employer::fair_work(), esc_html( $n['text'] ) ) && $n
 $pl = file_get_contents( __DIR__ . '/../plugin/ai-workwatch/assets/aiww-planner.js' );
 ok( 3 <= substr_count( $pl, 'boot.notice.short' ) && 2 <= substr_count( $pl, 'boot.notice.text' ) && false === strpos( $pl, 'Our advice' ), 'the notice is on the cover, in sections 8 and 12 and in both exports, and no heading says "our advice"' );
 ok( false !== strpos( $pl, 'Payback as roles are added' ) && false !== strpos( $pl, 'Automate or augment, role by role' ), 'every report shows payback by number of roles and where to automate or augment' );
+ok( false !== strpos( $pl, 'Test it before relying on it.' ) && false !== strpos( $pl, 's41562-024-02024-1' ), 'advice to augment says to test it first, with its source' );
 echo $f ? "\n$f failed\n" : "\nAll passed\n";
 exit( $f ? 1 : 0 );

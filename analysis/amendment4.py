@@ -118,13 +118,28 @@ def balanced(p, y, band, first=None, last=None):
     return W.to_numpy(float), W.columns.to_numpy(), W.index.map(band).to_numpy() == 1.0
 
 
+def gap_path(Y, treated, t, om, la, post):
+    """Yearly mean of the weighted gap, against the weighted pre-break quarters.
+    NOT in the plan: added after the estimates were seen, to show when the gap
+    opened. Reported as exploratory (section 15.6)."""
+    gap = Y[treated].mean(0) - om @ Y[~treated]
+    gap = gap - la @ gap[~post]
+    q = [str(pd.Period(year=int(x) // 4, quarter=int(x) % 4 + 1, freq="Q")) for x in t]
+    d = pd.Series(gap, index=[x[:4] for x in q])
+    d.index = [f"{y} before break" if y == "2022" and i < len(post) and not post[i] else y for i, y in enumerate(d.index)]
+    return {"yearly_gap": {k: float(v) for k, v in d.groupby(level=0, sort=False).mean().items()},
+            "pre_quarter_weights": {k: round(float(v), 3) for k, v in zip(np.array(q)[~post], la) if v > 0.001}}
+
+
 def run_sdid(pu, xu, draws):
     w = pu.groupby("code")["weight"].first()
     band = fifths(xu, w)
     out = {"comparison": "most against least automation-exposed fifth of 2021 employment, occupations equally weighted"}
     for k, (y, *_ ) in OUTCOMES.items():
         Y, t, tr = balanced(pu, y, band)
-        out[k] = sdid_ci(Y, tr, t >= g.qnum(g.BREAK), draws)
+        post = t >= g.qnum(g.BREAK)
+        out[k] = sdid_ci(Y, tr, post, draws)
+        out[k]["exploratory_path"] = gap_path(Y, tr, t, *sdid(Y, tr, post)[2:], post)
     Y, t, tr = balanced(pu, "log_emp", band, last="2019Q4")
     out["fake break 2018Q4, employment"] = sdid_ci(Y, tr, t >= g.qnum("2018Q4"), draws)
     long = bt.ads_panel_long()
@@ -155,8 +170,8 @@ def run_index(pu, xu, draws):
     ex["tolan"] = ex["code"].map(tolan())
     both = ex.dropna(subset=["tolan"])
     out = {"occupations_mapped": len(both), "unmapped": sorted(set(ex["code"]) - set(both["code"])),
-           "rank_correlation_with_jsa_automation": float(both["tolan"].corr(both["automation"], method="spearman")),
-           "rank_correlation_with_jsa_augmentation": float(both["tolan"].corr(both["augmentation"], method="spearman"))}
+           "rank_correlation_with_jsa_automation": float(both["tolan"].rank().corr(both["automation"].rank())),
+           "rank_correlation_with_jsa_augmentation": float(both["tolan"].rank().corr(both["augmentation"].rank()))}
     for k, (y, sesoi, d) in OUTCOMES.items():
         r = {}
         for dose in ("tolan", "automation"):  # JSA again, on the same occupations.
