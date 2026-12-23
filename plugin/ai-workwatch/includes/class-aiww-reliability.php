@@ -142,6 +142,26 @@ class AIWW_Reliability {
 		return array( 'n' => $n, 'k' => $k, 'ci' => self::wilson( $k, $n ) );
 	}
 
+	/**
+	 * How often the first coding of a yes/no field misses a real "yes" and
+	 * how often it raises a false one, taking the second coding as right.
+	 * Agreement alone hides this when one answer is much more common.
+	 * $pairs: list of [drafted, final], each true or false.
+	 */
+	public static function errors( array $pairs ) {
+		$c = array( 'hit' => 0, 'false_alarm' => 0, 'miss' => 0, 'clear' => 0 );
+		foreach ( $pairs as $p ) {
+			$c[ $p[0] ? ( $p[1] ? 'hit' : 'false_alarm' ) : ( $p[1] ? 'miss' : 'clear' ) ]++;
+		}
+		$den = 2 * $c['hit'] + $c['false_alarm'] + $c['miss'];
+		return $c + array(
+			'n'                => count( $pairs ),
+			'miss_rate'        => self::wilson( $c['miss'], $c['miss'] + $c['hit'] ),
+			'false_alarm_rate' => self::wilson( $c['false_alarm'], $c['false_alarm'] + $c['hit'] ),
+			'f1'               => $den ? 2 * $c['hit'] / $den : null,
+		);
+	}
+
 	public static function verdict( $alpha ) {
 		if ( null === $alpha ) {
 			return 'Not enough data';
@@ -187,6 +207,12 @@ class AIWW_Reliability {
 		$cat      = array();
 		$att      = array();
 		$num      = array();
+		$is_emp   = static function ( $a ) {
+			return in_array( $a, array( 'employer_stated', 'employer_mentioned' ), true );
+		};
+		$e_att    = array();
+		$e_num    = array();
+		$wrong    = array( 0, 0 );
 		foreach ( $rows as $r ) {
 			$ai = json_decode( (string) $r['ai_original'], true );
 			if ( ! is_array( $ai ) ) {
@@ -194,7 +220,15 @@ class AIWW_Reliability {
 			}
 			$cat[] = array( $ai['category'] ?? null, $r['category'] );
 			if ( isset( $ai['attribution'] ) ) {
-				$att[] = array( $ai['attribution'], $r['attribution'] );
+				$att[]   = array( $ai['attribution'], $r['attribution'] );
+				$e_att[] = array( $is_emp( $ai['attribution'] ), $is_emp( $r['attribution'] ) );
+			}
+			$has_ai  = isset( $ai['au_jobs_min'] );
+			$has_ed  = null !== $r['au_jobs_min'];
+			$e_num[] = array( $has_ai, $has_ed );
+			if ( $has_ai && $has_ed ) {
+				$wrong[1]++;
+				$wrong[0] += (int) $ai['au_jobs_min'] === (int) $r['au_jobs_min'] ? 0 : 1;
 			}
 			$num[] = array( isset( $ai['au_jobs_min'] ) && null !== $ai['au_jobs_min'] ? (int) $ai['au_jobs_min'] : 'none', null === $r['au_jobs_min'] ? 'none' : (int) $r['au_jobs_min'] );
 		}
@@ -203,13 +237,17 @@ class AIWW_Reliability {
 			'category'    => array( 'alpha' => self::alpha_nominal( $cat ), 'agree' => self::agreement( $cat ) ),
 			'attribution' => array( 'alpha' => self::alpha_nominal( $att ), 'agree' => self::agreement( $att ) ),
 			'number'      => array( 'alpha' => self::alpha_nominal( $num ), 'agree' => self::agreement( $num ) ),
+			'errors'      => array(
+				'attribution' => self::errors( $e_att ),
+				'number'      => self::errors( $e_num ) + array( 'wrong' => $wrong[0], 'both' => $wrong[1] ),
+			),
 		);
 	}
 
 	/** Public summary for the methodology page (no event detail). */
 	public static function public_summary() {
 		$cached = get_transient( 'aiww_reliability' );
-		if ( is_array( $cached ) ) {
+		if ( is_array( $cached ) && isset( $cached['ai']['errors'] ) ) {
 			return $cached;
 		}
 		$r = array( 'second' => self::second_coder_report(), 'ai' => self::ai_report() );

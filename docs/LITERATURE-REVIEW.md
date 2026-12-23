@@ -1,10 +1,12 @@
 # Literature review: AI exposure and the Australian labour market
 
-Version 1, 21 December 2026. Part of the AI WorkWatch research record ([METHODOLOGY.md](METHODOLOGY.md), section 0 and section 8).
+Version 2, 23 December 2026 (Part 1 written 21 December 2026). Part of the AI WorkWatch research record ([METHODOLOGY.md](METHODOLOGY.md), section 0 and section 8).
 
 > **AI-assisted.** This review was researched and drafted by an AI model (Claude, Anthropic) at the request of the principal researcher, Dr Chris Gribble, who then read and accepted it. The AI searched for the papers, read them, and wrote the summaries and judgements below. Every paper is cited with the page it was read from so the summaries can be checked against the originals. Treat the summaries as a careful reader's notes, not as the authors' own words.
 
-How this review changed the project is recorded at the end, under "What changed after this review".
+How Part 1 changed the project is recorded under "What changed after this review".
+
+**Extended on 23 December 2026.** Part 2, at the end, adds 14 papers on the areas the project has grown into since Part 1 was written. It also corrects Part 1, which is left as written so the record shows what was known when. All 20 places in Part 1 have since been read in full: five papers were replaced, and one main conclusion, that job ads move before employment, was wrong. See “Part 1 read in full”. The principal researcher has read the recommendations in Part 2 and asked for them to be built in.
 
 ## Summary
 
@@ -215,6 +217,8 @@ The review was folded into the project on 21 December 2026 (method version 2.4).
 | 9. Model panel yes-bias reported | Done as a stated limit | METHODOLOGY.md section 6 |
 | 10. Registry filing for the next test plan | Planned | METHODOLOGY.md section 7 |
 
+*Update, 23 December 2026: rows 3 and 4 have now been run (PREREGISTRATION.md section 15) and change no verdict. The second score is Tolan and others (2021). Row 7 no longer stands: Cebulla (2024) could not be read in full, so Borland and Coelli (2022) is used instead.*
+
 The new checks changed how the H1 result reads. The pooled H1 estimate (−3.7% per SD) compares 2023–2026 with all of 2014–2019. Against the year just before ChatGPT, employment in more exposed occupations is −0.3% per SD (−3.6% to +3.0%): most of the pooled gap opened between 2019 and 2022, before generative AI. This is consistent with the failed H6 placebo, and it is the kind of problem the review's methods papers warn about. Full results: [PREREGISTRATION.md](PREREGISTRATION.md) section 12 and `analysis/results/robustness-v1.json`.
 
 The H3 result (automation exposure negative, augmentation exposure positive) has not yet been put through the same band and sensitivity checks, so the review's reading of it as consistent with the micro evidence should be held loosely until it is.
@@ -222,3 +226,222 @@ The H3 result (automation exposure negative, augmentation exposure positive) has
 ## How this relates to DEWR's test
 
 The project's gradient test is not the first Australian test of its kind. The Department of Employment and Workplace Relations published [The AI and employment in Australia report](https://www.dewr.gov.au/node/17696) in July 2026, before this project's tests were run. Its main model compares 355 occupations by JSA automation exposure against their pre-ChatGPT trends, using the ABS Labour Force Survey from February 2015 to February 2026. It finds employment about 2% lower per SD of exposure by February 2026. The result is not statistically significant with two other exposure measures, or when the COVID period is left out of the years before ChatGPT.
+
+## Part 2: the wider project (23 December 2026)
+
+The review did need expanding. Part 1 covers AI exposure and employment. It has almost nothing on the employer tools, the worked examples, the adoption-timing advice, or the use of AI to do the research. Part 2 adds 14 papers, numbered 21 to 34, bringing the review to 34.
+
+Every paper in Part 2 has now been read from start to finish. A paper stayed only if its whole text could be obtained. What that changed is listed under “What the full reading changed”.
+
+Three findings matter most:
+
+- **Part 1 missed an Australian study.** Mason, Chen and Evans (2025) compared 4,395 Australian firms using job ads to the end of 2023. Firms that adopted AI early advertised more non-AI jobs afterwards, not fewer. The effect is weak, by the authors’ own description, and the study does not show cause.
+- **The employer tools rest on thinner evidence than the exposure test.** No study read here shows that a readiness score predicts success, or measures time saved in a small Australian organisation. The best evidence of gains comes from one very large online retailer, not a small employer.
+- **The project’s use of AI is itself a research risk.** AI summaries of studies tend to overstate them, AI coding gets worse as categories get harder, and different AI models often make the same mistakes. The project has controls for each, but has measured only some of them.
+
+### How these papers were chosen
+
+- **Search.** More than 44 web searches on 23 December 2026, by topic and by known title. Google Scholar blocks automated access, so publisher pages, RePEc, PubMed Central, arXiv and university repositories were used instead.
+- **Selection.** Each paper had to be peer-reviewed, bear on something the project claims or does, and be available in full. Australian, small-organisation and field evidence came first.
+- **Reading.** An AI model (Claude) read the raw text of each paper from beginning to end, not a summary of it. The table says which version was read and what was not seen. No person has yet checked these entries against the papers.
+- **Limits.** This is a structured narrative review, not a systematic one. One AI model chose the search terms and the papers, with no second reviewer. Requiring the full text favours open-access work, so some good papers are missing. “None found” below means none found in these searches.
+
+### The 14 papers
+
+| # | Paper | Setting and design | Main finding | What was read |
+| --- | --- | --- | --- | --- |
+| 21 | Mason, Chen and Evans (2025) | 4,395 Australian firms, job ads 2016–2023; regression | AI adopters’ non-AI job ads grew about 36% faster, a weak effect | Whole article |
+| 22 | Autor, Chin, Salomons and Seegmiller (2024) | US occupations 1940–2018; patents linked to jobs, with instruments | Augmentation raises demand for an occupation, automation lowers it | Whole journal article, not its online appendix |
+| 23 | Humlum and Vestergaard (2025) | Denmark, 18,109 workers in 11 exposed occupations; survey and registers | Use is uneven even within the same workplace and tasks | Whole article and supplement |
+| 24 | Vaccaro, Almaatouq and Malone (2024) | 106 experiments; meta-analysis | People with AI beat people alone, but not the better of the two | Whole article and supplement |
+| 25 | Fang, Yuan, Zhang, Donati and Sarvary (2026) | One global online retailer; seven randomised field experiments | Sales effects from none to 16.3%, depending on what AI replaced | Whole author version, with appendices |
+| 26 | Alsawalqah and others (2026) | 15 interviews on small and medium firms in Jordan | Unclear uses, cost and old systems hold firms back | Whole article, not its supplement |
+| 27 | Gómez and Palomas (2024) | 76 Spanish savings banks and cash machines, 1988–2004; panel | Early adopters kept a lead after others caught up | Whole accepted manuscript, with appendices |
+| 28 | Geppert and others (2026) | 67 Swiss firms and 10 interview checks; readiness questionnaire | Readiness answers rise with AI use, but success was not tested | Whole article, not its supplement |
+| 29 | Wang and Henderson (2026) | Five newly qualified vocational trainers in Victoria; case study | AI drafts look plausible but must be checked against unit requirements | Whole text, supplied by the principal researcher; its two tables and one figure were not seen |
+| 30 | Kletter and others (2026) | Three Austrian nursing homes, 43 people; design study | 11 of 17 checked AI care notes contained errors | Whole article and supplement |
+| 31 | Berntsen and others (2026) | Two Norwegian vocational schools; case study | Teachers learned AI largely on their own | Whole article, with appendix |
+| 32 | Lin and Zhang (2025) | News articles on protests; AI coding against human coding | Moderate on yes/no questions, poor on harder categories | Whole author version |
+| 33 | Kim, Garg, Peng and Garg (2025) | Over 350 AI models; benchmark and résumé tests | Models often give the same wrong answer | Whole paper, with appendices |
+| 34 | Peters and Chin-Yee (2025) | 10 AI models, 4,900 summaries of studies | AI summaries overgeneralise more than expert ones | Whole article |
+
+### Jobs and AI use
+
+**21. Mason, Chen and Evans (2025), “AI adoption and firm demand for workers and skills.”** Firms that advertised for AI skills in 2016–2019 (322 of 4,395) were compared with the rest in 2020–2023, allowing for industry, location and past advertising. Non-AI ads grew about 36% faster in adopters (25% to 47%). Adoption added only about 1% to what the model explains, and the authors call the effects weak. Exposure to AI made no difference on its own. Ads for more exposed occupations grew more slowly in firms that had not adopted AI. **Limits:** ads are not jobs, and extra ads may be replacing people who left. One AI ad was enough to count as an adopter, and only 25% of 9.55 million ads could be matched to an employer. The period includes COVID and barely covers generative AI. A check on 373 large firms was too small to settle whether workforces grew. **For the project:** the exposure test compares occupations and cannot see which employers use AI. This study suggests that difference matters.
+
+**22. Autor, Chin, Salomons and Seegmiller (2024), “New Frontiers.”** Patents are matched to what an occupation produces (augmentation) and to the tasks it does (automation). A 10% rise in augmentation exposure raised an occupation’s employment by about 0.36% a decade; the same rise in automation exposure cut it by about 0.42%. About 60% of 2018 employment was in kinds of work added since 1940, an estimate from shares of job titles rather than a count of workers. The two exposures are strongly correlated (0.74 for 1980–2018). **Limits:** US patents and text matching. Dead job titles are not removed, so jobs lost cannot be measured. Automation’s effect appears to have grown since 1980 and augmentation’s to have weakened, but the authors say their measures are too new for firm conclusions. They leave AI as an open question. **For the project:** this is national evidence for the split behind H3, from before generative AI. The overlap is the same difficulty the project met: H3’s two halves are hard to tell apart.
+
+**23. Humlum and Vestergaard (2025), “The unequal adoption of ChatGPT.”** By January 2024, 41% had used ChatGPT for work, from 65% of marketing workers to 12% of financial advisers. Women were 16 percentage points less likely to have used it, and still 12 points less likely when compared with men in the same workplace with the same tasks. Among workers who saw large time savings but did not plan to use it, 42% said they needed training and 36% said their employer restricted use. Telling workers about expected time savings changed what they believed, not what they did. **Limits:** 18% of those invited answered, all 11 occupations were chosen as exposed, and time savings are what workers expected, not measured. **For the project:** exposure is not use. Training and employer rules matter to people who are willing but held back, which supports costing training.
+
+### Automate, augment, and small organisations
+
+**24. Vaccaro, Almaatouq and Malone (2024), “When combinations of humans and AI are useful.”** Across 370 effect sizes, people with AI did better than people alone (g = 0.64) but worse than the better of the person or the AI (g = −0.23). Losses were in decision tasks. Creation tasks leaned positive (0.19), but not clearly, and only 34 of the 370 effects were of that kind. Combining helped where the person was the stronger partner (0.46) and hurt where the AI was (−0.54). Showing the AI’s explanation or confidence made no difference. **Limits:** results vary widely, there are signs of publication bias in the 0.64 figure, most tasks were in laboratories, and the studies end in mid-2023. In over 95% of effects the person made the final decision, so other ways of sharing work were hardly tested. **For the project:** “augment” is not automatically the safe choice. The advice should turn on who does the task better, which only testing shows. Keeping a person in charge can still be right where a rare mistake is costly.
+
+**25. Fang, Yuan, Zhang, Donati and Sarvary (2026), on generative AI and sales in online retail.** Customers or products were randomly given an AI-supported or the usual process in seven parts of one large retailer, in 2023–2024. An AI chatbot raised sales by 16.3% where the alternative was no reply at all. Against human agents it made no clear difference. AI with a person to take over did 25% better than no reply, and 11.5% better than people alone, though that last result is uncertain. Better search added 2.9% and product descriptions 2.1%. AI-written Google ad titles got about 10% fewer clicks. **Limits:** one very large platform, trials of one day to two months, and sales rather than profit; the cost of the AI is not reported. Two results came from the company and could not be checked. One author worked for the company and two were consultants to it. Gains looked larger for small sellers, but mostly not reliably so. **For the project:** the gain depended on what was there before. AI helped most where nobody was doing the job. The planner should ask what happens now, not only what AI could do.
+
+**26. Alsawalqah and others (2026), on AI in small and medium firms.** Fifteen people were interviewed: five AI suppliers, five firms using AI and five considering it, with from under 10 to 200 staff. Expected benefit, support from the owner or manager, money and competition pushed firms to adopt. Firms still considering it were held back by not knowing which use would pay, cost, old systems, unclear rules and staff acceptance. Six of the 15 raised fear of job loss. **Limits:** one country, a third of those interviewed sell AI, employees were not interviewed, and no results were measured. **For the project:** it supports starting from one clear use and showing the full cost. It cannot say whether doing so works.
+
+**27. Gómez and Palomas (2024), “The returns of early adoption of information technologies.”** Early adopters of cash machines still earned a higher return on assets in 2000–2004 (about 0.33 points), after others had matched them on machines. About 78% of the lead came from being early, not from having more machines. It came from revenue, not efficiency. The authors tested reputation, location, technical staff and network effects, and none explained it. **Limits:** 11 early adopters among 76 banks, one technology, and banks chose when to adopt. Every bank studied adopted in the end, so it says nothing about never adopting. The authors say AI is harder to study this way. **For the project:** it shows a lead from moving early can last. It does not show that waiting on AI will be costly. The “Start now or wait?” section is right to label its conclusion a judgement.
+
+**28. Geppert and others (2026), “An organizational GenAI status assessment.”** This is the closest published equivalent found to the planner’s readiness questions: 24 items in nine groups, taking about eight minutes. In 67 Swiss firms, answers on people, processes, market, leadership, usability and trust rose with how much AI the firm said it used (correlations 0.41 to 0.56). Answers on data and infrastructure, partnerships and regulation did not. Checked against interviews in 10 firms, 56 of 106 comparisons agreed, 3 disagreed and 47 were unclear. **Limits:** firms volunteered, one person answered for each, and only three did not use AI. Everything was measured once, so readiness may come from using AI rather than lead to it. Success was not measured. A business association funded it. **For the project:** the planner’s 25 items are in the same position: reasonable, but not shown to predict success. Keeping the score out of the savings figures is the right choice.
+
+### The training and care examples
+
+**29. Wang and Henderson (2026), “Generative AI integration in Australian VET.”** Five trainers in Victoria, within two years of finishing the Certificate IV in Training and Assessment, were interviewed about using AI to prepare materials. They found the drafts plausible and useful for low-risk work, but often at the wrong qualification level, missing practical steps, or weak at linking an assessment to numbered unit requirements. None had practical guidance from their employer; one was told not to use AI for assessment questions. Four relied on free tools. The authors call this a problem of checking compliance, not mainly of factual errors. **Limits:** five people, one state, one interview each, all known to the interviewer. What they said was not tested against actual AI output. Interviews took place before the 2025 Standards took full effect, and before the regulator’s 2026 guidance that AI cannot replace professional judgement. **For the project:** it is the only Australian evidence here for the training organisation example. It supports the example’s step of checking each draft against the unit of competency, and the need for written rules and paid tools. It gives no time figures, so the hours in the example remain illustrative.
+
+**30. Kletter and others (2026), on AI documentation with care workers.** A prototype turned recorded care conversations into draft notes. On average 55% of segments were relevant and 15% were wrong; 23% could be used as they stood. Private family details crept in. Five of 22 notes were thrown out because the AI had silently cut off part of the conversation, and only one worker noticed anything missing. **Limits:** 24 workers and 19 residents took part, but seven workers judged the notes. It used a locally run model, in aged care. People unable to consent were left out, and time saved was not measured. The authors say correcting notes may cancel the time saved. **For the project:** the NDIS example treats progress notes as a promising task. This supports its caution about checking and consent, and gives no basis for a savings figure. Checking must include looking for what is missing, not only what is wrong.
+
+**31. Berntsen and others (2026), “Vocational teachers as AI pioneers.”** Teachers in an IT and media programme used AI for planning, feedback and adapting tasks, and moved assessment towards how students worked. Most of their learning was self-directed, and some paid for their own tools. **Limits:** four or five teachers (the paper gives both numbers), chosen as early adopters. Neither learning nor time was measured, and the authors used ChatGPT in part of their own analysis. **For the project:** with paper 29, it supports costing ongoing learning and tools in the training organisation example.
+
+### AI as coder, judge and research assistant
+
+**32. Lin and Zhang (2025), “Navigating the risks of using large language models for text annotation.”** GPT-4 matched human coding 82–85% of the time on a yes/no question, but that flatters it: on a stricter measure that balances misses and false alarms (F1) it scored 0.61 to 0.64. On protest size it scored 0.43 to 0.46. Repeated runs were very consistent on the first (0.93) and only moderate on the second (0.52). The authors advise two separate sets of 100 to 200 human-coded cases, one to improve the instructions and one to test them. Where accuracy matters, they would use AI as an assistant with people deciding. **Limits:** one subject, and models from 2024. **For the project:** the tracker’s AI drafts event records and a person verifies each one. How often the drafts are wrong, by field, has not been published. When it is, percentage agreement alone will not be enough. No second person has yet coded the events.
+
+**33. Kim, Garg, Peng and Garg (2025), “Correlated errors in large language models.”** On one leaderboard, two models that were both wrong gave the same wrong answer 60% of the time, against about a third by chance. More accurate models were more alike, even across companies. Models used as judges marked shared mistakes as correct, and marked down models better than themselves. **Limits:** multiple-choice questions only. **For the project:** this gives measured support for its rule that agreement between models is not evidence. Three companies’ models checking each other are not three independent checks.
+
+**34. Peters and Chin-Yee (2025), “Generalization bias in large language model summarization.”** AI summaries of medical articles had nearly five times the odds of overgeneralising compared with expert summaries (4.85, 3.06 to 7.70). That figure covers two OpenAI models and DeepSeek, not Claude. Asking for accuracy made it worse. The Claude models tested did not differ clearly from the original abstracts, yet one still overgeneralised in 22% of its summaries, and they are older than the one used here. **Limits:** mostly medical papers. **For the project:** this review is AI-written, so the risk applies to it. A person should check a sample of its summaries against the papers.
+
+### Corrections to Part 1
+
+Three older papers in Part 1 were summarised without being opened. Two have now been read from start to finish. For Arntz and others (2017), only the abstract could be opened; it confirms the 38% and 9% figures.
+
+| Part 1 said | Correction |
+| --- | --- |
+| The two Australian papers end in 2017 and 2021 | Mason and others (2025) use Australian job ads to 2023. No peer-reviewed study was found that estimates generative AI’s effect on Australian employment |
+| Augmentation is shown in single firms and experiments, not in national data | Autor and others (2024) show it in US national data for 1940–2018. It remains true for generative AI, as far as these searches found |
+| The counter fills its gap “uniquely”, and nothing beyond commentary exists on AI washing | Too strong. A search cannot show that nothing exists. These searches found no peer-reviewed study of AI as an employer’s stated reason for job cuts |
+| Autor, Levy and Murnane (2003) shows tasks change within jobs before headcount falls | The paper shows computers shifting work away from routine tasks, with almost 40% of their contribution coming from change within the same occupation. It does not test which comes first. Using it to support testing hours and job ads is the project’s reasoning |
+| Earl and others (2004): fixed sources and stable rules reduce drift | The paper’s main remedies are using several sources and statistical correction. What newspapers leave out is the main error, not wrong facts; two sources overlapped on just over 40% of strikes. Bias can only be judged against an independent source, so the 50% recall figure should not be read as a measure of bias. The paper is about protests, not layoffs |
+
+**How the 20 papers in Part 1 were read.** Part 1 did not record this fully. It names three read only in part or as an abstract: Kauhanen and Rouvinen (2025), Demirci and others (2025), and Borland and Coelli (2017). It names Casas and others (2026) as read in a working-paper version. Arntz and others (2017) is abstract only. Only Autor, Levy and Murnane (2003) and Earl and others (2004) are confirmed as read from start to finish. The other 13 have not been confirmed either way and need the same reading as Part 2. *Since done: see “Part 1 read in full”.*
+
+### Gaps, and what this project adds
+
+| Gap in the literature | What the project adds | What it does not add |
+| --- | --- | --- |
+| Generative AI and Australian employment | A public test with rules fixed in advance, placebo dates and open code | A finding: every formal test so far is inconclusive. It is not the first Australian test; DEWR’s came first |
+| AI as an employer’s stated reason for cuts | An open Australian record with a source for every event, a codebook, and comparison rounds that do not cite AI | Scale or cause: three cuts count so far. Other trackers exist, and coding by a second person has not started |
+| Whether AI saves time in small organisations | A trial design with timing before and after, usual-way jobs for comparison, and rules fixed in advance | Any result: the trial has not started. Five to ten volunteers cannot speak for small organisations generally |
+| Whether readiness scores predict success | A structured set of items that could be tested | Validation: none yet, and the trial is too small to provide it |
+| AI in Australian training and disability services | Worked examples that set official rules beside tasks and costs. Paper 29 studied trainers’ experience, not tasks, time or cost | Evidence: the organisations are fictional and the figures illustrative |
+| When to adopt generative AI | Both sides of the argument, with the judgement labelled | New evidence on timing |
+| Exposure compared with actual use | Nothing yet. The test uses exposure only | A measure of use. Mason and others show one way, using AI skills in job ads |
+| How reliable AI is as a research assistant | A dated public record of what AI did, what people approved and what was corrected, including the errors above | A measured error rate, or a comparison with research done without AI |
+
+The strongest claims to originality are the record of stated reasons, and the open account of doing research with AI. Both need human checking before they are written up.
+
+**Areas this review does not cover.** No good paper that could be read in full was found on these, so the project should not claim support from the literature for them:
+
+- **Whether AI advice helps small businesses.** At least one published trial exists, but its full text could not be obtained.
+- **Whether small firms do better by moving first or second.** The same applies.
+- **Whether the reasons employers give for layoffs are true.** The papers that could be read were about other questions.
+
+### What should change in the project
+
+These are the recommendations as first written. The table below them shows where each one stands.
+
+1. **Measure the AI’s coding.** Compare AI drafts with the verified records, field by field, and publish error rates that count misses and false alarms separately. Recruit the second coder.
+2. **Check a sample of the summaries.** A person reads five to ten of the 34 papers against the entries here and records any errors.
+3. **Add paper 21 to the public research panel.** It is the most relevant Australian study the site does not show.
+4. **Adjust the trial before it starts.** Record how each task is done now, including tasks nobody has time for, each organisation’s readiness answers and any training. Ask more than one person where possible. This describes differences; it cannot prove them.
+5. **Reword “augment” advice.** Say that people working with AI can do worse than the better of the two alone, and that a short test should decide.
+6. **Look for a measure of use.** Try AI skills in Australian job ads as a second measure beside exposure, with its plan fixed first.
+7. **Review the planner’s “Start now or wait?” sources.** It cites a UK study of very small firms that could not be obtained in full for this review.
+8. **Read the rest of Part 1 in full.** Use the same rule: replace any paper that cannot be obtained.
+
+**Where each one stands (23 December 2026).** The principal researcher read these recommendations and asked for all of them to be built in.
+
+| Recommendation | Status | Where |
+| --- | --- | --- |
+| 1. Measure the AI’s coding | Built. Misses and false alarms are counted by field, and will be published once 20 drafts can be compared. The second coder still has to be recruited | METHODOLOGY.md section 4, methodology page |
+| 2. Check a sample of summaries | Ready for a person. Eight papers were drawn at random, with a form to fill in | SUMMARY-CHECK.md |
+| 3. Add paper 21 to the panel | Done | Research page |
+| 4. Adjust the trial | Done, before any organisation has joined | Trial plan, participant information and workbook |
+| 5. Reword “augment” advice | Done | Planner report, “Where to focus” |
+| 6. Look for a measure of use | Planned. The rules will be fixed before any data are looked at | PREREGISTRATION.md section 15.4 |
+| 7. Review the “Start now or wait?” sources | Done. The study that could not be read is no longer cited | Planner report |
+| 8. Read the rest of Part 1 | Done | “Part 1 read in full”, below |
+| From Part 1: synthetic difference-in-differences | Run. It changes no verdict | PREREGISTRATION.md section 15 |
+| From Part 1: a second peer-reviewed score | Run, with Tolan and others (2021). It changes no verdict | PREREGISTRATION.md section 15 |
+| From Part 1: file the next plan on a registry | Waiting for a person, because it needs an account | METHODOLOGY.md section 7 |
+
+### What the full reading changed
+
+The first version of Part 2, earlier on 23 December 2026, relied on a page reader that returned extracts. The principal researcher asked for every paper to be read line by line, and for papers that could not be downloaded to be left out.
+
+- **Taken out, because the full text could not be obtained:** Otis and others (2026), Nafizah and others (2024), Jöhnk and others (2021), and Eshghi and Astvansh (2023). Claims that rested on them are gone. So is background reading seen only in part.
+- **Added, after reading in full:** papers 25, 26, 28 and 29.
+- **Figures corrected:** paper 22’s correlation is 0.74, not 0.67. Paper 23’s figures now come from the journal article, and its training and restriction figures apply only to workers who saw large time savings but did not plan to use ChatGPT.
+- **Reading corrected:** paper 32 was described as good on yes/no questions. Its stricter scores are only moderate.
+- **Limits added:** most other entries now carry cautions that the extracts had missed, such as the weak effect in paper 21 and the unnoticed missing text in paper 30.
+
+### Part 1 read in full: replacements and corrections
+
+*Added later on 23 December 2026. Part 1 itself is unchanged, so the record shows what was believed at the time. Where Part 1 and this section differ, use this section.*
+
+All 20 places in Part 1 now hold a paper read from start to finish. Fifteen are the original papers. Five could not be obtained in full, so they are no longer relied on and have been replaced.
+
+| No longer relied on | Replaced by | What the replacement adds |
+| --- | --- | --- |
+| 2. Arntz and others (2017) | Frank, Ahn and Moro (2025), “AI exposure predicts unemployment risk”, *PNAS Nexus* | Tested exposure scores against US unemployment claims, 2010 to 2020. Scores agreed little with each other, any single score explained at most 10.7% of the variation, and Frey and Osborne’s explained almost none. Several together explained 29.8%. It does not show cause. The project should not rest on one score |
+| 3. Felten and others (2021) | Tolan and others (2021), *Journal of Artificial Intelligence Research* | A score built from AI research activity, 14 abilities and 59 kinds of task, for 119 occupations. The authors measure technical potential only, and did not check it against job outcomes. It is now the project’s second score |
+| 5. Casas and others (2026) | Septiandri, Constantinides and Quercia (2024), “The potential impact of AI innovations on U.S. occupations”, *PNAS Nexus* | Matched 24,758 US AI patents from 2015 to 2022 to written job tasks. Exposure arrived at different times: health jobs in 2016, software and factory jobs later. Its list differs sharply from scores based on language models, with insurance underwriters and proofreaders among the least affected. It does not cover language models. The link it reports with vacancies (0.58) appears only after one sector is removed; with every sector it is 0.28 and not significant |
+| 14. Borland and Coelli (2017) | Borland and Coelli (2022), “The Australian labour market and the digital economy”, a conference paper for the ABS and Reserve Bank, **not peer-reviewed** | By the same authors, with later data. Hours of work per person have not fallen since computers spread. Routine manual work fell by 10.9 points as a share of jobs from 1986 to 2021, and routine office and sales work by 5.0 points since the early 2000s. The change has been steady and was under way by the 1970s |
+| 15. Cebulla (2024) | Dawson, Williams and Rizoiu (2021), “Skill-driven recommendations for job transition pathways”, *PLOS ONE* | Used 8 million Australian job ads from 2012 to 2020. It proposes AI skills in job ads as an early sign of AI adoption by industry, but did not test whether the sign came before adoption or job changes. One author worked for an AI workforce company during part of the study |
+
+That makes 33 peer-reviewed papers and one conference paper across the two parts.
+
+**What this means for the project.** Borland and Coelli (2022) matters most. Routine office and sales jobs were shrinking as a share of Australian work for about 20 years before ChatGPT. Our reading is that many of those jobs are also rated highly exposed to AI, so the old trend alone could widen the gap. That is a further reason to measure each occupation against its own past, and not to read a gap as an effect of AI.
+
+#### Corrections to what Part 1 said
+
+| Paper or point | Part 1 said | After reading in full |
+| --- | --- | --- |
+| **Point 4: demand signals move before employment** | Vacancies and job posts respond first “in every study that measures both” | **Wrong.** Neither study cited shows this. Acemoglu and others (2022) worked out their employment figure from vacancies. Demirci and others (2025) measured posts only. Whether ads lead jobs is an open question, and the project’s own test found only a small lead that did not improve prediction |
+| **Point 1: small effects are expected** | Acemoglu’s model predicts small effects on jobs | The model is about productivity, not employment. It does not say what to expect for jobs. The Australian support named there, papers 14 and 15, had not been read in full |
+| **Point 5: exposure is not adoption** | All five exposure papers measure what AI could do, and exposure is rising fast everywhere | The first half stands, and now rests on papers 1 and 4 and the three replacements. “Everywhere” does not: the replacement for paper 5 shows it arriving unevenly |
+| **Point 6: junior workers are not clearly the losers** | Novices gain most from AI, which is “a reason not to assume young or entry-level workers lose first” | Too strong. Neither study of novices measured hiring or demand for junior workers. The question is open |
+| 1. Frey and Osborne | 47% of US jobs at high risk | Correct, but the authors say they make no attempt to estimate how many jobs will be automated, and say only “perhaps a decade or two”. Their accuracy check shows that the model reproduces their own labels, not that the labels were right. Read in the 2013 version |
+| 4. Eloundou and others | 80% of workers have at least 10% of tasks exposed; 19% have at least half | These figures give half weight to tasks that need extra software. With a language model alone, 3% of workers have over half their tasks exposed. Three of the four authors worked at OpenAI or a body linked to it |
+| 7. Acemoglu | Listed as one of 20 separate sources | Its inputs come partly from papers 4, 12 and 13, so it is not independent support for them |
+| 8. Acemoglu and others | Strongest support for ads moving first | It covers 2010 to 2018, before generative AI, and compares firms with each other. Firms with more exposed work advertised fewer other jobs, but firms that actually took up AI hired more. Results were weaker with other exposure scores |
+| 9. Kauhanen and Rouvinen | No significant effect | The working paper read here compares only the most and least exposed tenth of jobs, with wide margins of error. It finds pay about 2% higher in exposed jobs. The published abstract calls the pay result not significant |
+| 10. Hui and others | Earnings fell 5.2%; top freelancers hurt at least as much | Among people who kept working, the fall in earnings was not significant. The finding on top freelancers is only suggestive for ChatGPT, and clearer for image tools |
+| 11. Demirci and others | Posts fell 21% | That is the simplest estimate. Methods designed for this kind of data put it nearer 16%. Writing fell about 30% and software about 21%. There were only eight job groups to compare |
+| 12. Brynjolfsson and others | Little gain for the most experienced | Top performers’ quality fell slightly. Managers chose who got the tool, and it ran on GPT-3 in 2020 and 2021 |
+| 13. Noy and Zhang | 444 people, 37% less time; evidence of AI helping workers | Those are working-paper figures. The journal version reports 453 people, 40% less time and 18% higher quality. Most people handed in AI text unedited, and editing added nothing, so the authors say it mostly replaced effort and could reduce demand for writers |
+| 17. Roth | 12 replications; testing first makes the bias worse | The simulations were modelled on 12 papers, not replications of them. Testing first usually makes the bias worse, not always |
+| 18. Rambachan and Roth | The formal tool for the project’s trend problem | True, but the size of the allowed error has to come from knowledge of the subject, not convention |
+| 19. Callaway and others | The project could use the paper’s estimators | Not fully. Every occupation has some exposure, so there is no unexposed group. Comparing with the least exposed still mixes in differences between the groups |
+| 20. Schoenegger and others | The group of models matched the human crowd | Based on 31 questions, none about jobs. The test that the two were equal was not planned in advance. Simply averaging the human and machine forecasts did better than letting the model revise its own |
+
+Some papers were read in an author’s version, because the journal version was not available: 1, 4, 7, 9, 10, 11, 13, 19, 20 and the replacement for 5. Online supplements were not read for 18, 19 or the replacement for 2.
+
+H8 in the test plan quotes Casas and others (2026) for the idea that exposure is rising in every occupation. That paper could not be read in full, and its replacement does not support so broad a claim. The plan is left as written because it was fixed before the test. H8’s result was inconclusive, so no finding depends on it.
+
+### References for Part 2
+
+- Alsawalqah, H., Alshamaila, Y., Al-Shamaileh, O., Aljarah, I., Abadleh, A. & Al-Madi, N. (2026). Drivers and barriers of AI tool adoption in Jordanian SMEs: A qualitative TOE-based study. *Frontiers in Artificial Intelligence*, 9, 1801583. [Full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13649747/)
+- Autor, D., Chin, C., Salomons, A. & Seegmiller, B. (2024). New frontiers: The origins and content of new work, 1940–2018. *Quarterly Journal of Economics*, 139(3), 1399–1465. [Full text](https://economics.mit.edu/sites/default/files/2026-04/New-Frontiers-QJE-v139%283%29-p1399-1465-Aug-2024.pdf)
+- Berntsen, S. K., Granborg, Ø., Karstensen, S., Lahn, L. C. & Aakernes, N. (2026). Vocational teachers as AI pioneers. *International Journal for Research in Vocational Education and Training*, 13(3), 424–442. [Full text](https://www.pedocs.de/volltexte/2026/35357/pdf/IJRVET_2026_3_Berntsen_et_al_Vocational_Teachers_as_AI_Pioneers.pdf)
+- Fang, L., Yuan, Z., Zhang, K., Donati, D. & Sarvary, M. (2026). Generative artificial intelligence and sales productivity: Field experiments in online retail. *Management Science*. DOI 10.1287/mnsc.2026.00623. [Record](https://pubsonline.informs.org/doi/10.1287/mnsc.2026.00623); [author version read, 29 June 2026](https://arxiv.org/pdf/2510.12049v6)
+- Geppert, T., Block, A., Gröbli, M., Russ, C., Winter, M. & Gellrich, M. (2026). An organizational GenAI status assessment: Development and first field application in Switzerland. *Frontiers in Artificial Intelligence*, 9, 2019447. [Full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC13856228/)
+- Gómez, J. & Palomas, S. (2024). The returns of early adoption of information technologies: Order of adoption or level of adoption advantages? *MIS Quarterly*, 48(3), 1047–1076. [Accepted manuscript](https://zaguan.unizar.es/record/150745/files/texto_completo.pdf)
+- Humlum, A. & Vestergaard, E. (2025). The unequal adoption of ChatGPT exacerbates existing inequalities among workers. *PNAS*, 122(1), e2414972121. [Full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC11725873/)
+- Kim, E., Garg, A., Peng, K. & Garg, N. (2025). Correlated errors in large language models. *Proceedings of the 42nd International Conference on Machine Learning*, PMLR 267, 30038–30066. [Record](https://proceedings.mlr.press/v267/kim25e.html); [author version](https://arxiv.org/html/2506.07962v1)
+- Kletter, R., Hirschmanner, M., Frijns, H. A., Mayer-Haas, E. & Koeszegi, S. T. (2026). Developing an LLM-based documentation support system with care workers. *Frontiers in Digital Health*, 8, 1972601. [Full text](https://www.frontiersin.org/journals/digital-health/articles/10.3389/fdgth.2026.1972601/full)
+- Lin, H. & Zhang, Y. (2025). Navigating the risks of using large language models for text annotation in social science research. *Social Science Computer Review*, in press when checked. [Record](https://researchconnect.stonybrook.edu/en/publications/navigating-the-risks-of-using-large-language-models-for-text-anno/); [author version](https://arxiv.org/pdf/2503.22040v2)
+- Mason, C., Chen, H. & Evans, D. (2025). AI adoption and firm demand for workers and skills: New insights from Australia. *Australian Journal of Labour Economics*, 28(1), 1–24. [Full text](https://ajle.org/index.php/ajle_home/article/download/303/225/400)
+- Peters, U. & Chin-Yee, B. (2025). Generalization bias in large language model summarization of scientific research. *Royal Society Open Science*, 12(4), 241776. [Full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC12042776/)
+- Vaccaro, M., Almaatouq, A. & Malone, T. (2024). When combinations of humans and AI are useful: A systematic review and meta-analysis. *Nature Human Behaviour*, 8(12). [Full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC11659167/)
+- Wang, N. & Henderson, M. J. (2026). Generative AI integration in Australian VET: Regulatory constraints and newly qualified trainers. *International Journal of Training Research*, published online 1 August 2026. [Full text](https://doi.org/10.1080/14480220.2026.2712983)
+
+**Papers that replaced others in Part 1**
+
+- Borland, J. & Coelli, M. (2022). The Australian labour market and the digital economy. Paper for the Australian Bureau of Statistics and Reserve Bank of Australia conference, February 2022. Not peer-reviewed. [Full text](https://www.rba.gov.au/publications/other-confs/abs-and-rba-joint-conferences/2022/pdf/abs-rba-conference-2022-borland-coelli.pdf)
+- Dawson, N., Williams, M.-A. & Rizoiu, M.-A. (2021). Skill-driven recommendations for job transition pathways. *PLOS ONE*, 16(8), e0254722. [Full text](https://doi.org/10.1371/journal.pone.0254722)
+- Frank, M., Ahn, Y.-Y. & Moro, E. (2025). AI exposure predicts unemployment risk. *PNAS Nexus*, 4(4), pgaf107. [Full text](https://doi.org/10.1093/pnasnexus/pgaf107)
+- Septiandri, A. A., Constantinides, M. & Quercia, D. (2024). The potential impact of AI innovations on U.S. occupations. *PNAS Nexus*, 3(9), pgae320. [Article](https://doi.org/10.1093/pnasnexus/pgae320); [author version read](https://arxiv.org/abs/2312.04714v5)
+- Tolan, S., Pesole, A., Martínez-Plumed, F., Fernández-Macías, E., Hernández-Orallo, J. & Gómez, E. (2021). Measuring the occupational impact of AI: Tasks, cognitive abilities and AI benchmarks. *Journal of Artificial Intelligence Research*, 71, 191–236.
+
+Part 1 papers reopened: Autor, Levy and Murnane (2003), [full text](https://www.frbsf.org/alm-skillcontent-qje.pdf); Earl and others (2004), [full text](https://users.ssc.wisc.edu/~oliver/SOC924/Articles/EarlEtAl2004_AnnRevSoc_NewspaperData.pdf); Arntz and others (2017), [abstract](https://www.zew.de/PU79247-1).

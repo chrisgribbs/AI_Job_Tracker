@@ -111,7 +111,7 @@ ok( false !== strpos( $all, 'a.on = a.money > a.cost' ) && 2 === substr_count( $
 ok( 1 === preg_match( '/learn: \{ hours: 4, refresh: 4, turnover: [\d.]+, turnoverSrc: \[/', $prices ) && false !== strpos( $all, 'y > S.ramp.start ? F.learning' ) && false !== strpos( $all, 'y > S.ramp.start ? again' ), 'costs: induction and ongoing learning are charged every year after the first' );
 ok( 3 === substr_count( $all, 'Math.round(share * ' ) && 2 === substr_count( $all, 'share * n * ' ) && 2 === substr_count( $all, ' * use * x.r.cost' ), 'costs: staff time spent on AI counts at the same share as time freed' );
 $wait = substr( $all, strpos( $all, 'function waitReport(m)' ), 6500 );
-ok( false !== strpos( $wait, 'What the evidence says' ) && strpos( $wait, 'Our judgement' ) > strpos( $wait, 'What the evidence says' ) && 6 === substr_count( $wait, ', \'https://' ), 'start now or wait: evidence with sources comes first, judgement apart' );
+ok( false !== strpos( $wait, 'What the evidence says' ) && strpos( $wait, 'Our judgement' ) > strpos( $wait, 'What the evidence says' ) && 5 === substr_count( $wait, ', \'https://' ), 'start now or wait: evidence with sources comes first, judgement apart' );
 // The NDIS provider: care, support decisions and incident decisions stay with people, and every role is timed.
 $ndis = substr( $js, strpos( $js, "\t\tndis: {" ) );
 ok( 1 === preg_match( "/'Disability support worker': \{\s+set: \{([^}]*)\}/", $ndis, $m ) && 9 === substr_count( $m[1], "'human'" ), 'ndis: all direct support is kept for people' );
@@ -231,5 +231,6 @@ ok( false !== strpos( AIWW_Employer::fair_work(), esc_html( $n['text'] ) ) && $n
 $pl = file_get_contents( __DIR__ . '/../plugin/ai-workwatch/assets/aiww-planner.js' );
 ok( 3 <= substr_count( $pl, 'boot.notice.short' ) && 2 <= substr_count( $pl, 'boot.notice.text' ) && false === strpos( $pl, 'Our advice' ), 'the notice is on the cover, in sections 8 and 12 and in both exports, and no heading says "our advice"' );
 ok( false !== strpos( $pl, 'Payback as roles are added' ) && false !== strpos( $pl, 'Automate or augment, role by role' ), 'every report shows payback by number of roles and where to automate or augment' );
+ok( false !== strpos( $pl, 'Test it before relying on it.' ) && false !== strpos( $pl, 's41562-024-02024-1' ), 'advice to augment says to test it first, with its source' );
 echo $f ? "\n$f failed\n" : "\nAll passed\n";
 exit( $f ? 1 : 0 );

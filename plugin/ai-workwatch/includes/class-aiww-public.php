@@ -637,7 +637,7 @@ class AIWW_Public {
 		if ( $data['updated'] ) {
 			$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Research summary updated %s. Findings are summarised from each study as published, with AI assistance; follow the links for the full papers.', 'ai-workwatch' ), $data['updated'] ) ) . '</p>';
 		}
-		$h .= '<p class="aiww-note"><a href="' . esc_url( 'https://github.com/' . ( class_exists( 'AIWW_Settings' ) ? AIWW_Settings::get( 'github_repo' ) : 'chrisgribbs/ai_job_tracker' ) . '/blob/main/docs/LITERATURE-REVIEW.md' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Our review of 20 peer-reviewed studies, and how it changed our method', 'ai-workwatch' ) . '</a></p>';
+		$h .= '<p class="aiww-note"><a href="' . esc_url( 'https://github.com/' . ( class_exists( 'AIWW_Settings' ) ? AIWW_Settings::get( 'github_repo' ) : 'chrisgribbs/ai_job_tracker' ) . '/blob/main/docs/LITERATURE-REVIEW.md' ) . '" target="_blank" rel="noopener">' . esc_html__( 'Our review of 34 papers, and how it changed our method', 'ai-workwatch' ) . '</a></p>';
 		return $h . '</section>' . ( $a['wrap'] ? '</div>' : '' );
 	}
 
@@ -659,6 +659,9 @@ class AIWW_Public {
 		$h .= '<p>' . esc_html( sprintf( __( 'Method version %s. This page follows the seven dimensions of the Australian Bureau of Statistics Data Quality Framework.', 'ai-workwatch' ), AIWW_METHOD_VERSION ) ) . '</p>';
 
 		$h .= $sec( __( 'How AI is used in this research', 'ai-workwatch' ), self::ai_use_items() );
+
+		$h .= $sec( __( 'This research does not stand still', 'ai-workwatch' ), self::living_items() );
+		$h .= self::indicators_section();
 
 		$h .= $sec( __( '1. What is measured (relevance)', 'ai-workwatch' ), array(
 			__( 'The counter records Australian job cuts that the employer itself has linked to AI, as documented in verified public reports. It measures what employers say, not what caused the cuts: companies can blame AI for cuts made for other reasons, and researchers call this "AI washing".', 'ai-workwatch' ),
@@ -715,6 +718,37 @@ class AIWW_Public {
 		) );
 		$h .= '</details>';
 		return $h . ( $a['wrap'] ? '</div>' : '' );
+	}
+
+	/** Why and how the research keeps changing. */
+	public static function living_items() {
+		return array(
+			__( 'AI changes faster than official statistics can follow, so every result here is a reading at a date, not a final answer. Each one says what period its data cover.', 'ai-workwatch' ),
+			__( 'Most data on jobs lag. Employment, unemployment and published studies show what has already happened, often months or years later. So we also follow measures that may move first.', 'ai-workwatch' ),
+			__( 'Each month, new job ads are loaded. Each quarter, we check new official releases, new peer-reviewed studies, what other trackers found that we missed, and whether the list of measures below still makes sense.', 'ai-workwatch' ),
+			__( 'A new test has its rules fixed and published before it is run. When results change, the earlier ones stay on the record beside the new ones.', 'ai-workwatch' ),
+		);
+	}
+
+	/** Measures that may move first, and those that show what has happened. */
+	public static function indicators_section() {
+		$rows = array(
+			array( __( 'Job ads by occupation', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'Monthly', 'ai-workwatch' ), __( 'In use. Tested on our own data: ads do move ahead of jobs, but only slightly, and they did not improve our predictions. Still a candidate.', 'ai-workwatch' ) ),
+			array( __( 'Employers\' own view of AI and vacancies (ABS)', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'Quarterly, from August 2026', 'ai-workwatch' ), __( 'Being followed. In August 2026, 4% said AI had cut their vacancies and 8% expected it to within a year. Employers\' plans have not forecast unemployment well in the past.', 'ai-workwatch' ) ),
+			array( __( 'Announced job cuts not yet made', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'As reported', 'ai-workwatch' ), __( 'In use. Each is checked again after six months.', 'ai-workwatch' ) ),
+			array( __( 'Entry-level hiring and young workers', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'Quarterly', 'ai-workwatch' ), __( 'In use (H2). No clear result, and young people\'s jobs also swing with the economy.', 'ai-workwatch' ) ),
+			array( __( 'What AI can do', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'As models are released', 'ai-workwatch' ), __( 'In use (H8). It has grown quickly without a matching change in jobs.', 'ai-workwatch' ) ),
+			array( __( 'AI skills asked for in job ads', 'ai-workwatch' ), __( 'May move first', 'ai-workwatch' ), __( 'To be decided', 'ai-workwatch' ), __( 'Planned, as a measure of use rather than exposure. Suggested by Australian research, but not yet tested against later jobs.', 'ai-workwatch' ) ),
+			array( __( 'Hours worked', 'ai-workwatch' ), __( 'Moves with jobs, or just before', 'ai-workwatch' ), __( 'Quarterly', 'ai-workwatch' ), __( 'In use (H5). No clear result.', 'ai-workwatch' ) ),
+			array( __( 'Employment and unemployment', 'ai-workwatch' ), __( 'Lags', 'ai-workwatch' ), __( 'Monthly or quarterly', 'ai-workwatch' ), __( 'In use (H1). Free figures for each occupation stop at February 2026.', 'ai-workwatch' ) ),
+			array( __( 'Verified AI-attributed job cuts', 'ai-workwatch' ), __( 'Lags', 'ai-workwatch' ), __( 'As reported', 'ai-workwatch' ), __( 'In use: the counter.', 'ai-workwatch' ) ),
+		);
+		$h = '<h4>' . esc_html__( 'Looking ahead: leading and lagging measures', 'ai-workwatch' ) . '</h4><p>' . esc_html__( 'A measure that may move first is only a candidate until it has been shown to do so in past Australian data. Until then it is a prompt to look closer, never evidence that AI has affected jobs.', 'ai-workwatch' ) . '</p>'
+			. '<div class="aiww-scroll"><table class="aiww-table aiww-ind"><thead><tr><th scope="col">' . esc_html__( 'Measure', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html__( 'Timing', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html__( 'New data', 'ai-workwatch' ) . '</th><th scope="col">' . esc_html__( 'Where it stands', 'ai-workwatch' ) . '</th></tr></thead><tbody>';
+		foreach ( $rows as $r ) {
+			$h .= '<tr><th scope="row">' . esc_html( $r[0] ) . '</th><td data-label="' . esc_attr__( 'Timing', 'ai-workwatch' ) . '">' . esc_html( $r[1] ) . '</td><td data-label="' . esc_attr__( 'New data', 'ai-workwatch' ) . '">' . esc_html( $r[2] ) . '</td><td>' . esc_html( $r[3] ) . '</td></tr>';
+		}
+		return $h . '</tbody></table></div><p class="aiww-note"><a href="https://www.abs.gov.au/media-centre/media-releases/ai-has-low-impact-job-vacancies-august" target="_blank" rel="noopener">' . esc_html__( 'ABS on AI and job vacancies, August 2026', 'ai-workwatch' ) . '</a></p>';
 	}
 
 	/** What AI does and does not do in this research. Shown first on the methodology page. */
@@ -783,6 +817,13 @@ class AIWW_Public {
 		$rel = $r['ai']['relevance'];
 		if ( $rel['n'] ) {
 			$h .= '<li>' . esc_html( sprintf( __( 'Of %1$d AI-drafted events reviewed, editors accepted %2$s%% (95%% interval %3$s%% to %4$s%%). AI draft against final category: %5$s.', 'ai-workwatch' ), $rel['n'], number_format_i18n( 100 * $rel['ci'][0], 0 ), number_format_i18n( 100 * $rel['ci'][1], 0 ), number_format_i18n( 100 * $rel['ci'][2], 0 ), $fmt( $r['ai']['category'] ) ) ) . '</li>';
+		}
+		$ea = $r['ai']['errors']['attribution'];
+		$en = $r['ai']['errors']['number'];
+		if ( AIWW_Reliability::reportable( min( $ea['n'], $en['n'] ) ) ) {
+			$h .= '<li>' . esc_html( sprintf( __( 'Where the AI draft went wrong, on accepted events. Employer linking the cut to AI: %1$d missed and %2$d wrongly added, of %3$d. A number of Australian jobs: %4$d missed, %5$d wrongly added and %6$d different, of %7$d. Every one was corrected before publication.', 'ai-workwatch' ), $ea['miss'], $ea['false_alarm'], $ea['n'], $en['miss'], $en['false_alarm'], $en['wrong'], $en['n'] ) ) . '</li>';
+		} else {
+			$h .= '<li>' . esc_html( sprintf( __( 'How often the AI draft misses something or adds something wrongly will be shown for each field once %1$d reviewed drafts can be compared (%2$d so far).', 'ai-workwatch' ), AIWW_Reliability::MIN_UNITS, min( $ea['n'], $en['n'] ) ) ) . '</li>';
 		}
 		return $h . '</ul>';
 	}

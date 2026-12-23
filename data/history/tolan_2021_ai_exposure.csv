@@ -1,0 +1,120 @@
+isco08_3,title,ai_pct,ai_pct_min_annotation,ai_pct_max_annotation
+111,Legislators and senior officials,0.563,0.454,0.773
+112,Managing directors and chief executives,0.546,0.429,0.832
+121,Business services and administration managers,0.756,0.496,0.95
+122,"Sales, marketing and development managers",0.782,0.529,0.966
+132,"Manufacturing, mining, construction, and distribution man-",0.739,0.412,0.975
+133,Information and communications technology services,0.79,0.513,0.924
+134,Professional services managers,0.613,0.328,0.908
+141,Hotel and restaurant managers,0.118,0.084,0.622
+142,Retail and wholesale trade managers,0.37,0.193,0.857
+143,Other services managers,0.403,0.235,0.748
+211,Physical and earth science professionals,0.908,0.908,0.79
+212,"Mathematicians, actuaries and statisticians",0.966,0.824,0.983
+213,Life science professionals,0.916,0.891,0.807
+214,Engineering professionals (excluding electrotechnology),0.975,0.924,0.992
+215,Electrotechnology engineers,1.0,0.983,0.941
+216,"Architects, planners, surveyors and designers",0.874,0.798,0.866
+221,Medical doctors,0.714,0.723,0.723
+222,Nursing and midwifery professionals,0.244,0.176,0.454
+224,Paramedical practitioners,0.345,0.42,0.294
+225,Veterinarians,0.437,0.361,0.605
+226,Other health professionals,0.454,0.462,0.571
+231,University and higher education teachers,0.899,0.874,0.933
+232,Vocational education teachers,0.765,0.672,0.815
+233,Secondary education teachers,0.882,0.866,0.916
+234,Primary school and early childhood teachers,0.706,0.697,0.731
+235,Other teaching professionals,0.597,0.555,0.706
+241,Finance professionals,0.941,0.933,1.0
+242,Administration professionals,0.832,0.832,0.891
+243,"Sales, marketing and public relations professionals",0.815,0.731,0.899
+251,Software and applications developers and analysts,0.983,0.992,0.882
+252,Database and network professionals,0.992,1.0,0.874
+261,Legal professionals,0.731,0.84,0.782
+262,"Librarians, archivists and curators",0.664,0.79,0.639
+263,Social and religious professionals,0.63,0.714,0.697
+264,"Authors, journalists and linguists",0.807,0.849,0.689
+265,Creative and performing artists,0.429,0.403,0.521
+311,Physical and engineering science technicians,0.95,0.958,0.798
+312,"Mining, manufacturing and construction supervisors",0.336,0.202,0.546
+313,Process control technicians,0.891,0.815,0.672
+314,Life science technicians and related associates,0.924,0.916,0.739
+315,Ship and aircraft controllers and technicians,0.655,0.706,0.588
+321,Medical and pharmaceutical technicians,0.672,0.739,0.529
+322,Nursing and midwifery associate professionals,0.462,0.269,0.555
+324,Veterinary technicians and assistants,0.303,0.471,0.143
+325,Other health associate professionals,0.487,0.521,0.487
+331,Financial and mathematical associate professionals,0.933,0.941,0.958
+332,Sales and purchasing agents and brokers,0.588,0.538,0.84
+333,Business services agents,0.647,0.63,0.765
+334,Administrative and specialised secretaries,0.824,0.748,0.824
+335,Regulatory government associate professionals,0.513,0.571,0.563
+341,"Legal, social and religious associate professionals",0.529,0.58,0.613
+342,Sports and fitness workers,0.252,0.294,0.479
+343,"Artistic, cultural and culinary associate professionals",0.605,0.613,0.504
+351,Information and communications technology operators,0.958,0.975,0.849
+352,Telecommunications and broadcasting technicians,0.849,0.882,0.538
+411,General office clerks,0.798,0.857,0.664
+412,Secretaries (general),0.773,0.756,0.714
+413,Keyboard operators,0.84,0.95,0.42
+421,"Tellers, money collectors and related clerks",0.387,0.445,0.647
+422,Client information workers,0.412,0.563,0.58
+431,Numerical clerks,0.857,0.807,0.756
+432,Material-recording and transport clerks,0.639,0.345,0.681
+441,Other clerical support workers,0.697,0.664,0.655
+511,"Travel attendants, conductors and guides",0.378,0.487,0.445
+512,Cooks,0.168,0.21,0.21
+513,Waiters and bartenders,0.042,0.059,0.244
+514,"Hairdressers, beauticians and related workers",0.084,0.311,0.286
+515,Building and housekeeping supervisors,0.143,0.143,0.176
+516,Other personal services workers,0.361,0.244,0.63
+521,Street and market salespersons,0.109,0.076,0.513
+522,Shop salespersons,0.092,0.126,0.462
+523,Cashiers and ticket clerks,0.067,0.092,0.202
+524,Other sales workers,0.151,0.227,0.37
+531,Child care workers and teachers’ aides,0.286,0.218,0.378
+532,Personal care workers in health services,0.202,0.151,0.235
+541,Protective services workers,0.294,0.353,0.412
+611,Market gardeners and crop growers,0.479,0.395,0.311
+612,Animal producers,0.471,0.546,0.185
+613,Mixed crop and animal producers,0.866,0.899,0.403
+621,Forestry and related workers,0.681,0.647,0.496
+622,"Fishery workers, hunters and trappers",0.101,0.134,0.076
+711,Building and related trades in construction,0.176,0.168,0.218
+712,Building finishers and related trades workers,0.395,0.387,0.361
+713,"Painters, building structure cleaners and related trades",0.21,0.319,0.101
+721,"Sheet and structural metal workers, moulders a...",0.496,0.588,0.126
+722,"Blacksmiths, toolmakers and related trades workers",0.504,0.689,0.336
+723,Machinery mechanics and repairers,0.555,0.622,0.395
+731,Handicraft workers,0.311,0.37,0.345
+732,Printing trades workers,0.748,0.773,0.597
+741,Electrical equipment installers and repairers,0.58,0.655,0.429
+742,Electronics and telecommunications installers ...,0.689,0.782,0.471
+751,Food processing and related trades workers,0.134,0.16,0.261
+752,"Wood treaters, cabinet-makers and related trades",0.571,0.639,0.059
+753,Garment and related trades workers,0.353,0.437,0.151
+754,Other craft and related workers,0.277,0.277,0.387
+811,Mining and mineral processing plant operators,0.319,0.286,0.437
+812,Metal processing and finishing plant operators,0.622,0.765,0.118
+813,Chemical and photographic products plant and m...,0.521,0.605,0.227
+814,"Rubber, plastic and paper products machine operators",0.235,0.504,0.109
+815,"Textile, fur and leather products machine operators",0.328,0.597,0.025
+816,Food and related products machine operators,0.445,0.336,0.193
+817,Wood processing and papermaking plant operators,0.538,0.681,0.092
+818,Other stationary plant and machine operators,0.42,0.378,0.16
+821,Assemblers,0.269,0.479,0.042
+831,Locomotive engine drivers and related workers,0.723,0.966,0.252
+832,"Car, van and motorcycle drivers",0.261,0.252,0.353
+833,Heavy truck and bus drivers,0.227,0.303,0.303
+834,Mobile plant operators,0.16,0.185,0.05
+835,Ships’ deck crews and related workers,0.185,0.118,0.319
+911,"Domestic, hotel and office cleaners and helpers",0.034,0.025,0.084
+912,"Vehicle, window, laundry and other hand cleani...",0.017,0.017,0.067
+921,"Agricultural, forestry and fishery labourers",0.059,0.042,0.008
+931,Mining and construction labourers,0.218,0.261,0.134
+932,Manufacturing labourers,0.193,0.101,0.277
+933,Transport and storage labourers,0.076,0.067,0.168
+941,Food preparation assistants,0.025,0.05,0.034
+952,Street vendors (excluding food),0.008,0.008,0.328
+961,Refuse workers,0.05,0.034,0.017
+962,Other elementary workers,0.126,0.109,0.269

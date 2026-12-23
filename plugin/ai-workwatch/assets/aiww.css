@@ -1372,3 +1372,12 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 @media (max-width:360px){.aiww-app .aiww-nav .aiww-nav-key a{font-size:.78rem;padding:8px 4px}.aiww-app .aiww-nav.is-js:not(.is-pro) .aiww-menu-l{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}}
 @media (min-width:1321px) and (max-width:1640px){.aiww-app .aiww-nav-track:not(.aiww-nav-pro) .aiww-nav-ic{display:none}}
 .aiww-app .aiww-nav #aiww-nav-h-key{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+/* Leading and lagging measures: one block per measure on a phone. */
+@media (max-width:600px){
+	.aiww-ind,.aiww-ind tbody,.aiww-ind tr,.aiww-ind th,.aiww-ind td{display:block;width:auto}
+	.aiww-ind thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+	.aiww-ind tr{padding:10px 0;border-bottom:1px solid var(--aiww-line)}
+	.aiww-ind tbody th,.aiww-ind tbody td{padding:2px 0;border:0}
+	.aiww-ind td[data-label]::before{content:attr(data-label) ": ";font-weight:600}
+}

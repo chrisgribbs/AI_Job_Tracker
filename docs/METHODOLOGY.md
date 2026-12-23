@@ -1,6 +1,6 @@
 # AI WorkWatch methodology
 
-Current version: **2.6 (December 2026)**. It updates the project brief (sections 8, 9, 17, 18 and 22) to meet published research standards. Version 2.4 added the changes made after a review of 20 peer-reviewed papers ([LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)); version 2.5 adds the changes made after an outside methodology review (PREREGISTRATION.md section 13). The coding rules are in [CODEBOOK.md](CODEBOOK.md).
+Current version: **2.7 (December 2026)**. It updates the project brief (sections 8, 9, 17, 18 and 22) to meet published research standards. Version 2.4 added the changes made after a review of 20 peer-reviewed papers ([LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)); version 2.5 adds the changes made after an outside methodology review (PREREGISTRATION.md section 13). The coding rules are in [CODEBOOK.md](CODEBOOK.md).
 
 ## 0. AI assistance, and how the research is done
 
@@ -14,7 +14,7 @@ What is *not* left to AI:
 | Statistics, intervals and verdicts | Code, from official ABS and JSA data, with rules fixed in advance | Unit tests with planted effects (`analysis/test_gradient.py`); code and data are public |
 | Model judgements | AI models, labelled as such | Never used to compute a figure; scored in code once results arrive |
 | Study summaries and the literature review | AI, accepted by the principal researcher | Each links to the page it was read from |
-| Method and test plan | AI drafts; the principal researcher approves | Changes are dated in public commits and in the change log (section 8) |
+| Method and test plan | AI drafts; the principal researcher approves | Changes are dated in public commits and in the change log (section 9) |
 
 AI-written text can misread a source or overstate a finding. Readers should follow the links to the original studies and data before relying on a summary. Corrections are welcome and are logged.
 
@@ -25,7 +25,8 @@ AI-written text can misread a source or overstate a finding. Readers should foll
 3. Hypotheses, model and verdict rules fixed in a public commit before testing (c6655ca, 20 December 2026; [PREREGISTRATION.md](PREREGISTRATION.md)).
 4. Fixed tests run and published, including inconclusive results (PREREGISTRATION.md section 10).
 5. Hindsight back-test of the method, which added three rules (section 11, [BACKTEST.md](BACKTEST.md)).
-6. Review of 20 peer-reviewed papers, which added exposure-band estimates and a parallel-trends sensitivity analysis, and changed how the employment result reads (section 12, [LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)).
+6. Review of 20 peer-reviewed papers, which added exposure-band estimates and a parallel-trends sensitivity analysis, and changed how the employment result reads (section 12, [LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)). Part 2 of the review, added 23 December 2026, covers 14 more papers on the employer tools, adoption timing and the use of AI in research. It changes no result. The first 20 papers were then read in full, five were replaced, and Part 1 was corrected in a dated section.
+7. The review's recommendations built in on 23 December 2026 (version 2.7): two robustness checks and a test of leading indicators, fixed in public before they were run (PREREGISTRATION.md section 15), and the living-research process in section 8.
 
 A change made after results are seen is never applied silently: it is recorded as an amendment, the fixed results stay published, and new results are shown beside them.
 
@@ -39,7 +40,7 @@ The tracker has two layers. They answer different questions and are never added 
 | **Exposure gradient monitor** | Are occupations more exposed to AI faring worse than less exposed ones? | Step 1, trend identification on uploaded historical data, built (v0.8.0); step 2, pre-registered comparison-group design (see section 5), planned | Partly built |
 | **Multi-model comparison** | What do five AI model families expect each hypothesis and forecast to show, and how well do they do? | Same prompt and data packet to each model via OpenRouter; scored in code (see section 6) | Built (v0.8.0) |
 
-Public worry runs well ahead of measured losses. The University of Sydney's [2027 Skills Horizon](https://doi.org/10.25910/d443-2a97) found media talk of layoffs up 129% from 2021 to mid-2026 (PDF p. 53) and cites a Stanford survey in which 73% of AI experts but 23% of the public expect AI to help jobs (p. 99). The same report finds "scant evidence" of any large-scale job impact so far (p. 20). How each study in the research panel compares with the tracker's own data is in `data/research.json` (`compare`), and each study is labelled peer-reviewed, working paper or report (`evidence`). The only peer-reviewed study of exposure indices against Australian occupation data, Cebulla (2024), found that no index consistently predicted employment change from 2011 to 2021; occupations rated more exposed often grew. That is the Australian baseline the gradient test starts from.
+Public worry runs well ahead of measured losses. The University of Sydney's [2027 Skills Horizon](https://doi.org/10.25910/d443-2a97) found media talk of layoffs up 129% from 2021 to mid-2026 (PDF p. 53) and cites a Stanford survey in which 73% of AI experts but 23% of the public expect AI to help jobs (p. 99). The same report finds "scant evidence" of any large-scale job impact so far (p. 20). How each study in the research panel compares with the tracker's own data is in `data/research.json` (`compare`), and each study is labelled peer-reviewed, working paper or report (`evidence`). The Australian baseline is a long, steady shift that began well before AI. Borland and Coelli (2022, a conference paper) found that routine manual jobs fell by 10.9 points as a share of employment from 1986 to 2021, and routine office and sales jobs by 5.0 points since the early 2000s, with no sign that the pace of change had sped up. Some of the jobs in those groups are also rated highly exposed to AI, so a gap that widens after 2022 may partly be the old trend carrying on. That is why the tests compare each occupation with its own past.
 
 The counter records **stated attribution, not cause**. Employers can blame AI for cuts made for other reasons ("AI washing"). The counter is a lower bound of documented cases, not an estimate of all jobs affected by AI. The public page says so wherever the numbers appear.
 
@@ -86,7 +87,7 @@ The AI drafts events for review. It cannot publish. After every extraction, PHP 
 ## 4. Quality and bias controls
 
 - **Inter-coder reliability.** A random share (default 15%) of verified events, and every event of 100+ jobs, is blind second-coded by a different person. Krippendorff's alpha is reported publicly for category, attribution and number, with a bootstrap 95% interval (1,000 resamples of events, fixed seed, Hayes & Krippendorff 2007). Standard: ≥ 0.800 reliable, ≥ 0.667 tentative. **Alpha is not published until 20 events are double-coded**; until then the page says "not yet measured" and gives the count. Blind second coding needs a second person: until one is recruited, the page shows "not yet measured" rather than implying the control is running.
-- **AI accuracy.** The AI draft is compared with the editor's final decision on every reviewed event. Acceptance rate (with a Wilson 95% interval) and alpha are shown on the Quality checks screen. Check them before changing a model or prompt.
+- **AI accuracy.** The AI draft is compared with the editor's final decision on every reviewed event. Acceptance rate (with a Wilson 95% interval) and alpha are shown on the Quality checks screen. Check them before changing a model or prompt. Agreement alone can hide mistakes when one answer is much more common, so misses and false alarms are also counted separately, with F1, for two fields: whether the employer linked the cut to AI, and whether an Australian number was reported. These are published once 20 reviewed drafts can be compared. They cover accepted events only; articles the AI never drafted are the recall audit's job.
 - **Coverage bias.** News-derived event counts over-represent large and listed companies and change as sources are added (Earl et al., 2004). A **fixed source panel** (Settings) gives a separately reported figure that is comparable across periods. Change the panel rarely, and version it.
 - **Recall audit.** Each quarter, every Australian event listed by other trackers (Changing Careers, TEKVA, AI Layoffs Tracker, DMA Academy, AI Layoffs Index, Aussie Layoffs) is checked against this tracker and marked in the tracker, left out under the codebook (with the reason), or missing. Recall, in-tracker over in-tracker plus missing, is shown on the methodology page with the list of misses (`data/recall_audit.json`). The first audit (20 December 2026) found 11 of 18, but read only part of two trackers' lists. The 21 December refresh read the full TEKVA, AI Layoffs Tracker and DMA Academy lists and found 11 of 22 (50%). The 23 December refresh added the 25 AI-linked rounds in Changing Careers' table, the 13 on Aussie Layoffs and the Australian rows of the AI Layoffs Index register, and found 28 of 41 (68%) before any additions; ten misses were then added from their own sources, making 38 of 41. The 68% is the fairer guide to what the tracker finds unaided, because events added from an audit raise recall by construction. The same refresh added 55 comparison rounds found through other trackers' lists, limited to those whose own source could be opened, so they are not a random sample of redundancy rounds. The AI drafter's acceptance rate cannot measure recall, because articles it never finds are never reviewed; this audit can.
 - **Data checks in CI.** `tests/v090.php` checks every event in `data/events.json` on each release: unique key, source, evidence and date present, known codes, consistent numbers, comparison rounds without AI attribution, and an evidence quote that names AI or automation wherever the employer is said to make the link.
@@ -115,10 +116,10 @@ This is descriptive, not causal, and is labelled so on the public Research page.
 2. Group occupations into employment-weighted exposure quintiles.
 3. Track employment, hours and unemployment (ABS Labour Force, Detailed: EQ08 ANZSCO unit groups from February 2014 to February 2026, the last unit-group release; OSCA major groups after that) and job ads (JSA Internet Vacancy Index), indexed to November 2022, split by age (15–24, 25–34, 35+).
 4. Compare like months only, because monthly occupation data are not seasonally adjusted. Mark the 2026 Labour Force modernisation as a possible break.
-5. Then estimate an event-study or difference-in-differences model with occupation and month fixed effects, a business-cycle sensitivity control, pre-trend checks and confidence intervals. Use synthetic difference-in-differences if pre-trends differ (Yale Budget Lab method). Fix the specification before running the test (done in commit c6655ca on 20 December 2026, an informal public date-stamp). The outcome data are public and step 1 has already described them, so the plan is not blind to the data: it freezes the model, the hypotheses and the verdict rules, and says so. The draft hypotheses H1 to H6 (employment, young workers, automation against augmentation, job ads leading, hours, and a placebo), with secondary checks H2b (entry-level share of ads) and S1 (JSA's scenario winners and losers), are in `data/hypotheses.json`, each with its test, smallest effect worth detecting and fixed verdict rules.
-6. Repeat with a second exposure index and report where the two agree. Planned: a peer-reviewed index (Felten, Raj and Seamans 2021, or Eloundou et al. 2024) mapped to ANZSCO, alongside ILO 2025.
+5. Then estimate an event-study or difference-in-differences model with occupation and month fixed effects, a business-cycle sensitivity control, pre-trend checks and confidence intervals. Synthetic difference-in-differences is run beside it as a robustness check (PREREGISTRATION.md section 15). Fix the specification before running the test (done in commit c6655ca on 20 December 2026, an informal public date-stamp). The outcome data are public and step 1 has already described them, so the plan is not blind to the data: it freezes the model, the hypotheses and the verdict rules, and says so. The draft hypotheses H1 to H6 (employment, young workers, automation against augmentation, job ads leading, hours, and a placebo), with secondary checks H2b (entry-level share of ads) and S1 (JSA's scenario winners and losers), are in `data/hypotheses.json`, each with its test, smallest effect worth detecting and fixed verdict rules.
+6. Repeat with a second exposure index and report where the two agree. Done on 23 December 2026 with Tolan et al. (2021), a peer-reviewed index that could be read in full; it replaced the planned Felten or Eloundou index. The two disagree on the sign for employment (PREREGISTRATION.md section 15.5). ILO 2025 is still planned.
 
-**Checks added after the literature review (2.4, built).** `analysis/robustness.py` compares each employment-weighted exposure fifth with the least exposed fifth, because a single slope on a continuous score is causal only under a stronger assumption (Callaway, Goodman-Bacon and Sant'Anna 2026). It also gives each event study a parallel-trends sensitivity interval and breakdown value (Rambachan and Roth 2023), because a pass-or-fail placebo has low power (Roth 2022). Results are in PREREGISTRATION.md section 12: most of the pooled employment gap opened between 2019 and 2022, before ChatGPT. Synthetic difference-in-differences (as in Kauhanen and Rouvinen 2025) is planned as a standard robustness check.
+**Checks added after the literature review (2.4, built).** `analysis/robustness.py` compares each employment-weighted exposure fifth with the least exposed fifth, because a single slope on a continuous score is causal only under a stronger assumption (Callaway, Goodman-Bacon and Sant'Anna 2026). It also gives each event study a parallel-trends sensitivity interval and breakdown value (Rambachan and Roth 2023), because a pass-or-fail placebo has low power (Roth 2022). Results are in PREREGISTRATION.md section 12: most of the pooled employment gap opened between 2019 and 2022, before ChatGPT. Synthetic difference-in-differences was added on 23 December 2026. It finds no employment gap. It does find a job-ads gap, which was already opening before ChatGPT (PREREGISTRATION.md section 15).
 
 **Checks added after an outside methodology review (2.5, built).** `analysis/amendment3.py` re-runs H1, H4 and H5 and confirms the published results reproduce exactly; re-runs them with the break at 2023 Q1, the first quarter wholly after ChatGPT's release (the November 2022 survey in 2022 Q4 was collected before it), which changes almost nothing; and gives every fixed test its minimum detectable effect at 80% power (about 6.5% per SD of exposure for employment, 15% for job ads, 1.7% for hours per worker). It also shows the H6 placebo could not have come out Rejected at this noise. The public findings now lead with the comparison against the year before ChatGPT, and the headline follows the formal tests rather than the descriptive intervals. Results are in PREREGISTRATION.md section 13.
 
@@ -153,15 +154,75 @@ Still to do before claiming research standing:
 
 - Mint a versioned DOI: switch on the Zenodo GitHub integration for this repository (the licence, `CITATION.cff` and `.zenodo.json` are in place), then cut a release.
 - The hypotheses, tests and verdict rules were fixed in a public, dated commit (c6655ca, 20 December 2026) before the tests were run: an informal date-stamp, not a registry filing ([PREREGISTRATION.md](PREREGISTRATION.md) has the plan, the analysis code in `analysis/` and the power check). A hindsight back-test of the method since 2022 is in [BACKTEST.md](BACKTEST.md).
+- Have a person check a sample of the AI-written study summaries against the papers ([SUMMARY-CHECK.md](SUMMARY-CHECK.md)).
 - Recruit a second coder, so blind second coding and alpha can start.
 - Ask one or two Australian labour economists to review this methodology, and list them and any conflicts of interest. Human expert review matters more here because so much of the work is AI-assisted (section 0).
 - File the next test plan (OSCA data after February 2026) on a public registry before it is run.
-- Write up the share of Australian redundancy rounds that cite AI as a research paper once 20 or more rounds are verified: no peer-reviewed study of employers' stated AI attribution exists (LITERATURE-REVIEW.md, gaps).
+- Write up the share of Australian redundancy rounds that cite AI as a research paper once 20 or more rounds are verified: our searches found no peer-reviewed study of AI as an employer's stated reason for job cuts (LITERATURE-REVIEW.md, Part 2).
 
-## 8. Change log
+## 8. Living research: looking forward as well as back
+
+*Added 23 December 2026 at the principal researcher's direction.*
+
+**The research is not static, for two reasons.** AI is advancing quickly, so a finding about 2023's tools may not hold for 2027's. And most data on jobs lag: they show what has already happened. Occupation-level employment arrives months late, and the free series ended in February 2026. Peer-reviewed studies often describe AI from two or more years earlier. A method that waited only for these would always be describing the past.
+
+### 8.1 How it is kept current
+
+| When | What is reviewed | What can change |
+| --- | --- | --- |
+| Daily | News of events | New draft events, each checked by a person |
+| Monthly | JSA job ads | The descriptive trends, with the data date shown |
+| Quarterly | ABS releases, new peer-reviewed studies, other trackers (the recall audit), and the indicator list below | The literature review, the indicator list, and whether a new test is needed |
+| Any time | A major change in what AI can do, a break in a data series, or a study that contradicts a result here | An early review of the parts affected |
+
+Rules that keep a moving project honest:
+
+1. **Every result carries its dates**: the period its data cover and the day it was computed. It is a reading at that date.
+2. **A new test gets a new dated plan before it is run.** New data never re-opens an old verdict quietly.
+3. **Old results stay published** beside new ones, with the reason for the change in the change log.
+4. **A change in AI is not a reason to change the rules after seeing the results.** It is a reason for a new test.
+5. **Papers are added only if they can be read in full**, and are corrected in dated entries.
+
+### 8.2 Leading and lagging indicators
+
+A **lagging** indicator shows what has happened. A **leading** indicator tends to move first. A Reserve Bank staff paper calls job ads usually one of the first signs of a shift in employers' demand for workers ([RBA 2026](https://rba.gov.au/publications/insights/australian-economy/2026/monitoring-early-effects-of-ai-on-the-labour-market.html)). An earlier Bank study tested this on the unemployment rate from 1989 to 2019 ([RBA 2025](https://www.rba.gov.au/publications/bulletin/2025/apr/how-useful-are-leading-labour-market-indicators-at-forecasting-the-unemployment-rate.html)):
+
+- A combined measure of ABS vacancies, ANZ-Indeed job ads and consumers' unemployment expectations improved forecasts up to six quarters ahead. Job ads alone did so for about three quarters.
+- Employers' stated hiring intentions, and consumers' expectations alone, did no better than a simple benchmark.
+- The JSA ads used in this project had too short a history to be tested reliably.
+
+Those results are for the whole economy. They do not show that ads work for one occupation, or for AI.
+
+| Indicator | Type | New data | Source | Status here |
+| --- | --- | --- | --- | --- |
+| Job ads by occupation | Candidate leading | Monthly | JSA Internet Vacancy Index | In use (H4). L1 finds a small lead over employment, below the size fixed as useful, and no gain in prediction |
+| Employers' view of AI and their vacancies, now and over the next 12 months | Candidate leading | Quarterly since August 2026 | [ABS Job Vacancies](https://www.abs.gov.au/media-centre/media-releases/ai-has-low-impact-job-vacancies-august) | Added to the watch list. August 2026: 4% said AI had reduced their vacancies, under 1% said it had raised them; 8% expected a fall within a year and 1% a rise. Businesses with under five employees are left out. Employers' stated intentions have not forecast unemployment well, so treat the 12-month view with care |
+| Announced cuts not yet made | Candidate leading | As reported | This tracker | In use, with a check after six months. The share that go ahead is the test of whether they lead |
+| Entry-level ads and young workers' jobs | Candidate leading | Quarterly | JSA, ABS | In use (H2, H2b). Inconclusive. The Reserve Bank paper says young people's outcomes may be an early signal, but they swing with the economy and vary a lot from quarter to quarter |
+| Moves into and out of work | Candidate leading | Quarterly by exposure | ABS | Not yet held. The Reserve Bank paper found little difference by AI exposure so far, and the measure is volatile |
+| AI skills in job ads | Candidate leading (use of AI) | To be decided | Several | Planned: PREREGISTRATION.md section 15.4. Dawson and others (2021) proposed this for Australia as a leading indicator of adoption by industry, but did not test it against later adoption or jobs. The Reserve Bank paper warns that part of any rise is a change in wording |
+| Business use of AI | Moves before effects, but reported late | Every two years; monthly for small and medium firms | [ABS](https://www.abs.gov.au/media-centre/media-releases/business-adoption-artificial-intelligence-accelerates-2024-25); [National AI Centre tracker](https://www.ai.gov.au/news-and-insights/reports/ai-adoption-tracker/how-we-collect-data-ai-adoption) | Added to the watch list. ABS: about 12% of businesses used AI in 2024–25, 35% of large ones. The two surveys ask different questions and should not be joined |
+| What AI can do | Moves first, link to jobs unproven | As models are released | METR, Epoch AI | In use (H8). Capability has grown fast without a matching change in jobs |
+| Hours per worker | Moves with employment, or just before | Quarterly | ABS | In use (H5). Inconclusive |
+| Employment and unemployment | Lagging | Monthly or quarterly | ABS | In use (H1). Unit-group data end February 2026 |
+| Verified AI-attributed cuts | Lagging | As reported | This tracker | In use: the counter |
+| Peer-reviewed studies | Lagging | Quarterly search | LITERATURE-REVIEW.md | In use |
+
+### 8.3 Rules for leading indicators
+
+1. **Candidate until shown.** An indicator is called leading only after a test, fixed in advance, shows on past Australian data that it moves first and by a useful amount. None has passed yet.
+2. **A signal is a prompt, not a finding.** A move in a leading indicator starts a closer look. It never counts as evidence that AI has affected jobs, and it never enters the counter.
+3. **False alarms are recorded.** When a candidate signals a change that does not arrive, that is published. The back-test already shows job-ad gaps this large at dates before AI.
+4. **Several together.** One indicator moving alone is weak. The review looks for agreement between measures that come from different sources.
+5. **Forecasts are ranges**, scored when the real figure arrives (section 6). The project does not forecast a number of jobs lost to AI.
+
+**The gap this leaves.** No indicator here has yet been shown to give useful early warning of AI's effect on Australian jobs. Saying so, and testing candidates in public, is part of the contribution.
+
+## 9. Change log
 
 | Version | Date | Change |
 |---|---|---|
+| 2.7 | December 2026 | Built in the literature review's recommendations. Section 8 added: the research is a living process, with a review cycle and a list of leading and lagging indicators. Amendment 4 fixed in public before it was run (PREREGISTRATION.md section 15): synthetic difference-in-differences, a second peer-reviewed exposure index (Tolan et al. 2021), and L1, a test of whether job ads lead employment by occupation (Inconclusive: a small lead, no gain in prediction). No earlier verdict changes. The AI draft's misses and false alarms are now measured by field and will be published at 20 events. Planner advice on augmenting now says to test it first. The first 20 papers of the review were read in full: five that could not be obtained were replaced, and the claim that job ads move before employment "in every study" was withdrawn as wrong. Mason, Chen and Evans (2025), Dawson and others (2021), Frank and others (2025) and Borland and Coelli (2022) added to the research panel in place of Cebulla (2024), Borland and Coelli (2017) and Arntz and others (2016), which had not been read in full. |
 | 2.6 | December 2026 | Secondary test H8 added and run: does the gap between more and less AI-exposed occupations widen as frontier AI capability grows? Capability is METR's 50% task time horizon, recomputed in code from METR's raw runs (`analysis/capability.py`), with the Epoch Capabilities Index as a check. The plan, with a horse race against a straight-line trend so that a steady post-2022 trend cannot be credited to capability, was fixed in public commits before it was run (PREREGISTRATION.md section 14). Both outcomes Inconclusive; H8 changes no other verdict. |
 | 2.5 | December 2026 | After an outside methodology review: corrected a label that called February 2022 the month ChatGPT launched; one definition of the exposure fifths (equal shares of 2021 employment) for the overview and the Research page, which had used two different job-ad calculations under one label; the descriptive gradient weighted by 2021 employment; the headline follows the formal tests; findings lead with the comparison against the year before ChatGPT, and job ads are read against the fake-date spread; minimum detectable effects, a 2023 Q1 break-date check and a note that H6 cannot come out Rejected at this noise (PREREGISTRATION.md section 13, `analysis/amendment3.py`); `upper_bound` and `lower_bound` number precision and a `global` scope so ceilings and company-wide figures can never be counted; model forecasts scored on every verdict (Inconclusive counts as not Supported) against the base rate rather than a coin toss; event regression fixtures (`tests/events.php`); the AI model panel (section 6) is hidden from the public site until the formal tests give it results to be scored against. |
 | 2.4 | December 2026 | Added section 0: a statement that the research is AI-assisted and partly AI-generated, what is and is not left to AI, and the research process. Literature review of 20 peer-reviewed papers (LITERATURE-REVIEW.md). Exposure-band estimates and a parallel-trends sensitivity analysis added as a dated amendment (PREREGISTRATION.md section 12). Research panel: seven peer-reviewed studies added and every study labelled by evidence type. Model panel yes-bias stated as a limit. |
@@ -173,18 +234,20 @@ Still to do before claiming research standing:
 
 ## References
 
-The 20 peer-reviewed papers reviewed for version 2.4 are listed in [LITERATURE-REVIEW.md](LITERATURE-REVIEW.md). Those cited above:
+The 34 papers reviewed (33 peer-reviewed and one conference paper) are listed in [LITERATURE-REVIEW.md](LITERATURE-REVIEW.md). Those cited above:
 
 - Callaway, B., Goodman-Bacon, A. & Sant'Anna, P. (2026). Difference-in-differences with a continuous treatment. *American Economic Review*, 116(12). https://doi.org/10.1257/aer.20240137
-- Cebulla, A. (2024). The time-less threat of automation: has new technology been the predicted job killer? *Labour and Industry*, 34(3). https://doi.org/10.1080/10301763.2024.2363573
+- Borland, J. & Coelli, M. (2022). The Australian labour market and the digital economy. Paper for the ABS and Reserve Bank of Australia conference. Not peer-reviewed. https://www.rba.gov.au/publications/other-confs/abs-and-rba-joint-conferences/2022/pdf/abs-rba-conference-2022-borland-coelli.pdf
 - Rambachan, A. & Roth, J. (2023). A more credible approach to parallel trends. *Review of Economic Studies*, 90(5). https://doi.org/10.1093/restud/rdad018
 - Roth, J. (2022). Pretest with caution: event-study estimates after testing for parallel trends. *American Economic Review: Insights*, 4(3). https://doi.org/10.1257/aeri.20210236
 - Schoenegger, P. et al. (2024). Wisdom of the silicon crowd: LLM ensemble prediction capabilities rival human crowd accuracy. *Science Advances*. https://doi.org/10.1126/sciadv.adp1528
+- Tolan, S., Pesole, A., Martínez-Plumed, F., Fernández-Macías, E., Hernández-Orallo, J. & Gómez, E. (2021). Measuring the occupational impact of AI: tasks, cognitive abilities and AI benchmarks. *Journal of Artificial Intelligence Research*, 71, 191–236.
+- Dawson, N., Williams, M.-A. & Rizoiu, M.-A. (2021). Skill-driven recommendations for job transition pathways. *PLOS ONE*, 16(8), e0254722. https://doi.org/10.1371/journal.pone.0254722
+- Mason, C., Chen, H. & Evans, D. (2025). AI adoption and firm demand for workers and skills: New insights from Australia. *Australian Journal of Labour Economics*, 28(1), 1–24. https://ajle.org/index.php/ajle_home/article/download/303/225/400
 
 Other references:
 
 - Acemoglu, D., Autor, D., Hazell, J. & Restrepo, P. (2022). Artificial Intelligence and Jobs: Evidence from Online Vacancies. *Journal of Labor Economics*. https://www.nber.org/papers/w28257
-- Arntz, M., Gregory, T. & Zierahn, U. (2016). The Risk of Automation for Jobs in OECD Countries. OECD. https://www.oecd.org/en/publications/the-risk-of-automation-for-jobs-in-oecd-countries_5jlz9h56dvq7-en
 - Australian Bureau of Statistics (2026). Update on the Labour Force Modernisation and future release plans. https://www.abs.gov.au/articles/update-labour-force-modernisation-and-future-release-plans
 - Brynjolfsson, E., Chandar, B. & Chen, R. (2025, updated 2026). Canaries in the Coal Mine? Stanford Digital Economy Lab. https://digitaleconomy.stanford.edu/news/canariesaug26/
 - Department of Employment and Workplace Relations (2026). The AI and employment in Australia report. https://www.dewr.gov.au/node/17696
@@ -194,5 +257,6 @@ Other references:
 - Hayes, A. F. & Krippendorff, K. (2007). Answering the Call for a Standard Reliability Measure for Coding Data. *Communication Methods and Measures*, 1(1). https://doi.org/10.1080/19312450709336664
 - Humlum, A. & Vestergaard, E. (2025). Large Language Models, Small Labor Market Effects. NBER w33777. https://www.nber.org/papers/w33777
 - Jobs and Skills Australia (2025). Our Gen AI Transition. https://www.jobsandskills.gov.au/studies/generative-artificial-intelligence-capacity-study
+- Reserve Bank of Australia (2025). How Useful are Leading Labour Market Indicators at Forecasting the Unemployment Rate? *Bulletin*, April. https://www.rba.gov.au/publications/bulletin/2025/apr/how-useful-are-leading-labour-market-indicators-at-forecasting-the-unemployment-rate.html
 - Reserve Bank of Australia (2026). Monitoring Early Effects of AI on the Labour Market. RBA Insight 2026-09. https://rba.gov.au/publications/insights/australian-economy/2026/monitoring-early-effects-of-ai-on-the-labour-market.html
 - Yale Budget Lab (2026). What we do and don't know about how AI is affecting the labor market. https://budgetlab.yale.edu/research/what-we-do-and-dont-know-about-how-ai-affecting-labor-market

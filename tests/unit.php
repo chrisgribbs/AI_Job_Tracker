@@ -45,5 +45,12 @@ $r = $g( array( 'announcement_date' => '2027-01-05' ) );
 ok( null === $r['event']['announcement_date'], 'removes an announcement date after the article date' );
 ok( array( 1500000, 2000, 3400 ) === AIWW_Engine::numbers_in( 'cut 1.5 million and 2 thousand, 3 400 roles' ), 'reads number formats' );
 
+// Misses and false alarms: 6 hits, 2 false alarms, 3 misses, 9 clear.
+$e = AIWW_Reliability::errors( array_merge( array_fill( 0, 6, array( true, true ) ), array_fill( 0, 2, array( true, false ) ), array_fill( 0, 3, array( false, true ) ), array_fill( 0, 9, array( false, false ) ) ) );
+ok( 20 === $e['n'] && 6 === $e['hit'] && 2 === $e['false_alarm'] && 3 === $e['miss'] && 9 === $e['clear'], 'errors() counts hits, false alarms, misses and clears' );
+ok( abs( $e['miss_rate'][0] - 3 / 9 ) < 1e-9 && abs( $e['false_alarm_rate'][0] - 2 / 8 ) < 1e-9 && abs( $e['f1'] - 12 / 17 ) < 1e-9, 'errors() gives the miss rate, false alarm rate and F1' );
+$e = AIWW_Reliability::errors( array() );
+ok( 0 === $e['n'] && null === $e['f1'] && null === $e['miss_rate'][0], 'errors() with nothing to compare gives no rate' );
+
 echo $fails ? "$fails failed\n" : "All passed\n";
 exit( $fails ? 1 : 0 );
