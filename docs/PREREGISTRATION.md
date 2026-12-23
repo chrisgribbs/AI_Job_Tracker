@@ -454,9 +454,9 @@ Measured from the method's own weighted earlier quarters, the gap between the mo
 
 Every mention of ChatGPT in this document means its public release on **30 November 2022** ([OpenAI's announcement](https://openai.com/index/chatgpt/)). Sections 1 and 13 already say so. Other sections say only "before ChatGPT" or "since ChatGPT", and are left as written because this is the dated record of the plan. The break in the models stays at 2022 Q4, with 2023 Q1 as the sensitivity check in section 13. No hypothesis, rule, test or result changes.
 
-## 17. Media-attention check: does news about AI make reports link job cuts to AI? (DRAFT, not yet fixed)
+## 17. Media-attention check: does news about AI make reports link job cuts to AI? (fixed 24 December 2026, before any news counts were collected)
 
-**This section is a proposal until the principal researcher approves it and it is merged.** The merge date is then the date the rules were fixed. No news counts have been collected.
+The principal researcher approved these rules on 24 December 2026, before any news counts were collected and before the search in 17.3 was run. Any later change is dated here and reported as a deviation.
 
 ### 17.1 What it is for
 
@@ -507,7 +507,7 @@ A 15-point rise means, for example, from 20% of rounds to 35%. These figures com
 
 - All AI links are coded, and the coding saved in a dated commit, **before** any news count is collected.
 - **Unlikely cause.** Some cuts are unlikely to have been caused by AI: shop, plant and mine closures, the end of a contract, and insolvency. They are marked from the employer, date and stated reasons only, **without seeing the AI link**.
-- AI does the first coding. A person checks a random 40 rounds against the sources, and the share they agree with is published.
+- AI does the first coding. The principal researcher checks a random 40 rounds against the sources, and the share they agree with is published.
 - Unknown stays unknown. A round without a clear announcement date is left out and counted.
 
 ### 17.7 Calculation
