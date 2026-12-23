@@ -347,3 +347,47 @@ What this means:
 - **Employment points the expected way but cannot be distinguished from zero.** The estimate is −0.26% per doubling, right at the smallest effect worth detecting, with an interval from −0.9% to +0.4%. The time-trend check and ECI give the same sign. This is worth watching as data after February 2026 arrive, but it is not a finding.
 - **Capability has outrun measurable labour-market change.** The capability frontier grew about 650-fold over the period; neither outcome tracks it. That fits the literature (Anthropic 2026, no rise in unemployment for exposed US workers) and the view that adoption, not capability, is the binding step. It does not show that capability will not matter: H8 cannot see effects smaller than about 1% per doubling, and it measures only what happened to February 2026 (employment) and November 2026 (job ads).
 - **Limits (14.6) apply in full.** One national capability series cannot be separated from other forces that grew in the same shape.
+
+## 15. Amendment 4: the literature review's remaining checks, and a test of leading indicators (fixed 23 December 2026, before it was run)
+
+The principal researcher asked on 23 December 2026 for the literature review's recommendations to be built in, and for the research to look forward as well as back. This section fixes three checks. It was written, with its code (`analysis/amendment4.py`), and committed publicly **before any of them was run on real outcome data**. The code was checked only on simulated panels (`python -I analysis/amendment4.py selftest`).
+
+**Disclosure.** The plan is not blind. Sections 10 to 14 already publish results on the same outcome data. No verdict in those sections can change because of this one.
+
+### 15.1 Synthetic difference-in-differences (a robustness check, no verdict)
+
+- **Method.** Arkhangelsky, Athey, Hirshberg, Imbens and Wager (2021, *American Economic Review*). It picks weights on comparison occupations and on earlier quarters so that the comparison group tracks the exposed group before the break.
+- **Groups.** Occupations in the most exposed fifth of 2021 employment (band 5 of section 12) against those in the least exposed fifth (band 1). Kauhanen and Rouvinen used tenths in Finland; fifths are used here because Australian unit groups are fewer and noisier.
+- **Outcomes.** Log employment, log job ads and log hours per worker, not detrended. Break at 2022 Q4, COVID quarters dropped, only occupations with a value in every quarter kept. Occupations count equally, so this is not an employment-weighted figure.
+- **Intervals.** Occupations resampled 500 times, seed 20261223, normal 95% interval.
+- **Checks.** A fake break at 2018 Q4 for employment, and the five pre-AI fake breaks of section 11 for job ads. The job-ads estimate is read against that spread.
+- **Reading.** Reported beside H1, H4 and H5 as agreeing or not in sign and in whether the interval excludes zero.
+
+### 15.2 A second, peer-reviewed exposure index
+
+- **Index.** Tolan, Pesole, Martínez-Plumed, Fernández-Macías, Hernández-Orallo and Gómez (2021, *Journal of Artificial Intelligence Research*, 71), Table 8: an exposure percentile for 119 ISCO-08 minor groups. **This is a change from section 12**, which planned Felten and others (2021) or Eloundou and others (2024). Neither published version could be obtained in full, and the project now relies only on papers it can read in full.
+- **Mapping.** ANZSCO 2022 to ISCO-08 with the ABS correspondence (Table 4). A unit group's score is the mean over its 6-digit occupations of the mean score of their linked ISCO minor groups. Fourteen of 357 unit groups have no score (mainly farm labourers, defence and livestock farmers).
+- **What it is not.** It measures research effort in all AI from 2008 to 2018, before generative AI, and it is a rank rather than an amount. It makes no claim about automation or replacement. It is a check on whether results depend on one organisation's scores, not a better measure.
+- **Tests.** H1, H4 and H5 with Model 1 unchanged, and the event-study average of section 12. JSA automation exposure is run again on the same 343 occupations, so any difference comes from the index and not the sample. Reported: the rank correlation of the two indices, and whether sign and verdict agree. It changes no verdict.
+
+### 15.3 L1: do job ads lead employment?
+
+Official employment figures by occupation arrive late, so the research needs measures that move first. Job ads are commonly called a leading indicator, but that is usually shown for the whole economy. H4 assumed it for occupations and never tested the lead, because its first step was Inconclusive. L1 tests it directly.
+
+- **Model.** For each occupation and quarter: the change in log employment over the next *h* quarters, on the change in log job ads over the past year, holding fixed the change in employment over the past year. Major-group by quarter fixed effects, so whole-economy and broad-sector swings are removed. 2021 employment weights, errors clustered by occupation, wild cluster bootstrap with 999 draws, seed 20261220. No window may touch a COVID quarter.
+- **Main test.** *h* = 4 quarters. Horizons 1 to 3 are reported beside it.
+- **Smallest effect worth detecting.** 0.05: job ads 10% lower go with employment about 0.5% lower a year later.
+- **Verdict.** Section 5's rules, direction positive. **Supported** means job ads may be called a leading indicator for occupations in this project. **Rejected** or **Inconclusive** means they may be called only a candidate.
+- **Checks.** The same model before and after COVID separately; the reverse (does employment lead job ads?); and an out-of-sample test that fits the model on windows ending before COVID, then predicts changes after it with and without job ads. A leading indicator should reduce the error.
+- **Limits, stated now.** L1 is about job ads and employment in general, not AI. Leading is not causing. Unit-group employment comes from a sample survey and is noisy, which makes a lead harder to find. The after-COVID part covers a short period.
+
+### 15.4 A measure of AI use (plan only, nothing run)
+
+Exposure is not use. The preferred measure is the share of an occupation's Australian job ads that ask for AI skills, following Mason, Chen and Evans (2025). It will be run only when all of these hold, and a dated section fixing the model has been committed first:
+
+1. A series by occupation, or by industry with a published mapping, covering at least two years, whose licence allows the results to be published.
+2. A fixed list of AI terms, published with the plan. "AI" also appears in ads as wording, so the terms must name skills or tools.
+3. The measure is dated **before** the outcome it is compared with, so that use in one period is set against jobs in a later one.
+4. It enters beside exposure, not in place of it, and firms' or occupations' past ads are held fixed.
+
+The ABS now asks businesses in its quarterly Job Vacancies Survey whether AI has changed their vacancies. That is a measure of reported effect by industry, not of use, and will be tracked as described in METHODOLOGY.md section 6.
