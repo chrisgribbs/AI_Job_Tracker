@@ -13,29 +13,33 @@
 	var MAX_FILE = 10 * 1024 * 1024, MAX_XML = 20 * 1024 * 1024, MAX_TEXT = 60000, MAX_TASK = 200, MAX_TASKS = 60;
 
 	var BULLET = /^\s*(?:[•●▪◦‣·∙■□➢➤►✓✔\uF0B7\uF0A7\uF0D8*–—-]|o(?=\s)|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)](?=\s))\s*/;
-	var DUTY = /\b(dut(y|ies)|responsib\w*|accountabilit(y|ies)|responsible for|you('|’)?ll (be )?do(ing)?|you will (be )?do(ing)?|key (tasks|result areas?|functions|activities|deliverables)|main tasks|tasks|day[- ]to[- ]day|what the (role|job) involves|the role involves|service delivery)\b/i;
-	var OTHER = /\b(qualifications?|criteria|requirements?|requires?|essential|desirable|skills?|experience|knowledge|attributes|abilit(y|ies)|about (us|you|the (company|organi[sz]ation|team|employer))|who we are|who you are|benefits|perks|offer|you('|’)?ll (bring|need|have|get)|you (will )?(bring|need|have)|we('|’)?re looking for|looking for|bring|values|vision|mission|apply|application|competenc(y|ies)|capabilit(y|ies)|reporting|reports to|(?:key|working|internal|external|reporting) relationships|^relationships$|stakeholders|challenges|corporate|obligations|acknowledge?ments?|salary|remuneration|conditions|employment|purpose|objectives?|indicators|checks?|child safe|person specification|selection|dimensions|delegations?|authorit(y|ies)|overview|background|summary|company|scope|location|classification|award|disclaimer|agreement|signature|equal opportunity|diversity)\b/i;
+	var DUTY = /\b(dut(y|ies)|responsib\w*|accountabilit(y|ies)|responsible for|you('|’)?ll (be )?do(ing)?|you will (be )?do(ing)?|key (tasks|result areas?|functions|activities|deliverables)|main tasks|tasks|in this role|the position (parameters|involves)|day[- ]to[- ]day|what the (role|job) involves|the role involves|service delivery)\b/i;
+	var OTHER = /\b(qualifications?|criteria|requirements?|requires?|essential|desirable|skills?|experience|knowledge|attributes|abilit(y|ies)|about (us|you|the (company|organi[sz]ation|team|employer))|who we are|who you are|benefits|perks|offer|you('|’)?ll (bring|need|have|get)|you (will )?(bring|need|have)|we('|’)?re looking for|looking for|bring|values|vision|mission|apply|application|competenc(y|ies)|capabilit(y|ies)|reporting|reports to|(?:key|working|internal|external|reporting) relationships|^relationships$|stakeholders|challenges|corporate|obligations|acknowledge?ments?|salary|remuneration|conditions|employment|purpose|objectives?|primary relationships|decision[- ]making|flexible working|why (join|work)|the position has|indicators|checks?|child safe|person specification|selection|dimensions|delegations?|authorit(y|ies)|overview|background|summary|company|scope|location|classification|award|disclaimer|agreement|signature|equal opportunity|diversity)\b/i;
 	/* Obligations that nearly every job shares. They say little about what a role spends its time on, so they start unticked. */
 	var GENERAL = [
 		/\b(comply|compliance|adhere|adherence|act|work|conduct|abide|align\w*|familiar\w*)\b.{0,60}\b(code of conduct|values|policies|procedures)\b/i,
-		/\b(meet|meets|follow|apply|ensure)\b.{0,60}\b(organisational|legislative|legislation|accreditation)\b.{0,40}\b(requirements|legislation|practice models|procedures)\b|\bincident management process|\bongoing .{0,20}training\b|\bsuitab\w* to work\b/i,
+		/\b(meet|meets|follow|apply|ensure)\b.{0,60}\b(organisational|legislative|legislation|accreditation)\b.{0,40}\b(requirements|legislation|practice models|procedures)\b|\bincident management process|\b(practice framework|vision and mission|employer of choice)\b|\b(comply|compliance) with .{0,50}\b(requirements|regulations|standards|legislation|guidelines)\b|\b(according to|in line with) .{0,40}\b(regulations|guidelines|values|policies|procedures)\b|\bprofessional boundaries\b|\bongoing .{0,20}training\b|\bsuitab\w* to work\b/i,
 		/\bcode of conduct\b|\bconflicts? of interest\b|\bequal (employment )?opportunit/i,
 		/\b(other|additional|reasonabl[ey])\b.{0,40}\b(duties|tasks)\b|\bduties as (directed|required|requested)\b/i,
 		/\b(own|others|safety culture|safe work(place|ing)|hazards|near misses)\b.{0,50}\b(health|safety|incidents|hazards|environment|wellbeing)\b|\bhealth (and|&) safety\b|\b(whs|ohs|oh&s|wh&s)\b|\bsafety (culture|standards|procedures|policies)\b/i,
-		/\b(mandatory|compulsory|required) training\b|\b(performance (review|appraisal|development)|professional development|professional (conduct|proficiency)|supervision and performance)\b/i,
+		/\b(mandatory|compulsory|required) training\b|\b(performance (review|appraisal|development)|professional development|supervision sessions|industry currency|professional (conduct|proficiency)|supervision and performance)\b/i,
 		/\b(safety|protection|wellbeing|safe).{0,40}\bchildren\b|\bchildren\b.{0,40}\b(safety|safe|protection|suitab\w*)\b|\bchild safe/i,
-		/\b(positive|respectful|collaborative|inclusive|supportive)\b.{0,50}\b(workplace|work environment|team environment|culture)\b|\bculture of continuous improvement\b|\bcollaborative culture\b/i,
+		/\b(positive|respectful|collaborative|inclusive|supportive)\b.{0,50}\b(workplace|work environment|team environment|(team |workplace )?culture)\b|\bculture of continuous improvement\b|\bcollaborative culture\b/i,
 		/\b(appropriate|responsible|efficient) use of resources\b|\bwork(ing)? (collaborativ|co-?operativ)ely\b|\bcooperate with colleagues\b|\bcollaborate (with colleagues|across)\b|\bacross teams\b|\bteam meetings\b|\bteam discussions\b|\bgroup cohesion\b/i,
 		/\bkeep(ing)? (your )?(knowledge|skills)\b|\b(maintain|keep)\w* .{0,30}\b(skills current|proficiency)\b/i
 	];
-	var VERBS = ' abide accept accompany achieve act adapt address administer adjust advise allocate analyse analyze answer apply arrange assemble assess assist attend audit book build calculate care carry chase check clean coach code collaborate collate collect communicate compile complete comply conduct consult contribute control cook cooperate coordinate co-ordinate counsel create cut deal declare delegate deliver demonstrate design detect determine develop diagnose direct dismantle dispatch display document draft drive edit empower enable enhance encourage engage ensure enter establish evaluate examine facilitate file finish fit follow foster gather generate give greet guide handle help hire host identify implement improve inform input inspect install interpret interview investigate issue join keep lead liaise lift load log maintain make manage market mentor monitor move negotiate open operate obtain order organise organize oversee package pack participate perform pick plan post prepare present prioritise process procure produce promote provide publish purchase reach receive recommend reconcile record recruit reduce refer register repair replace report represent respect research resolve respond review roster run schedule scan schedule screen secure sell send serve service set share sort source stock store supervise support take teach tend test track train transport troubleshoot undertake update use verify visit wash welcome work write ';
+	var VERBS = ' abide accept accompany achieve act adapt address administer adjust adopt advise allocate analyse analyze answer apply arrange assemble assess assist attend audit book build calculate care carry change chase check clean coach code collaborate collate combine collect communicate compile complete comply conduct consult contribute control cook cooperate coordinate co-ordinate counsel create cut deal declare delegate deliver demonstrate design detect determine develop diagnose direct dismantle do dispatch display document draft drive edit empower enable enhance embrace encourage engage enter escalate ensure enter establish evaluate examine facilitate file find finish fit forecast follow foster gather generate give greet guide handle help hire host identify implement improve inform input inspect install interpret interview investigate issue join keep lead liaise lift load log look maintain make manage market match meet mentor monitor move negotiate notify open operate obtain offer order organise organize oversee package pack participate perform pick plan post prepare present prioritise process procure produce promote provide publish purchase reach receive recall recommend reconcile record recruit reduce reflect refer register repair replace report represent respect research resolve respond restock return review roster run schedule scan schedule screen seek secure sell send serve service set share sort source stock store suggest supervise support take teach tend test track train transport troubleshoot undertake unpack update uphold use verify visit wash welcome work write ';
 
 	function verb(word) {
 		var w = String(word || '').toLowerCase().replace(/[^a-z-]/g, ''), has = function (x) { return VERBS.indexOf(' ' + x + ' ') >= 0; };
 		return !!w && (has(w) || has(w.replace(/s$/, '')) || has(w.replace(/es$/, '')) || has(w.replace(/ies$/, 'y')) || has(w.replace(/ing$/, '')) || has(w.replace(/ing$/, 'e')) || has(w.replace(/(.)\1ing$/, '$1')));
 	}
-	/* The first word, past an adverb ("Actively promote", "Proactively share"). */
-	function startsWithVerb(t) { var w = t.split(/\s+/); return verb(w[0]) || (/ly$/i.test(w[0]) && verb(w[1])); }
+	/* Headings that sometimes hold the duties and sometimes only an introduction. */
+	var MAYBE = /\b(purpose|about the (role|job|position)|the (role|position|job)|(role|position|job) (summary|overview|description|statement)|position parameters)\b|^description$/i;
+	/* The first word, past a subject ("The role manages", "You will manage") or an adverb ("Actively promote"). */
+	function startsWithVerb(t) {
+		var w = t.replace(/^(?:(?:the|this) (?:[\w-]+ ){0,3}?(?:role|position|job|officer|worker|manager|coordinator|assistant)|it|you(?:'|’)ll|you|they)(?: (?:will|is to|also|may|must|need to|be required to))* /i, '').split(/\s+/); return verb(w[0]) || (/ly$/i.test(w[0]) && verb(w[1]));
+	}
 	function words(t) { return t.split(/\s+/).filter(Boolean); }
 	function key(t) { return t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
 	function tidy(t) {
@@ -71,13 +75,14 @@
 			if (l.bullet && !((d || o) && (l.num || colon) && n <= 6 && !startsWithVerb(t))) { return ''; }
 			if (!l.head && !colon && !titled(t, n) && startsWithVerb(t) && !/^(reports?|market\w*|work|service) /i.test(t + ' ') && !(t === t.toUpperCase() && /[A-Z]{4}/.test(t))) { return ''; }
 			if (d && !(o && o.index < d.index)) { return 'duty'; }
+			if (MAYBE.test(t)) { return 'maybe'; }
 			if (o) { return 'other'; }
 			if (l.head || colon || (!l.bullet && titled(t, n))) { return 'sub'; }
 			if (!l.bullet && (bullets ? n <= 5 : n <= 3) && first && /^[A-Z0-9]/.test(first)) { return 'sub'; }
 			return '';
 		}
 		/* Two to five words, each with a capital, unbulleted while the list around it has bullets: "Building Relationships". */
-		function titled(t, n) { return bullets > 3 && n > 1 && n <= 5 && words(t).every(function (w) { return /^[A-Z&]/.test(w) || /^(and|of|the|to|for|with|in)$/.test(w); }); }
+		function titled(t, n) { return (bullets > 3 ? n > 1 : n > 2) && n <= 6 && words(t).every(function (w) { return /^[A-Z&]/.test(w) || /^(and|of|the|to|for|with|in)$/.test(w); }); }
 		function push(t, isDuty) {
 			var c = tidy(t), k = key(c);
 			if (words(c).length < 2 || seen[k]) { return; }
@@ -88,9 +93,17 @@
 		}
 		function sentences(t) { return t.split(/(?:[.!?]\s+(?=[A-Z])|;\s+)/); }
 		ls.forEach(function (l) { if (heading(l) === 'duty') { any = true; } });
+		/* A "purpose" or "about the role" section counts as duties when three or more of its lines start with something to do. */
+		ls.forEach(function (l, i) {
+			l.kind = heading(l);
+			if (l.kind !== 'maybe') { return; }
+			for (var j = i + 1, n = 0; j < ls.length && !heading(ls[j]); j++) { if (startsWithVerb(ls[j].text) && words(ls[j].text).length > 3) { n++; } }
+			l.kind = n >= 3 ? 'list' : 'other';
+		});
 		ls.forEach(function (l) {
-			var h = heading(l), t = l.text, prose = !l.bullet && words(t).length > 30, m;
+			var h = l.kind, t = l.text, prose = !l.bullet && words(t).length > 30, m;
 			if (h === 'duty') { state = 'duty'; return; }
+			if (h === 'list') { state = 'list'; return; }
 			if (h === 'other') { state = 'other'; return; }
 			if (h === 'sub') { if (state !== 'duty') { state = ''; } return; }
 			if (state === 'duty') {
@@ -98,13 +111,14 @@
 				if (!l.bullet && bullets > 3 && !startsWithVerb(t)) { push(t, false); return; } // An introduction above the list.
 				push(t, true); return;
 			}
+			if (state === 'list') { push(t, startsWithVerb(t)); return; }
 			if (!any && state !== 'other') {
 				m = l.bullet || !prose ? [t] : sentences(t);
 				m.forEach(function (s) { push(s, startsWithVerb(s.trim()) && words(s).length > 2); }); return;
 			}
 			push(t, false);
 		});
-		return { tasks: tasks, left: left, more: more, how: tasks.length ? (any ? 'section' : 'verbs') : 'none', cut: String(text || '').length > MAX_TEXT };
+		return { tasks: tasks, left: left, more: more, how: tasks.length ? (any || ls.some(function (l) { return l.kind === 'list'; }) ? 'section' : 'verbs') : 'none', cut: String(text || '').length > MAX_TEXT };
 	}
 
 	/* ------------------------------ Files ------------------------------ */
