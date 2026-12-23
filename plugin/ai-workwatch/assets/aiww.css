@@ -1351,7 +1351,8 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-plan-pd>summary{cursor:pointer;font-weight:600;min-height:28px}
 .aiww-plan-pd label{display:grid;gap:4px;font-size:.92rem;min-width:0}
 .aiww-plan-pd label.aiww-btn{display:inline-flex}
-.aiww-planner :is(.aiww-plan-pd,.aiww-plan-own) textarea{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
+.aiww-planner :is(.aiww-plan-pd,.aiww-plan-own) textarea{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid var(--aiww-line);border-radius:8px;background:var(--aiww-bg,transparent);color:var(--aiww-fg);resize:vertical}
+.aiww-plan-pdback .aiww-linkbtn{text-align:left}
 .aiww-plan-pdl,.aiww-plan-pdx ul{list-style:none;margin:0;padding:0}
 .aiww-plan-pdl>li{padding:14px 0;border-top:1px solid var(--aiww-line)}
 .aiww-plan-pdl>li.is-off textarea{opacity:.65}

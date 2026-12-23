@@ -532,7 +532,7 @@
 				+ '<p><button type="button" class="aiww-btn" data-a="pd-read"' + (d && d.busy ? ' disabled' : '') + '>Find the tasks</button></p>'
 				+ '<p role="status"' + (d && d.msg ? ' class="aiww-plan-warn"' : '') + '>' + esc(d ? (d.busy ? 'Reading the file…' : d.msg || '') : '') + '</p>'
 				+ '<p class="aiww-note">The document is read in this browser. It is not sent anywhere or kept.</p></details>'
-				+ (r.pdOld ? '<p><button type="button" class="aiww-linkbtn" data-a="pd-back">Put back the list from before the position description</button></p>' : '');
+				+ (r.pdOld ? '<p class="aiww-plan-pdback"><button type="button" class="aiww-linkbtn" data-a="pd-back">Put back the list from before the position description</button></p>' : '');
 		}
 		var on = d.items.filter(function (x) { return x.on; }), gen = d.items.filter(function (x) { return x.general; }).length, none = on.filter(function (x) { return x.type === 'unknown'; }).length, used = {}, pick = { '': 'None of these' };
 		if (Array.isArray(T)) { T.forEach(function (t) { pick['t' + t.i] = t.task; }); }
@@ -1075,6 +1075,9 @@
 		if (ui.pd && ui.pd.id === r.id && ui.pd.items) { return h + '</div>'; }
 		var items = (r.tasks && r.tasks.items) || {};
 		var sel = [], types = listTypes(r) || [];
+		/* Tasks from a position description come first: they are the role's own list. */
+		var own = '<ul class="aiww-plan-owns">' + ownHtml(r, { auto: TTYPES.auto, aug: TTYPES.aug, soft: TTYPES.soft, human: TTYPES.human, unknown: TTYPES.unknown }) + '</ul>' + ownAdd();
+		if (r.pdOld) { h += '<h4>From your position description</h4>' + own + '<p class="aiww-note">Below are the official tasks for the occupation. Tick any this role also does.</p>'; }
 		codes.forEach(function (c) {
 			if (taskCache[c] === 'error' || taskCache[c] === 'loading') { h += '<p class="aiww-stale">Tasks for ' + esc(c) + (taskCache[c] === 'error' ? ' could not be loaded.' : ' are loading.') + '</p>'; return; }
 			h += '<h4>' + esc(OCC[c].n) + ' <small>' + c + '</small>' + (c !== r.code ? ' <button type="button" class="aiww-linkbtn" data-a="drop-occ" data-code="' + c + '">Remove these tasks</button>' : '') + '</h4>';
@@ -1100,7 +1103,7 @@
 		} else { h += ' No time shares entered, so every task counts the same.'; }
 		h += '</p>';
 		if (ma !== null) { h += '<p>JSA exposure of the ticked tasks, averaged the way JSA averages an occupation: automation <strong>' + num(ma, 2) + '</strong>, augmentation <strong>' + num(mg, 2) + '</strong> (occupation: ' + num(OCC[r.code].a, 2) + ' and ' + num(OCC[r.code].u, 2) + '). They suggest the kind of task and never set a share, adoption or saving.</p>'; }
-		h += timeTotal(r) + '<ul class="aiww-plan-owns">' + ownHtml(r, { auto: TTYPES.auto, aug: TTYPES.aug, soft: TTYPES.soft, human: TTYPES.human, unknown: TTYPES.unknown }) + '</ul>' + ownAdd() + oscaHtml(r) + signHtml(r);
+		h += timeTotal(r) + (r.pdOld ? '' : own) + oscaHtml(r) + signHtml(r);
 		h += '<label>Add tasks from another occupation <input type="search" data-a="task-search" placeholder="e.g. bookkeeper" value=""></label><ul class="aiww-plan-tadd"></ul>';
 		h += '<p><button type="button" class="aiww-linkbtn" data-a="clear-tasks">Remove the time shares</button> · <button type="button" class="aiww-linkbtn" data-a="close-tasks">Done</button></p></div>';
 		return h;

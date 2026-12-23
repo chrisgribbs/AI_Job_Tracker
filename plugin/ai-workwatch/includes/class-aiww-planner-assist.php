@@ -316,7 +316,15 @@ class AIWW_Planner_Assist {
 	/* ------------------------------ Match duties to official tasks ------------------------------ */
 
 	public static function match_available() {
-		return (bool) AIWW_Settings::get( self::MATCH ) && class_exists( 'AIWW_OpenRouter' ) && AIWW_OpenRouter::connected();
+		return (bool) AIWW_Settings::get( self::MATCH ) && class_exists( 'AIWW_OpenRouter' ) && AIWW_OpenRouter::connected() && self::match_passed();
+	}
+
+	/** Whether the last test was finished and passed with the model and prompt in use now. Changing either means testing again. */
+	public static function match_passed() {
+		$last = get_option( self::MATCH_OPT, array() );
+		return is_array( $last ) && ! empty( $last['rows'] ) && count( $last['rows'] ) === count( self::match_docs() )
+			&& AIWW_Planner_Chat::model() === ( $last['model'] ?? '' ) && self::MATCH_PROMPT === ( $last['prompt'] ?? '' )
+			&& self::match_verdict( $last['rows'] )['pass'];
 	}
 
 	/** Prompt and schema for one pass. $duties and $tasks are lists of text; both are numbered from 1 in the order given. */
@@ -478,7 +486,7 @@ class AIWW_Planner_Assist {
 		if ( ! empty( $last['rows'] ) ) {
 			$t  = self::match_verdict( $last['rows'] );
 			$ok = count( $last['rows'] ) === count( $docs );
-			$h .= '<p><strong>' . ( ! $ok ? 'Unfinished: run it again' : ( $t['pass'] ? 'Passed' : 'Did not pass' ) ) . '</strong> on ' . esc_html( $last['on'] ) . ' UTC with ' . esc_html( $last['model'] ) . '. ' . $pc( $t['precision'] ) . ' of ' . $t['given'] . ' matches right, ' . $pc( $t['recall'] ) . ' of the ' . $t['have'] . ' duties with a fair match found, ' . $pc( $t['repeat'] ) . ' of answers the same twice.' . ( $ok && $t['pass'] ? ' You can switch it on under Settings, Employer tools.' : '' ) . '</p>'
+			$h .= '<p><strong>' . ( ! $ok ? 'Unfinished: run it again' : ( $t['pass'] ? 'Passed' : 'Did not pass' ) ) . '</strong> on ' . esc_html( $last['on'] ) . ' UTC with ' . esc_html( $last['model'] ) . '. ' . $pc( $t['precision'] ) . ' of ' . $t['given'] . ' matches right, ' . $pc( $t['recall'] ) . ' of the ' . $t['have'] . ' duties with a fair match found, ' . $pc( $t['repeat'] ) . ' of answers the same twice.' . ( self::match_passed() ? ' You can switch it on under Settings, Employer tools.' : ( $ok && $t['pass'] ? ' The model has changed since, so run it again before people can use it.' : '' ) ) . '</p>'
 				. '<table class="widefat striped" style="max-width:900px"><thead><tr><th>Description</th><th>Duties</th><th>Matches given</th><th>Right</th><th>Same twice</th></tr></thead><tbody>';
 			foreach ( $last['rows'] as $r ) {
 				$h .= '<tr><td>' . esc_html( $r['title'] ) . '</td><td>' . (int) $r['duties'] . '</td><td>' . (int) $r['given'] . '</td><td>' . (int) $r['right'] . '</td><td>' . (int) $r['same'] . '</td></tr>';
