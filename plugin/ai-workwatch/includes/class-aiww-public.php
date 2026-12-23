@@ -231,14 +231,21 @@ class AIWW_Public {
 		$s  = AIWW_Events::stats();
 		$h  = $a['wrap'] ? self::open() : '';
 		$h .= self::freshness();
-		$h .= '<h3>' . esc_html__( 'Documented AI-attributed job cuts', 'ai-workwatch' ) . '</h3>';
-		$h .= '<p class="aiww-note aiww-sub">' . esc_html__( 'Australian job cuts that the employer itself has linked to AI, in verified reports. A record of documented cases, not an estimate of all jobs affected by AI.', 'ai-workwatch' ) . '</p>';
+		$levels = AIWW_Signals::levels();
+		if ( $levels ) {
+			$h .= '<h3>' . esc_html__( 'Job cuts linked to AI in Australia', 'ai-workwatch' ) . '</h3>'
+				. '<p class="aiww-note aiww-sub">' . esc_html__( 'Some links to AI are stronger than others, so each level has its own number. Verified reports only. This is a record of documented cases, not an estimate of all jobs affected by AI.', 'ai-workwatch' ) . '</p>' . $levels
+				. '<h4 class="aiww-strict">' . esc_html__( 'The formal count: only cuts the employer linked to AI', 'ai-workwatch' ) . '</h4>';
+		} else {
+			$h .= '<h3>' . esc_html__( 'Documented AI-attributed job cuts', 'ai-workwatch' ) . '</h3>'
+				. '<p class="aiww-note aiww-sub">' . esc_html__( 'Australian job cuts that the employer itself has linked to AI, in verified reports. A record of documented cases, not an estimate of all jobs affected by AI.', 'ai-workwatch' ) . '</p>';
+		}
 		$h .= '<div class="aiww-counter" role="group" aria-label="' . esc_attr__( 'Documented AI-attributed job cuts', 'ai-workwatch' ) . '">';
 		$cells = array(
 			array( $s['reductions_today'], __( 'Took effect today', 'ai-workwatch' ), 'neg' ),
 			array( $s['reductions_month'], __( 'This month', 'ai-workwatch' ), 'neg' ),
 			array( $s['reductions_year'], __( 'This year', 'ai-workwatch' ), 'neg' ),
-			array( $s['reductions_total'], __( 'Since tracking began', 'ai-workwatch' ), 'neg big' ),
+			array( $s['reductions_total'], __( 'Already cut since tracking began', 'ai-workwatch' ), $levels ? 'neg' : 'neg big' ),
 			array( $s['planned_total'], __( 'Announced, not yet carried out', 'ai-workwatch' ), 'warn' ),
 			array( $s['created_total'], __( 'AI-related jobs created', 'ai-workwatch' ), 'pos' ),
 		);
@@ -301,7 +308,7 @@ class AIWW_Public {
 		$left = AIWW_Signals::unconfirmed_rounds();
 		if ( $left > 0 ) {
 			$items[] = array( 'muted', sprintf(
-				_n( 'In %s more round of cuts AI was raised, but the employer has not said it was a reason. It is graded by strength and not counted.', 'In %s more rounds of cuts AI was raised, but the employer has not said it was a reason. They are graded by strength and not counted.', $left, 'ai-workwatch' ),
+				_n( 'In %s more round of cuts AI was raised, but the employer has not said it was a reason. It has its own level above and is not in the formal count.', 'In %s more rounds of cuts AI was raised, but the employer has not said it was a reason. They have their own levels above and are not in the formal count.', $left, 'ai-workwatch' ),
 				self::n( $left )
 			) );
 		}
@@ -682,6 +689,7 @@ class AIWW_Public {
 			__( 'The counter records Australian job cuts that the employer itself has linked to AI, as documented in verified public reports. It measures what employers say, not what caused the cuts: companies can blame AI for cuts made for other reasons, and researchers call this "AI washing".', 'ai-workwatch' ),
 			__( 'Beside the counter, every round of cuts that raises AI is graded by who made the link: stated by the employer, reported by others, possible, or disputed by the employer. The weaker grades are signals to watch. They are never added to the counter or used in the tests.', 'ai-workwatch' ),
 			AIWW_Signals::washing_definition() . ' ' . __( 'The tracker lists warning signs that readers can check. It cannot see an employer\'s motives, so it never says that an employer is AI washing.', 'ai-workwatch' ),
+			AIWW_Signals::unstated_definition() . ' ' . __( 'If this happens often, the formal count is too low. The weaker levels are where it could show. Our searches found no Australian study that measures how often employers overstate or leave out AI.', 'ai-workwatch' ),
 			__( 'It is not an estimate of all jobs lost to AI. Research that measures AI\'s effect on employment compares occupations more and less exposed to AI over time; see "What the research says".', 'ai-workwatch' ),
 			__( 'Exposure scores rate how strongly AI could affect an occupation\'s tasks. They are not a share of tasks or working hours, or the probability that workers will lose their jobs.', 'ai-workwatch' ),
 			__( 'Online job advertisement data (such as the Internet Vacancy Index) measures recruitment demand, not job losses.', 'ai-workwatch' ),

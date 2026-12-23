@@ -29,7 +29,7 @@ if ( get_option( 'aiww_occupations' ) ) {
 if ( AIWW_Trends::overview_lines() ) {
 	ok( false !== strpos( $html, 'class="aiww-chart aiww-trend-chart"' ) && strpos( $html, 'aiww-trend-chart' ) < strpos( $html, 'aiww-panel-hero' ), 'overview shows trend lines for most and least exposed jobs before the counter' );
 }
-ok( false === strpos( $html, 'Job cuts with no AI link stated' ) || false === strpos( substr( $html, strpos( $html, 'Latest AI-linked events' ), 6000 ), 'cat-reductions_not_ai' ), 'overview latest events leave out comparison rounds' );
+ok( false === strpos( $html, 'Job cuts where the employer gave no AI reason' ) || false === strpos( substr( $html, strpos( $html, 'Latest AI-linked events' ), 6000 ), 'cat-reductions_not_ai' ), 'overview latest events leave out comparison rounds' );
 ok( preg_match( '/<p>' . preg_quote( esc_html__( 'Help and glossary', 'ai-workwatch' ), '/' ) . '|data-aiww-help>Help and glossary/', $html ) === 1, 'footer links to the help guide' );
 
 // Sections: every view renders its "how to read this page" tips, apart from the overview.

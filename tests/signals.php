@@ -89,8 +89,18 @@ $warn = array();
 set_error_handler( static function ( $no, $msg ) use ( &$warn ) { $warn[] = $msg; return true; } );
 $h = AIWW_Signals::panel( $all );
 restore_error_handler();
-ok( ! $warn && 4 === substr_count( $h, 'scope="row"' ) && false !== strpos( $h, 'AI washing, for job cuts, means' ) && false !== strpos( $h, 'does not show that an employer misled anyone' ), 'the panel shows four grades, the definition and its limit, without warnings' . implode( '; ', $warn ) );
-ok( '' === AIWW_Signals::panel( AIWW_Signals::tally( array() ) ), 'no panel before any round is verified' );
+ok( ! $warn && false !== strpos( $h, 'AI washing, for job cuts, means' ) && false !== strpos( $h, 'Unstated AI means' ) && false !== strpos( $h, 'does not show that an employer misled anyone' ), 'the panel covers both directions of error and its limit, without warnings' . implode( '; ', $warn ) );
+$h = AIWW_Signals::levels( $all );
+$shown = array();
+foreach ( AIWW_Signals::GRADES as $k ) {
+	$x       = $all['grades'][ $k ];
+	$shown[] = preg_match( '/is-' . $k . '" role="listitem">.*?aiww-num">' . number_format( $x['occurred'] + $x['planned'] ) . '<.*?<strong>' . $x['rounds'] . ' round/', $h ) && false !== strpos( $h, esc_html( AIWW_Signals::why( $k ) ) );
+}
+ok( array( true, true, true, true ) === $shown, 'the counter opens with each level\'s own jobs, rounds and reason' );
+$sum = array_sum( array_column( $all['grades'], 'planned' ) ) + array_sum( array_column( $all['grades'], 'occurred' ) );
+ok( false === strpos( $h, number_format( $sum ) ), 'the levels are never added together' );
+ok( $all['washing']['flagged_jobs'] <= $c['occurred'] + $c['planned'], 'jobs with a warning sign are a part of the employer-stated jobs' );
+ok( '' === AIWW_Signals::panel( AIWW_Signals::tally( array() ) ) && '' === AIWW_Signals::levels( AIWW_Signals::tally( array() ) ), 'no levels or panel before any round is verified' );
 
 // The counter's own SQL does not know about this layer.
 ok( false === strpos( strstr( strstr( file_get_contents( $dir . 'class-aiww-events.php' ), 'public static function stats()' ), 'public static function ai_share', true ), 'AIWW_Signals' ), 'the counter does not read the weaker layer' );
