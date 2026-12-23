@@ -1347,6 +1347,18 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-plan-osca,.aiww-plan-sign{border-top:1px solid var(--aiww-line);margin-top:14px;padding-top:10px}
 .aiww-plan-osca label{margin:0 0 10px}
 .aiww-plan-test{display:grid;gap:8px;margin:10px 0 0;grid-column:1/-1}
+.aiww-plan-pd{margin:12px 0;padding:12px 14px;border:1px solid var(--aiww-line);border-radius:10px}
+.aiww-plan-pd>summary{cursor:pointer;font-weight:600;min-height:28px}
+.aiww-plan-pd label{display:grid;gap:4px;font-size:.92rem;min-width:0}
+.aiww-plan-pd label.aiww-btn{display:inline-flex}
+.aiww-planner :is(.aiww-plan-pd,.aiww-plan-own) textarea{width:100%;box-sizing:border-box;font:inherit;resize:vertical}
+.aiww-plan-pdl,.aiww-plan-pdx ul{list-style:none;margin:0;padding:0}
+.aiww-plan-pdl>li{padding:14px 0;border-top:1px solid var(--aiww-line)}
+.aiww-plan-pdl>li.is-off textarea{opacity:.65}
+.aiww-plan-pdl .aiww-plan-time label{flex:1 1 220px}
+.aiww-plan-pdl select{width:100%;min-height:44px;box-sizing:border-box}
+.aiww-plan-pd label.aiww-plan-pdon,.aiww-plan-pdx label{display:flex;gap:8px;align-items:flex-start;min-height:32px;margin:0 0 6px}
+.aiww-plan-pdx{margin:10px 0}.aiww-plan-pdx summary{cursor:pointer;min-height:32px}.aiww-plan-pdx li{padding:6px 0}
 .aiww-plan-owns{list-style:none;margin:0;padding:0}
 .aiww-plan-ownadd{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:end}.aiww-plan-ownadd label{flex:1 1 260px}
 /* The research first (0.42): Research, Hypotheses and Methodology lead the bar and stay in view on phones */

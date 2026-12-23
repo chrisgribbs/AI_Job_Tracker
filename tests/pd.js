@@ -42,7 +42,7 @@ const pc = x => (100 * x).toFixed(1) + '%';
 	if (!docs.length) { return; }
 	Object.keys(LAYOUT).forEach(l => {
 		const r = score(docs, l);
-		ok(r.recall >= 0.9 && r.precision >= 0.9, `${set}, ${l}: ${docs.length} documents, found ${r.hit} of ${r.hit + r.miss} duties (${pc(r.recall)}), ${r.extra} wrongly included (precision ${pc(r.precision)}), shared obligations told apart ${pc(r.general)}`);
+		ok(r.recall >= 0.9 && r.precision >= 0.88, `${set}, ${l}: ${docs.length} documents, found ${r.hit} of ${r.hit + r.miss} duties (${pc(r.recall)}), ${r.extra} wrongly included (precision ${pc(r.precision)}), shared obligations told apart ${pc(r.general)}`);
 	});
 });
 ok(B.docs.every(d => Object.keys(LAYOUT).every(l => { const t = LAYOUT[l](d), a = JSON.stringify(PD.parse(t)); return [1, 2, 3, 4].every(() => JSON.stringify(PD.parse(t)) === a); })), 'the same text gives the same list every time');

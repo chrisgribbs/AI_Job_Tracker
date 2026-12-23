@@ -13,8 +13,8 @@
 	var MAX_FILE = 10 * 1024 * 1024, MAX_XML = 20 * 1024 * 1024, MAX_TEXT = 60000, MAX_TASK = 200, MAX_TASKS = 60;
 
 	var BULLET = /^\s*(?:[•●▪◦‣·∙■□➢➤►✓✔\uF0B7\uF0A7\uF0D8*–—-]|o(?=\s)|\(?(?:\d{1,2}|[a-z]|[ivx]{1,4})[.)](?=\s))\s*/;
-	var DUTY = /\b(dut(y|ies)|responsib\w*|accountabilit(y|ies)|responsible for|you('|’)?ll (be )?do(ing)?|you will (be )?do(ing)?|key (tasks|result areas?|functions|activities|deliverables)|main tasks|tasks|in this role|the position (parameters|involves)|day[- ]to[- ]day|what the (role|job) involves|the role involves|service delivery)\b/i;
-	var OTHER = /\b(qualifications?|criteria|requirements?|requires?|essential|desirable|skills?|experience|knowledge|attributes|abilit(y|ies)|about (us|you|the (company|organi[sz]ation|team|employer))|who we are|who you are|benefits|perks|offer|you('|’)?ll (bring|need|have|get)|you (will )?(bring|need|have)|we('|’)?re looking for|looking for|bring|values|vision|mission|apply|application|competenc(y|ies)|capabilit(y|ies)|reporting|reports to|(?:key|working|internal|external|reporting) relationships|^relationships$|stakeholders|challenges|corporate|obligations|acknowledge?ments?|salary|remuneration|conditions|employment|purpose|objectives?|primary relationships|decision[- ]making|flexible working|why (join|work)|the position has|indicators|checks?|child safe|person specification|selection|dimensions|delegations?|authorit(y|ies)|overview|background|summary|company|scope|location|classification|award|disclaimer|agreement|signature|equal opportunity|diversity)\b/i;
+	var DUTY = /\b(dut(y|ies)|responsib\w*|accountabilit(y|ies)|responsible for|you('|’)?ll (be )?do(ing)?|you will (be )?do(ing)?|you will (take ownership|lead|manage)|key (tasks|result areas?|functions|activities|deliverables)|main tasks|tasks|in this role|the position (parameters|involves)|day[- ]to[- ]day|what the (role|job) involves|the role involves|service delivery)\b/i;
+	var OTHER = /\b(qualifications?|criteria|requirements?|requires?|essential|desirable|skills?|experience|knowledge|attributes|abilit(y|ies)|about (us|you|the (company|organi[sz]ation|team|employer))|who we are|who you are|benefits|perks|(ideal|successful|right|suitable) (candidate|applicant)s?|applicants|offer|you('|’)?ll (bring|need|have|get)|you (will )?(bring|need|have)|we('|’)?re looking for|looking for|bring|values|vision|mission|apply|application|competenc(y|ies)|capabilit(y|ies)|reporting|reports to|(?:key|working|internal|external|reporting) relationships|^relationships$|stakeholders|challenges|corporate|obligations|acknowledge?ments?|salary|remuneration|conditions|employment|purpose|objectives?|primary relationships|decision[- ]making|flexible working|why (join|work)|the position has|organi[sz]ational accountabilities|indicators|checks?|child safe|person specification|selection|dimensions|delegations?|authorit(y|ies)|overview|background|summary|company|scope|location|classification|award|disclaimer|agreement|signature|equal opportunity|diversity)\b/i;
 	/* Obligations that nearly every job shares. They say little about what a role spends its time on, so they start unticked. */
 	var GENERAL = [
 		/\b(comply|compliance|adhere|adherence|act|work|conduct|abide|align\w*|familiar\w*)\b.{0,60}\b(code of conduct|values|policies|procedures)\b/i,
@@ -28,7 +28,7 @@
 		/\b(appropriate|responsible|efficient) use of resources\b|\bwork(ing)? (collaborativ|co-?operativ)ely\b|\bcooperate with colleagues\b|\bcollaborate (with colleagues|across)\b|\bacross teams\b|\bteam meetings\b|\bteam discussions\b|\bgroup cohesion\b/i,
 		/\bkeep(ing)? (your )?(knowledge|skills)\b|\b(maintain|keep)\w* .{0,30}\b(skills current|proficiency)\b/i
 	];
-	var VERBS = ' abide accept accompany achieve act adapt address administer adjust adopt advise allocate analyse analyze answer apply arrange assemble assess assist attend audit book build calculate care carry change chase check clean coach code collaborate collate combine collect communicate compile complete comply conduct consult contribute control cook cooperate coordinate co-ordinate counsel create cut deal declare delegate deliver demonstrate design detect determine develop diagnose direct dismantle do dispatch display document draft drive edit empower enable enhance embrace encourage engage enter escalate ensure enter establish evaluate examine facilitate file find finish fit forecast follow foster gather generate give greet guide handle help hire host identify implement improve inform input inspect install interpret interview investigate issue join keep lead liaise lift load log look maintain make manage market match meet mentor monitor move negotiate notify open operate obtain offer order organise organize oversee package pack participate perform pick plan post prepare present prioritise process procure produce promote provide publish purchase reach receive recall recommend reconcile record recruit reduce reflect refer register repair replace report represent respect research resolve respond restock return review roster run schedule scan schedule screen seek secure sell send serve service set share sort source stock store suggest supervise support take teach tend test track train transport troubleshoot undertake unpack update uphold use verify visit wash welcome work write ';
+	var VERBS = ' abide accept accompany achieve act adapt address administer adjust adopt advise allocate analyse analyze answer apply arrange assemble assess assist attend audit book build calculate care carry change chase check clean coach code collaborate collate combine collect communicate compile complete comply conduct consult contribute control cook cooperate coordinate co-ordinate counsel create cut deal declare delegate deliver demonstrate design detect determine develop diagnose direct dismantle do dispatch display document draft drive edit empower enable enhance embrace encourage engage enter escalate ensure enter establish evaluate examine facilitate file find finish fit forecast follow foster gather generate give greet guide handle help hire host identify implement improve inform input inspect inspire install interpret interview investigate issue join keep lead liaise lift load log look maintain make manage market match meet mentor monitor motivate move negotiate notify open operate obtain offer order organise organize oversee package pack participate perform pick plan post prepare present prioritise process procure produce promote provide publish purchase reach receive recall recommend reconcile record recruit reduce reflect refer register repair replace report represent respect research resolve respond restock return review roster run schedule scan schedule screen seek secure sell send serve service set share sort source stock store suggest supervise support take teach tend test track train transport troubleshoot undertake unpack update uphold use verify visit wash welcome work write ';
 
 	function verb(word) {
 		var w = String(word || '').toLowerCase().replace(/[^a-z-]/g, ''), has = function (x) { return VERBS.indexOf(' ' + x + ' ') >= 0; };
@@ -66,7 +66,7 @@
 	}
 
 	function parse(text) {
-		var ls = lines(text), bullets = ls.filter(function (l) { return l.bullet; }).length, state = '', any = false, seen = {}, tasks = [], left = [], more = 0;
+		var ls = lines(text), bullets = ls.filter(function (l) { return l.bullet && words(l.text).length > 5; }).length, state = '', any = false, seen = {}, tasks = [], left = [], more = 0;
 		/* What a line is as a heading: 'duty', 'other', 'sub' (a heading of no known kind) or '' (not a heading). */
 		function heading(l) {
 			var t = l.text.replace(/[:\s]+$/, ''), n = words(t).length, first = words(t)[0], colon = /:$/.test(l.text), d, o;
@@ -74,7 +74,7 @@
 			d = DUTY.exec(t); o = OTHER.exec(t);
 			if (l.bullet && !((d || o) && (l.num || colon) && n <= 6 && !startsWithVerb(t))) { return ''; }
 			if (!l.head && !colon && !titled(t, n) && startsWithVerb(t) && !/^(reports?|market\w*|work|service) /i.test(t + ' ') && !(t === t.toUpperCase() && /[A-Z]{4}/.test(t))) { return ''; }
-			if (d && !(o && o.index < d.index)) { return 'duty'; }
+			if (d && !(o && o.index <= d.index)) { return 'duty'; }
 			if (MAYBE.test(t)) { return 'maybe'; }
 			if (o) { return 'other'; }
 			if (l.head || colon || (!l.bullet && titled(t, n))) { return 'sub'; }
@@ -164,7 +164,11 @@
 		});
 	}
 
-	/* One page of PDF text pieces as lines, reading a two-column table one column at a time. */
+	/*
+	 * One page of PDF text pieces as lines. A bullet that wraps is put back together by
+	 * where its lines start. In a two-column table the left cell becomes the heading of
+	 * what is beside it.
+	 */
 	function pageText(items) {
 		var rows = [], segs = [], gaps = [], split = 0;
 		items.forEach(function (it) {
@@ -175,22 +179,44 @@
 			row.bits.push({ x: x, end: x + it.width, s: it.str });
 		});
 		rows.sort(function (a, b) { return b.y - a.y; });
-		rows.forEach(function (r, ri) {
+		rows.forEach(function (r) {
 			r.bits.sort(function (a, b) { return a.x - b.x; });
 			var cur = null;
 			r.bits.forEach(function (b) {
 				var gap = cur ? b.x - cur.end : 0;
-				if (cur && (gap < r.h * 3 || BULLET.test(cur.s + ' ') && cur.s.trim().length < 3)) { cur.s += (gap > r.h * 0.15 && !/\s$/.test(cur.s) ? ' ' : '') + b.s; cur.end = b.end; return; }
-				cur = { x: b.x, end: b.end, s: b.s, y: r.y, h: r.h, row: ri }; segs.push(cur);
+				if (cur && (gap < r.h * 3 || BULLET.test(cur.s + ' ') && cur.s.trim().length < 3)) { if (cur.tx === null && BULLET.test(cur.s + ' ') && cur.s.trim().length < 4) { cur.tx = b.x; } cur.s += (gap > r.h * 0.15 && !/\s$/.test(cur.s) ? ' ' : '') + b.s; cur.end = b.end; return; }
+				cur = { x: b.x, end: b.end, s: b.s, y: r.y, h: r.h, tx: null }; segs.push(cur);
 				if (gap) { gaps.push(b.x); }
 			});
 		});
 		gaps.sort(function (a, b) { return a - b; });
 		for (var i = 0; i < gaps.length; i++) { if (gaps.filter(function (g) { return g >= gaps[i] && g < gaps[i] + 8; }).length >= 4) { split = gaps[i] - 4; break; } }
 		function join(list) {
-			return list.map(function (s, i) { var prev = list[i - 1]; return (prev && (prev.y - s.y > s.h * 2.1 || Math.abs(prev.h - s.h) > 1) ? '\n' : '') + s.s; }).join('\n');
+			var out = '', prev = null, tx = null, edge = Math.max.apply(null, [0].concat(list.map(function (s) { return s.end; })));
+			/* The line above was full: the first word of this one would not have fitted on it. */
+			function full(a, s) { return a.end + (words(s.s)[0] || '').length * (s.end - s.x) / Math.max(1, s.s.length) + a.h * 0.2 > edge; }
+			list.forEach(function (s) {
+				var gap = prev ? prev.y - s.y : 0, on = prev && s.tx === null && !BULLET.test(s.s) && gap > 0 && gap < s.h * 1.9 && Math.abs(prev.h - s.h) < 1
+					&& (tx !== null ? Math.abs(s.x - tx) < 3 : full(prev, s) && (/^[a-z(&]/.test(s.s) || !startsWithVerb(s.s)));
+				out += !prev ? s.s : (on ? ' ' : (gap > s.h * 2.1 || Math.abs(prev.h - s.h) > 1 ? '\n\n' : '\n')) + s.s;
+				if (!on) { tx = s.tx; }
+				prev = s;
+			});
+			return out;
 		}
-		return split ? join(segs.filter(function (s) { return s.x < split; })) + '\n\n' + join(segs.filter(function (s) { return s.x >= split; })) : join(segs);
+		if (!split) { return join(segs); }
+		var left = segs.filter(function (s) { return s.x < split; }), right = segs.filter(function (s) { return s.x >= split; }), cells = [], out = [];
+		left.forEach(function (s) {
+			var c = cells[cells.length - 1];
+			if (c && c.last.y - s.y < s.h * 1.9) { c.text += ' ' + s.s; c.last = s; } else { cells.push({ text: s.s, y: s.y, h: s.h, last: s }); }
+		});
+		// What sits above the first left cell belongs to a row that began on the page before.
+		out.push(join(right.filter(function (s) { return !cells.length || s.y > cells[0].y + cells[0].h; })));
+		cells.forEach(function (c, i) {
+			var below = cells[i + 1];
+			out.push((words(c.text).length <= 9 && !BULLET.test(c.text) ? '#h ' : '') + c.text, join(right.filter(function (s) { return s.y <= c.y + c.h && (!below || s.y > below.y + below.h); })));
+		});
+		return out.filter(Boolean).join('\n\n');
 	}
 	function pdf(buf, base) {
 		return import(base + 'pdf.min.js').then(function (lib) {
