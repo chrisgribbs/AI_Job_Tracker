@@ -677,6 +677,7 @@ class AIWW_App {
 			__( 'Possible link', 'ai-workwatch' )           => AIWW_Signals::meaning( 'possible' ),
 			__( 'Disputed link', 'ai-workwatch' )           => AIWW_Signals::meaning( 'disputed' ),
 			__( 'AI washing', 'ai-workwatch' )              => AIWW_Signals::washing_definition(),
+			__( 'Unstated AI', 'ai-workwatch' )             => AIWW_Signals::unstated_definition(),
 			__( 'Verified', 'ai-workwatch' )                => __( 'An editor has checked the event against its source. Nothing appears on the site until it is verified.', 'ai-workwatch' ),
 			__( 'Comparison round', 'ai-workwatch' )        => __( 'A redundancy round with no AI link, logged so the tracker can show what share of all rounds cite AI.', 'ai-workwatch' ),
 			__( 'Automation exposure', 'ai-workwatch' )     => __( 'From Jobs and Skills Australia: a rating from 0 to 1, averaged over an occupation\'s tasks, of how well generative AI could do them. Not a share of tasks or hours, and not the chance of losing a job.', 'ai-workwatch' ),

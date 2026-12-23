@@ -1,6 +1,6 @@
 # AI WorkWatch codebook
 
-Version 2.4 (December 2026). This is the rulebook every coder follows: the editor who verifies an event, the blind second coder, and the AI draft. If two trained coders reading the same source would disagree, the rule below is not clear enough. Fix the rule, record the change in [METHODOLOGY.md](METHODOLOGY.md), and bump the method version.
+Version 2.5 (December 2026). This is the rulebook every coder follows: the editor who verifies an event, the blind second coder, and the AI draft. If two trained coders reading the same source would disagree, the rule below is not clear enough. Fix the rule, record the change in [METHODOLOGY.md](METHODOLOGY.md), and bump the method version.
 
 ## 1. What counts as one event
 
@@ -54,6 +54,8 @@ Rules:
 - **A union's or employee's claim** is `reported_inference`, even when it is credible. Record it; do not count it.
 - **The evidence quote** for an employer attribution must be the employer's own words, copied exactly, and **must itself name AI, artificial intelligence or automation**. A quote about cost, technology in general or "the way we work" does not qualify, even if the article is about AI. (CI rejects an employer-attributed reduction whose quote names none of these.)
 - **A reporter's paraphrase is not the employer's words.** "The company said the cuts were needed to keep pace with AI", with no direct quote, is `reported_inference`, unless the employer's own release or a direct quote names AI. Upgrade the event when you find one.
+- **Read the employer's own release or ASX filing before coding `reported_inference`.** News reports often leave out the sentence that names AI. Three rounds (Block, WiseTech and Bendigo Bank) were first graded too low for this reason.
+- **Outsourcing for AI skills counts as `employer_mentioned`** when the same announcement gives AI skills as a benefit of the deal and says the deal will cut jobs (Qantas, Bendigo Bank). Code `future_ai` as a warning sign, because AI is not yet doing the work.
 - **General remarks do not count.** A statement about AI in the industry or "around the world" is not an attribution of these cuts, unless the same statement ties them together.
 - We cannot test a company's motives. We record who said what, list every other stated reason, and code warning signs of AI washing (section 3b).
 
@@ -87,7 +89,9 @@ If a link could be `reported` or `possible`, choose `possible`. When an employer
 
 - The term was first used for products and investments that overstate their use of AI. This project uses it only for reasons given for job cuts.
 - It describes a gap between what is said and what happened. It does not require an intention to mislead.
-- The opposite also happens: AI plays a part and the employer does not say so. That is not AI washing. Section 3a is there to catch it.
+- The opposite is **unstated AI**: AI plays a part in job cuts, but the employer does not say so. The name is neutral on purpose, because leaving AI out may be a choice, an oversight or an honest difference of view. Section 3a is where it can show, but only if someone else raises AI.
+- **The two errors pull the counts in opposite directions.** AI washing makes the `stated` figure too high. Unstated AI makes it too low. Report both together.
+- We record what was said, never why. Our searches found no Australian study that measures how often either error happens.
 
 **We do not label any employer as AI washing**, because public sources cannot show how much of the work AI really took over. For `stated` rounds, code the warning signs in `washing_signs`:
 

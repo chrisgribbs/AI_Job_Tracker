@@ -19,7 +19,7 @@ class AIWW_Events {
 		'work_redesign'          => 'AI work redesign or reskilling program',
 		'adoption_unquantified'  => 'AI adoption without quantified workforce impact',
 		'restructuring_mixed'    => 'Restructuring with mixed or uncertain causes',
-		'reductions_not_ai'      => 'Job cuts with no AI link stated (logged for comparison)',
+		'reductions_not_ai'      => 'Job cuts where the employer gave no AI reason',
 		'unrelated'              => 'Unrelated employment change',
 	);
 

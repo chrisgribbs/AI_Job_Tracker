@@ -1410,11 +1410,22 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-sig.is-possible{background:transparent;border-color:var(--aiww-neg);border-style:dashed}
 .aiww-sig.is-disputed{background:transparent;border-color:var(--aiww-muted);border-style:dashed}
 .aiww-app a.aiww-sig:hover,.aiww-app a.aiww-sig:focus-visible{text-decoration:underline}
-.aiww-links .aiww-sig-d{display:block;margin-top:5px;font-weight:400;font-size:.85rem;color:var(--aiww-muted);max-width:60ch}
-.aiww-app .aiww-links .aiww-ind tbody th{font-family:inherit;text-transform:none;letter-spacing:0;white-space:normal}
-.aiww-app .aiww-links a.aiww-sig{color:var(--aiww-fg)}
-.aiww-links .aiww-scroll{margin-bottom:14px}
-.aiww-links h4{margin-top:18px}
-@media (max-width:600px){.aiww-app .aiww-links .aiww-ind td.num{text-align:left;padding:1px 8px}}
+.aiww .aiww-level a.aiww-sig,.aiww-app .aiww-main .aiww-level a.aiww-sig{color:var(--aiww-fg)!important}
+/* The levels at the top of the counter: four across, two on a tablet, one on a phone. */
+.aiww-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.aiww-level{border:1px solid var(--aiww-line);border-top:4px solid var(--aiww-muted);border-radius:12px;padding:14px;background:var(--aiww-bg2,var(--aiww-card))}
+.aiww-level.is-stated{border-top-color:var(--aiww-bad)}
+.aiww-level.is-reported{border-top-color:var(--aiww-neg)}
+.aiww-level.is-possible{border-top:4px dashed var(--aiww-neg)}
+.aiww-level.is-disputed{border-top:4px dashed var(--aiww-muted)}
+.aiww-level p{margin:.45em 0 0;font-size:.88rem;line-height:1.45}
+.aiww-level .aiww-level-n{margin-top:.6em}
+.aiww-level .aiww-num{font-size:clamp(1.7rem,3vw,2.3rem);display:block;line-height:1.15}
+.aiww-level .aiww-level-d{color:var(--aiww-muted);border-top:1px solid var(--aiww-line);padding-top:.5em}
+.aiww .aiww-levels + .aiww-howcount{margin-bottom:22px}.aiww .aiww-strict{margin:0 0 10px}.aiww-level .aiww-level-n{padding-top:6px}
+.aiww-ways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 12px}
+.aiww-way{border:1px solid var(--aiww-line);border-radius:12px;padding:14px}.aiww-app .aiww-way h4,.aiww .aiww-way h4{margin:0 0 8px}
+@media (max-width:1000px){.aiww-levels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.aiww-levels,.aiww-ways{grid-template-columns:minmax(0,1fr)}}
 .aiww-signs{margin:0 0 8px;padding-left:20px}
 .aiww-chips-l{margin:12px 0 4px;font-size:.85rem;color:var(--aiww-muted)}

@@ -31,13 +31,12 @@
    "note": "The union said the losses have a strong documented relationship to AI, automation or broader technological change. The bank would not confirm it."
   },
   "bendigo-2026-04-infosys-genpact": {
-   "signal": "reported",
-   "linked_by": [
-    "journalist"
+   "washing_signs": [
+    "no_ai_use_described",
+    "work_moved",
+    "future_ai"
    ],
-   "technology": "ai",
-   "employer_response": "not_quoted",
-   "note": "Reuters described an efficiency drive underpinned by AI. The bank is not quoted on AI."
+   "note": "Work moves to Infosys and Genpact. The bank spoke of gaining access to AI talent, not of AI doing this work."
   },
   "vicgov-2025-12-vps-review-197fte": {
    "signal": "reported",
@@ -85,22 +84,14 @@
    "note": "Unnamed insiders tied the redundancies to a new AI-assisted model. The company described the platform as a newsroom tool."
   },
   "wisetech-2026-02-ai-restructure": {
-   "signal": "reported",
-   "linked_by": [
-    "journalist"
+   "washing_signs": [
+    "future_ai"
    ],
-   "technology": "ai",
-   "employer_response": "not_confirmed",
-   "note": "Reuters tied the cuts to AI. The company's quoted words do not name it."
+   "note": "The company tied the cuts to becoming an AI-led organisation, and said writing code by hand is no longer the core of engineering. The gains are described as still to come."
   },
   "block-2026-02-4000": {
-   "signal": "reported",
-   "linked_by": [
-    "journalist"
-   ],
-   "technology": "ai",
-   "employer_response": "not_confirmed",
-   "note": "The press read \"intelligence tools\" as AI. The founder's quoted words do not name it."
+   "washing_signs": [],
+   "note": "The company said smaller teams will use AI to automate more work, and described engineering work done faster with AI coding tools."
   },
   "telstra-2024-05-enterprise-reset-2800": {
    "signal": "reported",
@@ -337,6 +328,79 @@
     "no_ai_use_described"
    ],
    "note": "Woodside listed faster use of AI among several changes. Its transcript does not say what work AI now does."
+  },
+  "southerncross-2026-06-250-300": {
+   "signal": "possible",
+   "linked_by": [
+    "staff"
+   ],
+   "technology": "ai",
+   "employer_response": "other_reasons",
+   "note": "Unnamed staff said the cuts follow a new in-house AI tool that takes over repetitive work. The company gave market conditions as the reason."
+  },
+  "cba-2026-09-nsw-tech-172": {
+   "signal": "possible",
+   "linked_by": [
+    "employer_general"
+   ],
+   "technology": "technology",
+   "employer_response": "other_reasons",
+   "note": "The bank said customer needs, technology and ways of working keep changing. AI is not named as a reason."
+  },
+  "praemium-2026-02-technology-restructure": {
+   "signal": "possible",
+   "linked_by": [
+    "employer_general"
+   ],
+   "technology": "ai",
+   "employer_response": "other_reasons",
+   "note": "The chief executive mentioned adopting AI and automation in the same statement, but gave duplicate roles after an acquisition as the reason."
+  },
+  "bendigo-2025-09-technology-restructure": {
+   "signal": "possible",
+   "linked_by": [
+    "employer_general"
+   ],
+   "technology": "ai",
+   "employer_response": "other_reasons",
+   "note": "The chief executive had told investors that the bank was lowering costs through partnerships and the use of AI. That was not said about these cuts."
+  },
+  "westpac-2025-05-restructure": {
+   "signal": "possible",
+   "linked_by": [
+    "journalist"
+   ],
+   "technology": "automation",
+   "employer_response": "not_quoted",
+   "note": "An HR publication reported that automation is part of the bank's plan. Westpac has not linked the cuts to AI."
+  },
+  "canva-2026-11-1271": {
+   "signal": "disputed",
+   "linked_by": [
+    "commentator",
+    "journalist"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "Commentators tied the restructure to AI. Canva told AAP that it would not hand people's roles to AI."
+  },
+  "anz-2025-09-3500": {
+   "signal": "disputed",
+   "linked_by": [
+    "commentator"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "A fund manager called the cuts a response to AI. The chief executive said they had \"absolutely nothing to do with AI\"."
+  },
+  "westpac-2026-11-140-roles": {
+   "signal": "disputed",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "ai",
+   "employer_response": "denied",
+   "note": "The union said the bank was speeding up \"job-destroying AI\". Westpac said the changes were not related to AI."
   }
  }
 }

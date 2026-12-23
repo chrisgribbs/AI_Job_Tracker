@@ -48,6 +48,17 @@ class AIWW_Signals {
 		return $l[ $grade ] ?? '';
 	}
 
+	/** Why a grade is shown at all, in one sentence. */
+	public static function why( $grade ) {
+		$l = array(
+			'stated'   => __( 'it is the employer\'s own word. Only this level is in the formal count.', 'ai-workwatch' ),
+			'reported' => __( 'employers do not always name AI, and others may see it first. It is an early signal, not proof.', 'ai-workwatch' ),
+			'possible' => __( 'it is the weakest signal, kept so that a pattern can be seen early.', 'ai-workwatch' ),
+			'disputed' => __( 'leaving it out would hide the disagreement. You can see both sides and judge.', 'ai-workwatch' ),
+		);
+		return $l[ $grade ] ?? '';
+	}
+
 	public static function sign_label( $sign ) {
 		$l = array(
 			'no_ai_use_described' => __( 'The source does not record the employer saying what work AI now does', 'ai-workwatch' ),
@@ -132,7 +143,7 @@ class AIWW_Signals {
 	 * the counter's, because the same categories and tests apply.
 	 */
 	public static function tally( array $rows ) {
-		$out = array( 'grades' => array(), 'washing' => array( 'rounds' => 0, 'checked' => 0, 'flagged' => 0, 'signs' => array() ) );
+		$out = array( 'grades' => array(), 'washing' => array( 'rounds' => 0, 'checked' => 0, 'flagged' => 0, 'flagged_jobs' => 0, 'signs' => array() ) );
 		foreach ( self::GRADES as $g ) {
 			$out['grades'][ $g ] = array( 'rounds' => 0, 'occurred' => 0, 'planned' => 0, 'no_number' => 0, 'ceilings' => 0, 'reversed' => 0 );
 		}
@@ -144,6 +155,7 @@ class AIWW_Signals {
 			}
 			$t = &$out['grades'][ $g ];
 			$t['rounds']++;
+			$before  = $t['occurred'] + $t['planned'];
 			$known   = isset( $e['au_jobs_min'] ) && '' !== (string) $e['au_jobs_min'];
 			$planned = 'planned' === ( $e['change_status'] ?? '' );
 			if ( $planned && 'reversed' === ( $e['followup_outcome'] ?? '' ) ) {
@@ -153,12 +165,14 @@ class AIWW_Signals {
 			} elseif ( 'stated' !== $g || in_array( $e['category'], array( 'jobs_eliminated', 'reductions_announced' ), true ) ) {
 				$t[ $planned ? 'planned' : 'occurred' ] += (int) $e['au_jobs_min'];
 			}
+			$added = $t['occurred'] + $t['planned'] - $before;
 			unset( $t );
 			if ( 'stated' === $g ) {
 				$out['washing']['rounds']++;
 				if ( null !== $s['washing'] ) {
 					$out['washing']['checked']++;
-					$out['washing']['flagged'] += $s['washing'] ? 1 : 0;
+					$out['washing']['flagged']      += $s['washing'] ? 1 : 0;
+					$out['washing']['flagged_jobs'] += $s['washing'] ? $added : 0;
 					foreach ( $s['washing'] as $w ) {
 						$out['washing']['signs'][ $w ] = ( $out['washing']['signs'][ $w ] ?? 0 ) + 1;
 					}
@@ -190,7 +204,55 @@ class AIWW_Signals {
 		return __( 'AI washing, for job cuts, means giving AI as a reason for cutting jobs when AI played no real part, or a much smaller part than stated.', 'ai-workwatch' );
 	}
 
-	/** "How strong is the link to AI?": the panel under the counter. */
+	/** The neutral name for the opposite of AI washing. */
+	public static function unstated_definition() {
+		return __( 'Unstated AI means AI plays a part in job cuts, but the employer does not say so.', 'ai-workwatch' );
+	}
+
+	/**
+	 * The levels side by side, at the top of the counter. Each has its own
+	 * number and its own reason for being there. They are never added up,
+	 * and a round without an Australian number still shows as a round.
+	 */
+	public static function levels( $t = null ) {
+		$g = ( $t ?? self::stats() )['grades'];
+		if ( ! array_sum( array_column( $g, 'rounds' ) ) ) {
+			return '';
+		}
+		$n = static function ( $v ) {
+			return number_format_i18n( (int) $v );
+		};
+		$h = '<div class="aiww-levels" role="list">';
+		foreach ( self::GRADES as $k ) {
+			$x    = $g[ $k ];
+			$jobs = $x['occurred'] + $x['planned'];
+			$gaps = array();
+			if ( $x['no_number'] ) {
+				/* translators: %s rounds of cuts */
+				$gaps[] = sprintf( _n( '%s gave no Australian number', '%s gave no Australian number', $x['no_number'], 'ai-workwatch' ), $n( $x['no_number'] ) );
+			}
+			if ( $x['ceilings'] ) {
+				$gaps[] = sprintf( _n( '%s gave only an "up to" figure', '%s gave only an "up to" figure', $x['ceilings'], 'ai-workwatch' ), $n( $x['ceilings'] ) );
+			}
+			if ( $x['reversed'] ) {
+				$gaps[] = sprintf( _n( '%s was reversed', '%s were reversed', $x['reversed'], 'ai-workwatch' ), $n( $x['reversed'] ) );
+			}
+			$h .= '<div class="aiww-level is-' . esc_attr( $k ) . '" role="listitem"><a class="aiww-sig is-' . esc_attr( $k ) . '" href="' . esc_url( AIWW_App::url( 'events', array( 'aiww_signal' => $k ) ) ) . '">' . esc_html( self::label( $k ) ) . '</a>'
+				. '<p class="aiww-level-n"><span class="aiww-num">' . esc_html( $n( $jobs ) ) . '</span> ' . esc_html__( 'Australian jobs', 'ai-workwatch' ) . '</p>'
+				. '<p class="aiww-level-s">' . esc_html( sprintf( __( '%1$s already cut, %2$s announced', 'ai-workwatch' ), $n( $x['occurred'] ), $n( $x['planned'] ) ) ) . '</p>'
+				. '<p class="aiww-level-s"><strong>' . esc_html( sprintf( _n( '%s round of cuts', '%s rounds of cuts', $x['rounds'], 'ai-workwatch' ), $n( $x['rounds'] ) ) ) . '</strong>'
+				. ( $gaps ? ': ' . esc_html( implode( ', ', $gaps ) ) : '' ) . '</p>'
+				. '<p class="aiww-level-d">' . esc_html( self::meaning( $k ) ) . '</p>'
+				. '<p class="aiww-level-w"><strong>' . esc_html__( 'Why it is here:', 'ai-workwatch' ) . '</strong> ' . esc_html( self::why( $k ) ) . '</p></div>';
+		}
+		return $h . '</div><details class="aiww-howcount"><summary>' . esc_html__( 'How the levels work', 'ai-workwatch' ) . '</summary><p class="aiww-note">' . esc_html__( 'Every reported round of cuts that raises AI goes in one level only, by who made the link. If an employer later gives AI as a reason, the round moves to the top level. A round with no Australian number, only an "up to" figure, or a later reversal still shows as a round but adds no jobs. The levels are not added together, because they are not equally certain. AI may be only one reason for a round, so these are jobs in rounds linked to AI, not jobs shown to have been replaced by AI.', 'ai-workwatch' ) . '</p></details>';
+	}
+
+	/**
+	 * The panel under the counter: how the stated reason could mislead in
+	 * either direction, and how far that could move the numbers. It reports
+	 * what was said; it never guesses at an employer's motive.
+	 */
 	public static function panel( $t = null ) {
 		$t = $t ?? self::stats();
 		$n = static function ( $v ) {
@@ -200,64 +262,39 @@ class AIWW_Signals {
 		if ( ! array_sum( array_column( $g, 'rounds' ) ) ) {
 			return '';
 		}
-		$h  = '<section class="aiww-panel aiww-links"><div class="aiww-panel-head"><h3>' . esc_html__( 'How strong is the link to AI?', 'ai-workwatch' ) . '</h3></div>';
-		$h .= '<p>' . esc_html__( 'Employers do not always say when AI is behind a job cut, and some may say so when it is not. So every reported round of cuts that raises AI is graded by who made the link. Only the first row is in the counter.', 'ai-workwatch' ) . '</p>';
-		$th = array( __( 'Rounds of cuts', 'ai-workwatch' ), __( 'Jobs already cut', 'ai-workwatch' ), __( 'Jobs announced', 'ai-workwatch' ) );
-		$h .= '<div class="aiww-scroll"><table class="aiww-table aiww-ind"><thead><tr><th scope="col">' . esc_html__( 'Link to AI', 'ai-workwatch' ) . '</th>';
-		foreach ( $th as $x ) {
-			$h .= '<th scope="col" class="num">' . esc_html( $x ) . '</th>';
-		}
-		$h .= '</tr></thead><tbody>';
-		foreach ( self::GRADES as $k ) {
-			$h .= '<tr><th scope="row"><a class="aiww-sig is-' . esc_attr( $k ) . '" href="' . esc_url( AIWW_App::url( 'events', array( 'aiww_signal' => $k ) ) ) . '">' . esc_html( self::label( $k ) ) . '</a><span class="aiww-sig-d">' . esc_html( self::meaning( $k ) ) . '</span></th>';
-			foreach ( array( 'rounds', 'occurred', 'planned' ) as $i => $f ) {
-				$h .= '<td class="num" data-label="' . esc_attr( $th[ $i ] ) . '">' . esc_html( $n( $g[ $k ][ $f ] ) ) . '</td>';
-			}
-			$h .= '</tr>';
-		}
-		$h .= '</tbody></table></div>';
-
-		$sum  = static function ( $k ) use ( $g ) {
+		$sum = static function ( $k ) use ( $g ) {
 			return $g[ $k ]['occurred'] + $g[ $k ]['planned'];
 		};
-		$low  = $sum( 'stated' );
-		$high = $low + $sum( 'reported' ) + $sum( 'possible' );
-		$h   .= '<p>' . esc_html( sprintf(
-			/* translators: 1 confirmed jobs, 2 jobs if weaker links are right */
-			__( 'Cut or announced, employers have linked %1$s Australian jobs to AI. If every reported and possible link also proved right, it would be %2$s. Neither figure is a forecast or an upper limit, because many cuts are never reported. Disputed cuts are left out of both.', 'ai-workwatch' ),
-			$n( $low ), $n( $high )
-		) ) . '</p>';
-		$blank = array_sum( array_column( $g, 'no_number' ) );
-		$ceil  = array_sum( array_column( $g, 'ceilings' ) );
-		$rev   = array_sum( array_column( $g, 'reversed' ) );
-		$bits  = array();
-		if ( $blank ) {
-			$bits[] = sprintf( _n( '%s round gives no Australian number, so it adds no jobs.', '%s rounds give no Australian number, so they add no jobs.', $blank, 'ai-workwatch' ), $n( $blank ) );
-		}
-		if ( $ceil ) {
-			$bits[] = sprintf( _n( '%s gives only an "up to" figure, which is not added.', '%s give only an "up to" figure, which is not added.', $ceil, 'ai-workwatch' ), $n( $ceil ) );
-		}
-		if ( $rev ) {
-			$bits[] = sprintf( _n( '%s was later reversed.', '%s were later reversed.', $rev, 'ai-workwatch' ), $n( $rev ) );
-		}
-		if ( $bits ) {
-			$h .= '<p class="aiww-note">' . esc_html( implode( ' ', $bits ) ) . '</p>';
-		}
+		$w   = $t['washing'];
+		$h   = '<section class="aiww-panel aiww-links"><div class="aiww-panel-head"><h3>' . esc_html__( 'Is the stated reason the whole story?', 'ai-workwatch' ) . '</h3></div>';
+		$h  .= '<p>' . esc_html__( 'Perhaps not. An employer may give AI too much of the credit, or leave it out. The two errors push the numbers in opposite directions, so both are shown.', 'ai-workwatch' ) . '</p><div class="aiww-ways">';
 
-		$w = $t['washing'];
+		$h .= '<div class="aiww-way"><h4>' . esc_html__( 'AI blamed too much: "AI washing"', 'ai-workwatch' ) . '</h4><p>' . esc_html( self::washing_definition() ) . '</p><p><strong>' . esc_html__( 'Effect:', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'the "stated by the employer" figure would be too high.', 'ai-workwatch' ) . '</p>';
 		if ( $w['checked'] ) {
-			$h .= '<h4>' . esc_html__( 'Could it be AI washing?', 'ai-workwatch' ) . '</h4><p>' . esc_html( self::washing_definition() ) . ' ' . esc_html( sprintf(
-				/* translators: 1 rounds with signs, 2 rounds checked */
-				_n( 'Of the %2$s employer-stated round checked, %1$s shows at least one warning sign:', 'Of the %2$s employer-stated rounds checked, %1$s show at least one warning sign:', $w['checked'], 'ai-workwatch' ),
-				$n( $w['flagged'] ), $n( $w['checked'] )
-			) ) . '</p><ul class="aiww-signs">';
-			foreach ( $w['signs'] as $k => $c ) {
-				$h .= '<li>' . esc_html( self::sign_label( $k ) ) . ' <strong>(' . esc_html( $n( $c ) ) . ')</strong></li>';
+			$h .= '<p>' . esc_html( sprintf(
+				/* translators: 1 rounds with signs, 2 rounds checked, 3 jobs in flagged rounds, 4 all stated jobs */
+				__( 'Rounds with at least one warning sign: %1$s of the %2$s checked. They hold %3$s of the %4$s jobs employers have linked to AI.', 'ai-workwatch' ),
+				$n( $w['flagged'] ), $n( $w['checked'] ), $n( $w['flagged_jobs'] ), $n( $sum( 'stated' ) )
+			) ) . '</p>';
+			if ( $w['signs'] ) {
+				$h .= '<details class="aiww-howcount"><summary>' . esc_html__( 'The warning signs, and how often each appears', 'ai-workwatch' ) . '</summary><ul class="aiww-signs">';
+				foreach ( $w['signs'] as $k => $c ) {
+					$h .= '<li>' . esc_html( self::sign_label( $k ) ) . ' <strong>(' . esc_html( $n( $c ) ) . ')</strong></li>';
+				}
+				$h .= '</ul></details>';
 			}
-			$h .= '</ul><p class="aiww-note">' . esc_html__( 'A warning sign is a reason to look closer. It does not show that an employer misled anyone, and it does not change the count.', 'ai-workwatch' )
-				. ( $w['rounds'] > $w['checked'] ? ' ' . esc_html( sprintf( _n( '%s more round has not been checked yet.', '%s more rounds have not been checked yet.', $w['rounds'] - $w['checked'], 'ai-workwatch' ), $n( $w['rounds'] - $w['checked'] ) ) ) : '' ) . '</p>';
+			if ( $w['rounds'] > $w['checked'] ) {
+				$h .= '<p class="aiww-note">' . esc_html( sprintf( _n( '%s more round has not been checked yet.', '%s more rounds have not been checked yet.', $w['rounds'] - $w['checked'], 'ai-workwatch' ), $n( $w['rounds'] - $w['checked'] ) ) ) . '</p>';
+			}
 		}
-		return $h . '<p class="aiww-note">' . esc_html__( 'Grades and warning signs were first coded by AI from the source articles. A second person has not yet checked them.', 'ai-workwatch' ) . '</p></section>';
+		$h .= '</div><div class="aiww-way"><h4>' . esc_html__( 'AI left out: "unstated AI"', 'ai-workwatch' ) . '</h4><p>' . esc_html( self::unstated_definition() ) . '</p><p><strong>' . esc_html__( 'Effect:', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'the "stated by the employer" figure would be too low.', 'ai-workwatch' ) . '</p><p>' . esc_html( sprintf(
+			/* translators: 1 reported jobs, 2 possible jobs, 3 disputed jobs */
+			__( 'The other levels are where this could show: %1$s jobs in reported links, %2$s in possible links and %3$s in disputed links. If AI is never mentioned by anyone, the tracker cannot see it at all.', 'ai-workwatch' ),
+			$n( $sum( 'reported' ) ), $n( $sum( 'possible' ) ), $n( $sum( 'disputed' ) )
+		) ) . '</p></div></div>';
+
+		return $h . '<p class="aiww-note">' . esc_html__( 'What this cannot tell you: why an employer chose its words. Public sources show what was said, not the motive, and our searches found no Australian study that measures how often either error happens. A warning sign or a disputed link is a reason to look closer. It does not show that an employer misled anyone, and it does not change the count.', 'ai-workwatch' ) . '</p>'
+			. '<p class="aiww-note">' . esc_html__( 'Levels and warning signs were first coded by AI from the source articles. A second person has not yet checked them.', 'ai-workwatch' ) . '</p></section>';
 	}
 
 	/** Chip and explanation for one event in a list. */

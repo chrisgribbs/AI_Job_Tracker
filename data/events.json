@@ -72,7 +72,7 @@
       "event_key": "wisetech-2026-02-ai-restructure",
       "organisation": "WiseTech Global",
       "title": "WiseTech Global to cut about 2,000 jobs worldwide in two-year AI restructure",
-      "summary": "Sydney-based WiseTech announced with its first-half results a two-year restructure cutting about 2,000 jobs, roughly 29% of its global workforce, starting with product, development and customer service, as it integrates AI into its software and operations. No Australian figure was given; the global figure is not shared out to Australia. Re-coded in Dec 2026 from employer_stated: in Reuters and AAP coverage, none of WiseTech's quoted words name AI (CEO Zubin Appoo said the era of manually writing code is over). Upgrade it if WiseTech's own results release names AI as a reason. It is not counted either way, because no Australian figure was given.",
+      "summary": "Sydney-based WiseTech announced with its first-half results a program expected to cut about 2,000 roles worldwide over 2026 and 2027, starting with up to half of its product, development and customer service teams. Its own release ties the reduction to becoming an AI-led organization. No Australian figure was given, so no Australian jobs are counted; the global figure is not shared out to Australia. Re-coded on 24 December 2026 from a reported link, after the company's ASX release was read.",
       "category": "reductions_announced",
       "announcement_date": "2026-02-25",
       "effective_date": null,
@@ -80,8 +80,8 @@
       "au_jobs_max": null,
       "global_jobs": 2000,
       "number_precision": "unknown",
-      "ai_role": "contributing",
-      "attribution": "reported_inference",
+      "ai_role": "primary",
+      "attribution": "employer_stated",
       "other_reasons": [],
       "change_status": "planned",
       "scope": "global",
@@ -91,17 +91,17 @@
         "Product staff",
         "Customer service staff"
       ],
-      "source_url": "https://finance.yahoo.com/news/ai-disruption-prompts-australias-wisetech-085804027.html",
-      "source_name": "Reuters via Yahoo Finance",
-      "source_reliability": "secondary",
-      "evidence": "The era of manually writing code as the core act of engineering is over",
+      "source_url": "https://announcements.asx.com.au/asxpdf/20260225/pdf/06wqj0kn4nvf3s.pdf",
+      "source_name": "WiseTech Global, half-year results release (ASX)",
+      "source_reliability": "primary",
+      "evidence": "as part of the shift to becoming an AI-led organization, WiseTech has announced a phased reduction",
       "review_status": "pending"
     },
     {
       "event_key": "bendigo-2026-04-infosys-genpact",
       "organisation": "Bendigo and Adelaide Bank",
       "title": "Bendigo Bank flags technology and operations job cuts after Infosys and Genpact deals",
-      "summary": "Bendigo and Adelaide Bank said roles in technology and business operations would be cut under new partnerships with Infosys and Genpact, targeting A$75 million in annual benefits by fiscal 2028. It did not say how many roles. Reuters described the move as part of an efficiency drive underpinned by AI; the bank's own words on AI were not quoted.",
+      "summary": "Bendigo and Adelaide Bank said partnerships with Infosys and Genpact will lead to workforce changes in its technology and business operations teams. It gave access to AI talent as one of the benefits of the Infosys partnership, beside engineering skills and a A$75 million yearly benefit by fiscal 2028. It did not say how many roles, so no jobs are counted. Re-coded on 24 December 2026 from a reported link, after the bank's own release was read. The link is to AI skills being gained, not to AI doing the work.",
       "category": "reductions_announced",
       "announcement_date": "2026-04-09",
       "effective_date": null,
@@ -110,7 +110,7 @@
       "global_jobs": null,
       "number_precision": "unknown",
       "ai_role": "contributing",
-      "attribution": "reported_inference",
+      "attribution": "employer_mentioned",
       "other_reasons": [
         "outsourcing to Infosys and Genpact",
         "cost savings"
@@ -122,10 +122,10 @@
         "Technology staff",
         "Banking operations staff"
       ],
-      "source_url": "https://www.marketscreener.com/news/bendigo-and-adelaide-bank-flags-job-cuts-in-ai-push-posts-q3-earnings-rise-ce7e50dbdd81f722",
-      "source_name": "Reuters via MarketScreener",
-      "source_reliability": "secondary",
-      "evidence": "a broader efficiency drive underpinned by artificial intelligence",
+      "source_url": "https://www.bendigobank.com.au/media/bendigo-bank-announces-strategic-partnerships/",
+      "source_name": "Bendigo and Adelaide Bank media release",
+      "source_reliability": "primary",
+      "evidence": "software engineering and AI talent",
       "review_status": "pending"
     },
     {
@@ -1466,7 +1466,7 @@
       "event_key": "block-2026-02-4000",
       "organisation": "Block (Afterpay, Square)",
       "title": "Block, owner of Afterpay, cuts 4,000 jobs worldwide",
-      "summary": "Block is cutting about 4,000 jobs, nearly half its workforce. Jack Dorsey tied the smaller teams to \"intelligence tools\" the company builds and uses, which the press reads as AI. His quoted words do not name AI, so under the codebook this is a reported link. Block did not say how many Australian staff were affected. First announced in the United States on 26 February 2026.",
+      "summary": "Block is cutting about 4,000 jobs, from more than 10,000 people to just under 6,000. Chief financial officer Amrita Ahuja said the company sees an opportunity to use smaller teams and AI to automate more work, and founder Jack Dorsey said \"intelligence tools\" have changed how a company is run. The company's prepared remarks describe engineering work done faster with AI coding tools. Block did not say how many Australian staff were affected, so no Australian jobs are counted. First announced in the United States on 26 February 2026. Re-coded on 24 December 2026 from a reported link, after the company's own statements were read.",
       "category": "reductions_announced",
       "announcement_date": "2026-02-26",
       "effective_date": null,
@@ -1474,8 +1474,8 @@
       "au_jobs_max": null,
       "global_jobs": 4000,
       "number_precision": "unknown",
-      "ai_role": "contributing",
-      "attribution": "reported_inference",
+      "ai_role": "primary",
+      "attribution": "employer_stated",
       "other_reasons": [
         "smaller, flatter teams"
       ],
@@ -1486,7 +1486,7 @@
       "source_url": "https://ia.acs.org.au/article/2026/4-000-jobs-cut-as-block-goes-all-in-on-ai.html",
       "source_name": "Information Age (ACS)",
       "source_reliability": "secondary",
-      "evidence": "the intelligence tools we're creating and using, paired with smaller and flatter teams",
+      "evidence": "opportunity to move faster with smaller, highly talented teams using AI to automate more work",
       "review_status": "pending"
     },
     {
