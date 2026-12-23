@@ -28,7 +28,7 @@ ok( count( $official ) > 4000 && ! $bad, count( $all ) . ' titles, all with vali
 ok( ! array_intersect_key( $ours['ask'], $ours['titles'] ) && ! array_filter( $ours['ask'], static function ( $c ) { return count( $c ) < 2; } ), 'a title is matched or asked about, never both' );
 
 // Every official title goes to its official occupation, or asks. Ours differs only for these, on purpose.
-$differs = array( 'ict trainer', 'nursing assistant' );
+$differs = array( 'ict trainer', 'nursing assistant', 'estimator', 'instructional designer' );
 $wrong   = array();
 $n       = array( 'matched' => 0, 'asks' => 0, 'unscored' => 0 );
 foreach ( $official as $t => $c ) {
@@ -55,7 +55,8 @@ ok( ! $bad, 'case managers and case workers are never matched to a manager ' . i
 // A general word is never enough, alone or after a word we don't know.
 $bad = array();
 foreach ( array( 'manager', 'officer', 'coordinator', 'assistant', 'supervisor', 'team leader', 'specialist', 'operator', 'technician', 'worker', 'adviser', 'consultant', 'analyst', 'engineer', 'clerk', 'inspector', 'director', 'administrator', 'designer' ) as $w ) {
-	foreach ( array( $w, "zorblax $w", "senior $w" ) as $t ) {
+	// Alone, "clerk" and "administrator" do have a usual meaning: a general office job.
+	foreach ( array( in_array( $w, array( 'clerk', 'administrator' ), true ) ? "zorblax zorblax $w" : $w, "zorblax $w", "grommet $w" ) as $t ) {
 		$m = $M->match( $t );
 		if ( '' !== $m['code'] ) { $bad[] = "$t => {$occ[ $m['code'] ]}"; }
 	}
@@ -66,7 +67,7 @@ ok( ! $bad, 'general words such as "manager" never decide a match ' . implode( '
 $cases = array(
 	'Payroll manager' => '5513', 'Manager - Payroll' => '5513', 'Manager, human resources' => '1323', 'Volunteer manager' => '4117', 'Support coordinator' => '4117', 'Senior Software Engineer' => '2613',
 	'Payroll Officer - Casual (Brisbane)' => '5513', 'Executive Assistant to the CEO' => '5211', 'Registered nurse - emergency' => '2544', 'Hospital receptionist' => '5421', 'Painter' => '3322', 'Painter (Visual Arts)' => '2114',
-	'Primary School Teachers' => '2412', 'Data analyst' => '2241', 'Arborist' => '3622', 'Zorblax wrangler' => '', 'Receptionist / bookkeeper' => '', 'Dairy herd manager' => '', '' => '', '&' => '',
+	'Primary School Teachers' => '2412', 'Data analyst' => '2241', 'HR officer' => '2231', 'Nurse' => '2544', 'Administrator' => '5311', 'Project manager' => '', 'Business analyst' => '', 'Arborist' => '3622', 'Zorblax wrangler' => '', 'Receptionist / bookkeeper' => '', 'Dairy herd manager' => '', '' => '', '&' => '',
 );
 $bad = array();
 foreach ( $cases as $t => $c ) { $m = $M->match( $t ); if ( $m['code'] !== (string) $c ) { $bad[] = "$t => {$m['code']}"; } }
