@@ -85,6 +85,8 @@ WorkWatch Pro is kept visibly apart from the research tracker. It is reached fro
 
 **What exposure scores mean (v0.32.1).** A JSA occupation score is the unweighted mean of its tasks' 0 to 1 ratings. It is not a share of tasks or working hours, or a job-loss figure, and no page, report or cross-check fact says it is.
 
+**People and FTE in words (v0.49.1).** The summary gives people, job roles and FTE separately when every role has a headcount, says what growth in the work is assumed, and warns when a role has more FTE than people. The warning changes no figures.
+
 **Checking and rework counted once (v0.32.1).** Time saving and output gain are entered after checking and rework. New AI work therefore covers only governance, training, setup or other new work, and the person says which. Anything described as checking or rework is not added (`engine.addedWork()`), and the report says it was left out. The cost questions ask people to leave out the same staff time.
 
 **Return percentage (v0.32.0).** While any of the five critical checks is open, the return percentage and the "for every A$1 spent" figure are left out of the results, form, report, CSV and JSON results. Payback and dollar figures stay and are not reduced. The percentage comes back once the checks are settled.
@@ -103,7 +105,7 @@ WorkWatch Pro is kept visibly apart from the research tracker. It is reached fro
 
 **Not done from the brief:** a gold-standard evaluation of title-to-occupation mapping, user pilots, and payments.
 
-### Staff lists from payroll systems (v0.51.0)
+### Staff lists from payroll systems (v0.55.0)
 
 There is no link to any payroll or HR system. Instead, ten short guides (`data/payroll-guides.json`, shown by `AIWW_Payroll::panel`) say how to get a staff list out of common Australian systems, and both upload boxes now read the files those systems make.
 
@@ -112,7 +114,7 @@ There is no link to any payroll or HR system. Instead, ten short guides (`data/p
 - **Traps it handles.** "Title" holding Mr or Ms is not a job title. Deputy's "Role" is an access level. "Staff" or "Employees" holding names is not a headcount.
 - **Privacy.** Only job title, team, headcount, FTE or hours, codes and yearly cost are kept. In the Quick workforce analysis, which sends its list to the site, the browser replaces the chosen file with roles, headcount, team and codes before anything is sent. Without JavaScript the server reads the file as before, so the guides still say to delete personal details first.
 
-### Industry comparison (v0.51.0)
+### Industry comparison (v0.55.0)
 
 The planner's results, form and report can show how many Australian businesses in the same industry, and of the same size, use the same technology (`data/industry-benchmarks.json`, `assets/aiww-compare.js`).
 
