@@ -124,10 +124,7 @@ class AIWW_Public {
 		foreach ( array( 'au_jobs_min', 'au_jobs_max', 'global_jobs' ) as $f ) {
 			$out[ $f ] = null === $out[ $f ] || '' === $out[ $f ] ? null : (int) $out[ $f ];
 		}
-		$out['counted'] = in_array( $r['attribution'] ?? '', AIWW_Events::COUNTED_ATTRIBUTION, true )
-			&& in_array( $r['ai_role'] ?? '', array( 'primary', 'contributing' ), true )
-			&& in_array( $r['category'] ?? '', array( 'jobs_eliminated', 'reductions_announced' ), true )
-			&& null !== $out['au_jobs_min'];
+		$out['counted'] = '' !== AIWW_Events::bucket( $r );
 		// Strength of the AI link and the AI-washing check: a separate layer, never part of "counted".
 		$s                        = AIWW_Signals::of( $r );
 		$out['ai_link']           = $s['grade'];
@@ -240,25 +237,13 @@ class AIWW_Public {
 			$h .= '<h3>' . esc_html__( 'Documented AI-attributed job cuts', 'ai-workwatch' ) . '</h3>'
 				. '<p class="aiww-note aiww-sub">' . esc_html__( 'Australian job cuts that the employer itself has linked to AI, in verified reports. A record of documented cases, not an estimate of all jobs affected by AI.', 'ai-workwatch' ) . '</p>';
 		}
-		$h .= '<div class="aiww-counter" role="group" aria-label="' . esc_attr__( 'Documented AI-attributed job cuts', 'ai-workwatch' ) . '">';
-		$cells = array(
-			array( $s['reductions_today'], __( 'Took effect today', 'ai-workwatch' ), 'neg' ),
-			array( $s['reductions_month'], __( 'This month', 'ai-workwatch' ), 'neg' ),
-			array( $s['reductions_year'], __( 'This year', 'ai-workwatch' ), 'neg' ),
-			array( $s['reductions_total'], __( 'Already cut since tracking began', 'ai-workwatch' ), $levels ? 'neg' : 'neg big' ),
-			array( $s['planned_total'], __( 'Announced, not yet carried out', 'ai-workwatch' ), 'warn' ),
-			array( $s['created_total'], __( 'AI-related jobs created', 'ai-workwatch' ), 'pos' ),
-		);
-		foreach ( $cells as $c ) {
-			$h .= '<div class="aiww-cell ' . esc_attr( $c[2] ) . '"><span class="aiww-num">' . esc_html( self::n( $c[0] ) ) . '</span><span class="aiww-lbl">' . esc_html( $c[1] ) . '</span></div>';
-		}
-		$h .= '</div>';
+		$h .= self::formal( $s );
 		$h .= self::findings( $s );
 		$h .= self::scale( $s );
 		$h .= self::share_line( $s );
 
 		$notes = array();
-		$notes[] = sprintf( __( 'Counts Australian jobs in verified events since %s where the employer said AI was the reason or one of the reasons. Dated by when the change took effect (or was announced), not when it was reported. Where a range was reported, the lower figure is used.', 'ai-workwatch' ), self::d( $s['since'] ) );
+		$notes[] = sprintf( __( 'Counts Australian jobs in verified events since %s where the employer said AI was the reason or one of the reasons. Cuts already made are dated by when they took effect (or were announced); announced cuts by the announcement. Neither is dated by when we found the report. Where a range was reported, the lower figure is used.', 'ai-workwatch' ), self::d( $s['since'] ) );
 		if ( 0 === (int) $s['reductions_today'] ) {
 			$notes[] = __( 'No AI-attributed cuts were documented as taking effect today. This does not mean no jobs were affected in Australia.', 'ai-workwatch' );
 		}
@@ -283,6 +268,47 @@ class AIWW_Public {
 		$h .= '<details class="aiww-howcount"><summary>' . esc_html__( 'How these numbers are counted', 'ai-workwatch' ) . '</summary>'
 			. '<p class="aiww-note">' . esc_html( implode( ' ', $notes ) ) . ' <span class="aiww-ver">' . esc_html( sprintf( __( 'Method version %s.', 'ai-workwatch' ), AIWW_METHOD_VERSION ) ) . '</span></p></details>';
 		return $h . ( $a['wrap'] ? '</div>' : '' );
+	}
+
+	/**
+	 * The formal count: cuts already made and cuts announced, side by side.
+	 * Both have the same periods, and each names the events it is made of, so
+	 * a card marked "Counted" can always be found in a number.
+	 */
+	private static function formal( array $s ) {
+		$ev   = AIWW_Events::counted();
+		$rows = array(
+			array( 'occurred', 'neg', 'reductions', __( 'Already cut', 'ai-workwatch' ), __( 'By the date the cut took effect, or the announcement date if no other date is known.', 'ai-workwatch' ) ),
+			array( 'planned', 'warn', 'planned', __( 'Announced, not yet carried out', 'ai-workwatch' ), __( 'By the date of the announcement. A cut moves to "Already cut" once it is confirmed to have happened.', 'ai-workwatch' ) ),
+		);
+		$h = '<div class="aiww-formal" id="aiww-formal" role="group" aria-label="' . esc_attr__( 'Documented AI-attributed job cuts', 'ai-workwatch' ) . '">';
+		foreach ( $rows as $r ) {
+			list( $k, $tone, $f, $label, $dated ) = $r;
+			$h .= '<section class="aiww-cell ' . esc_attr( $tone ) . '"><h5>' . esc_html( $label ) . '</h5>'
+				. '<p class="aiww-formal-n"><span class="aiww-num">' . esc_html( self::n( $s[ $f . '_total' ] ) ) . '</span> <span class="aiww-lbl">' . esc_html__( 'Australian jobs since tracking began', 'ai-workwatch' ) . '</span></p><dl>';
+			foreach ( array( 'today' => __( 'Today', 'ai-workwatch' ), 'month' => __( 'This month', 'ai-workwatch' ), 'year' => __( 'This year', 'ai-workwatch' ) ) as $p => $l ) {
+				$h .= '<div><dt>' . esc_html( $l ) . '</dt><dd>' . esc_html( self::n( $s[ $f . '_' . $p ] ) ) . '</dd></div>';
+			}
+			$h .= '</dl>';
+			if ( $ev[ $k ] ) {
+				$h .= '<p class="aiww-formal-t">' . esc_html__( 'Made up of', 'ai-workwatch' ) . '</p><ul>';
+				foreach ( array_slice( $ev[ $k ], 0, 6 ) as $e ) {
+					$date = 'planned' === $k || ! $e['effective_date'] ? $e['announcement_date'] : $e['effective_date'];
+					$h   .= '<li><a href="' . esc_url( AIWW_App::url( 'events', array( 'aiww_signal' => 'stated' ) ) . '#' . self::anchor( $e ) ) . '">' . esc_html( $e['organisation'] ) . '</a> <strong>' . esc_html( self::n( $e['au_jobs_min'] ) ) . '</strong> <time>' . esc_html( self::d( $date ) ) . '</time></li>';
+				}
+				$h .= '</ul>';
+				if ( count( $ev[ $k ] ) > 6 ) {
+					$h .= '<p class="aiww-formal-t"><a href="' . esc_url( AIWW_App::url( 'events', array( 'aiww_signal' => 'stated' ) ) ) . '">' . esc_html( sprintf( _n( 'and %s more event', 'and %s more events', count( $ev[ $k ] ) - 6, 'ai-workwatch' ), self::n( count( $ev[ $k ] ) - 6 ) ) ) . '</a></p>';
+				}
+			}
+			$h .= '<p class="aiww-note">' . esc_html( $dated ) . '</p></section>';
+		}
+		return $h . '<section class="aiww-cell pos"><h5>' . esc_html__( 'AI-related jobs created', 'ai-workwatch' ) . '</h5><p class="aiww-formal-n"><span class="aiww-num">' . esc_html( self::n( $s['created_total'] ) ) . '</span> <span class="aiww-lbl">' . esc_html__( 'Australian jobs since tracking began', 'ai-workwatch' ) . '</span></p></section></div>';
+	}
+
+	/** The id of an event in the list, so a number can link to the case behind it. */
+	private static function anchor( array $e ) {
+		return 'ev-' . preg_replace( '/[^a-z0-9-]+/', '-', strtolower( preg_replace( '/^feed-/', '', (string) $e['event_key'] ) ) );
 	}
 
 	/**
@@ -407,15 +433,14 @@ class AIWW_Public {
 		foreach ( $rows as $e ) {
 			$num     = self::jobs_label( $e );
 			$known   = __( 'Number not reported', 'ai-workwatch' ) !== $num;
-			$row     = self::export_row( $e );
 			$is_cut  = in_array( $e['category'], array( 'jobs_eliminated', 'reductions_announced' ), true );
-			$counted = $row['counted'] && ! ( 'planned' === $e['change_status'] && 'reversed' === ( $e['followup_outcome'] ?? '' ) );
+			$bucket  = AIWW_Events::bucket( $e );
 			$title   = (string) $e['title'];
 			$link    = AIWW_Signals::of( $e );
 			$org     = (string) $e['organisation'];
-			$flag    = $counted ? '<span class="aiww-flag is-counted">' . esc_html__( 'Counted', 'ai-workwatch' ) . '</span>'
+			$flag    = $bucket ? '<span class="aiww-flag is-counted' . ( 'planned' === $bucket ? ' is-plan' : '' ) . '"><a href="' . esc_url( AIWW_App::url() . '#aiww-formal' ) . '">' . esc_html( 'planned' === $bucket ? __( 'Counted as announced', 'ai-workwatch' ) : __( 'Counted as already cut', 'ai-workwatch' ) ) . '</a></span>'
 				: ( $is_cut ? '<span class="aiww-flag">' . esc_html__( 'Not counted', 'ai-workwatch' ) . '</span>' : '' );
-			$h      .= '<li class="aiww-event cat-' . esc_attr( $e['category'] ) . ( $counted ? ' is-counted' : '' ) . '">'
+			$h      .= '<li id="' . esc_attr( self::anchor( $e ) ) . '" class="aiww-event cat-' . esc_attr( $e['category'] ) . ( $bucket ? ' is-counted' : '' ) . '">'
 				. '<div class="aiww-meta"><span class="aiww-tag">' . esc_html( AIWW_Events::CATEGORIES[ $e['category'] ] ?? $e['category'] ) . '</span> '
 				. '<time>' . esc_html( self::d( $e['effective_date'] ? $e['effective_date'] : $e['announcement_date'] ) ) . '</time>'
 				. ( $e['scope'] ? ' · ' . esc_html( AIWW_Events::SCOPE_LABELS[ $e['scope'] ] ?? $e['scope'] ) : '' ) . '</div>'
