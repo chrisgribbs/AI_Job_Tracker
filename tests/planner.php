@@ -385,4 +385,16 @@ if ( $node ) {
 	$code = 'const e=require("' . AIWW_DIR . 'assets/aiww-planner.js");console.log(JSON.stringify([e.roleCapacity({fte:10,growth:0,newDemand:0,automation:[{share:.5,adoption:1,netSaving:-.2}],augmentation:[{share:.5,adoption:1,outputGain:-.2}]}).projected,["measured","documented","agreed","assumed",undefined].map(e.confidence),e.weakest("independent","internal"),e.weakest("independent","none"),e.weakest("independent","independent")]))';
 	ok( array( 12.25, array( 'high', 'medium', 'medium', 'low', 'low' ), 'internal', 'none', 'independent' ) == json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( $code ) ), true ), 'JavaScript agrees; confidence follows the evidence, and a result is as tested as its weakest figure' );
 }
+
+/* Every sample's staffing must add up: no role with more FTE than people, and the people match the number in its name. */
+$src = (string) file_get_contents( dirname( __DIR__ ) . '/plugin/ai-workwatch/assets/aiww-planner.js' );
+preg_match_all( "/label: '[^']*\((\d+) staff\)'.*?\n\t\t\troles: (\[\[.*?\]\]),\n/s", $src, $sm, PREG_SET_ORDER );
+$bad = array();
+foreach ( $sm as $one ) {
+	preg_match_all( "/\['([^']*)', '[^']*', '\d+', ([\d.]+), (\d+),/", $one[2], $rr, PREG_SET_ORDER );
+	if ( array_sum( array_column( $rr, 3 ) ) !== (int) $one[1] ) { $bad[] = $one[1] . ' staff'; }
+	foreach ( $rr as $x ) { if ( (float) $x[2] > (int) $x[3] ) { $bad[] = $x[1]; } }
+}
+ok( 6 === count( $sm ) && ! $bad, 'all six samples: people match the stated staff, and no role has more FTE than people' . ( $bad ? ': ' . implode( ', ', $bad ) : '' ) );
+
 exit( $f ? 1 : 0 );
