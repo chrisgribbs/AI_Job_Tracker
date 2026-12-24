@@ -63,7 +63,7 @@ class AIWW_Planner {
 				if ( null === $t ) {
 					return new WP_Error( 'aiww_no_tasks', 'No tasks for this occupation.', array( 'status' => 404 ) );
 				}
-				$r = rest_ensure_response( array( 'code' => (string) $req['code'], 'source' => self::task_source(), 'tasks' => $t ) );
+				$r = rest_ensure_response( array( 'code' => (string) $req['code'], 'source' => self::task_source(), 'tasks' => $t, 'skills' => AIWW_Employer::skills_for( (string) $req['code'] ) ) );
 				$r->header( 'Cache-Control', 'public, max-age=86400' );
 				return $r;
 			},
@@ -404,6 +404,7 @@ class AIWW_Planner {
 			'osca'      => AIWW_Employer::osca_index(),
 			'oscaUrl'   => rest_url( 'aiww/v1/osca/' ),
 			'taskSource' => self::task_source(),
+			'skillSource' => AIWW_Employer::skills_source(),
 			'tasksUrl'  => rest_url( 'aiww/v1/tasks/' ),
 			'checkUrl'  => AIWW_App::url( 'employers' ),
 			'examples'  => AIWW_Employer::tool_url( 'examples' ),

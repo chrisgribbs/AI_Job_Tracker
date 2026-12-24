@@ -458,6 +458,12 @@ Every mention of ChatGPT in this document means its public release on **30 Novem
 
 The principal researcher approved these rules on 24 December 2026, before any news counts were collected and before the search in 17.3 was run. Any later change is dated here and reported as a deviation.
 
+> **On hold (note added 24 December 2026).** The principal researcher has put this check off until later. No past rounds and no news counts have been collected.
+>
+> The search in 17.3 cannot be run as written. ABC News, SmartCompany and Mediaweek ask AI crawlers to stay out, Information Age blocked our request, and Guardian Australia's search service needs a key that has not been set up. Only iTnews could be searched. A trial read its headlines from January 2023 and found about 17 that appear to report Australian job cuts. None was checked or coded.
+>
+> The search source will be changed by a dated note here before anything is collected. The estimate of 70 to 120 past rounds in 17.4 came from an ordinary web search, so it may not hold for another source. The other rules stand.
+
 ### 17.1 What it is for
 
 When AI is in the headlines, reporters, unions and others may be quicker to raise it in stories about job cuts. If so, some weaker AI links in this tracker reflect the news of the day. This is a check on a possible bias. **It never changes the counter, a grade, a hypothesis test or a verdict, and it is not a leading indicator.**
