@@ -1,6 +1,19 @@
 {
   "briefings": [
     {
+      "date": "2026-12-25",
+      "title": "Four 2026 redundancy rounds the tracker had missed",
+      "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. The tracker adds four earlier rounds, found by checking its list against other job trackers.</p><p>The Independent Education Union said on 4 December that Catholic Schools Broken Bay will make 31 school counsellor roles redundant and outsource the work. TNA Solutions stopped operating in Australia on 30 November after its receivers could not secure funding; PKN Packaging News reports 160 staff were made redundant. University of Melbourne restructures, first reported on 11 November, could abolish about 179 roles according to Times Higher Education, while the staff union counts 240 job losses.</p><p>WIN Network confirmed on 17 June that it would restructure NBN News, removing journalist and camera roles. It is reported as citing technological change among its reasons, but AI was not named. None of the four is linked to AI; all are logged as comparison rounds.</p>",
+      "sources": [
+        "https://newshub.medianet.com.au/2026/12/union-condemns-outsourcing-of-school-counsellors/185475/",
+        "https://www.alvarezandmarsal.com/insights/tna-group",
+        "https://www.nteu.au/News_Articles/Local_News/VIC/UniMelb/unimelb_restructures_information_session_december_2026.aspx",
+        "https://www.mediaweek.com.au/television/nbn-news-restructure-confirmed-jobs-cut-june-2026",
+        "https://www.packagingnews.com.au/latest/uncertain-future-for-tna-as-receivers-step-in",
+        "https://www.timeshighereducation.com/news/cuts-loom-victorian-universities-visa-restrictions-bite"
+      ]
+    },
+    {
       "date": "2026-12-24",
       "title": "Six 2026 redundancy rounds the tracker had missed",
       "body": "<p>No new AI-attributed Australian job cuts were found in the past day. The tracker adds six earlier rounds, found by checking its list against a Reuters summary of 2026 job cuts.</p><p>Peter Warren Automotive said on 23 November it had removed about 200 roles. Integrated Research said on 24 November it would cut about 24% of its global workforce. IDP Education announced 1,250 role cuts worldwide on 20 August. Endeavour Group said on 4 May it would cut support-office headcount. Santos said on 18 February it was targeting a reduction of around 10%. None was linked to AI in the reports; all are logged as comparison rounds.</p><p>Praemium announced on 16 February a technology restructure cutting Australian headcount by about 15%. Its chief executive mentioned AI and automation when acknowledging the impact on staff, but the stated reason was duplicate roles after an acquisition, so it is not counted.</p>",

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release on 30 November 2022. The peer-reviewed study here that uses national data on generative AI, from Finland, finds no clear effect on employment yet; clear effects appear only in narrow settings such as freelance platforms and single firms. Evidence that young workers in exposed jobs are hit hardest comes from working papers so far. Ours is not the first Australian test of this kind: the Department of Employment and Workplace Relations (DEWR) published a similar statistical model in July 2026, before our tests were run. Each study is labelled peer-reviewed, working paper, report or news, and the summaries were written with AI assistance: follow the links to the originals.",
   "studies": [
     {
@@ -113,6 +113,20 @@
       "compare": "Not supported yet. Our H2 (young against older workers) and H2b (job ads in exposed occupations that hire many beginners) are the tracker's test of this claim; both are inconclusive so far, and JSA found the entry-level share of job ads stable to 2024.",
       "url": "https://doi.org/10.25910/xrre-x449",
       "evidence": "report"
+    },
+    {
+      "title": "How is Labor Demand Changing as AI Improves? New Global Evidence (IMF Working Paper 26/220)",
+      "authors": "Ando, Kirti, Lin and Szami Ilman, International Monetary Fund (authors' views, not the IMF's)",
+      "published": "October 2026",
+      "country": "International (110 economies)",
+      "type": "causal",
+      "data": "More than 700 million online job postings from 110 economies, monthly to April 2026",
+      "method": "Compares job ads in occupations more and less exposed to AI, within the same economy, industry and month, before and after ChatGPT's release on 30 November 2022 (difference-in-differences and event study). AI capability is tracked with METR's task-length benchmark",
+      "finding": "Employer demand in more exposed occupations fell by nearly 10% relative to less exposed ones. The fall has levelled off, and has not worsened as AI became more capable. Demand for new AI skills is rising, especially in the more exposed occupations.",
+      "limitations": "Job ads show what employers want to hire, not how many people are employed. The authors say research has not yet reached a consensus. No Australian figure is given in the summary read. This entry was written from the authors' summary on VoxEU, because the full paper could not be opened.",
+      "url": "https://cepr.org/voxeu/columns/how-labour-demand-changing-ai-improves",
+      "compare": "Points the same way, but our results are not conclusive. Australian job ads were 7.3% lower for each step up in exposure (H4, 95% range −19.0% to +4.3%), which is a different measure from the paper's 10%. Like the paper, we found no sign that the job-ads gap grew as AI became more capable (H8).",
+      "evidence": "working_paper"
     },
     {
       "title": "Canaries in the Coal Mine? Six Facts about the Recent Employment Effects of Artificial Intelligence",

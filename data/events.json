@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-24T04:50:00+10:00",
+  "generated": "2026-12-25T04:55:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -3396,6 +3396,123 @@
       "source_name": "Reuters (via MarketScreener)",
       "source_reliability": "secondary",
       "evidence": "expected to reduce headcount by nearly 15%, primarily in its technology division",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "csbb-2026-12-counsellors-31",
+      "organisation": "Catholic Schools Broken Bay",
+      "title": "Catholic Schools Broken Bay to make 31 school counsellor roles redundant",
+      "summary": "The Independent Education Union said on 4 December 2026 that Catholic Schools Broken Bay, in New South Wales, had announced it would make 31 counsellor roles redundant and outsource counselling to CatholicCare Sydney. First reported on 4 December 2026. The number is the union's account; no statement from the employer was found. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-12-04",
+      "effective_date": null,
+      "au_jobs_min": 31,
+      "au_jobs_max": 31,
+      "global_jobs": null,
+      "number_precision": "exact",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "outsourcing to CatholicCare Sydney"
+      ],
+      "change_status": "planned",
+      "scope": "NSW",
+      "industry": "Education",
+      "occupations": [
+        "School counsellors"
+      ],
+      "source_url": "https://newshub.medianet.com.au/2026/12/union-condemns-outsourcing-of-school-counsellors/185475/",
+      "source_name": "Independent Education Union NSW/ACT (via Medianet)",
+      "source_reliability": "primary",
+      "evidence": "it will make 31 counsellor roles redundant just before Christmas",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "tna-2026-11-closure",
+      "organisation": "TNA Solutions",
+      "title": "TNA Solutions stops operating in Australia after receivers fail to find funding",
+      "summary": "Receivers from Alvarez & Marsal, appointed on 27 November 2026, stopped the operations of the food-packaging equipment maker's Australian business from 30 November 2026 after failing to secure more funding. PKN Packaging News reports that 160 staff were made redundant (https://www.packagingnews.com.au/latest/uncertain-future-for-tna-as-receivers-step-in). The receivers' own page gives no number, so none is recorded. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-11-30",
+      "effective_date": "2026-11-30",
+      "au_jobs_min": null,
+      "au_jobs_max": null,
+      "global_jobs": null,
+      "number_precision": "unknown",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "receivership",
+        "could not secure additional funding"
+      ],
+      "change_status": "occurred",
+      "scope": "national",
+      "industry": "Manufacturing",
+      "occupations": [],
+      "source_url": "https://www.alvarezandmarsal.com/insights/tna-group",
+      "source_name": "Alvarez & Marsal (receivers)",
+      "source_reliability": "primary",
+      "evidence": "cease operations of the TNA Australia Group business from Monday, 30 November 2026",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "unimelb-2026-11-restructures",
+      "organisation": "University of Melbourne",
+      "title": "University of Melbourne restructures put about 180 roles at risk, or 240 on the union count",
+      "summary": "First reported on 11 November 2026 by The Age. Times Higher Education reports that eight restructure proposals could abolish about 179 roles (https://www.timeshighereducation.com/news/cuts-loom-victorian-universities-visa-restrictions-bite). The National Tertiary Education Union counts 240 job losses, including staff who must reapply for their jobs. The counts differ and the proposals were still in consultation, so no number is recorded. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-11-11",
+      "effective_date": null,
+      "au_jobs_min": null,
+      "au_jobs_max": null,
+      "global_jobs": null,
+      "number_precision": "unknown",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "operating deficit",
+        "fewer international students"
+      ],
+      "change_status": "planned",
+      "scope": "VIC",
+      "industry": "Higher education",
+      "occupations": [],
+      "source_url": "https://www.nteu.au/News_Articles/Local_News/VIC/UniMelb/unimelb_restructures_information_session_december_2026.aspx",
+      "source_name": "National Tertiary Education Union",
+      "source_reliability": "primary",
+      "evidence": "On our count, this restructure results in 240 job losses through redundancy and 'spill and fill' processes.",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "win-2026-06-nbn-news",
+      "organisation": "WIN Network (NBN News)",
+      "title": "WIN confirms NBN News restructure that cuts journalist and camera roles",
+      "summary": "First reported on 11 June 2026. WIN confirmed on 17 June 2026 that it would go ahead with a restructure of NBN News, taking effect from 29 June. Mediaweek reports the plan would remove about 10 journalist and 9 camera operator roles; AdNews reports 16 roles (https://www.adnews.com.au/news/win-set-to-axe-16-jobs-from-nbn-news). No final number was reported, so none is recorded. WIN is reported as citing technological change among its reasons, but AI was not named. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-06-11",
+      "effective_date": "2026-06-29",
+      "au_jobs_min": null,
+      "au_jobs_max": null,
+      "global_jobs": null,
+      "number_precision": "unknown",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "shifting viewing habits",
+        "rising cost pressures",
+        "technological change"
+      ],
+      "change_status": "planned",
+      "scope": "NSW",
+      "industry": "Media",
+      "occupations": [
+        "Journalists",
+        "Camera operators"
+      ],
+      "source_url": "https://www.mediaweek.com.au/television/nbn-news-restructure-confirmed-jobs-cut-june-2026",
+      "source_name": "Mediaweek",
+      "source_reliability": "secondary",
+      "evidence": "WIN Network had cited shifting viewing habits, rising cost pressures, and technological change as the drivers behind the overhaul",
       "review_status": "pending"
     }
   ]

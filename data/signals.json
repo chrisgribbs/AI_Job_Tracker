@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "note": "Strength of the AI link and the AI-washing check for logged redundancy rounds. See docs/CODEBOOK.md sections 3a and 3b. First coded by AI from the source articles; not yet checked by a second person.",
  "signals": {
   "bunnings-2026-11-tcs-350": {
@@ -401,6 +401,15 @@
    "technology": "ai",
    "employer_response": "denied",
    "note": "The union said the bank was speeding up \"job-destroying AI\". Westpac said the changes were not related to AI."
+  },
+  "win-2026-06-nbn-news": {
+   "signal": "possible",
+   "linked_by": [
+    "employer_general"
+   ],
+   "technology": "technology",
+   "employer_response": "other_reasons",
+   "note": "WIN is reported as citing technological change among its reasons, with viewing habits and costs. No one named AI."
   }
  }
 }
