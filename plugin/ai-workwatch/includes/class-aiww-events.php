@@ -385,6 +385,36 @@ class AIWW_Events {
 	}
 
 	/**
+	 * Which counted total a verified event adds to: 'occurred', 'planned', or
+	 * '' when it adds to neither. The same rule as the SQL in stats(), kept in
+	 * one place so that labels, lists, the explorer and the download agree. Pure.
+	 */
+	public static function bucket( array $e ) {
+		if ( ! in_array( $e['attribution'] ?? '', self::COUNTED_ATTRIBUTION, true )
+			|| ! in_array( $e['ai_role'] ?? '', array( 'primary', 'contributing' ), true )
+			|| ! in_array( $e['category'] ?? '', array( 'jobs_eliminated', 'reductions_announced' ), true )
+			|| ! isset( $e['au_jobs_min'] ) || '' === (string) $e['au_jobs_min'] ) {
+			return '';
+		}
+		if ( 'planned' === ( $e['change_status'] ?? '' ) ) {
+			return 'reversed' === ( $e['followup_outcome'] ?? '' ) ? '' : 'planned';
+		}
+		return 'occurred';
+	}
+
+	/** The verified events behind each counted total, newest first. */
+	public static function counted() {
+		$out = array( 'occurred' => array(), 'planned' => array() );
+		foreach ( self::query( array( 'status' => 'verified', 'limit' => 5000 ) ) as $e ) {
+			$b = self::bucket( $e );
+			if ( $b ) {
+				$out[ $b ][] = $e;
+			}
+		}
+		return $out;
+	}
+
+	/**
 	 * Public counters. All arithmetic happens here in SQL.
 	 *
 	 * Counted cuts are verified events where the employer itself links the
@@ -396,7 +426,7 @@ class AIWW_Events {
 	 */
 	public static function stats() {
 		$cached = get_transient( 'aiww_stats' );
-		if ( is_array( $cached ) ) {
+		if ( is_array( $cached ) && isset( $cached['planned_year'] ) ) {
 			return $cached;
 		}
 		global $wpdb;
@@ -425,6 +455,10 @@ class AIWW_Events {
 			'reductions_total'     => $sum( "SELECT COALESCE(SUM(au_jobs_min),0) $occ" ),
 			'reductions_events'    => $sum( "SELECT COUNT(*) $occ" ),
 			'reductions_other'     => $sum( "SELECT COUNT(*) $occ AND other_reasons <> ''" ),
+			// Announced cuts are dated by the announcement; a later effective date must not hide them.
+			'planned_today'        => $sum( $wpdb->prepare( "SELECT COALESCE(SUM(au_jobs_min),0) $plan AND announcement_date = %s", $today ) ),
+			'planned_month'        => $sum( $wpdb->prepare( "SELECT COALESCE(SUM(au_jobs_min),0) $plan AND announcement_date >= %s", $month ) ),
+			'planned_year'         => $sum( $wpdb->prepare( "SELECT COALESCE(SUM(au_jobs_min),0) $plan AND announcement_date >= %s", $year ) ),
 			'planned_total'        => $sum( "SELECT COALESCE(SUM(au_jobs_min),0) $plan" ),
 			'planned_reversed'     => $sum( "SELECT COUNT(*) $base AND $red AND change_status = 'planned' AND followup_outcome = 'reversed'" ),
 			'created_total'        => $sum( "SELECT COALESCE(SUM(au_jobs_min),0) $base AND category = 'jobs_created' AND $num" ),
