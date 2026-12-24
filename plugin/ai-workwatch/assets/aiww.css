@@ -187,14 +187,14 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-x-sw.is-other,.aiww-x-seg.is-other{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--aiww-muted) 55%,transparent) 0 3px,transparent 3px 6px);outline:1px solid color-mix(in srgb,var(--aiww-muted) 60%,transparent);outline-offset:-1px}
 .aiww-x-sw.is-aug{background:var(--aiww-accent)}
 .aiww-x-chart{display:grid;gap:4px;max-height:560px;overflow-y:auto;padding-right:4px}
-.aiww-x-row{display:grid;grid-template-columns:minmax(120px,240px) 1fr 250px;gap:12px;align-items:center;width:100%;padding:7px 10px;background:transparent;border:1px solid transparent;border-radius:9px;color:var(--aiww-fg);text-align:left;cursor:pointer;font:inherit}
+.aiww-x-row{display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr) minmax(0,19rem);gap:12px;align-items:center;width:100%;padding:7px 10px;background:transparent;border:1px solid transparent;border-radius:9px;color:var(--aiww-fg);text-align:left;cursor:pointer;font:inherit}
 .aiww-x-row:hover{background:color-mix(in srgb,var(--aiww-accent) 7%,transparent);border-color:var(--aiww-line)}
 .aiww-x-row.is-sel{border-color:var(--aiww-accent);background:color-mix(in srgb,var(--aiww-accent) 12%,transparent)}
-.aiww-x-name{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aiww-x-name{min-width:0;font-size:.9rem;overflow-wrap:anywhere}
 .aiww-x-track{position:relative;display:flex;height:14px;background:color-mix(in srgb,var(--aiww-line) 50%,transparent);border-radius:4px;overflow:hidden}
 .aiww-x-seg{display:block;height:100%}
 .aiww-x-aug{position:absolute;left:0;bottom:0;height:4px;background:var(--aiww-accent)}
-.aiww-x-val{font-family:var(--aiww-mono);font-size:.76rem;color:var(--aiww-muted);text-align:right;white-space:nowrap}
+.aiww-x-val{font-family:var(--aiww-mono);font-size:.76rem;color:var(--aiww-muted);text-align:right;min-width:0;overflow-wrap:anywhere}
 .aiww-x-detail{margin-top:18px;border-top:1px solid var(--aiww-line);padding-top:14px}
 .aiww-x-evs{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .aiww-x-ev{margin:0;padding:12px 14px;border:1px solid var(--aiww-line);border-left:3px solid var(--aiww-line);border-radius:10px;background:var(--aiww-bg2)}
@@ -203,7 +203,7 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-x-ev-t{margin:2px 0 4px}
 .aiww-x-ev.is-counted .aiww-x-flag{color:var(--aiww-bad)}
 .aiww-x-occ{margin-bottom:12px}
-@media (max-width:640px){.aiww-x-row{grid-template-columns:1fr auto;grid-template-areas:"n v" "t t"}.aiww-x-name{grid-area:n}.aiww-x-val{grid-area:v}.aiww-x-track{grid-area:t}}
+@media (max-width:900px){.aiww-x-row{grid-template-columns:minmax(0,1fr);grid-template-areas:"n" "t" "v";gap:6px}.aiww-x-name{grid-area:n}.aiww-x-val{grid-area:v;text-align:left}.aiww-x-track{grid-area:t}}
 /* ---------- Careers and New jobs ---------- */
 .aiww-disclaimer{background:color-mix(in srgb,var(--aiww-accent) 10%,transparent);border-left:3px solid var(--aiww-accent);border-radius:8px;padding:10px 14px;font-size:.9rem;margin:0 0 20px;max-width:900px}
 .aiww-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
