@@ -1436,3 +1436,22 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 @media (max-width:600px){.aiww-levels,.aiww-ways{grid-template-columns:minmax(0,1fr)}}
 .aiww-signs{margin:0 0 8px;padding-left:20px}
 .aiww-chips-l{margin:12px 0 4px;font-size:.85rem;color:var(--aiww-muted)}
+
+/* The formal count: already cut and announced side by side, each naming its events. */
+.aiww-formal{display:grid;grid-template-columns:repeat(2,minmax(0,2fr)) minmax(0,1fr);gap:12px;margin:0 0 .75em}
+.aiww .aiww-formal h5{margin:0;font-size:1rem;line-height:1.3;color:var(--aiww-fg);text-transform:none;letter-spacing:0}
+.aiww-formal p{margin:0}.aiww-formal .aiww-num,.aiww-formal .aiww-formal-n .aiww-lbl{display:block}
+.aiww-formal dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0;padding:8px 0;border-block:1px solid var(--aiww-line)}
+.aiww-formal dl div{margin:0}.aiww-formal dt{font-size:.8rem;font-weight:400;color:var(--aiww-muted);margin:0}
+.aiww-formal dd{margin:0;font-size:1.15rem;font-weight:650;font-variant-numeric:tabular-nums}
+.aiww-formal-t{font-size:.8rem;color:var(--aiww-muted)}
+.aiww-formal ul{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:4px}
+.aiww-formal li{display:grid;grid-template-columns:minmax(0,1fr) auto 7.2em;gap:10px;margin:0;font-size:.92rem;align-items:baseline}
+.aiww-formal li strong{font-variant-numeric:tabular-nums}.aiww-formal li time{color:var(--aiww-muted);font-size:.8rem;text-align:right}
+@media (max-width:1000px){.aiww-formal{grid-template-columns:repeat(2,minmax(0,1fr))}.aiww-formal>.pos{grid-column:1/-1}}
+@media (max-width:600px){.aiww-formal{grid-template-columns:minmax(0,1fr)}}
+.aiww-ev-chips .aiww-flag.is-counted.is-plan{background:var(--aiww-neg)}
+.aiww .aiww-ev-chips .aiww-flag.is-counted a,.aiww-app .aiww-main .aiww-ev-chips .aiww-flag.is-counted a{color:inherit!important;text-decoration:none}
+.aiww .aiww-ev-chips .aiww-flag.is-counted a:is(:hover,:focus-visible){text-decoration:underline}
+.aiww-x-ev.is-counted:has(.is-plan){--ev:var(--aiww-neg);border-left-color:var(--aiww-neg)}.aiww-x-ev.is-counted:has(.is-plan) .aiww-x-flag{color:var(--aiww-neg)}
+.aiww-event:target{outline:2px solid var(--aiww-accent);outline-offset:6px;border-radius:6px}

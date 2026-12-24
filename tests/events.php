@@ -14,6 +14,7 @@ function __( $s ) { return $s; }
 function _n( $s, $p, $n ) { return 1 === (int) $n ? $s : $p; }
 function esc_html__( $s ) { return htmlspecialchars( $s ); }
 function esc_html( $s ) { return htmlspecialchars( (string) $s ); }
+function esc_attr__( $s ) { return htmlspecialchars( $s, ENT_QUOTES ); }
 function esc_attr( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function esc_url( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES ); }
 function number_format_i18n( $n ) { return number_format( (float) $n ); }
@@ -104,6 +105,9 @@ ok( ! $bad, 'events.json: global-only and "up to" figures are coded as such' . (
 
 // Rendering the events list must not raise PHP warnings (live site, 21 December 2026:
 // "Undefined variable $known" on every event row).
+if ( ! class_exists( 'AIWW_App' ) ) {
+	class AIWW_App { public static function url( $v = 'overview', $a = array() ) { return '/' . $v . '/?' . http_build_query( $a ); } }
+}
 if ( ! class_exists( 'AIWW_DB' ) ) {
 	class AIWW_DB { public static function t( $n ) { return 'wp_aiww_' . $n; } }
 }
@@ -131,6 +135,69 @@ $html = AIWW_Public::events( array( 'wrap' => 0 ) );
 restore_error_handler();
 ok( ! $warn, 'events list renders without PHP warnings' . ( $warn ? ': ' . implode( '; ', array_unique( $warn ) ) : '' ) );
 ok( 1 === substr_count( $html, 'aiww-ev-num is-unknown' ) && 1 === substr_count( $html, 'aiww-ev-num"' ), 'events list marks only the unreported number as unknown' );
+
+// A card marked as counted must name the total it is in, and that total must name the event
+// (Chris, 24 December 2026: Qantas said "Counted" but could not be found in the counter).
+$cut = static function ( array $x ) use ( $base ) { return array_merge( $base, array( 'au_jobs_min' => 850, 'au_jobs_max' => 850, 'number_precision' => 'exact' ), $x ); };
+$set = array(
+	$cut( array( 'event_key' => 'feed-plan-1', 'organisation' => 'Planned Co', 'change_status' => 'planned', 'effective_date' => null, 'announcement_date' => '2026-11-10' ) ),
+	$cut( array( 'event_key' => 'feed-done-1', 'organisation' => 'Done Co', 'au_jobs_min' => 8, 'au_jobs_max' => 8 ) ),
+	$cut( array( 'event_key' => 'feed-back-1', 'organisation' => 'Reversed Co', 'change_status' => 'planned', 'followup_outcome' => 'reversed' ) ),
+	$cut( array( 'event_key' => 'feed-other-1', 'organisation' => 'Inferred Co', 'attribution' => 'reported_inference' ) ),
+);
+ok( array( 'planned', 'occurred', '', '' ) === array_map( array( 'AIWW_Events', 'bucket' ), $set ), 'each event is in one counted total or none' );
+ok( array( true, true, false, false ) === array_column( array_map( array( 'AIWW_Public', 'export_row' ), $set ), 'counted' ), 'the open data flags a reversed cut as not counted, like the counter' );
+$mirror = true;
+foreach ( $reg['events'] as $r ) {
+	$c      = array_merge( AIWW_Events::sanitize( $r ), array( 'review_status' => 'verified' ) );
+	$mirror = $mirror && AIWW_Events::bucket( $c ) === ( counted_occurred( $c ) ? 'occurred' : ( counted_planned( $c ) ? 'planned' : '' ) );
+}
+ok( $mirror, 'bucket() follows the counter rule for every event' );
+$GLOBALS['wpdb']->rows = $set;
+$list = AIWW_Public::events( array( 'wrap' => 0 ) );
+ok( 1 === substr_count( $list, '>Counted as announced<' ) && 1 === substr_count( $list, '>Counted as already cut<' ) && 2 === substr_count( $list, '#aiww-formal' ), 'a counted card says which total it is in and links to it' );
+$m = new ReflectionMethod( 'AIWW_Public', 'formal' );
+$m->setAccessible( true );
+$zero = array( 'reductions_today' => 0, 'reductions_month' => 0, 'reductions_year' => 8, 'reductions_total' => 8, 'planned_today' => 0, 'planned_month' => 0, 'planned_year' => 850, 'planned_total' => 850, 'created_total' => 0 );
+$f = $m->invoke( null, $zero );
+list( $done, $plan ) = explode( 'Announced, not yet carried out', $f, 2 );
+ok( false !== strpos( $done, 'Done Co' ) && false === strpos( $done, 'Planned Co' ) && false !== strpos( $plan, 'Planned Co' ) && false === strpos( $plan, 'Done Co' ) && false === strpos( $f, 'Reversed Co' ) && false === strpos( $f, 'Inferred Co' ), 'each total names its own events and no others' );
+ok( false !== strpos( $plan, '<dt>This year</dt><dd>850</dd>' ) && false !== strpos( $done, '<dt>This year</dt><dd>8</dd>' ) && false === strpos( $f, '858' ), 'both totals have the same periods and are never added together' );
+ok( false !== strpos( $f, '#ev-plan-1"' ) && false !== strpos( $list, 'id="ev-plan-1"' ), 'the link from a total lands on the event' );
+
+// The real counter SQL, run on a small table where the clock is fixed at 24 December 2026.
+if ( extension_loaded( 'pdo_sqlite' ) ) {
+	function get_transient( $k ) { return 'aiww_stats' === $k ? $GLOBALS['OLD'] : false; }
+	function set_transient( $k, $v, $t ) { return true; }
+	function wp_date( $f ) { return date( $f, strtotime( '2026-12-24' ) ); }
+	function current_time( $f ) { return '2026-12-24 10:00:00'; }
+	class AIWW_Settings { public static function get( $k ) { return 'tracking_start' === $k ? '2024-01-01' : ''; } }
+	if ( ! defined( 'AIWW_METHOD_VERSION' ) ) { define( 'AIWW_METHOD_VERSION', 'test' ); }
+	$OLD = array( 'reductions_total' => 999 ); // A cache saved by an earlier version, without the announced periods.
+	$pdo = new PDO( 'sqlite::memory:' );
+	$col = array( 'review_status', 'category', 'attribution', 'ai_role', 'change_status', 'followup_outcome', 'other_reasons', 'announcement_date', 'effective_date', 'au_jobs_min', 'au_jobs_max' );
+	$pdo->exec( 'CREATE TABLE wp_aiww_events (' . implode( ',', array_map( static function ( $c ) { return $c . ( 0 === strpos( $c, 'au_jobs' ) ? ' INTEGER' : ' TEXT' ); }, $col ) ) . ')' );
+	$plan = array( 'change_status' => 'planned', 'effective_date' => null );
+	$q    = $pdo->prepare( 'INSERT INTO wp_aiww_events VALUES (' . implode( ',', array_fill( 0, count( $col ), '?' ) ) . ')' );
+	foreach ( array(
+		$cut( $plan + array( 'au_jobs_min' => 1, 'announcement_date' => '2026-12-24' ) ),
+		$cut( $plan + array( 'au_jobs_min' => 20, 'announcement_date' => '2026-12-02' ) ),
+		$cut( array( 'change_status' => 'planned', 'effective_date' => '2027-06-30', 'au_jobs_min' => 300, 'announcement_date' => '2026-11-10' ) ),
+		$cut( $plan + array( 'au_jobs_min' => 4000, 'announcement_date' => '2025-07-01' ) ),
+		$cut( $plan + array( 'au_jobs_min' => 50000, 'announcement_date' => '2026-12-24', 'followup_outcome' => 'reversed' ) ),
+		$cut( array( 'au_jobs_min' => 8, 'effective_date' => null, 'announcement_date' => '2026-04-22' ) ),
+	) as $r ) {
+		$q->execute( array_map( static function ( $c ) use ( $r ) { return $r[ $c ]; }, $col ) );
+	}
+	$GLOBALS['wpdb'] = new class( $pdo ) {
+		public function __construct( public PDO $db ) {}
+		public function prepare( $sql, ...$v ) { return vsprintf( str_replace( '%s', "'%s'", $sql ), $v ); }
+		public function get_var( $sql ) { return $this->db->query( $sql )->fetchColumn(); }
+	};
+	$st = AIWW_Events::stats();
+	ok( array( 1, 21, 321, 4321 ) === array( $st['planned_today'], $st['planned_month'], $st['planned_year'], $st['planned_total'] ), 'announced cuts are totalled by announcement date, without reversed ones' );
+	ok( array( 0, 0, 8, 8 ) === array( $st['reductions_today'], $st['reductions_month'], $st['reductions_year'], $st['reductions_total'] ), 'announced cuts never reach the already cut totals' );
+}
 
 echo $fails ? "$fails failed\n" : "All passed\n";
 exit( $fails ? 1 : 0 );
