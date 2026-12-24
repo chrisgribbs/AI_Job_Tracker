@@ -262,7 +262,8 @@ class AIWW_Examples {
 		if ( '' === $cur ) {
 			return self::index();
 		}
-		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-compare', AIWW_URL . 'assets/aiww-compare.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array( 'aiww-compare' ), AIWW_VERSION, true );
 		// The planner's own data, without the parts that belong to someone's own plan.
 		$boot = array_merge( AIWW_Planner::boot_data(), array( 'titles' => (object) array(), 'chat' => '', 'fill' => '', 'payCheck' => '', 'account' => null, 'offer' => null ) );
 		$reg  = self::limits( $cur );

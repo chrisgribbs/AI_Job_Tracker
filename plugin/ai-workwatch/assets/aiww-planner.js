@@ -317,7 +317,7 @@
 			defaults: { growth: null, autoShare: null, augShare: null, autoAdopt: null, autoSaving: null, augAdopt: null, augGain: null },
 			tested: {}, depts: {}, roles: [], sample: false, seq: 1, acct: null,
 			ready: { answers: {}, evidence: {}, notes: {} },
-			systems: [], cap: { targets: {}, depts: {} },
+			systems: [], cap: { targets: {}, depts: {} }, bench: { ind: '', use: {} },
 			fin: { cashPct: null, avoidPct: null, servicePct: null, margin: null, other: null, oneOff: null, training: null, ongoing: null, advice: null }
 		};
 	}
@@ -713,6 +713,9 @@
 			all: 'To get there you need nearly everyone, including people who are the last to change.'
 		}[c.stage] + ' <a href="https://www.imd.org/blog/innovation/diffusion-of-innovation-theory/" target="_blank" rel="noopener">How new ideas spread (Rogers)</a>.</p>';
 	}
+	/* How businesses in the same industry and of the same size compare (aiww-compare.js). Changes no figure. */
+	var COMPARE = boot.industry && window.aiwwCompare ? window.aiwwCompare(boot.industry, esc) : null;
+	function compareHtml() { return COMPARE ? COMPARE.html(S.bench.ind, S.profile.size, S.bench.use) : ''; }
 	function benchmarkHtml(m) {
 		var b = benchmark(m), T = boot.bench && boot.bench.time;
 		if (!b) { return ''; }
@@ -1060,8 +1063,9 @@
 		h += '<div class="aiww-plan-actions">'
 			+ (boot.examples ? '<a class="aiww-btn aiww-btn-quiet" href="' + esc(boot.examples) + '">See finished examples</a>' : '')
 			+ (localStorage.getItem('aiww-planner-import') ? '<button type="button" class="aiww-btn" data-a="import-analysis">Bring in my workforce analysis</button>' : '')
-			+ '<label class="aiww-btn aiww-plan-file">Import CSV<input type="file" accept=".csv,text/csv,text/plain" data-a="csv" hidden></label>'
+			+ '<label class="aiww-btn aiww-plan-file">Import CSV<input type="file" accept=".csv,.txt,.xls,.xlsx,text/csv,text/plain" data-a="csv" hidden></label>'
 			+ '<a class="aiww-btn" download="workforce-template.csv" href="data:text/csv;charset=utf-8,' + encodeURIComponent('role,department,fte,headcount,anzsco_code,osca_code,annual_cost_per_fte\nCustomer service officer,Service centre,12.5,14,5411,551131,\nAccountant,Finance,3,3,,,\n') + '">Example CSV</a>'
+			+ '<a class="aiww-btn aiww-btn-quiet" href="#aiww-payroll">Get a list from payroll</a>'
 			+ (S.roles.length ? '<button type="button" class="aiww-btn aiww-btn-quiet" data-a="clear">Clear everything</button>' : '')
 			+ '</div>';
 		h += '<form class="aiww-plan-add" data-a="add"><label>Role title <input type="text" name="title" required maxlength="150" placeholder="e.g. Case manager"></label>'
@@ -1404,6 +1408,7 @@
 		if (Y) {
 			h += '<h4>Year by year</h4><div class="aiww-scroll"><table class="aiww-table"><thead><tr><th>Year</th><th class="num">Share of full adoption</th><th class="num">Net released (FTE)</th><th class="num">Hours a week</th><th class="num">Capacity value</th></tr></thead><tbody>' + Y.rows.map(function (r) { return '<tr><td>Year ' + r.y + '</td><td class="num">' + num(100 * r.k, 0) + '%</td><td class="num">' + num(r.net, 2) + '</td><td class="num">' + hours(r.net) + '</td><td class="num">' + (t.costFte ? money(r.value) : '–') + '</td></tr>'; }).join('') + '</tbody></table></div><p class="aiww-note">Benefits start in year ' + S.ramp.start + ' and reach full adoption over ' + S.ramp.years + ' year' + (S.ramp.years > 1 ? 's' : '') + ', measured against the horizon workload. Take-up follows the usual S-shaped adoption curve: slow while early adopters try it, faster as most people join, then levelling off. Suggested planning horizons, not predicted adoption dates.</p>';
 		} else { h += '<p class="aiww-note">Set when benefits start and the years to full adoption (step 6) to see year-by-year figures and the ROI scenario.</p>'; }
+		if (COMPARE) { h += '<h4>How do you compare with your industry?</h4>' + compareHtml(); }
 		return h;
 	}
 	/* Your assumptions first, then the example presets, each with its totals. */
@@ -1764,7 +1769,8 @@
 		h += repSec(2, 'Occupational AI exposure (research context)', (occ.length ? fig('Automation and augmentation exposure by occupation', 'JSA score from 0 to 1, most automation-exposed first' + (shown.length < occ.length ? '. The 15 occupations with the most FTE; the table lists all ' + occ.length : ''), exposureChart(shown), figKey([['Automation', RC.teal, 'd'], ['Augmentation', RC.blue, 'd']]))
 			+ repTable(['Occupation', '#FTE', '#JSA automation', '#JSA augmentation', '#Skill change', '#Entry-level ads'], occ.map(function (o) { return [esc(o.n) + ' ' + o.c, num(by[o.c], 1), num(o.a, 2), num(o.u, 2), o.k === null ? 'Unknown' : num(o.k, 1), o.e === null ? 'Unknown' : num(o.e, 0) + '%']; }))
 			+ rNote('JSA scores (0 to 1) are contextual measures of potential task exposure for the occupation. They are not shares of time saved, adoption, redundancy probabilities or revenue uplift, and set no share, adoption or saving here. They suggest how each role\'s tasks are sorted in section 5.') : '<p>No occupation has been confirmed yet.</p>')
-			+ (boot.tests && boot.tests.length ? '<h3>What our own Australian tests show so far</h3>' + repTable(['Question', 'Result', 'What it means for this plan'], boot.tests.map(function (x) { return [esc(x.ask) + ' ' + RS + esc(x.id) + '</span>', '<strong>' + esc(x.label) + '</strong>', esc(x.means)]; })) + rNote('From the WorkWatch research tracker. Inconclusive means the data cannot yet tell a small effect from none, not that there is no effect.') : ''));
+			+ (boot.tests && boot.tests.length ? '<h3>What our own Australian tests show so far</h3>' + repTable(['Question', 'Result', 'What it means for this plan'], boot.tests.map(function (x) { return [esc(x.ask) + ' ' + RS + esc(x.id) + '</span>', '<strong>' + esc(x.label) + '</strong>', esc(x.means)]; })) + rNote('From the WorkWatch research tracker. Inconclusive means the data cannot yet tell a small effect from none, not that there is no effect.') : '')
+			+ (COMPARE ? COMPARE.report(S.bench.ind, S.profile.size, S.bench.use, repTable) : ''));
 
 		// 3. Systems.
 		h += repSec(3, 'Systems and integration readiness', S.systems.length ? repTable(['<span class="r-w36">System</span>', 'Data held and AI use now', 'Integration evidence', 'Constraint', 'Opportunity', 'Next action'], S.systems.map(function (s) {
@@ -2194,40 +2200,21 @@
 	}
 
 	/* ------------------------------ Import ------------------------------ */
-	function csvRows(text) {
-		var out = [], row = [], f = '', q = false, i, c;
-		text = text.replace(/^\ufeff/, '');
-		for (i = 0; i < text.length; i++) {
-			c = text[i];
-			if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else { q = false; } } else { f += c; } continue; }
-			if (c === '"') { q = true; } else if (c === ',' || c === '\t' || c === ';') { row.push(f); f = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') { i++; } row.push(f); out.push(row); row = []; f = ''; } else { f += c; }
-		}
-		if (f !== '' || row.length) { row.push(f); out.push(row); }
-		return out.filter(function (r) { return r.some(function (x) { return String(x).trim() !== ''; }); });
-	}
+	/* The list is read by aiww-roster.js, which keeps only the columns named there. */
 	function importCsv(text) {
-		var rows = csvRows(text);
-		if (!rows.length) { ui.msg = 'No rows found.'; return; }
-		var head = rows[0].map(function (h) { return norm(h); }), col = {};
-		var keys = { title: /^(role|title|job title|position|role title)$/, dept: /^(department|dept|team|unit|business unit|division)$/, fte: /^(fte|full time equivalent)$/, hc: /^(headcount|head count|staff|employees|people)$/, code: /^(anzsco|anzsco code|code|occupation code)$/, osca: /^(osca|osca code)$/, cost: /^(annual cost per fte|cost per fte|annual cost|cost)$/ };
-		head.forEach(function (h, i) { Object.keys(keys).forEach(function (k) { if (col[k] === undefined && keys[k].test(h)) { col[k] = i; } }); });
-		if (col.title === undefined) { ui.msg = 'The CSV needs a "role" column. Download the example CSV for the layout.'; return; }
-		var added = 0, ignored = head.filter(function (h, i) { return Object.keys(col).every(function (k) { return col[k] !== i; }); });
-		rows.slice(1, 2001).forEach(function (r) {
-			var title = String(r[col.title] || '').trim().slice(0, 150);
-			if (!title) { return; }
-			var code = col.code !== undefined ? String(r[col.code] || '').replace(/\D/g, '').slice(0, 4) : '';
-			var fte = col.fte !== undefined ? parseNum(r[col.fte]) : null;
-			var hc = col.hc !== undefined ? parseNum(r[col.hc]) : null;
-			var cost = col.cost !== undefined ? parseNum(r[col.cost]) : null;
-			var st = 'unmapped', osca = col.osca !== undefined ? String(r[col.osca] || '').replace(/\D/g, '') : '', from = OSCA.occ[osca] ? Object.keys(OSCA.map).filter(function (k) { return OCC[k] && OSCA.map[k].indexOf(osca) > -1; }) : [];
+		var x = window.aiwwRoster.read(text);
+		if (x.error) { ui.msg = window.aiwwRoster.problem(x); return; }
+		x.rows.forEach(function (r) {
+			var code = r.code, st = 'unmapped', from = OSCA.occ[r.osca] ? Object.keys(OSCA.map).filter(function (k) { return OCC[k] && OSCA.map[k].indexOf(r.osca) > -1; }) : [];
 			if (!code && from.length === 1) { code = from[0]; }
-			if (code && OCC[code]) { st = 'confirmed'; } else { code = exact(title); st = code ? 'suggested' : 'unmapped'; }
-			S.roles.push({ id: 'r' + (S.seq++), title: title, dept: col.dept !== undefined ? String(r[col.dept] || '').trim().slice(0, 80) : '', code: code || null, status: st, fte: isNum(fte) && fte >= 0 ? fte : null, hc: isNum(hc) && hc >= 0 ? hc : null, cost: isNum(cost) && cost >= 0 ? cost : null, ov: {}, osca: OSCA.occ[osca] ? { c: osca, ok: true } : null });
-			added++;
+			if (code && OCC[code]) { st = 'confirmed'; } else { code = exact(r.title); st = code ? 'suggested' : 'unmapped'; }
+			S.roles.push({ id: 'r' + (S.seq++), title: r.title, dept: r.dept, code: code || null, status: st, fte: r.fte, fteCheck: !!r.check, hc: r.hc, cost: r.cost, ov: {}, osca: OSCA.occ[r.osca] ? { c: r.osca, ok: true } : null });
 		});
 		S.sample = false;
-		ui.msg = 'Imported ' + added + ' roles.' + (ignored.length ? ' Columns ignored: ' + ignored.join(', ') + '.' : '') + ' Confirm suggested occupations and enter any missing FTE.';
+		ui.msg = window.aiwwRoster.told(x)
+			+ (x.assumed ? ' The file had no hours, so each person is counted as full time: change the full-time equivalent for part-time roles.' : '')
+			+ (x.noHours ? ' ' + x.noHours + (x.noHours === 1 ? ' person has no usable weekly hours, so their role needs' : ' people have no usable weekly hours, so their roles need') + ' a full-time equivalent from you.' : '')
+			+ ' Check the suggested occupations.';
 	}
 	function download(name, type, text) {
 		var a = document.createElement('a');
@@ -2290,7 +2277,7 @@
 	}
 	var SAMPLES = {
 		ngo: {
-			label: 'Small community NGO (7 staff)', org: 'Sample: small community NGO (fictional)', profile: { sector: 'Community services', size: 'small', service: 'Case support and youth programs' },
+			industry: 'Health Care and Social Assistance', label: 'Small community NGO (7 staff)', org: 'Sample: small community NGO (fictional)', profile: { sector: 'Community services', size: 'small', service: 'Case support and youth programs' },
 			defaults: { growth: 5, autoShare: 10, augShare: 25, autoAdopt: 40, autoSaving: 50, augAdopt: 40, augGain: 20 }, depts: { Programs: { autoShare: 5, augShare: 15 } }, ramp: { start: 2, years: 3 },
 			ready: ans([1, 1, 1, 1, 0], [3, 1, 1, 1, 1], [1, 1, 0, 0, 0], [1, 0, 1, 1, 1], [0, 1, 1, 2, 0]),
 			roles: [['Executive officer', 'Management', '1342', 1, 1, 115000], ['Community support worker', 'Programs', '4117', 2.4, 3, 82000], ['Youth worker', 'Programs', '2726', 0.8, 1, 82000], ['Fundraising and communications officer', 'Fundraising', '2253', 0.6, 1, 88000], ['Administration and finance officer', 'Office', '5311', 0.8, 1, 76000]],
@@ -2301,7 +2288,7 @@
 			fin: { cashPct: 0, avoidPct: 50, servicePct: 50, margin: 0, other: 0 }
 		},
 		mower: {
-			label: 'Mower sales and service business', org: 'Sample: mower sales and service shop (fictional)', profile: { sector: 'Retail and repair', size: 'small', service: 'Showroom, workshop and deliveries' },
+			industry: 'Retail Trade', label: 'Mower sales and service business', org: 'Sample: mower sales and service shop (fictional)', profile: { sector: 'Retail and repair', size: 'small', service: 'Showroom, workshop and deliveries' },
 			defaults: { growth: 5, autoShare: 10, augShare: 20, autoAdopt: 40, autoSaving: 50, augAdopt: 40, augGain: 20 }, depts: { Workshop: { autoShare: 5, augShare: 10 }, Office: { autoShare: 25, augShare: 30 } }, ramp: { start: 1, years: 3 },
 			ready: ans([2, 1, 2, 2, 0], [2, 1, 1, 1, 1], [0, 0, 0, 1, 0], [1, 1, 1, 1, 2], [1, 1, 1, 2, 0]),
 			roles: [['Owner-manager', 'Management', '1421', 1, 1, 120000], ['Sales assistant', 'Sales', '6211', 1.6, 2, 68000], ['Small engine mechanic', 'Workshop', '3212', 3, 3, 85000], ['Parts interpreter', 'Sales', '6213', 1, 1, 72000], ['Bookkeeper', 'Office', '5512', 0.4, 1, 78000], ['Delivery driver', 'Workshop', '7321', 0.6, 1, 65000]],
@@ -2312,7 +2299,7 @@
 			fin: { cashPct: 0, avoidPct: 40, servicePct: 40, margin: 0, other: 0 }
 		},
 		fashion: {
-			label: 'Clothing shop', org: 'Sample: independent clothing shop (fictional)', profile: { sector: 'Retail', size: 'small', service: 'Store and online shop' },
+			industry: 'Retail Trade', label: 'Clothing shop', org: 'Sample: independent clothing shop (fictional)', profile: { sector: 'Retail', size: 'small', service: 'Store and online shop' },
 			defaults: { growth: 0, autoShare: 10, augShare: 20, autoAdopt: 50, autoSaving: 50, augAdopt: 50, augGain: 20 }, depts: { Online: { autoShare: 20, augShare: 40 } }, ramp: { start: 1, years: 2 },
 			ready: ans([2, 2, 2, 2, 1], [3, 2, 1, 1, 2], [1, 1, 1, 1, 0], [1, 1, 2, 1, 2], [1, 1, 2, 2, 1]),
 			roles: [['Store manager', 'Store', '1421', 1, 1, 90000], ['Retail sales assistant', 'Store', '6211', 3.5, 6, 62000], ['Visual merchandiser', 'Store', '6395', 0.5, 1, 66000], ['Online store and social media coordinator', 'Online', '2251', 0.8, 1, 78000], ['Storeperson', 'Store', '7411', 0.5, 1, 62000], ['Bookkeeper', 'Office', '5512', 0.3, 1, 78000]],
@@ -2323,7 +2310,7 @@
 			fin: { cashPct: 20, avoidPct: 30, servicePct: 30, margin: 5000, other: 0 }
 		},
 		community: {
-			label: 'Community services organisation (90 FTE)', org: 'Sample: community services organisation (fictional)', profile: { sector: 'Community services', size: 'medium', service: 'Case management and disability support' },
+			industry: 'Health Care and Social Assistance', label: 'Community services organisation (90 FTE)', org: 'Sample: community services organisation (fictional)', profile: { sector: 'Community services', size: 'medium', service: 'Case management and disability support' },
 			defaults: { growth: 10, autoShare: 15, augShare: 25, autoAdopt: 50, autoSaving: 60, augAdopt: 50, augGain: 25 }, depts: { 'Client services': { autoShare: 10, augShare: 15 } }, ramp: { start: 1, years: 3 },
 			ready: ans([2, 2, 2, 3, 1], [3, 2, 1, 2, 2], [2, 2, 1, 2, 1], [2, 1, 2, 2, 2], [1, 2, 2, 2, 1]),
 			roles: [['Case manager', 'Client services', '2725', 18, 20, 98000], ['Disability support worker', 'Client services', '4231', 42, 58, 76000], ['Counsellor', 'Client services', '2721', 6, 8, 102000], ['Intake officer', 'Client services', '5411', 5, 6, 74000], ['Accounts officer', 'Finance', '5511', 3, 3, 78000], ['Accountant', 'Finance', '2211', 2, 2, 110000], ['Payroll officer', 'Finance', '5513', 1.6, 2, 80000], ['HR advisor', 'People and culture', '2231', 2, 2, 105000], ['Administration officer', 'Operations', '5311', 6.5, 8, 72000], ['Communications officer', 'Operations', '2253', 1.5, 2, 92000], ['Rostering coordinator', 'Operations', '5111', 2, 2, 82000]],
@@ -2334,7 +2321,7 @@
 			fin: { cashPct: 10, avoidPct: 50, servicePct: 40, margin: 0, other: 0 }
 		},
 		rto: {
-			label: 'Registered training organisation (20 staff)', org: 'Sample: registered training organisation (fictional)', profile: { sector: 'Vocational education and training', size: 'medium', service: 'Community services, early childhood and business qualifications' },
+			industry: 'Education and Training', label: 'Registered training organisation (20 staff)', org: 'Sample: registered training organisation (fictional)', profile: { sector: 'Vocational education and training', size: 'medium', service: 'Community services, early childhood and business qualifications' },
 			defaults: { growth: 5, autoShare: 5, augShare: 25, autoAdopt: 40, autoSaving: 50, augAdopt: 40, augGain: 20 }, depts: { Compliance: { autoShare: 0, augShare: 20 }, 'Student services': { autoShare: 15, augShare: 25 } }, ramp: { start: 2, years: 3 },
 			ready: ans([2, 2, 2, 2, 1], [3, 2, 1, 2, 2], [2, 1, 1, 1, 1], [1, 1, 2, 2, 2], [2, 2, 2, 2, 1]),
 			roles: [['Chief executive officer', 'Management', '1111', 1, 1, 170000], ['Training manager', 'Training', '1344', 1, 1, 135000], ['Trainer and assessor', 'Training', '2422', 7.2, 9, 112000], ['Learning resource developer', 'Training', '2233', 0.8, 1, 110000], ['Compliance and quality manager', 'Compliance', '1399', 1, 1, 130000], ['Student support officer', 'Student services', '2721', 1.6, 2, 88000], ['Enrolments and administration officer', 'Student services', '5311', 2.6, 3, 76000], ['Marketing and student recruitment coordinator', 'Marketing', '2251', 0.8, 1, 95000], ['Accounts officer', 'Finance', '5511', 0.6, 1, 80000]],
@@ -2421,7 +2408,7 @@
 			fin: { cashPct: 0, avoidPct: 30, servicePct: 60, margin: 0, other: 0 }
 		},
 		ndis: {
-			label: 'NDIS provider (25 staff)', org: 'Sample: NDIS provider (fictional)', profile: { sector: 'Disability support', size: 'medium', service: 'In-home and community support, one shared home, and support coordination' },
+			industry: 'Health Care and Social Assistance', label: 'NDIS provider (25 staff)', org: 'Sample: NDIS provider (fictional)', profile: { sector: 'Disability support', size: 'medium', service: 'In-home and community support, one shared home, and support coordination' },
 			defaults: { growth: 5, autoShare: 5, augShare: 15, autoAdopt: 40, autoSaving: 50, augAdopt: 40, augGain: 20 }, depts: { Support: { autoShare: 0, augShare: 10 }, Office: { autoShare: 15, augShare: 20 } }, ramp: { start: 2, years: 3 },
 			ready: ans([2, 2, 1, 2, 1], [3, 1, 1, 2, 2], [1, 1, 1, 1, 1], [1, 1, 1, 2, 2], [1, 2, 2, 2, 1]),
 			roles: [['Director', 'Management', '1111', 1, 1, 172000], ['Operations manager', 'Management', '1342', 1, 1, 145000], ['Quality and compliance manager', 'Quality', '1399', 0.8, 1, 135000], ['Disability support team leader', 'Support', '4117', 2, 2, 105000], ['Disability support worker', 'Support', '4231', 8.4, 12, 88000], ['Support coordinator', 'Support coordination', '4117', 1.8, 2, 102000], ['Rostering coordinator', 'Office', '5111', 1, 1, 88000], ['Intake and administration officer', 'Office', '5311', 1.6, 2, 80000], ['NDIS claims and payroll officer', 'Office', '5511', 1, 1, 86000], ['HR and recruitment officer', 'Office', '2231', 0.6, 1, 105000], ['Marketing and community engagement officer', 'Office', '2251', 0.4, 1, 98000]],
@@ -2530,7 +2517,7 @@
 		var d = SAMPLES[kind] || SAMPLES.ngo;
 		var view = S.view;
 		S = blank();
-		S.view = view; S.org = d.org; S.sample = true; S.profile = Object.assign({}, d.profile);
+		S.view = view; S.org = d.org; S.sample = true; S.profile = Object.assign({}, d.profile); S.bench = { ind: d.industry || '', use: {} };
 		S.defaults = Object.assign({}, S.defaults, d.defaults);
 		S.depts = JSON.parse(JSON.stringify(d.depts));
 		S.ramp = Object.assign({}, d.ramp);
@@ -2720,8 +2707,9 @@
 	root.addEventListener('change', function (ev) {
 		var t = ev.target, tr = t.closest('[data-row]'), k = t.getAttribute('data-k');
 		if (t.getAttribute('data-a') === 'csv' && t.files[0]) {
-			if (t.files[0].size > 524288) { ui.msg = 'That file is larger than 512 KB.'; render(); return; }
-			t.files[0].text().then(function (x) { importCsv(x); render(); });
+			if (t.files[0].size > 10485760) { ui.msg = 'That file is larger than 10 MB. Remove the columns you don\'t need.'; render(); return; }
+			if (/\.xlsx?$/i.test(t.files[0].name)) { ui.msg = 'That is an Excel file. Open it, choose Save as, and pick CSV.'; render(); return; }
+			t.files[0].text().then(function (x) { importCsv(x); render(); }, function () { ui.msg = 'That file could not be read.'; render(); });
 			return;
 		}
 		if (t.getAttribute('data-a') === 'import-json' && t.files[0]) {
@@ -2752,6 +2740,13 @@
 		}
 		if (t.hasAttribute('data-y')) { var fs = t.closest('[data-sys]'), sid = fs.getAttribute('data-sys'); S.systems.forEach(function (s) { if (s.id === sid) { s[t.getAttribute('data-y')] = t.value.slice(0, 200); } }); render(); return; }
 		if (t.hasAttribute('data-fin')) { render(); return; }
+		if (t.hasAttribute('data-bench')) {
+			var bw = t.getAttribute('data-bench'), bid = t.id;
+			if (bw === 'ind') { S.bench.ind = t.value; } else if (bw === 'size') { S.profile.size = t.value; } else { S.bench.use[t.value] = t.checked; }
+			render();
+			if (document.getElementById(bid)) { document.getElementById(bid).focus({ preventScroll: true }); }
+			return;
+		}
 		if (t.hasAttribute('data-p')) { S.profile[t.getAttribute('data-p')] = t.value.slice(0, 80); save(); return; }
 		if (t.hasAttribute('data-r')) { own(t.getAttribute('data-r')); S.ramp[t.getAttribute('data-r')] = t.value === '' ? null : Number(t.value); render(); return; }
 		if (t.getAttribute('data-a') === 'sys-cat') { ui.sysCat = t.value; return; }
@@ -2817,7 +2812,7 @@
 	if (typeof window.aiwwInterview === 'function' && boot.interview && boot.interview.questions) {
 		interview = window.aiwwInterview({
 			root: root, boot: boot, iv: boot.interview, engine: engine, ui: ui, OCC: OCC,
-			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, benchmarkHtml: benchmarkHtml, warnings: warnings, HR: HR, readiness: readinessState, roadmap: roadmap, canReport: canReport, reportOffer: reportOffer, depts: depts, own: own, estimated: estimated,
+			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, benchmarkHtml: benchmarkHtml, compareHtml: compareHtml, warnings: warnings, HR: HR, readiness: readinessState, roadmap: roadmap, canReport: canReport, reportOffer: reportOffer, depts: depts, own: own, estimated: estimated,
 			listTypes: listTypes, listMix: listMix, listOk: listOk, setListTask: setListTask, confirmList: confirmList, listNote: listNote, tasksOf: function (r) { return taskCache[r.code]; }, loadTasks: function (then) { loadTasks(roleCodes(), then); }, outlook: outlook, outlookHtml: outlookHtml, skillsHtml: skillsHtml, skillsNote: skillsNote, outlookWhy: outlookWhy, returnHeld: returnHeld, heldText: heldText,
 			oscaHtml: oscaHtml, oscaOk: oscaOk, signOk: signOk, signHtml: signHtml, timeInputs: timeInputs, timeTotal: timeTotal, ownHtml: ownHtml, ownAdd: ownAdd, pdHtml: pdHtml, pdOpen: function (r) { return !!(ui.pd && ui.pd.id === r.id && ui.pd.items); }, testHtml: testHtml, testLevel: testLevel, MINV: MINV,
 			mapper: mapper, severalNote: severalNote, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,

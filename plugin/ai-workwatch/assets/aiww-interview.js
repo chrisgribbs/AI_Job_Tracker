@@ -533,7 +533,7 @@
 		function people_() {
 			var s = S(), tot = 0, miss = 0, h = '';
 			var add = '<form class="aiww-iv-add" data-a="add"><label>Role <input type="text" name="title" data-iv-add="title" required maxlength="150" placeholder="e.g. Receptionist"></label><label>Team <input type="text" name="dept" data-iv-add="dept" maxlength="80" list="aiww-iv-depts" placeholder="Optional"></label><label>Full-time equivalent <input type="number" name="fte" data-iv-add="fte" min="0" step="any" required placeholder="e.g. 1.6"></label><button type="submit" class="aiww-btn aiww-btn-quiet">Add role</button></form><datalist id="aiww-iv-depts">' + (s.roles.length ? P.depts() : []).map(function (d) { return '<option value="' + esc(d) + '">'; }).join('') + '</datalist>';
-			var more = '<p class="aiww-iv-ways"><label class="aiww-linkbtn aiww-plan-file">Upload a list (CSV)<input type="file" accept=".csv,text/csv,text/plain" data-a="csv" class="aiww-iv-file"></label>' + (localStorage.getItem('aiww-planner-import') ? '<button type="button" class="aiww-linkbtn" data-a="import-analysis">Use the roles from my workforce analysis</button>' : '') + '</p>';
+			var more = '<p class="aiww-iv-ways"><label class="aiww-linkbtn aiww-plan-file">Upload a list (CSV)<input type="file" accept=".csv,.txt,.xls,.xlsx,text/csv,text/plain" data-a="csv" class="aiww-iv-file"></label><a href="#aiww-payroll">Get a list from your payroll system</a>' + (localStorage.getItem('aiww-planner-import') ? '<button type="button" class="aiww-linkbtn" data-a="import-analysis">Use the roles from my workforce analysis</button>' : '') + '</p>';
 			if (!s.roles.length) {
 				return (ui.undo ? undoBar() : '') + fillBox('people') + '<p class="aiww-iv-lab">' + (P.boot.fill ? 'Or add' : 'Add') + ' your roles one at a time</p>' + add + more + '<p class="aiww-iv-ways"><button type="button" class="aiww-linkbtn" data-iv="go" data-to="team">Start from an example organisation instead</button></p>';
 			}
@@ -856,6 +856,8 @@
 			h += '</section>';
 			var bench = t.modelled_fte && t.gross > 0 ? P.benchmarkHtml(m) : '';
 			if (bench) { h += '<section class="aiww-iv-card is-wide aiww-iv-bench"><h4>Is that realistic?</h4>' + bench + '</section>'; }
+			var cmp = P.compareHtml();
+			if (cmp) { h += '<section class="aiww-iv-card is-wide"><h4>How do you compare with your industry?</h4>' + cmp + '</section>'; }
 			if (t.modelled_fte) { h += roiCard(t, Y, yrs, warn && (R.reviewRequired.length + R.hr.length)); }
 			h += skillsCard();
 			h += readyCard(R);

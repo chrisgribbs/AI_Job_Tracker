@@ -1,0 +1,76 @@
+{
+  "_note": "How to get a staff list out of common Australian payroll and rostering systems. Steps come from each vendor's own help pages; where a vendor's page does not say something, the guide says so. Check again when a vendor changes its menus, and update 'checked'.",
+  "checked": "24 December 2026",
+  "systems": [
+    {
+      "name": "Employment Hero (HR)",
+      "steps": ["Open the People menu, then Import Employees. The same page downloads your current list.", "Choose the template \"Update employee employment details\".", "Tick \"Include existing user information\". Leave \"Include terminated users\" unticked.", "Choose Download."],
+      "keep": "Job title. Group works as the team.",
+      "note": "Hours are in the pay details template instead. It also holds pay, so it is simpler to type the hours in.",
+      "sources": [["Employment Hero: download your data", "https://help.employmenthero.com/hc/en-au/articles/17427183987983-How-do-I-download-or-export-our-current-data-from-our-platform-HR-FAQ", "updated 14 October 2026"], ["Employment Hero: template columns", "https://help.employmenthero.com/hc/en-au/articles/17427152510863-Bulk-import-employees-via-CSV-file", "updated 7 December 2026"]]
+    },
+    {
+      "name": "Employment Hero Payroll (was KeyPay)",
+      "steps": ["Open Business Settings, then Payroll Settings, then Data Extracts.", "For Data Type, choose Employee Data.", "Choose \"Template with employee data\", not the one that includes terminated employees.", "Choose CSV, then Download."],
+      "keep": "JobTitle, HoursPerWeek and PrimaryLocation.",
+      "note": "This file also holds tax file numbers and bank and super details. Delete those columns before you save or share it.",
+      "sources": [["Employment Hero Payroll: download employee data", "https://help.employmenthero.com/hc/en-sg/articles/17426674144015-How-do-I-download-my-employee-data-Payroll-FAQ", "updated 29 September 2026"], ["Employment Hero Payroll: column list", "https://help.employmenthero.com/hc/en-au/articles/4451048270351", ""]]
+    },
+    {
+      "name": "Humanforce",
+      "steps": ["Open People, then People Directory.", "Choose Export People.", "Choose Current Staff.", "Open the CSV file when the export finishes."],
+      "keep": "The job title, team and weekly hours columns, if your file has them.",
+      "note": "Humanforce's page doesn't list the columns. It says the file holds all people and job data, so expect to delete most of it.",
+      "sources": [["Humanforce: export people and job data", "https://help.humanforce.com/hc/en-au/articles/15234099951119-Exporting-People-and-Job-Data-via-the-People-Directory", ""]]
+    },
+    {
+      "name": "MYOB AccountRight (desktop)",
+      "steps": ["Open the File menu, then Import/Export Assistant.", "Choose Export Data, then Next. Choose Cards, then Employee cards, then Next.", "Leave the format as it is and choose Next.", "Add only the fields you need, then choose Export.", "Open the file in Excel and save it as CSV."],
+      "keep": "The field where you record each person's job. AccountRight has an Employment Classification field, which some businesses use for this.",
+      "note": "MYOB's page covers AccountRight Plus and Premier and doesn't mention a job title field. If you don't record jobs in MYOB, add a \"Job title\" column yourself.",
+      "sources": [["MYOB: print or export employee details", "https://myob.com/support/myob-business/payroll/reviewing-payroll-information/print-or-export-employee-details?productview=Desktop", ""], ["MYOB: employee payroll information", "https://www.myob.com/au/support/myob-business/payroll/add-an-employee/enter-employee-payroll-information", ""]]
+    },
+    {
+      "name": "MYOB Business (web browser)",
+      "steps": ["Open the Reporting menu, then Reports, then the Payroll tab.", "Open the Employment Details report.", "Choose Export, then Excel.", "Add a \"Job title\" column if there isn't one, then save it as CSV."],
+      "keep": "Job title, and hours if you add them.",
+      "note": "MYOB says this report shows employee information, tax status and pay basis. It doesn't mention job titles, so you may need to type them in.",
+      "sources": [["MYOB: payroll reports", "https://www.myob.com/au/support/myob-business/reporting/payroll-reports?productview=Browser", ""]]
+    },
+    {
+      "name": "QuickBooks Payroll",
+      "steps": ["Open Payroll Settings, then Data Extracts (under Business Management).", "For Data Type, choose employee data.", "Choose \"Template with employee data\", not the one that includes terminated employees.", "Choose CSV, then Download."],
+      "keep": "HoursPerWeek, PrimaryLocation and JobTitle if it is there.",
+      "note": "QuickBooks' own page doesn't list a job title column. If yours has none, add one. The file can also hold tax, bank and super details, so delete those columns.",
+      "sources": [["QuickBooks: export payroll data", "https://quickbooks.intuit.com/learn-support/en-au/help-article/payroll-reports/export-payroll-data/L21WSfyhO_AU_en_AU", ""], ["QuickBooks: employee data columns", "https://quickbooks.intuit.com/learn-support/en-au/help-article/payroll-setup/import-employee-data-quickbooks-online/L9z7nKImX_AU_en_AU", ""]]
+    },
+    {
+      "name": "Reckon One",
+      "steps": ["Open the Payroll menu, then Employees.", "Choose \"Show/hide columns\" and leave only Job title and Employment type showing.", "Count the people in each job, and add the jobs here one at a time."],
+      "keep": "Job title and the number of people in each.",
+      "note": "Reckon's page describes this list on screen, but not a way to export it.",
+      "sources": [["Reckon: view payroll employees", "https://help.reckon.com/article/r0idb4tlyp-reckon-one-view-payroll-employees", ""]]
+    },
+    {
+      "name": "Xero Payroll",
+      "steps": ["Find the Employee Remuneration report in your payroll reports and export it to a spreadsheet.", "Check the Classification column. If you record jobs there, rename it \"Job title\".", "If you don't, add a \"Job title\" column and fill it in.", "Save it as CSV."],
+      "keep": "Job title, and weekly hours if you add them.",
+      "note": "Xero has no report that shows its job title field. Customers have asked for one, and in March 2026 Xero suggested the Classification field instead. We couldn't open Xero's own help page for this report, so menu names may differ.",
+      "sources": [["Xero: job title request and reply", "https://productideas.xero.com/forums/967118-payroll-expenses/suggestions/45636028-au-payroll-job-title-field-in-employee-contact-d", "reply dated 12 March 2026"]]
+    },
+    {
+      "name": "Deputy (rostering)",
+      "steps": ["On the People page, choose Add People, then Bulk import and update.", "Choose Update team members, then Download, then CSV. You need System Administrator access.", "Add a column headed \"Job title\" and fill it in."],
+      "keep": "Your new Job title column, and Main Location as the team.",
+      "note": "Deputy's Role column is the person's access level, such as Employee or Supervisor, not their job. Don't use it as the job title.",
+      "sources": [["Deputy: bulk import or update", "https://help.deputy.com/hc/en-au/articles/5898002694287", ""]]
+    },
+    {
+      "name": "Any other system, or a spreadsheet",
+      "steps": ["Look for an employee list, employee details report or data export, and save it as CSV or Excel.", "Keep job title, team and weekly hours. Delete everything else.", "Save it as CSV."],
+      "keep": "Job title is the only column you must have.",
+      "note": "With fewer than about 20 roles, typing them in is often quicker.",
+      "sources": []
+    }
+  ]
+}
