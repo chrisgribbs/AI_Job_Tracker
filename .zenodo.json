@@ -1,7 +1,7 @@
 {
   "title": "AI WorkWatch Australia: documented AI-attributed job changes and exposure-gradient monitor",
   "upload_type": "dataset",
-  "description": "Verified Australian job changes that employers themselves link to AI, coded to a published codebook (docs/CODEBOOK.md) with blind second coding, plus a log of redundancy rounds with no AI link for comparison, a recall audit against other Australian trackers, and pre-registered analysis code (analysis/, docs/PREREGISTRATION.md). Method: docs/METHODOLOGY.md. WorkWatch AI research is AI-assisted and partly AI-generated: an AI model (Claude, by Anthropic) wrote the code and drafted the method and text; a person approves every change and verifies every counted event (docs/METHODOLOGY.md, section 0). Literature review: docs/LITERATURE-REVIEW.md.",
+  "description": "Verified Australian job changes that employers themselves link to AI, coded to a published codebook (docs/CODEBOOK.md) with blind second coding, plus a log of redundancy rounds with no AI link for comparison, a recall audit against other Australian trackers, and pre-registered analysis code (analysis/, docs/PREREGISTRATION.md). Method: docs/METHODOLOGY.md. The research is AI-assisted and directed by Dr Chris Gribble, who sets the questions and guardrails, judges AI's suggestions on their merit and decides what is adopted. AI (mainly Claude, by Anthropic) wrote the code and drafted much of the method and most of the text; a person verifies every counted event (docs/METHODOLOGY.md, section 0). Literature review: docs/LITERATURE-REVIEW.md.",
   "creators": [
     {
       "name": "Gribble, Chris",

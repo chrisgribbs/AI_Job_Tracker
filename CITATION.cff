@@ -21,5 +21,6 @@ abstract: >-
   Verified Australian job changes that employers themselves link to AI, coded to a
   published codebook with blind second coding, plus a log of redundancy rounds with
   no AI link for comparison, and pre-registered code for an exposure-gradient
-  difference-in-differences test on official ABS and JSA data. WorkWatch AI research
-  is AI-assisted and partly AI-generated (docs/METHODOLOGY.md, section 0).
+  difference-in-differences test on official ABS and JSA data. The research
+  is AI-assisted and directed by Dr Chris Gribble; AI wrote the code and drafted much
+  of the method and text (docs/METHODOLOGY.md, section 0).
