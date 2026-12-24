@@ -244,8 +244,8 @@ class AIWW_Public {
 
 		$notes = array();
 		$notes[] = sprintf( __( 'Counts Australian jobs in verified events since %s where the employer said AI was the reason or one of the reasons. Cuts already made are dated by when they took effect (or were announced); announced cuts by the announcement. Neither is dated by when we found the report. Where a range was reported, the lower figure is used.', 'ai-workwatch' ), self::d( $s['since'] ) );
-		if ( 0 === (int) $s['reductions_today'] ) {
-			$notes[] = __( 'No AI-attributed cuts were documented as taking effect today. This does not mean no jobs were affected in Australia.', 'ai-workwatch' );
+		if ( 0 === (int) $s['reductions_month'] ) {
+			$notes[] = __( 'No AI-attributed cuts are documented as taking effect this month so far. This does not mean no jobs were affected in Australia.', 'ai-workwatch' );
 		}
 		if ( $s['reductions_events'] && $s['reductions_other'] ) {
 			$notes[] = sprintf( __( 'In %1$s of the %2$s counted events, the employer also gave other reasons, such as cost cutting or weaker demand.', 'ai-workwatch' ), self::n( $s['reductions_other'] ), self::n( $s['reductions_events'] ) );
@@ -272,8 +272,8 @@ class AIWW_Public {
 
 	/**
 	 * The formal count: cuts already made and cuts announced, side by side.
-	 * Both have the same periods, and each names the events it is made of, so
-	 * a card marked "Counted" can always be found in a number.
+	 * Both run month by month on one scale, and each names the events it is
+	 * made of, so a card marked "Counted" can always be found in a number.
 	 */
 	private static function formal( array $s ) {
 		$ev   = AIWW_Events::counted();
@@ -281,15 +281,25 @@ class AIWW_Public {
 			array( 'occurred', 'neg', 'reductions', __( 'Already cut', 'ai-workwatch' ), __( 'By the date the cut took effect, or the announcement date if no other date is known.', 'ai-workwatch' ) ),
 			array( 'planned', 'warn', 'planned', __( 'Announced, not yet carried out', 'ai-workwatch' ), __( 'By the date of the announcement. A cut moves to "Already cut" once it is confirmed to have happened.', 'ai-workwatch' ) ),
 		);
+		$list = self::last_months( (string) $s['today'] );
+		$prev = $list[ count( $list ) - 2 ];
+		$max  = 1;
+		foreach ( $list as $m ) {
+			$max = max( $max, $s['reductions_months'][ $m ] ?? 0, $s['planned_months'][ $m ] ?? 0 );
+		}
 		$h = '<div class="aiww-formal" id="aiww-formal" role="group" aria-label="' . esc_attr__( 'Documented AI-attributed job cuts', 'ai-workwatch' ) . '">';
 		foreach ( $rows as $r ) {
 			list( $k, $tone, $f, $label, $dated ) = $r;
 			$h .= '<section class="aiww-cell ' . esc_attr( $tone ) . '"><h5>' . esc_html( $label ) . '</h5>'
 				. '<p class="aiww-formal-n"><span class="aiww-num">' . esc_html( self::n( $s[ $f . '_total' ] ) ) . '</span> <span class="aiww-lbl">' . esc_html__( 'Australian jobs since tracking began', 'ai-workwatch' ) . '</span></p><dl>';
-			foreach ( array( 'today' => __( 'Today', 'ai-workwatch' ), 'month' => __( 'This month', 'ai-workwatch' ), 'year' => __( 'This year', 'ai-workwatch' ) ) as $p => $l ) {
-				$h .= '<div><dt>' . esc_html( $l ) . '</dt><dd>' . esc_html( self::n( $s[ $f . '_' . $p ] ) ) . '</dd></div>';
+			foreach ( array(
+				array( __( 'This month', 'ai-workwatch' ), $s[ $f . '_month' ] ),
+				array( __( 'Last month', 'ai-workwatch' ), $s[ $f . '_months' ][ $prev ] ?? 0 ),
+				array( __( 'This year', 'ai-workwatch' ), $s[ $f . '_year' ] ),
+			) as $p ) {
+				$h .= '<div><dt>' . esc_html( $p[0] ) . '</dt><dd>' . esc_html( self::n( $p[1] ) ) . '</dd></div>';
 			}
-			$h .= '</dl>';
+			$h .= '</dl>' . self::month_bars( $s[ $f . '_months' ], $list, $max );
 			if ( $ev[ $k ] ) {
 				$h .= '<p class="aiww-formal-t">' . esc_html__( 'Made up of', 'ai-workwatch' ) . '</p><ul>';
 				foreach ( array_slice( $ev[ $k ], 0, 6 ) as $e ) {
@@ -304,6 +314,28 @@ class AIWW_Public {
 			$h .= '<p class="aiww-note">' . esc_html( $dated ) . '</p></section>';
 		}
 		return $h . '<section class="aiww-cell pos"><h5>' . esc_html__( 'AI-related jobs created', 'ai-workwatch' ) . '</h5><p class="aiww-formal-n"><span class="aiww-num">' . esc_html( self::n( $s['created_total'] ) ) . '</span> <span class="aiww-lbl">' . esc_html__( 'Australian jobs since tracking began', 'ai-workwatch' ) . '</span></p></section></div>';
+	}
+
+	/** The last twelve calendar months up to a date, oldest first, as '2026-11'. Pure. */
+	public static function last_months( $today, $count = 12 ) {
+		$n   = 12 * (int) substr( $today, 0, 4 ) + (int) substr( $today, 5, 2 ) - 1;
+		$out = array();
+		for ( $i = $n - $count + 1; $i <= $n; $i++ ) {
+			$out[] = sprintf( '%04d-%02d', intdiv( $i, 12 ), $i % 12 + 1 );
+		}
+		return $out;
+	}
+
+	/** One bar a month, each with its number. $max is shared by both totals so their bars can be compared. */
+	private static function month_bars( array $jobs, array $list, $max ) {
+		$h = '<p class="aiww-formal-t">' . esc_html( sprintf( __( 'Month by month, %1$s to %2$s', 'ai-workwatch' ), self::period( $list[0] ), self::period( end( $list ) ) ) ) . '</p><ol class="aiww-months">';
+		foreach ( $list as $m ) {
+			$v    = (int) ( $jobs[ $m ] ?? 0 );
+			$full = self::period( $m ) . ': ' . sprintf( _n( '%s job', '%s jobs', $v, 'ai-workwatch' ), self::n( $v ) );
+			$h   .= '<li' . ( $v ? '' : ' class="is-zero"' ) . ' title="' . esc_attr( $full ) . '" aria-label="' . esc_attr( $full ) . '"><span class="aiww-m-bar" aria-hidden="true"><b>' . esc_html( self::n( $v ) ) . '</b>'
+				. ( $v ? '<i style="height:' . esc_attr( round( 100 * $v / $max, 1 ) ) . '%"></i>' : '' ) . '</span><span class="aiww-m-l" aria-hidden="true">' . esc_html( substr( self::period( $m ), 0, 1 ) ) . '<span>' . esc_html( substr( self::period( $m ), 1, 2 ) ) . '</span></span></li>';
+		}
+		return $h . '</ol>';
 	}
 
 	/** The id of an event in the list, so a number can link to the case behind it. */
@@ -737,7 +769,7 @@ class AIWW_Public {
 		$h .= self::recall_section();
 		$h .= $sec( __( '5. Timeliness', 'ai-workwatch' ), array(
 			__( 'News sources are checked several times a day. Official statistics follow their own release schedules and are never treated as daily data.', 'ai-workwatch' ),
-			__( 'Events are dated by when the change took effect, or else when it was announced, not when we found the report. A newly found report of an old event does not appear as a cut today.', 'ai-workwatch' ),
+			__( 'Events are dated by when the change took effect, or else when it was announced, not when we found the report. A newly found report of an old event does not appear as a new cut this month.', 'ai-workwatch' ),
 		) );
 		$h .= $sec( __( '6. Coherence with official statistics', 'ai-workwatch' ), array(
 			__( 'Occupation data follow the ABS classifications. From September 2026 the ABS Labour Force survey codes occupations to OSCA, while the AI exposure scores and job advertisement series use ANZSCO. Mappings between them use official ABS correspondences, and occupations that split or merge between the two are flagged.', 'ai-workwatch' ),
