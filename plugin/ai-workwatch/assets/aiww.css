@@ -1431,7 +1431,7 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-chips-l{margin:12px 0 4px;font-size:.85rem;color:var(--aiww-muted)}
 
 /* The formal count: already cut and announced side by side, each naming its events. */
-.aiww-formal{display:grid;grid-template-columns:repeat(2,minmax(0,2fr)) minmax(0,1fr);gap:12px;margin:0 0 .75em;scroll-margin-top:80px}
+.aiww-formal{display:grid;grid-template-columns:repeat(2,minmax(0,2fr)) minmax(0,1fr);gap:12px;margin:0 0 .75em}
 .aiww .aiww-formal h5{margin:0;font-size:1rem;line-height:1.3;color:var(--aiww-fg);text-transform:none;letter-spacing:0}
 .aiww-formal p{margin:0}.aiww-formal .aiww-num,.aiww-formal .aiww-formal-n .aiww-lbl{display:block}
 .aiww-formal dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0;padding:8px 0;border-block:1px solid var(--aiww-line)}
@@ -1447,4 +1447,4 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww .aiww-ev-chips .aiww-flag.is-counted a,.aiww-app .aiww-main .aiww-ev-chips .aiww-flag.is-counted a{color:inherit!important;text-decoration:none}
 .aiww .aiww-ev-chips .aiww-flag.is-counted a:is(:hover,:focus-visible){text-decoration:underline}
 .aiww-x-ev.is-counted:has(.is-plan){--ev:var(--aiww-neg);border-left-color:var(--aiww-neg)}.aiww-x-ev.is-counted:has(.is-plan) .aiww-x-flag{color:var(--aiww-neg)}
-.aiww-event{scroll-margin-top:80px}.aiww-event:target{outline:2px solid var(--aiww-accent);outline-offset:6px;border-radius:6px}
+.aiww-event:target{outline:2px solid var(--aiww-accent);outline-offset:6px;border-radius:6px}
