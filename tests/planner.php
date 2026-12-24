@@ -385,4 +385,18 @@ if ( $node ) {
 	$code = 'const e=require("' . AIWW_DIR . 'assets/aiww-planner.js");console.log(JSON.stringify([e.roleCapacity({fte:10,growth:0,newDemand:0,automation:[{share:.5,adoption:1,netSaving:-.2}],augmentation:[{share:.5,adoption:1,outputGain:-.2}]}).projected,["measured","documented","agreed","assumed",undefined].map(e.confidence),e.weakest("independent","internal"),e.weakest("independent","none"),e.weakest("independent","independent")]))';
 	ok( array( 12.25, array( 'high', 'medium', 'medium', 'low', 'low' ), 'internal', 'none', 'independent' ) == json_decode( (string) shell_exec( $node . ' -e ' . escapeshellarg( $code ) ), true ), 'JavaScript agrees; confidence follows the evidence, and a result is as tested as its weakest figure' );
 }
+// Skills by role: a starting list for every occupation, credited, and never part of a figure.
+$sb = array(); $sn = 0;
+foreach ( $boot['occ'] as $o ) {
+	$k = AIWW_Employer::skills_for( $o['c'] );
+	if ( 'none' === $k['fit'] ) { ++$sn; if ( $k['core'] || $k['jobs'] || AIWW_Employer::role_skills_html( $o['c'] ) ) { $sb[] = $o['c']; } continue; }
+	$nm = array_column( array_merge( $k['core'], $k['more'] ), 0 );
+	if ( ! in_array( $k['fit'], array( 'close', 'part' ), true ) || ! $k['jobs'] || 5 !== count( $k['core'] ) || count( $k['more'] ) > 3 || count( $k['soft'] ) > 6 || count( $nm ) !== count( array_unique( $nm ) ) ) { $sb[] = $o['c']; }
+}
+ok( ! $sb && 13 === $sn && null === AIWW_Employer::skills_for( '0000' ), 'every occupation has a skills list, or says it is too mixed for one ' . implode( ', ', $sb ) );
+$sp = array_column( AIWW_Employer::skills_for( '2613' )['core'], 0 ); $sm = array_column( AIWW_Employer::skills_for( '3212' )['core'], 0 );
+ok( in_array( 'Programming', $sp, true ) && in_array( 'Repairing', $sm, true ) && ! in_array( 'Programming', $sm, true ), 'programmers and mechanics get the skills they should' );
+$sh = AIWW_Employer::role_skills_html( '5511' );
+ok( false !== strpos( $sh, 'O*NET 31.1 Database' ) && false !== strpos( $sh, 'creativecommons.org/licenses/by/4.0' ) && false !== strpos( $sh, 'has not approved' ) && false !== strpos( $sh, 'US data' ), 'the list credits O*NET as its licence asks, and says it is US data' );
+ok( false === strpos( file_get_contents( AIWW_DIR . 'data/role-skills.json' ), '"share' ) && false !== strpos( $js, 'It never feeds a figure' ), 'no share of working time comes with the skills' );
 exit( $f ? 1 : 0 );

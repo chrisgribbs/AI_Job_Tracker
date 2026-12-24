@@ -307,7 +307,7 @@
 	var TESTED = ['autoAdopt', 'autoSaving', 'augAdopt', 'augGain'];
 	var OSCA = boot.osca || { occ: {}, map: {} };
 
-	var taskCache = Object.assign({}, boot.tasks || {});
+	var taskCache = Object.assign({}, boot.tasks || {}), skillCache = Object.assign({}, boot.skills || {});
 	var ui = { scope: 'org', open: null, search: '', searchFor: null, msg: '', closed: { review: true, systems: true, cap: true, ready: true, assume: true, results: true, money: true, report: true } };
 
 	function blank() {
@@ -755,6 +755,47 @@
 		}).join('') + '</div>' + (o.soft.length ? '<p class="aiww-note">Already done by ordinary software, so not counted as something AI could do: ' + esc(o.soft.join('; ')) + '</p>' : '') + (o.unknown.length ? '<p class="aiww-note">Not sorted yet: ' + esc(o.unknown.join(' ')) + '</p>' : '')
 			+ (o.studies.length ? '<p class="aiww-note"><strong>Research on this kind of work:</strong> ' + o.studies.map(function (s) { return esc(s.f) + ' <a href="' + esc(s.u) + '" target="_blank" rel="noopener">' + esc(s.n) + '</a>.'; }).join(' ') + '</p>' : '');
 	}
+	/*
+	 * The skills a role leans on: a starting list from the US O*NET database that the
+	 * employer can cut, add to and confirm. It never feeds a figure. Changes belong to
+	 * the occupation they were made for, so a new occupation starts again.
+	 */
+	function skillState(r) { return r.sk && r.sk.code === r.code ? r.sk : { code: r.code, off: {}, own: [], ok: false }; }
+	function skillsOf(r) {
+		var k = r.code && skillCache[r.code], st = skillState(r), all;
+		if (!k) { return null; }
+		all = k.core.map(function (x) { return { n: x[0], d: x[1], kind: 'core' }; }).concat(k.more.map(function (x) { return { n: x[0], d: x[1], kind: 'more' }; }));
+		return { fit: k.fit, jobs: k.jobs, low: k.low, soft: k.soft, ok: st.ok, off: all.filter(function (x) { return st.off[x.n]; }), on: all.filter(function (x) { return !st.off[x.n]; }).concat(st.own.map(function (n) { return { n: n, d: '', kind: 'own' }; })) };
+	}
+	function skillsNote() {
+		var s = boot.skillSource || {};
+		return 'The skills are a starting point from US data, not a measure of your people. They are adapted from the <a href="' + esc(s.url || '') + '" target="_blank" rel="noopener">' + esc(s.source || '') + '</a>, <a href="' + esc(s.licenceUrl || '') + '" target="_blank" rel="noopener">' + esc(s.licence || '') + '</a>. We matched its jobs to Australian occupations, chose which skills to show and reworded their names. USDOL/ETA has not approved, endorsed or tested these changes. The list changes no figure.';
+	}
+	var SKILL_KIND = { core: 'Matters most', more: 'Matters more here than in most jobs', own: 'Added by you' };
+	function skillsHtml(r) {
+		var k = skillsOf(r), h;
+		if (!k) { return ''; }
+		h = '<div class="aiww-sk" data-row="' + esc(r.id) + '"><h5>Skills this job leans on <span class="aiww-emp-conf ' + (k.ok ? 'is-exact">Confirmed' : 'is-possible">Starting list') + '</span></h5>'
+			+ (k.fit === 'none' ? '<p>This occupation mixes jobs that are too different to suggest a list. Add the skills that matter here.</p>' : '');
+		['core', 'more', 'own'].forEach(function (g) {
+			var l = k.on.filter(function (x) { return x.kind === g; });
+			if (l.length) { h += '<p><strong>' + SKILL_KIND[g] + '</strong></p><ul>' + l.map(function (x) { return '<li><span><strong>' + esc(x.n) + '</strong>' + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span><button type="button" class="aiww-linkbtn" data-a="sk-off" data-n="' + esc(x.n) + '" aria-label="Remove ' + esc(x.n) + '">Remove</button></li>'; }).join('') + '</ul>'; }
+		});
+		if (k.low && k.fit !== 'none') { h += '<p>None of these general skills stands out strongly for this job. Its tasks tell you more.</p>'; }
+		if (k.off.length) { h += '<p class="aiww-note">Removed: ' + k.off.map(function (x) { return esc(x.n) + ' <button type="button" class="aiww-linkbtn" data-a="sk-on" data-n="' + esc(x.n) + '" aria-label="Put back ' + esc(x.n) + '">Put back</button>'; }).join(', ') + '</p>'; }
+		h += '<p class="aiww-plan-ownadd"><label>Add a skill <input type="text" maxlength="80" data-sk-own placeholder="e.g. Manual handling"></label> <button type="button" class="aiww-btn aiww-btn-quiet" data-a="sk-add">Add skill</button></p>';
+		if (k.soft.length) { h += '<p><strong>Software often asked for in US job ads:</strong> ' + esc(k.soft.join(', ')) + '.</p>'; }
+		return h + '<p><button type="button" class="aiww-btn aiww-btn-quiet" data-a="' + (k.ok ? 'sk-no">Change my mind' : 'sk-yes">Yes, these fit the job') + '</button></p>'
+			+ (k.jobs.length ? '<p class="aiww-note">Based on the US job' + (k.jobs.length > 1 ? 's' : '') + ': ' + esc(k.jobs.join('; ')) + '.' + (k.fit === 'part' ? ' This is only a loose match, so check it carefully.' : '') + '</p>' : '') + '</div>';
+	}
+	/* The report's version, one line for skills and one for software. */
+	function skillsRows(r) {
+		var k = skillsOf(r);
+		if (!k || !(k.on.length || k.soft.length)) { return ''; }
+		return '<div class="r-ol is-skill"><strong>Skills</strong><div>' + (k.on.length ? '<p>' + esc(k.on.map(function (x) { return x.n; }).join(', ')) + '.</p>' : '')
+			+ (k.soft.length ? '<p>Software often asked for in US job ads: ' + esc(k.soft.join(', ')) + '.</p>' : '')
+			+ '<p>' + (k.ok ? 'Confirmed by the organisation.' : 'Starting list from US data' + (k.fit === 'part' ? ', a loose match' : '') + ', not confirmed.') + '</p></div></div>';
+	}
 	/* Why each column is there, with its source. */
 	function outlookWhy() {
 		var E = boot.bench && boot.bench.skills || {}, row = function (k, t) { var e = E[k]; return e ? '<li><strong>' + t + '</strong> ' + esc(e.text) + ' <a href="' + esc(e.url) + '" target="_blank" rel="noopener">' + esc(e.name) + '</a>.</li>' : ''; };
@@ -762,7 +803,7 @@
 	}
 	function listNote() {
 		var s = boot.taskSource || {};
-		return 'The tasks are the official ones for each occupation (ANZSCO v1.3). How they are sorted starts as an estimate from <a href="' + esc(s.url || '') + '" target="_blank" rel="noopener">Jobs and Skills Australia\'s task scores</a>, which JSA made with an AI model. Our rule: a task is one AI could do when its automation score is at least 0.7 and no lower than its augmentation score, one AI could help with when its augmentation score is at least 0.5, and otherwise one for people. Until you enter times, every task counts the same, because no official data say how long each takes. Work that ordinary software already does is kept apart from AI.';
+		return 'The tasks are the official ones for each occupation (ANZSCO v1.3). How they are sorted starts as an estimate from <a href="' + esc(s.url || '') + '" target="_blank" rel="noopener">Jobs and Skills Australia\'s task scores</a>, which JSA made with an AI model. Our rule: a task is one AI could do when its automation score is at least 0.7 and no lower than its augmentation score, one AI could help with when its augmentation score is at least 0.5, and otherwise one for people. Until you enter times, every task counts the same, because we found no reliable data on how long each takes. Work that ordinary software already does is kept apart from AI.';
 	}
 	/* Loads the official tasks for these occupations, then calls back once. */
 	function loadTasks(codes, then) {
@@ -771,7 +812,7 @@
 		left.forEach(function (c) {
 			taskCache[c] = 'loading';
 			fetch(boot.tasksUrl + c, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-				.then(function (d) { taskCache[c] = d.tasks; }, function () { taskCache[c] = 'error'; })
+				.then(function (d) { taskCache[c] = d.tasks; skillCache[c] = d.skills; }, function () { taskCache[c] = 'error'; })
 				.then(function () { if (!--n) { then(); } });
 		});
 	}
@@ -1103,7 +1144,7 @@
 		} else { h += ' No time shares entered, so every task counts the same.'; }
 		h += '</p>';
 		if (ma !== null) { h += '<p>JSA exposure of the ticked tasks, averaged the way JSA averages an occupation: automation <strong>' + num(ma, 2) + '</strong>, augmentation <strong>' + num(mg, 2) + '</strong> (occupation: ' + num(OCC[r.code].a, 2) + ' and ' + num(OCC[r.code].u, 2) + '). They suggest the kind of task and never set a share, adoption or saving.</p>'; }
-		h += timeTotal(r) + (r.pdOld ? '' : own) + oscaHtml(r) + signHtml(r);
+		h += timeTotal(r) + (r.pdOld ? '' : own) + oscaHtml(r) + signHtml(r) + skillsHtml(r) + '<p class="aiww-note">' + skillsNote() + '</p>';
 		h += '<label>Add tasks from another occupation <input type="search" data-a="task-search" placeholder="e.g. bookkeeper" value=""></label><ul class="aiww-plan-tadd"></ul>';
 		h += '<p><button type="button" class="aiww-linkbtn" data-a="clear-tasks">Remove the time shares</button> · <button type="button" class="aiww-linkbtn" data-a="close-tasks">Done</button></p></div>';
 		return h;
@@ -1113,7 +1154,7 @@
 		if (taskCache[c] === 'loading') { return; }
 		taskCache[c] = 'loading';
 		fetch(boot.tasksUrl + c, { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : Promise.reject(); })
-			.then(function (d) { taskCache[c] = d.tasks; render(); })
+			.then(function (d) { taskCache[c] = d.tasks; skillCache[c] = d.skills; render(); })
 			.catch(function () { taskCache[c] = 'error'; render(); });
 	}
 
@@ -2048,8 +2089,8 @@
 			+ evidenceReport(rows)
 			+ '<h3>How to read the lists</h3>' + repTable(['Heading', 'What it means', 'What to do about skills'], OUTLOOK.map(function (c) { return ['<strong>' + c[1] + '</strong>', c[2], c[3]]; }))
 			+ '<h3>Why it matters</h3>' + outlookWhy()
-			+ rows.map(function (x) { var o = outlook(x.r); return '<div class="r-role"><h3>' + esc(x.r.title) + ' <small>' + esc(OCC[x.r.code].n) + (o && !o.ok ? ' · suggested, not confirmed' : '') + '</small></h3>' + (o ? outlookRows(o) + timesReport(x.r) : '<p>The task list could not be loaded.</p>') + '</div>'; }).join('') + roleStudies(rows)
-			+ rNote(listNote());
+			+ rows.map(function (x) { var o = outlook(x.r); return '<div class="r-role"><h3>' + esc(x.r.title) + ' <small>' + esc(OCC[x.r.code].n) + (o && !o.ok ? ' · suggested, not confirmed' : '') + '</small></h3>' + (o ? outlookRows(o) + skillsRows(x.r) + timesReport(x.r) : '<p>The task list could not be loaded.</p>') + '</div>'; }).join('') + roleStudies(rows)
+			+ rNote(listNote()) + rNote(skillsNote());
 	}
 	/* How far each role has been checked, and who by. */
 	function evidenceReport(rows) {
@@ -2111,6 +2152,10 @@
 		lines.push('');
 		lines.push('Role,Task,Kind,Share of working time %,How it is known,Confidence,Evidence');
 		S.roles.forEach(function (r) { taskRows(r).forEach(function (x) { lines.push([r.title, x.task, TTYPES[x.type], isNum(x.share) ? Math.round(x.share * 10) / 10 : '', x.est ? 'Equal split, starting estimate' : (isNum(x.share) ? BASIS[x.basis] : ''), isNum(x.share) ? CONF[x.conf] : '', x.ref].map(cell).join(',')); }); });
+		lines.push('');
+		lines.push('Role,Skill or software,Kind,Status');
+		S.roles.forEach(function (r) { var sk = skillsOf(r); if (sk) { sk.on.map(function (x) { return [r.title, x.n, SKILL_KIND[x.kind], sk.ok ? 'confirmed' : 'starting list, US data']; }).concat(sk.soft.map(function (x) { return [r.title, x, 'Software in US job ads', 'US data']; })).forEach(function (x) { lines.push(x.map(cell).join(',')); }); } });
+		lines.push(cell(skillsNote().replace(/<[^>]+>/g, '')));
 		lines.push('');
 		lines.push('Figure,Test status,Checked by,Rests on,Date');
 		TESTED.forEach(function (f) { var v = S.tested[f] || {}, st = testOf(f); lines.push([LABEL[f], TESTS[st]].concat(st === 'none' ? ['', '', ''] : [v.by, v.ref, v.date]).map(cell).join(',')); });
@@ -2575,6 +2620,14 @@
 			case 'own-drop': delete r.tasks.items[b.getAttribute('data-key')]; break;
 			case 'sign-yes': var sg = {}; ['name', 'pos'].forEach(function (k) { sg[k] = tr.querySelector('[data-sign="' + k + '"]').value.trim().slice(0, 80); }); if (!sg.name || !sg.pos) { tr.querySelector('[data-sign="' + (sg.name ? 'pos' : 'name') + '"]').focus(); return; } sg.date = new Date().toISOString().slice(0, 10); sg.sig = signSig(r); r.sign = sg; break;
 			case 'sign-no': r.sign = null; break;
+			case 'sk-off': case 'sk-on': case 'sk-add': case 'sk-yes': case 'sk-no':
+				var sk = skillState(r), sn = b.getAttribute('data-n');
+				if (a === 'sk-add') {
+					var si = tr.querySelector('[data-sk-own]'), sv = si.value.trim().slice(0, 80);
+					if (!sv) { si.focus(); return; }
+					if (!skillsOf(r).on.some(function (x) { return x.n.toLowerCase() === sv.toLowerCase(); })) { sk.own.push(sv); }
+				} else if (a === 'sk-on') { delete sk.off[sn]; } else if (a === 'sk-off') { if (sk.own.indexOf(sn) >= 0) { sk.own.splice(sk.own.indexOf(sn), 1); } else { sk.off[sn] = 1; } }
+				sk.ok = a === 'sk-yes'; r.sk = sk; break;
 			case 'test-again': var tf = S.tested[b.getAttribute('data-f')]; tf.sig = testSig(b.getAttribute('data-f')); tf.date = new Date().toISOString().slice(0, 10); break;
 			case 'clear-tasks': if (openRow && openRow.tasks) { Object.keys(openRow.tasks.items).forEach(function (k) { var i = openRow.tasks.items[k]; i.share = null; delete i.basis; delete i.ref; }); } ui.open = null; break;
 			case 'add-occ': if (openRow) { var c = b.getAttribute('data-code'); if (c !== openRow.code && openRow.tasks.extra.indexOf(c) < 0 && openRow.tasks.extra.length < 3) { openRow.tasks.extra.push(c); } } break;
@@ -2741,7 +2794,7 @@
 		interview = window.aiwwInterview({
 			root: root, boot: boot, iv: boot.interview, engine: engine, ui: ui, OCC: OCC,
 			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, benchmarkHtml: benchmarkHtml, warnings: warnings, HR: HR, readiness: readinessState, roadmap: roadmap, canReport: canReport, reportOffer: reportOffer, depts: depts, own: own, estimated: estimated,
-			listTypes: listTypes, listMix: listMix, listOk: listOk, setListTask: setListTask, confirmList: confirmList, listNote: listNote, tasksOf: function (r) { return taskCache[r.code]; }, loadTasks: function (then) { loadTasks(roleCodes(), then); }, outlook: outlook, outlookHtml: outlookHtml, outlookWhy: outlookWhy, returnHeld: returnHeld, heldText: heldText,
+			listTypes: listTypes, listMix: listMix, listOk: listOk, setListTask: setListTask, confirmList: confirmList, listNote: listNote, tasksOf: function (r) { return taskCache[r.code]; }, loadTasks: function (then) { loadTasks(roleCodes(), then); }, outlook: outlook, outlookHtml: outlookHtml, skillsHtml: skillsHtml, skillsNote: skillsNote, outlookWhy: outlookWhy, returnHeld: returnHeld, heldText: heldText,
 			oscaHtml: oscaHtml, oscaOk: oscaOk, signOk: signOk, signHtml: signHtml, timeInputs: timeInputs, timeTotal: timeTotal, ownHtml: ownHtml, ownAdd: ownAdd, pdHtml: pdHtml, pdOpen: function (r) { return !!(ui.pd && ui.pd.id === r.id && ui.pd.items); }, testHtml: testHtml, testLevel: testLevel, MINV: MINV,
 			mapper: mapper, severalNote: severalNote, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
 			esc: esc, num: num, hours: hours, isNum: isNum, parseNum: parseNum, money: money, weekHours: WEEK_HOURS,

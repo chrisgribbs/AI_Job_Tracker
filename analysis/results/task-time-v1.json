@@ -1,0 +1,324 @@
+{
+ "mean_error": {
+  "equal": 17.08604851983077,
+  "frequency": 17.63808799118525,
+  "soft": 15.51306752913093
+ },
+ "verdict": {
+  "frequency": {
+   "cut": -0.03230937046174032,
+   "closer": 2,
+   "passes": false
+  },
+  "soft": {
+   "cut": 0.09206230386588055,
+   "closer": 5,
+   "passes": false
+  }
+ },
+ "occupations": {
+  "Registered nurses": {
+   "published": {
+    "direct": 24.248927038626608,
+    "indirect": 15.611587982832617,
+    "medication": 21.40557939914163,
+    "documents": 9.120171673819742,
+    "communication": 23.17596566523605,
+    "ward": 3.4871244635193133,
+    "supervision": 2.9506437768240343
+   },
+   "source": "Westbrook and others 2011, Australian hospital, observed (mean of years 1 and 3)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3238335/",
+   "equal": {
+    "shares": {
+     "direct": 30.76923076923077,
+     "indirect": 19.23076923076923,
+     "medication": 11.538461538461538,
+     "documents": 7.6923076923076925,
+     "communication": 15.384615384615385,
+     "ward": 3.8461538461538463,
+     "supervision": 11.538461538461538
+    },
+    "error": 19.08633212281281
+   },
+   "frequency": {
+    "shares": {
+     "direct": 33.18707189586837,
+     "indirect": 14.29111132119246,
+     "medication": 10.856600841455522,
+     "documents": 13.573043928338333,
+     "communication": 11.945118633627825,
+     "ward": 5.141770983697428,
+     "supervision": 11.005282395820064
+    },
+    "error": 23.100302250934494
+   },
+   "soft": {
+    "shares": {
+     "direct": 31.65216868658602,
+     "indirect": 18.044733755109124,
+     "medication": 11.412423902399533,
+     "documents": 9.376856089737682,
+     "communication": 13.958275408653929,
+     "ward": 4.2358118657639015,
+     "supervision": 11.319730291749813
+    },
+    "error": 19.21084575332422
+   }
+  },
+  "Hospital doctors": {
+   "published": {
+    "direct": 15.789473684210526,
+    "indirect": 17.894736842105264,
+    "medication": 7.368421052631579,
+    "documents": 14.736842105263158,
+    "communication": 34.73684210526316,
+    "supervision": 7.368421052631579,
+    "admin": 2.1052631578947367
+   },
+   "source": "Westbrook and others 2008, Australian hospital, observed",
+   "url": "https://www.mja.com.au/journal/2008/188/9/all-days-work-observational-study-quantify-how-and-whom-doctors-hospital-wards",
+   "equal": {
+    "shares": {
+     "direct": 38.888888888888886,
+     "indirect": 11.11111111111111,
+     "medication": 11.11111111111111,
+     "documents": 5.555555555555555,
+     "communication": 16.666666666666668,
+     "supervision": 5.555555555555555,
+     "admin": 11.11111111111111
+    },
+    "error": 35.847953216374265
+   },
+   "frequency": {
+    "shares": {
+     "direct": 49.024204923527634,
+     "indirect": 12.240483825591694,
+     "medication": 11.695577708870509,
+     "documents": 8.349150066287525,
+     "communication": 9.715246293300625,
+     "supervision": 7.095307223974222,
+     "admin": 1.880029958447785
+    },
+    "error": 37.56188789555604
+   },
+   "soft": {
+    "shares": {
+     "direct": 41.992720039862874,
+     "indirect": 12.083797410734853,
+     "medication": 11.73281094586458,
+     "documents": 6.532766275351467,
+     "communication": 14.904189478781056,
+     "supervision": 5.918566226988874,
+     "admin": 6.835149622416289
+    },
+    "error": 35.297522713406906
+   }
+  },
+  "Aged care workers": {
+   "published": {
+    "direct": 59.747817652764304,
+    "indirect": 34.04461687681862,
+    "documents": 6.20756547041707
+   },
+   "source": "Qian and others 2012, two Australian nursing homes, observed (mean of both)",
+   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3470967/",
+   "equal": {
+    "shares": {
+     "direct": 60.714285714285715,
+     "indirect": 32.142857142857146,
+     "documents": 7.142857142857143
+    },
+    "error": 1.9017597339614802
+   },
+   "frequency": {
+    "shares": {
+     "direct": 62.829921820659884,
+     "indirect": 28.641869641213514,
+     "documents": 8.528208538126604
+    },
+    "error": 5.40274723560511
+   },
+   "soft": {
+    "shares": {
+     "direct": 60.638113828393756,
+     "indirect": 31.56816231890825,
+     "documents": 7.793723852697977
+    },
+    "error": 2.4764545579103654
+   }
+  },
+  "Early childhood educators": {
+   "published": {
+    "teaching": 15.246435387897161,
+    "with children": 19.591332659705852,
+    "routine care": 28.887391938924445,
+    "emotional": 4.34489727180869,
+    "families": 5.894240485011789,
+    "room": 18.90647805097115,
+    "planning": 3.6375884136072756,
+    "admin": 3.4916357920736503
+   },
+   "source": "Wong and others 2019, Australian centres, time-use diaries",
+   "url": "https://e-space.mmu.ac.uk/625762/",
+   "equal": {
+    "shares": {
+     "teaching": 9.090909090909092,
+     "with children": 18.181818181818183,
+     "routine care": 27.272727272727273,
+     "emotional": 4.545454545454546,
+     "families": 9.090909090909092,
+     "room": 13.636363636363637,
+     "planning": 9.090909090909092,
+     "admin": 9.090909090909092
+    },
+    "error": 14.44981985568042
+   },
+   "frequency": {
+    "shares": {
+     "teaching": 7.793727783433817,
+     "with children": 27.59559397195213,
+     "routine care": 23.932228752777508,
+     "emotional": 5.211697590572426,
+     "families": 8.702044082384164,
+     "room": 11.927153917689846,
+     "planning": 6.912166848795699,
+     "admin": 7.925387052394414
+    },
+    "error": 19.38719492389158
+   },
+   "soft": {
+    "shares": {
+     "teaching": 8.932476642390043,
+     "with children": 19.472652699179168,
+     "routine care": 26.371739662387697,
+     "emotional": 4.878421232629966,
+     "families": 9.114852070762355,
+     "room": 13.580459259292617,
+     "planning": 8.609445195270261,
+     "admin": 9.039953238087898
+    },
+    "error": 14.27430977424908
+   }
+  },
+  "Software developers": {
+   "published": {
+    "code": 39.52702702702703,
+    "communication": 41.21621621621622,
+    "planning": 8.108108108108109,
+    "documents": 11.14864864864865
+   },
+   "source": "Meyer and others 2017, four companies, computer monitoring",
+   "url": "https://thomas-zimmermann.com/publications/files/meyer-tse-2018.pdf",
+   "equal": {
+    "shares": {
+     "code": 21.428571428571427,
+     "communication": 42.857142857142854,
+     "planning": 28.571428571428573,
+     "documents": 7.142857142857143
+    },
+    "error": 22.104247104247104
+   },
+   "frequency": {
+    "shares": {
+     "code": 34.25163197666251,
+     "communication": 36.09435652092459,
+     "planning": 23.92425874338811,
+     "documents": 5.729752759024796
+    },
+    "error": 15.81615063528
+   },
+   "soft": {
+    "shares": {
+     "code": 23.911964616976164,
+     "communication": 41.96022476543693,
+     "planning": 27.106373826051772,
+     "documents": 7.021436791535141
+    },
+    "error": 19.742274267164376
+   }
+  },
+  "Community pharmacists": {
+   "published": {
+    "management": 26.622662266226627,
+    "counselling": 26.292629262926294,
+    "dispensing": 26.292629262926294,
+    "communication": 11.771177117711773,
+    "compounding": 4.070407040704071,
+    "indirect": 2.6402640264026407,
+    "education": 2.3102310231023107
+   },
+   "source": "Cavaye and others 2018, three Sydney pharmacies, observed",
+   "url": "https://munin.uit.no/handle/10037/13665",
+   "equal": {
+    "shares": {
+     "management": 30.0,
+     "counselling": 25.0,
+     "dispensing": 15.0,
+     "communication": 5.0,
+     "compounding": 10.0,
+     "indirect": 5.0,
+     "education": 10.0
+    },
+    "error": 19.356435643564357
+   },
+   "frequency": {
+    "shares": {
+     "management": 21.627340409366152,
+     "counselling": 20.872347644189894,
+     "dispensing": 26.236125293089824,
+     "communication": 10.268867570416537,
+     "compounding": 11.946353354047579,
+     "indirect": 6.190140151454091,
+     "education": 2.8588255774359217
+    },
+    "error": 11.974416992728575
+   },
+   "soft": {
+    "shares": {
+     "management": 28.99573998264502,
+     "counselling": 24.808443022609904,
+     "dispensing": 17.90715330998175,
+     "communication": 6.616849918615418,
+     "compounding": 9.562983759358575,
+     "indirect": 5.728214508435499,
+     "education": 6.380615498353831
+    },
+    "error": 15.023989392357283
+   }
+  },
+  "Secondary teachers": {
+   "published": {
+    "teaching": 47.04491725768321,
+    "planning and marking": 37.58865248226951,
+    "admin": 15.366430260047283
+   },
+   "source": "OECD TALIS 2018, Australia, survey hours as reported by Education Today",
+   "url": "https://www.educationtoday.com.au/news-detail/Teacher-Workload-in--4615",
+   "equal": {
+    "shares": {
+     "teaching": 40.74074074074074,
+     "planning and marking": 37.03703703703704,
+     "admin": 22.22222222222222
+    },
+    "error": 6.85579196217494
+   },
+   "frequency": {
+    "shares": {
+     "teaching": 57.26883326198418,
+     "planning and marking": 32.74138915023203,
+     "admin": 9.989777587783806
+    },
+    "error": 10.22391600430096
+   },
+   "soft": {
+    "shares": {
+     "teaching": 44.47884101217894,
+     "planning and marking": 37.67350689718943,
+     "admin": 17.847652090631637
+    },
+    "error": 2.566076245504271
+   }
+  }
+ }
+}
