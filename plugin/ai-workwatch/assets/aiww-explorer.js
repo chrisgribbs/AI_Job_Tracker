@@ -87,9 +87,9 @@
 			chips.appendChild(el('span', 'aiww-ev-num' + (e.jobs === null ? ' is-unknown' : ''), num));
 			chips.appendChild(el('span', '', e.status === 'occurred' ? 'Occurred' : 'Planned'));
 			chips.appendChild(el('span', '', e.attr));
-			if (e.counted) { chips.appendChild(el('span', 'aiww-flag is-counted', 'Counted')); } else if (e.cut) { chips.appendChild(el('span', 'aiww-flag', 'Not counted')); }
+			if (e.counted) { chips.appendChild(el('span', 'aiww-flag is-counted' + (e.status === 'planned' ? ' is-plan' : ''), e.status === 'planned' ? 'Counted as announced' : 'Counted as already cut')); } else if (e.cut) { chips.appendChild(el('span', 'aiww-flag', 'Not counted')); }
 			li.appendChild(chips);
-			li.appendChild(el('div', 'aiww-facts aiww-x-flag', e.counted ? 'Counted in the totals' : (e.cut ? 'Why not counted: ' + e.why : e.cat)));
+			li.appendChild(el('div', 'aiww-facts aiww-x-flag', e.counted ? (e.status === 'planned' ? 'Counted in the announced total' : 'Counted in the already cut total') : (e.cut ? 'Why not counted: ' + e.why : e.cat)));
 			if (e.occs && e.occs.length) { li.appendChild(el('div', 'aiww-facts', 'Roles named: ' + e.occs.join(', '))); }
 			if (e.url) {
 				var a = el('a', 'aiww-src', e.src || 'Source');
