@@ -111,6 +111,68 @@ class AIWW_Employer {
 		);
 	}
 
+	private static $role_skills = null;
+
+	/** Skills and software by occupation, from the US O*NET database (data/role-skills.json, built by analysis/role_skills.py). */
+	private static function skills_data() {
+		if ( null === self::$role_skills ) {
+			self::$role_skills = self::json( 'role-skills.json' );
+		}
+		return self::$role_skills;
+	}
+
+	/** Who made the skills data, for the credit its licence asks for. */
+	public static function skills_source() {
+		$d = self::skills_data();
+		return array( 'source' => $d['source'] ?? '', 'url' => $d['source_url'] ?? '', 'licence' => $d['licence'] ?? '', 'licenceUrl' => $d['licence_url'] ?? '' );
+	}
+
+	/**
+	 * The skills an occupation leans on. fit 'none' means the occupation mixes jobs
+	 * too unlike each other to list. Null for an unknown code.
+	 */
+	public static function skills_for( $code ) {
+		$d = self::skills_data();
+		if ( ! isset( self::occupations()[ $code ] ) || ! $d ) {
+			return null;
+		}
+		$o    = $d['occ'][ $code ] ?? array( 'none', array(), array(), array(), array(), 0 );
+		$name = static function ( $i ) use ( $d ) {
+			return $d['skills'][ $i ];
+		};
+		return array( 'fit' => $o[0], 'jobs' => $o[1], 'core' => array_map( $name, $o[2] ), 'more' => array_map( $name, $o[3] ), 'soft' => $o[4], 'low' => $o[5] < 2 );
+	}
+
+	/** The same list for the quick role check. */
+	public static function role_skills_html( $code ) {
+		$k = self::skills_for( $code );
+		if ( ! $k || 'none' === $k['fit'] ) {
+			return '';
+		}
+		$src  = self::skills_source();
+		$list = static function ( $title, $rows ) {
+			$h = '<p><strong>' . esc_html( $title ) . '</strong></p><ul class="aiww-emp-list">';
+			foreach ( $rows as $r ) {
+				$h .= '<li><strong>' . esc_html( $r[0] ) . '.</strong> ' . esc_html( $r[1] ) . '.</li>';
+			}
+			return $h . '</ul>';
+		};
+		$h = '<section class="aiww-emp-skills"><h4>' . esc_html__( 'Skills this job leans on', 'ai-workwatch' ) . '</h4>' . $list( __( 'Matter most', 'ai-workwatch' ), $k['core'] );
+		if ( $k['more'] ) {
+			$h .= $list( __( 'Matter more here than in most jobs', 'ai-workwatch' ), $k['more'] );
+		}
+		if ( $k['low'] ) {
+			$h .= '<p>' . esc_html__( 'None of these general skills stands out strongly for this job. Its tasks tell you more.', 'ai-workwatch' ) . '</p>';
+		}
+		if ( $k['soft'] ) {
+			$h .= '<p><strong>' . esc_html__( 'Software often asked for in US job ads:', 'ai-workwatch' ) . '</strong> ' . esc_html( implode( ', ', $k['soft'] ) ) . '.</p>';
+		}
+		/* translators: 1: US job titles. */
+		$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'A starting point from US data, for: %1$s. Check it against your own job.', 'ai-workwatch' ), implode( '; ', $k['jobs'] ) ) . ( 'part' === $k['fit'] ? ' ' . __( 'This is only a loose match.', 'ai-workwatch' ) : '' ) )
+			. ' ' . esc_html__( 'Adapted from the', 'ai-workwatch' ) . ' <a href="' . esc_url( $src['url'] ) . '" target="_blank" rel="noopener">' . esc_html( $src['source'] ) . '</a>, <a href="' . esc_url( $src['licenceUrl'] ) . '" target="_blank" rel="noopener">' . esc_html( $src['licence'] ) . '</a>. ' . esc_html__( 'USDOL/ETA has not approved, endorsed or tested our changes.', 'ai-workwatch' ) . '</p>';
+		return $h . '</section>';
+	}
+
 	/** OSCA occupations an ANZSCO unit group moved to: code => title. */
 	public static function osca_for( $anzsco ) {
 		$d   = self::osca_data();
@@ -432,6 +494,10 @@ class AIWW_Employer {
 			'code'  => '/^(code|anzsco|anzsco ?code|occupation ?code)$/',
 			'osca'  => '/^(osca|osca ?code)$/',
 		);
+		// Payroll files hold both "Title" (Mr, Ms) and "JobTitle": a fuller heading wins over a bare "title".
+		if ( preg_grep( '/^(job ?title|role ?title|position ?title)$/i', $first ) ) {
+			$keys['role'] = '/^(job ?title|role ?title|position ?title)$/';
+		}
 		foreach ( $first as $i => $h ) {
 			$h = strtolower( trim( $h ) );
 			foreach ( $keys as $k => $re ) {
@@ -906,7 +972,7 @@ class AIWW_Employer {
 		foreach ( self::implications( $o, $ads ) as $i ) {
 			$h .= '<li>' . esc_html( $i ) . '</li>';
 		}
-		$h .= '</ul>' . self::fair_work() . '</section>';
+		$h .= '</ul>' . self::fair_work() . '</section>' . self::role_skills_html( $o['code'] );
 		return $h . ( $research ? self::role_research( $o['code'] ) : '' ) . '</article>';
 	}
 
@@ -1364,13 +1430,19 @@ class AIWW_Employer {
 		$h  = '<section class="aiww-panel aiww-emp-form"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'employer' ) . esc_html__( 'Add your role list', 'ai-workwatch' ) . '</h3></div>';
 		$h .= '<form method="post" enctype="multipart/form-data" action="' . esc_url( add_query_arg( 'aiww_tab', 'workforce', $base ) ) . '#aiww-emp-results"><div class="aiww-emp-in">';
 		$h .= '<div class="aiww-emp-way"><label for="aiww-roster-file">' . esc_html__( 'Upload a CSV file', 'ai-workwatch' ) . '</label><input id="aiww-roster-file" type="file" name="aiww_roster_file" accept=".csv,.txt,text/csv,text/plain" aria-describedby="aiww-roster-file-h">'
-			. '<p class="aiww-note" id="aiww-roster-file-h">' . esc_html__( 'Up to 512 KB. In Excel or Google Sheets, save or download the sheet as CSV.', 'ai-workwatch' ) . '</p></div>';
+			. '<p class="aiww-note" id="aiww-roster-file-h">' . esc_html__( 'In Excel or Google Sheets, save or download the sheet as CSV.', 'ai-workwatch' ) . ' <a href="#aiww-payroll">' . esc_html__( 'Get a list from your payroll system', 'ai-workwatch' ) . '</a></p><p class="aiww-note" id="aiww-roster-said" role="status"></p></div>';
 		$h .= '<div class="aiww-emp-way"><div class="aiww-emp-way-h"><label for="aiww-roster">' . esc_html__( 'Or paste your list', 'ai-workwatch' ) . '</label>'
 			. '<button type="button" class="aiww-linkbtn" data-aiww-expand="aiww-roster" aria-controls="aiww-roster" aria-expanded="false" data-less="' . esc_attr__( 'Make smaller', 'ai-workwatch' ) . '" hidden>' . esc_html__( 'Make bigger', 'ai-workwatch' ) . '</button></div>'
 			. '<textarea id="aiww-roster" name="aiww_roster" rows="3" class="aiww-search" placeholder="' . esc_attr__( "role,headcount,team\nSoftware developer,14,Technology", 'ai-workwatch' ) . '"></textarea></div></div>';
 		$h .= '<p><button type="submit" name="aiww_roster_go" value="1" class="aiww-btn">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Analyse workforce', 'ai-workwatch' ) . '</button></p></form>';
 		$h .= self::example_file();
-		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'Privacy:', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Leave out names and personal details. Your list is not saved, logged or sent anywhere. The optional AI cross-check sends only summary figures, and only if you start it.', 'ai-workwatch' ) . '</p></section>';
+		$h .= '<p class="aiww-note"><strong>' . esc_html__( 'Privacy:', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Leave out names and personal details. Your list goes to this site to be analysed, and is not saved, logged or passed on. If you upload a file, your browser first cuts it down to roles, headcount and team. The optional AI cross-check sends only summary figures, and only if you start it.', 'ai-workwatch' ) . '</p></section>';
+		if ( class_exists( 'AIWW_Payroll' ) ) {
+			if ( function_exists( 'wp_enqueue_script' ) ) {
+				wp_enqueue_script( 'aiww-roster', AIWW_URL . 'assets/aiww-roster.js', array(), AIWW_VERSION, true );
+			}
+			$h .= AIWW_Payroll::panel( true );
+		}
 		if ( ! $post ) {
 			return $h;
 		}

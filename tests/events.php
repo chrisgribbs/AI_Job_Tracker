@@ -158,11 +158,13 @@ $list = AIWW_Public::events( array( 'wrap' => 0 ) );
 ok( 1 === substr_count( $list, '>Counted as announced<' ) && 1 === substr_count( $list, '>Counted as already cut<' ) && 2 === substr_count( $list, '#aiww-formal' ), 'a counted card says which total it is in and links to it' );
 $m = new ReflectionMethod( 'AIWW_Public', 'formal' );
 $m->setAccessible( true );
-$zero = array( 'reductions_today' => 0, 'reductions_month' => 0, 'reductions_year' => 8, 'reductions_total' => 8, 'planned_today' => 0, 'planned_month' => 0, 'planned_year' => 850, 'planned_total' => 850, 'created_total' => 0 );
+$zero = array( 'reductions_today' => 0, 'reductions_month' => 0, 'reductions_year' => 8, 'reductions_total' => 8, 'planned_month' => 0, 'planned_year' => 850, 'planned_total' => 850, 'created_total' => 0, 'today' => '2026-12-24', 'reductions_months' => array( '2026-04' => 8 ), 'planned_months' => array( '2026-11' => 850 ) );
 $f = $m->invoke( null, $zero );
 list( $done, $plan ) = explode( 'Announced, not yet carried out', $f, 2 );
 ok( false !== strpos( $done, 'Done Co' ) && false === strpos( $done, 'Planned Co' ) && false !== strpos( $plan, 'Planned Co' ) && false === strpos( $plan, 'Done Co' ) && false === strpos( $f, 'Reversed Co' ) && false === strpos( $f, 'Inferred Co' ), 'each total names its own events and no others' );
 ok( false !== strpos( $plan, '<dt>This year</dt><dd>850</dd>' ) && false !== strpos( $done, '<dt>This year</dt><dd>8</dd>' ) && false === strpos( $f, '858' ), 'both totals have the same periods and are never added together' );
+ok( false === stripos( $f, 'today' ) && false !== strpos( $plan, '<dt>Last month</dt><dd>850</dd>' ) && false !== strpos( $plan, 'Nov 2026: 850 jobs' ) && 24 === substr_count( $f, '<li' ) - 2, 'the counter shows twelve months for each total and never a single day' );
+ok( array( '2025-12', '2026-01' ) === AIWW_Public::last_months( '2026-01-05', 2 ) && 12 === count( AIWW_Public::last_months( '2026-12-24' ) ), 'months run across a new year' );
 ok( false !== strpos( $f, '#ev-plan-1"' ) && false !== strpos( $list, 'id="ev-plan-1"' ), 'the link from a total lands on the event' );
 
 // The real counter SQL, run on a small table where the clock is fixed at 24 December 2026.
@@ -192,10 +194,12 @@ if ( extension_loaded( 'pdo_sqlite' ) ) {
 	$GLOBALS['wpdb'] = new class( $pdo ) {
 		public function __construct( public PDO $db ) {}
 		public function prepare( $sql, ...$v ) { return vsprintf( str_replace( '%s', "'%s'", $sql ), $v ); }
+		public function get_results( $sql, $mode = null ) { return $this->db->query( $sql )->fetchAll( PDO::FETCH_ASSOC ); }
 		public function get_var( $sql ) { return $this->db->query( $sql )->fetchColumn(); }
 	};
 	$st = AIWW_Events::stats();
-	ok( array( 1, 21, 321, 4321 ) === array( $st['planned_today'], $st['planned_month'], $st['planned_year'], $st['planned_total'] ), 'announced cuts are totalled by announcement date, without reversed ones' );
+	ok( array( 21, 321, 4321 ) === array( $st['planned_month'], $st['planned_year'], $st['planned_total'] ), 'announced cuts are totalled by announcement date, without reversed ones' );
+	ok( array( '2025-07' => 4000, '2026-11' => 300, '2026-12' => 21 ) === $st['planned_months'] && array( '2026-04' => 8 ) === $st['reductions_months'], 'jobs are totalled by calendar month, with announced cuts apart' );
 	ok( array( 0, 0, 8, 8 ) === array( $st['reductions_today'], $st['reductions_month'], $st['reductions_year'], $st['reductions_total'] ), 'announced cuts never reach the already cut totals' );
 }
 

@@ -70,7 +70,7 @@ WorkWatch Pro is kept visibly apart from the research tracker. It is reached fro
 - **The suggestion.** AI could do it (JSA automation at least 0.7 and no lower than augmentation), AI could help (augmentation at least 0.5), otherwise people keep it. `AIWW_Planner::suggest_type()` is the reference. The cut-offs are ours, not JSA's, and the page says so. Over all 3,036 tasks this gives 281, 2,122 and 633.
 - **Confirming.** The employer changes what doesn't fit and confirms each list, in the interview's "Their tasks" step or the full form. An unconfirmed list is labelled as suggested and changes no figure, so plans saved earlier keep their results.
 - **What a confirmed list does.** The automation and augmentation shares stay the employer's own. They are spread between the confirmed roles that share the same organisation or department figure: a role gets its fraction of tasks of that kind × min(1, figure ÷ FTE-weighted average fraction) (`AIWW_Planner::spread()`). The average share never goes above the figure entered, and falls below it where the lists don't support that much. Totals can still move either way when growth, adoption or saving differ between roles. A role's own share, or time entered for each task, still wins. Adoption, saving and gain are never touched.
-- **Limits.** Tasks count equally, because no official source says how long each takes. This can put most of a department's automation in one role, so check a role with a large share by timing its tasks. JSA's scores were made with GPT-4.
+- **Limits.** Tasks count equally, because we found no reliable source on how long each takes (see *Skills by role, and why there are no starting times*). This can put most of a department's automation in one role, so check a role with a large share by timing its tasks. JSA's scores were made with GPT-4.
 - **Skills outlook.** From the same list: hand over, build and keep, in the results and in section 5 of the report, with role studies from the evidence library. The three general sources are in `benchmarks.skills` in `role-evidence.json`: Lee and others 2025 (checking AI's work), Dell'Acqua and others 2026 (tasks AI does badly) and Budzyń and others 2025 (skills fading without practice; observational, one medical setting).
 
 **Evidence behind each role (v0.34.0, model `capacity-v4`).** From the nine essential corrections of 22 December 2026.
@@ -105,6 +105,25 @@ WorkWatch Pro is kept visibly apart from the research tracker. It is reached fro
 
 **Not done from the brief:** a gold-standard evaluation of title-to-occupation mapping, user pilots, and payments.
 
+### Staff lists from payroll systems (v0.55.0)
+
+There is no link to any payroll or HR system. Instead, ten short guides (`data/payroll-guides.json`, shown by `AIWW_Payroll::panel`) say how to get a staff list out of common Australian systems, and both upload boxes now read the files those systems make.
+
+- **Where the steps come from.** Each vendor's own help pages, checked 24 December 2026. We have not tried them inside the products. Where a page doesn't say something, such as whether a report shows job titles, the guide says so. For Xero, only a dated reply from Xero staff could be read, not its help page for the report.
+- **Reading the file (`assets/aiww-roster.js`).** Everything happens in the browser. It finds the heading row under a report title, treats one line as one person when the file has names, hours or repeated roles and no headcount, and adds people up by role and team. Weekly hours divided by 38 give FTE, at most 1 each. Hours over 60 are treated as unusable because they are probably fortnightly. If anyone in a role has no usable hours, that role's FTE is left blank, not understated. With no hours column, each person counts as full time and the role is marked to check. People whose end date has passed are left out.
+- **Traps it handles.** "Title" holding Mr or Ms is not a job title. Deputy's "Role" is an access level. "Staff" or "Employees" holding names is not a headcount.
+- **Privacy.** Only job title, team, headcount, FTE or hours, codes and yearly cost are kept. In the Quick workforce analysis, which sends its list to the site, the browser replaces the chosen file with roles, headcount, team and codes before anything is sent. Without JavaScript the server reads the file as before, so the guides still say to delete personal details first.
+
+### Industry comparison (v0.55.0)
+
+The planner's results, form and report can show how many Australian businesses in the same industry, and of the same size, use the same technology (`data/industry-benchmarks.json`, `assets/aiww-compare.js`).
+
+- **Source.** ABS, *Characteristics of Australian Business, 2024-25*, released 25 June 2026, data cube 6, tables 2 (technologies used), 4 (what limited technology use) and 5 (new training programs). A random sample of about 7,000 businesses, 87.9% response, year to 30 June 2025, CC BY 4.0. Figures are copied without change.
+- **Like with like.** The person ticks the same items the ABS asked about. An unticked item is never reported as "not used". The comparison is not a readiness score and changes no figure in the plan. The ABS question measures any use, not how much.
+- **Gaps.** The survey leaves out education and training and public administration, so those get a plain "no figure". Industry and size are not published together, so they are shown apart. The ABS flags estimates with a relative standard error of 10% or more (on a 50% base, so a standard error of 5 points); none used here is flagged, which still allows an error of up to about 10 points.
+- **Not used.** The National AI Centre's tracker (400 small and medium businesses a month, by Fifth Quadrant) shows industries each quarter, but its method page gives no sample size for each industry, margin of error or licence, and we found no download. Its 44% for February 2026 is mentioned once, with a warning not to compare it with the ABS's 12%. No source we found measures AI readiness by industry with questions like our 25, so there is no readiness benchmark.
+- **Tests.** `node tests/roster.js` covers both parts.
+
 ### Task lists from a position description (v0.45.0)
 
 Under any role's task list, *Use a position description instead* takes a Word file (.docx), a PDF or pasted text and drafts the role's tasks. It is a draft: the person unticks, rewords, sorts and adds before pressing *Use these tasks*, can edit the list afterwards, and can put the earlier list back. The list then needs confirming, and any sign-off lapses.
@@ -133,6 +152,32 @@ Read through the real browser code from files we generated (27 of each type), 98
 **Test for the AI links.** `data/pd-match.json` holds labelled duties from 11 of the descriptions. An administrator runs the test on the live model from the Quality tab. The marks were set before any run: at least 80% of links right and at least 90% of answers the same twice. The option under Settings, Employer tools is off by default and works only while the last test is complete, passed, and used the current model and prompt. It has not been run yet.
 
 PDFs are read with PDF.js 6.5.438 (Mozilla, Apache-2.0, `assets/pdfjs/`), loaded only when someone opens a PDF.
+
+### Skills by role, and why there are no starting times (v0.54.0)
+
+**The source.** The plan was to use the Australian Skills Classification. Jobs and Skills Australia [took it off its website in January 2025](https://www.jobsandskills.gov.au/node/19756) and offers it only for research, under a data access agreement, so it is not used here. The O*NET 31.1 Database (US Department of Labor, CC BY 4.0) is used instead. It describes US jobs, and the tools say so wherever it appears.
+
+**Starting times: tested and not used.** O*NET records how often a task is done, not how long it takes. `analysis/task_time_test.py` compares three starting points with published studies of how people in seven occupations spend their time (six Australian studies, one of software developers in four companies). The task links and the pass mark were set before the first run: at least 20% less error than an equal split, and closer in at least five of the seven.
+
+| Starting point | Average error (0 is perfect, 100 is none right) | Closer than an equal split | Passed |
+|---|---|---|---|
+| Equal split (what the planner does) | 17.1 | | |
+| Implied yearly frequency | 17.6 | 2 of 7 | No |
+| Average frequency category | 15.5 | 5 of 7 | No |
+
+So tasks still start as an equal split, labelled low confidence, until the employer enters times. A 2026 working paper ([arXiv 2608.05172](https://arxiv.org/abs/2608.05172)) reaches a similar view of frequency on its own and fills the gap with an AI model's judgement of how long tasks take. Its authors had not checked the result against measured time use, and we found no licence for the data, so it is not used either.
+
+Limits of this test: seven occupations, five of them in health or care; broad activities, not single tasks; Claude linked the tasks to activities having already seen the frequencies; and no person has checked the links. It shows these figures are not good enough to use, not that no better method exists.
+
+**Skills.** `analysis/role_skills.py` builds `data/role-skills.json` from O*NET's importance ratings for 35 skills.
+
+- **Matters most:** the five skills with the highest importance.
+- **Matters more here than in most jobs:** up to three more, rated important (3 of 5) and at least 0.3 above the average occupation. 123 occupations have none.
+- **Software:** up to six products O*NET marks as in demand in US job ads. 141 occupations have none.
+- **Links.** `analysis/onet_links.csv` links each ANZSCO group to O*NET jobs: 298 close, 46 loose (labelled so on screen) and 13 too mixed, which get no list. Claude chose them and no person has checked them.
+- **How much rests on the links.** 283 groups share a job title with an O*NET job. For 243 of them, our link includes the job sharing most titles. In the other 40, often where a shared title points to an unlike job, that job's top five skills have three in common with ours on average. Two occupations picked at random have 2.4 in common.
+- **General skills only.** Many jobs share skills such as listening and critical thinking. For 13 occupations fewer than two of the five are rated important, and the tools say the tasks tell you more.
+- **The employer decides.** In the planner each list can be cut, added to and confirmed. Until then it is labelled a starting list. A change of occupation starts it again. It appears in the quick role check, the planner's results and full form, section 5 of the report and the CSV. It changes no figure.
 
 ## AI cross-check
 

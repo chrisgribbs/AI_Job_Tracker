@@ -158,4 +158,5 @@
 .aiww-rep.aiww-rep .r-ol.is-aug>strong{border-color:var(--r-blue)}
 .aiww-rep.aiww-rep .r-ol ul{columns:2;column-gap:6mm}
 .aiww-rep.aiww-rep .r-ol li{break-inside:avoid}
+.aiww-rep.aiww-rep .r-ol p{margin:0 0 .8mm;font-size:8.5pt!important}
 @media screen and (max-width:640px){.aiww-rep.aiww-rep .r-ol{grid-template-columns:1fr;gap:1.5mm}.aiww-rep.aiww-rep .r-ol ul{columns:1}}

@@ -1,0 +1,16 @@
+{
+ "groups": 357,
+ "fit": {
+  "close": 298,
+  "part": 46,
+  "none": 13
+ },
+ "with_a_title_in_common": 283,
+ "link_includes_title_match": 243,
+ "core_skills_shared_with_title_match": 4.151943462897527,
+ "core_skills_shared_where_links_differ": 3.025,
+ "core_skills_shared_by_two_random_groups": 2.4010271882839516,
+ "fewer_than_two_core_skills_rated_important": 13,
+ "no_software": 141,
+ "no_standout": 123
+}

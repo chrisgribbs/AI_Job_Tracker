@@ -262,16 +262,20 @@ class AIWW_Examples {
 		if ( '' === $cur ) {
 			return self::index();
 		}
-		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-compare', AIWW_URL . 'assets/aiww-compare.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array( 'aiww-compare' ), AIWW_VERSION, true );
 		// The planner's own data, without the parts that belong to someone's own plan.
 		$boot = array_merge( AIWW_Planner::boot_data(), array( 'titles' => (object) array(), 'chat' => '', 'fill' => '', 'payCheck' => '', 'account' => null, 'offer' => null ) );
 		$reg  = self::limits( $cur );
 		// Task lists come with the page here, because the report is drawn in one go.
-		$boot['tasks'] = array();
+		$boot['tasks']  = array();
+		$boot['skills'] = array();
 		foreach ( array_unique( array_column( self::data()[ $cur ]['roster'], 2 ) ) as $c ) {
 			$boot['tasks'][ (string) $c ] = AIWW_Planner::tasks_for( (string) $c );
+			$boot['skills'][ (string) $c ] = AIWW_Employer::skills_for( (string) $c );
 		}
-		$boot['tasks'] = (object) $boot['tasks'];
+		$boot['tasks']  = (object) $boot['tasks'];
+		$boot['skills'] = (object) $boot['skills'];
 		$orgs = self::orgs();
 		$cc   = class_exists( 'AIWW_CrossCheck' ) && 'off' !== AIWW_Settings::get( 'crosscheck_access' );
 

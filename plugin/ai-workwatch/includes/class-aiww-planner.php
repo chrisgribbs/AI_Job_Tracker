@@ -63,7 +63,7 @@ class AIWW_Planner {
 				if ( null === $t ) {
 					return new WP_Error( 'aiww_no_tasks', 'No tasks for this occupation.', array( 'status' => 404 ) );
 				}
-				$r = rest_ensure_response( array( 'code' => (string) $req['code'], 'source' => self::task_source(), 'tasks' => $t ) );
+				$r = rest_ensure_response( array( 'code' => (string) $req['code'], 'source' => self::task_source(), 'tasks' => $t, 'skills' => AIWW_Employer::skills_for( (string) $req['code'] ) ) );
 				$r->header( 'Cache-Control', 'public, max-age=86400' );
 				return $r;
 			},
@@ -404,12 +404,14 @@ class AIWW_Planner {
 			'osca'      => AIWW_Employer::osca_index(),
 			'oscaUrl'   => rest_url( 'aiww/v1/osca/' ),
 			'taskSource' => self::task_source(),
+			'skillSource' => AIWW_Employer::skills_source(),
 			'tasksUrl'  => rest_url( 'aiww/v1/tasks/' ),
 			'checkUrl'  => AIWW_App::url( 'employers' ),
 			'examples'  => AIWW_Employer::tool_url( 'examples' ),
 			'vintages'  => AIWW_Employer::vintages( $ads ),
 			'tests'     => array_values( AIWW_Evidence::tests() ),
 			'bench'     => AIWW_Evidence::benchmarks(),
+			'industry'  => class_exists( 'AIWW_Payroll' ) ? AIWW_Payroll::benchmarks() : null,
 			'research'  => AIWW_App::url( 'research' ),
 			'adsPeriod' => $ads ? array( $ads['base'], $ads['latest'] ) : null,
 			'notice' => AIWW_Employer::general_notice(),
@@ -453,13 +455,16 @@ class AIWW_Planner {
 		wp_enqueue_script( 'aiww-interview', AIWW_URL . 'assets/aiww-interview.js', array( 'aiww-accounts' ), AIWW_VERSION, true );
 		wp_enqueue_script( 'aiww-pd', AIWW_URL . 'assets/aiww-pd.js', array(), AIWW_VERSION, true );
 		wp_enqueue_script( 'aiww-titles', AIWW_URL . 'assets/aiww-titles.js', array(), AIWW_VERSION, true );
-		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array( 'aiww-titles', 'aiww-interview', 'aiww-pd' ), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-roster', AIWW_URL . 'assets/aiww-roster.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-compare', AIWW_URL . 'assets/aiww-compare.js', array(), AIWW_VERSION, true );
+		wp_enqueue_script( 'aiww-planner', AIWW_URL . 'assets/aiww-planner.js', array( 'aiww-titles', 'aiww-interview', 'aiww-pd', 'aiww-roster', 'aiww-compare' ), AIWW_VERSION, true );
 		$json = wp_json_encode( self::boot_data(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP );
 		$h    = '<details class="aiww-panel aiww-plan-notice"><summary><span><strong>' . esc_html__( 'Experimental and indicative only.', 'ai-workwatch' ) . '</strong> ' . esc_html__( 'Your answers stay in this browser unless you save them to an account. Read the limits, Fair Work and privacy notes', 'ai-workwatch' ) . '</span></summary>' . self::caveat()
 			. AIWW_Employer::fair_work()
 			. '<p class="aiww-note">' . esc_html__( 'Your organisation, roles, figures and answers stay in this browser and are not sent to this site or anyone else, unless you save the plan to an account or use an AI helper. A plan you save to an account is kept on this website with your email address, name and organisation details, and later changes to it are saved there too, until you delete the plan or your account. The site\'s admin screens show those details and the names and dates of your plans, not your answers. When you ask a question or have it fill something in, what you wrote, the question you are on and your answers about type of work, size and AI level go to an AI model through OpenRouter. A position description you open or paste is read in this browser and is not sent or kept. If you ask for its duties to be matched to official tasks, only the duties you ticked and the occupation go to an AI model through OpenRouter. When you check pay, your role titles and type of work go to an AI web search, and what it finds is kept on this site for a month without anything about you. Use Export to keep a copy, and Start over to remove the plan you have open from this browser. Other organisations you saved stay until you delete them on the start page.', 'ai-workwatch' ) . '</p></details>';
 		$h   .= '<div id="aiww-planner" class="aiww-planner" data-boot="aiww-planner-data"><p class="aiww-empty">' . esc_html__( 'The Detailed workplace planner needs JavaScript. The Quick role check and Quick workforce analysis work without it.', 'ai-workwatch' ) . '</p></div>';
 		$h   .= '<script type="application/json" id="aiww-planner-data">' . $json . '</script>';
+		$h   .= class_exists( 'AIWW_Payroll' ) ? AIWW_Payroll::panel( false ) : '';
 		return $h;
 	}
 }

@@ -685,7 +685,7 @@ class AIWW_App {
 			__( 'Method version', 'ai-workwatch' )          => __( 'The version of the counting rules behind the figures. When the rules change, the version changes.', 'ai-workwatch' ),
 		);
 		$faq = array(
-			__( 'Why does "Today" often show 0?', 'ai-workwatch' ) => __( 'Most cuts are announced well before they take effect, and few employers name AI. A zero means none was documented for today, not that no jobs changed.', 'ai-workwatch' ),
+			__( 'Why do many months show 0?', 'ai-workwatch' ) => __( 'Most cuts are announced well before they take effect, and few employers name AI. A zero means none was documented for that month, not that no jobs changed.', 'ai-workwatch' ),
 			__( 'Why is a layoff I read about not counted?', 'ai-workwatch' ) => __( 'It is counted only if the employer itself links it to AI and a number of Australian jobs is reported. Otherwise it may be graded as a reported, possible or disputed link, or logged for comparison. Check the Events page.', 'ai-workwatch' ),
 			__( 'How often is the data updated?', 'ai-workwatch' ) => __( 'New events are checked and added several times a day. Official statistics follow the ABS release calendar. The date in the top bar shows the last update.', 'ai-workwatch' ),
 			__( 'Is this research made by AI?', 'ai-workwatch' ) => __( 'Partly. WorkWatch AI research is AI-assisted throughout and some of it is AI-generated: an AI model wrote the analysis code, drafted the method and the literature review, and wrote most of the text here. A person sets the questions, approves every change and checks every counted event, and every statistic is computed in code from official ABS and JSA data. Methodology has the details.', 'ai-workwatch' ),

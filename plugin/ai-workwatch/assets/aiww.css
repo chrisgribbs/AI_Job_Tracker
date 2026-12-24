@@ -1345,6 +1345,13 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-app .aiww-ol h5{margin:0 0 4px;font-size:1rem;color:var(--aiww-fg)}
 .aiww-ol p{margin:0 0 8px;color:var(--aiww-muted)}
 .aiww-ol ul{margin:0 0 10px;padding-left:18px}.aiww-ol li{margin:0 0 5px}
+.aiww-sk{border-top:1px solid var(--aiww-line);padding:14px 0 4px;margin:0 0 12px;font-size:.93rem}
+.aiww-app .aiww-sk h5{margin:0 0 10px;font-size:1rem;color:var(--aiww-fg)}
+.aiww-sk p{margin:0 0 8px}
+.aiww-app .aiww-sk ul{list-style:none;margin:0 0 12px;padding:0}
+.aiww-app .aiww-sk li{display:flex;gap:16px;justify-content:space-between;align-items:center;margin:0;padding:8px 0;border-bottom:1px solid var(--aiww-line)}
+.aiww-sk li small{display:block;color:var(--aiww-muted);font-size:.88rem}
+.aiww-sk li .aiww-linkbtn{flex:none;min-height:24px}
 
 /* Task times, OSCA occupation, sign-off and tests (planner). */
 .aiww-plan-time>small{align-self:center}
@@ -1429,6 +1436,20 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 @media (max-width:600px){.aiww-levels,.aiww-ways{grid-template-columns:minmax(0,1fr)}}
 .aiww-signs{margin:0 0 8px;padding-left:20px}
 .aiww-chips-l{margin:12px 0 4px;font-size:.85rem;color:var(--aiww-muted)}
+/* Payroll guides and the industry comparison. */
+.aiww-pay-list{border-top:1px solid var(--aiww-line);margin:14px 0}
+.aiww-pay-guide{border-bottom:1px solid var(--aiww-line)}
+.aiww-pay-guide>summary{cursor:pointer;padding:11px 2px;font-weight:600}
+.aiww-pay-guide>summary:focus-visible{outline:2px solid var(--aiww-accent);outline-offset:2px}
+.aiww-pay-guide>:not(summary){margin:0 0 10px 18px}.aiww-pay-guide>ol{padding-left:20px}.aiww-pay-guide li{margin:0 0 5px}
+#aiww-roster-said:empty{display:none}
+.aiww-cmp-pick{display:flex;flex-wrap:wrap;gap:12px 20px;margin:0 0 14px}
+.aiww-cmp-pick label{display:grid;gap:4px;font-size:.88rem;min-width:0}.aiww-cmp-pick select{max-width:100%;min-height:40px}
+.aiww-cmp th[scope=row]{font-weight:400;text-align:left}
+.aiww-cmp label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}.aiww-cmp label input{flex:none;margin-top:.25em}
+.aiww-cmp label{color:var(--aiww-fg)}.aiww-cmp span{font-size:.95rem;font-weight:500}.aiww-cmp small{display:block;color:var(--aiww-muted);font-weight:400}.aiww-cmp tr.is-on span{font-weight:700}
+.aiww-app .aiww-scroll:has(>.aiww-cmp){margin-bottom:14px}
+@media (max-width:760px){.aiww-planner .aiww-scroll>table.aiww-cmp>tbody>tr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}.aiww-planner .aiww-scroll>table.aiww-cmp>tbody>tr>th{grid-column:1/-1}}
 
 /* The formal count: already cut and announced side by side, each naming its events. */
 .aiww-formal{display:grid;grid-template-columns:repeat(2,minmax(0,2fr)) minmax(0,1fr);gap:12px;margin:0 0 .75em}
@@ -1441,6 +1462,13 @@ body.admin-bar .aiww-plan-nav{top:calc(var(--aiww-navh,0px) + 32px)}
 .aiww-formal ul{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:4px}
 .aiww-formal li{display:grid;grid-template-columns:minmax(0,1fr) auto 7.2em;gap:10px;margin:0;font-size:.92rem;align-items:baseline}
 .aiww-formal li strong{font-variant-numeric:tabular-nums}.aiww-formal li time{color:var(--aiww-muted);font-size:.8rem;text-align:right}
+.aiww-formal ol.aiww-months{list-style:none;margin:4px 0 12px;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px}
+.aiww-formal .aiww-months li{display:block;margin:0;padding:0;text-align:center;font-size:.7rem}
+.aiww-m-bar{height:92px;padding-top:18px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;border-bottom:1px solid var(--aiww-line)}
+.aiww-m-bar b{font-weight:650;line-height:1.3;color:var(--aiww-fg);font-variant-numeric:tabular-nums}.aiww-months .is-zero b{font-weight:400;color:var(--aiww-muted)}
+.aiww-m-bar i{display:block;flex:none;width:min(18px,80%);min-height:3px;border-radius:4px 4px 0 0;background:var(--aiww-bad)}.aiww-cell.warn .aiww-m-bar i{background:var(--aiww-neg)}
+.aiww-m-l{display:block;color:var(--aiww-muted);margin-top:3px;font-size:12px;white-space:nowrap}
+@media (max-width:1100px){.aiww-m-l span{display:none}}
 @media (max-width:1000px){.aiww-formal{grid-template-columns:repeat(2,minmax(0,1fr))}.aiww-formal>.pos{grid-column:1/-1}}
 @media (max-width:600px){.aiww-formal{grid-template-columns:minmax(0,1fr)}}
 .aiww-ev-chips .aiww-flag.is-counted.is-plan{background:var(--aiww-neg)}

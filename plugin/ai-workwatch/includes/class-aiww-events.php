@@ -426,7 +426,7 @@ class AIWW_Events {
 	 */
 	public static function stats() {
 		$cached = get_transient( 'aiww_stats' );
-		if ( is_array( $cached ) && isset( $cached['planned_year'] ) ) {
+		if ( is_array( $cached ) && isset( $cached['planned_months'] ) ) {
 			return $cached;
 		}
 		global $wpdb;
@@ -446,9 +446,16 @@ class AIWW_Events {
 			return (int) $wpdb->get_var( $sql );
 		};
 
+		// Jobs per calendar month, as '2026-11' => 850. Months without any are absent.
+		$months = static function ( $from, $by ) use ( $wpdb ) {
+			$rows = $wpdb->get_results( "SELECT SUBSTR($by,1,7) AS m, SUM(au_jobs_min) AS n $from GROUP BY SUBSTR($by,1,7)", ARRAY_A );
+			return array_map( 'intval', array_column( (array) $rows, 'n', 'm' ) );
+		};
+
 		$occ  = "$base AND $red AND change_status = 'occurred' AND $num";
 		$plan = "$base AND $red AND change_status = 'planned' AND followup_outcome <> 'reversed' AND $num";
 		$s    = array(
+			// Kept only so the daily history stays comparable. The site shows months, never a single day.
 			'reductions_today'     => $sum( $wpdb->prepare( "SELECT COALESCE(SUM(au_jobs_min),0) $occ AND $date = %s", $today ) ),
 			'reductions_month'     => $sum( $wpdb->prepare( "SELECT COALESCE(SUM(au_jobs_min),0) $occ AND $date >= %s", $month ) ),
 			'reductions_year'      => $sum( $wpdb->prepare( "SELECT COALESCE(SUM(au_jobs_min),0) $occ AND $date >= %s", $year ) ),
@@ -456,10 +463,11 @@ class AIWW_Events {
 			'reductions_events'    => $sum( "SELECT COUNT(*) $occ" ),
 			'reductions_other'     => $sum( "SELECT COUNT(*) $occ AND other_reasons <> ''" ),
 			// Announced cuts are dated by the announcement; a later effective date must not hide them.
-			'planned_today'        => $sum( $wpdb->prepare( "SELECT COALESCE(SUM(au_jobs_min),0) $plan AND announcement_date = %s", $today ) ),
 			'planned_month'        => $sum( $wpdb->prepare( "SELECT COALESCE(SUM(au_jobs_min),0) $plan AND announcement_date >= %s", $month ) ),
 			'planned_year'         => $sum( $wpdb->prepare( "SELECT COALESCE(SUM(au_jobs_min),0) $plan AND announcement_date >= %s", $year ) ),
 			'planned_total'        => $sum( "SELECT COALESCE(SUM(au_jobs_min),0) $plan" ),
+			'reductions_months'    => $months( $occ, $date ),
+			'planned_months'       => $months( $plan, 'announcement_date' ),
 			'planned_reversed'     => $sum( "SELECT COUNT(*) $base AND $red AND change_status = 'planned' AND followup_outcome = 'reversed'" ),
 			'created_total'        => $sum( "SELECT COALESCE(SUM(au_jobs_min),0) $base AND category = 'jobs_created' AND $num" ),
 			'inferred_total'       => $sum( "SELECT COALESCE(SUM(au_jobs_min),0) $ver AND attribution = 'reported_inference' AND $red AND $num" ),

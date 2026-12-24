@@ -48,6 +48,7 @@ require_once AIWW_DIR . 'includes/class-aiww-modelcheck.php';
 require_once AIWW_DIR . 'includes/class-aiww-evidence.php';
 require_once AIWW_DIR . 'includes/class-aiww-titles.php';
 require_once AIWW_DIR . 'includes/class-aiww-employer.php';
+require_once AIWW_DIR . 'includes/class-aiww-payroll.php';
 require_once AIWW_DIR . 'includes/class-aiww-planner.php';
 require_once AIWW_DIR . 'includes/class-aiww-planner-chat.php';
 require_once AIWW_DIR . 'includes/class-aiww-planner-assist.php';
