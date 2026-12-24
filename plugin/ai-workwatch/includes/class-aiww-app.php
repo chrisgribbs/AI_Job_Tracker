@@ -601,7 +601,7 @@ class AIWW_App {
 	private static function view_tips( $view ) {
 		$t = array(
 			'overview'    => array(
-				__( 'Red numbers are job cuts the employer itself linked to AI and that have taken effect. Amber is cuts announced but not yet carried out. Green is jobs created.', 'ai-workwatch' ),
+				__( 'Red numbers are job cuts the employer itself linked to AI and that have taken effect. Amber is cuts announced but not yet carried out. Green is jobs created. Under each number are the events it is made of.', 'ai-workwatch' ),
 				__( 'The counts are a record of documented cases, not an estimate of every job AI has affected.', 'ai-workwatch' ),
 				__( 'Open "How these numbers are counted" under the counter for the exact rules and what was left out.', 'ai-workwatch' ),
 			),
@@ -612,7 +612,7 @@ class AIWW_App {
 			),
 			'events'      => array(
 				__( 'Use the filters to show one type of event. The coloured edge shows the type: red for cuts, green for jobs created, grey for events logged only for comparison.', 'ai-workwatch' ),
-				__( '"Counted" means the event adds to the headline figure. Events linked to AI only by journalists or analysts are listed but not counted.', 'ai-workwatch' ),
+				__( '"Counted as announced" and "Counted as already cut" say which total on the Overview the event adds to. Select the label to see that total. Events linked to AI only by journalists or analysts are listed but not counted.', 'ai-workwatch' ),
 				__( 'Each event links to its source so you can check it.', 'ai-workwatch' ),
 			),
 			'new-jobs'    => array(
@@ -671,7 +671,7 @@ class AIWW_App {
 	/** Help guide: start here, sections, glossary and common questions. A native dialog, so Esc and focus work without extra code. */
 	private static function help_dialog( $view, $home, $site ) {
 		$terms = array(
-			__( 'Counted cut', 'ai-workwatch' )             => __( 'A verified job cut in Australia where the employer itself said AI was the reason or one of the reasons, and gave a number. Only these add to the red totals.', 'ai-workwatch' ),
+			__( 'Counted cut', 'ai-workwatch' )             => __( 'A verified job cut in Australia where the employer itself said AI was the reason or one of the reasons, and gave a number. It adds to one of two totals: already cut (red) or announced (amber).', 'ai-workwatch' ),
 			__( 'Announced, not yet carried out', 'ai-workwatch' ) => __( 'A counted cut the employer has announced for the future. It moves to the cut totals when it takes effect, and is followed up after six months.', 'ai-workwatch' ),
 			__( 'Reported link', 'ai-workwatch' )           => AIWW_Signals::meaning( 'reported' ) . ' ' . __( 'Shown beside the counter, never in it.', 'ai-workwatch' ),
 			__( 'Possible link', 'ai-workwatch' )           => AIWW_Signals::meaning( 'possible' ),
@@ -685,7 +685,7 @@ class AIWW_App {
 			__( 'Method version', 'ai-workwatch' )          => __( 'The version of the counting rules behind the figures. When the rules change, the version changes.', 'ai-workwatch' ),
 		);
 		$faq = array(
-			__( 'Why does "Took effect today" often show 0?', 'ai-workwatch' ) => __( 'Most cuts are announced well before they take effect, and few employers name AI. A zero means none was documented for today, not that no jobs changed.', 'ai-workwatch' ),
+			__( 'Why does "Today" often show 0?', 'ai-workwatch' ) => __( 'Most cuts are announced well before they take effect, and few employers name AI. A zero means none was documented for today, not that no jobs changed.', 'ai-workwatch' ),
 			__( 'Why is a layoff I read about not counted?', 'ai-workwatch' ) => __( 'It is counted only if the employer itself links it to AI and a number of Australian jobs is reported. Otherwise it may be graded as a reported, possible or disputed link, or logged for comparison. Check the Events page.', 'ai-workwatch' ),
 			__( 'How often is the data updated?', 'ai-workwatch' ) => __( 'New events are checked and added several times a day. Official statistics follow the ABS release calendar. The date in the top bar shows the last update.', 'ai-workwatch' ),
 			__( 'Is this research made by AI?', 'ai-workwatch' ) => __( 'Partly. WorkWatch AI research is AI-assisted throughout and some of it is AI-generated: an AI model wrote the analysis code, drafted the method and the literature review, and wrote most of the text here. A person sets the questions, approves every change and checks every counted event, and every statistic is computed in code from official ABS and JSA data. Methodology has the details.', 'ai-workwatch' ),
@@ -816,9 +816,10 @@ class AIWW_App {
 		$out  = array( 'events' => array(), 'exposure' => array() );
 		foreach ( $rows as $e ) {
 			$is_cut  = in_array( $e['category'], $cut, true );
+			$bucket  = AIWW_Events::bucket( $e );
+			$counted = '' !== $bucket;
 			$by_emp  = in_array( $e['attribution'], AIWW_Events::COUNTED_ATTRIBUTION, true ) && in_array( $e['ai_role'], array( 'primary', 'contributing' ), true );
 			$reverse = 'planned' === $e['change_status'] && 'reversed' === ( $e['followup_outcome'] ?? '' );
-			$counted = $is_cut && $by_emp && null !== $e['au_jobs_min'] && '' !== (string) $e['au_jobs_min'] && ! $reverse;
 			$why     = '';
 			if ( $is_cut && ! $counted ) {
 				$why = ! $by_emp ? __( 'The employer has not linked it to AI', 'ai-workwatch' )

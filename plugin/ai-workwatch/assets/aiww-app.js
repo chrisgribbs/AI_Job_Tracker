@@ -89,6 +89,7 @@
 	if (menuBtn && menu && navEl) {
 		menuBtn.hidden = false;
 		navEl.classList.add('is-js');
+		navH(); // The bar is much shorter once the menu folds, and links to a place on the page stop below it.
 		var setMenu = function (open, focusBtn) {
 			menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
 			navEl.classList.toggle('is-open', open);
