@@ -399,4 +399,17 @@ ok( in_array( 'Programming', $sp, true ) && in_array( 'Repairing', $sm, true ) &
 $sh = AIWW_Employer::role_skills_html( '5511' );
 ok( false !== strpos( $sh, 'O*NET 31.1 Database' ) && false !== strpos( $sh, 'creativecommons.org/licenses/by/4.0' ) && false !== strpos( $sh, 'has not approved' ) && false !== strpos( $sh, 'US data' ), 'the list credits O*NET as its licence asks, and says it is US data' );
 ok( false === strpos( file_get_contents( AIWW_DIR . 'data/role-skills.json' ), '"share' ) && false !== strpos( $js, 'It never feeds a figure' ), 'no share of working time comes with the skills' );
+
+/* Every sample's staffing must add up: no role with more FTE than people, and the people match the number on the examples page. */
+$src = (string) file_get_contents( dirname( __DIR__ ) . '/plugin/ai-workwatch/assets/aiww-planner.js' );
+preg_match_all( "/\n\t\t\troles: (\[\[.*?\]\]),\n/", $src, $sm, PREG_SET_ORDER );
+$said = array( 7, 9, 11, 113, 20, 25 ); // The staff numbers on the examples page, in the order of SAMPLES.
+$bad = array();
+foreach ( $sm as $i => $one ) {
+	preg_match_all( "/\['([^']*)', '[^']*', '\d+', ([\d.]+), (\d+),/", $one[1], $rr, PREG_SET_ORDER );
+	if ( array_sum( array_column( $rr, 3 ) ) !== ( $said[ $i ] ?? -1 ) ) { $bad[] = 'sample ' . ( $i + 1 ); }
+	foreach ( $rr as $x ) { if ( (float) $x[2] > (int) $x[3] ) { $bad[] = $x[1]; } }
+}
+ok( 6 === count( $sm ) && ! $bad, 'all six samples: people match the stated staff, and no role has more FTE than people' . ( $bad ? ': ' . implode( ', ', $bad ) : '' ) );
+
 exit( $f ? 1 : 0 );

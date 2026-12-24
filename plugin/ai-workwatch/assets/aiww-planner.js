@@ -1158,6 +1158,29 @@
 			.catch(function () { taskCache[c] = 'error'; render(); });
 	}
 
+	/* People behind the FTE. all is false when any role has no headcount; over lists roles with more FTE than people. */
+	function staff() {
+		var out = { n: 0, all: S.roles.length > 0, over: [] };
+		S.roles.forEach(function (r) {
+			if (!isNum(r.hc)) { out.all = false; return; }
+			out.n += r.hc;
+			if (isNum(r.fte) && r.fte > r.hc + 1e-9) { out.over.push(r); }
+		});
+		return out;
+	}
+	function roleCount() { return S.roles.length + ' job role' + (S.roles.length > 1 ? 's' : ''); }
+	/* One person is at most 1 FTE unless they work more than full-time hours, so more FTE than people is usually a typing slip. */
+	function overNote(cls) {
+		var o = staff().over;
+		return o.length ? '<p class="' + cls + '"><strong>More FTE than people.</strong> ' + o.map(function (r) { return esc(r.title) + ' (' + num(r.fte, r.fte % 1 ? 2 : 0) + ' FTE, ' + num(r.hc, 0) + (r.hc === 1 ? ' person' : ' people') + ')'; }).join(', ') + '. One full-time person is 1 FTE, so check these numbers. They are used as entered.</p>' : '';
+	}
+	/* Why the FTE needed without AI differs from today's: it is assumed growth in the work, not extra staff. */
+	function growthText(t, yrs) {
+		var g = t.modelled_fte ? 100 * (t.demand / t.modelled_fte - 1) : 0, now = num(t.modelled_fte, 1) + ' FTE';
+		if (Math.abs(g) < 0.05) { return 'The amount of work is assumed to stay the same over ' + yrs + ', so without AI it would still need ' + now + '.'; }
+		return 'The amount of work is assumed to ' + (g > 0 ? 'grow' : 'shrink') + ' by ' + num(Math.abs(g), Math.abs(g - Math.round(g)) < 0.05 ? 0 : 1) + '% over ' + yrs + '. Without AI, that would take ' + num(t.demand, 2) + ' FTE instead of today\'s ' + now + '.';
+	}
+
 	function review() {
 		if (!S.roles.length) { return '<p class="aiww-empty">Nothing to review yet.</p>'; }
 		var tot = 0, hc = 0, hcRows = 0, mapped = 0, occs = {}, unm = [], sug = 0, asm = 0;
@@ -1179,7 +1202,7 @@
 			+ tile(p(S.roles.reduce(function (n, r) { return n + (listOk(r) && isNum(r.fte) ? r.fte : 0); }, 0)), 'FTE with a confirmed task list')
 			+ tile(p(S.roles.reduce(function (n, r) { return n + (oscaOk(r) && isNum(r.fte) ? r.fte : 0); }, 0)), 'FTE with a confirmed OSCA code')
 			+ tile(p(S.roles.reduce(function (n, r) { return n + (signOk(r) && isNum(r.fte) ? r.fte : 0); }, 0)), 'FTE signed off by the employer')
-			+ '</div>';
+			+ '</div>' + overNote('aiww-stale');
 		if (unm.length) {
 			h += '<p><strong>Needs attention:</strong> ' + unm.map(function (r) { return esc(r.title) + ' (' + (r.status === 'suggested' ? 'suggested, not confirmed' : 'unmapped') + ')'; }).join(', ') + '. These rows stay in your totals; occupation data is shown as unknown for them, never as low exposure.</p>';
 		}
@@ -1346,7 +1369,7 @@
 		var h = caveat(true);
 		h += '<div class="aiww-emp-tiles">'
 			+ tile(num(t.baseline, 1), 'Baseline FTE (all rows)')
-			+ tile(num(t.demand, 1), 'Workload without AI at ' + S.horizon + ' yr (modelled rows)')
+			+ tile(num(t.demand, 1), 'FTE needed without AI in ' + S.horizon + ' yr, after assumed growth (modelled rows)')
 			+ tile(fteText(t.auto), 'Automation capacity (FTE), about ' + hours(t.auto) + ' h a week')
 			+ tile(fteText(t.aug), 'Augmentation capacity (FTE), about ' + hours(t.aug) + ' h a week')
 			+ tile(fteText(t.newWork), 'New AI-related work added (FTE)')
@@ -1354,6 +1377,7 @@
 			+ tile(num(t.projected, 1), 'Modelled requirement with AI (FTE)')
 			+ '</div>';
 		if (t.unmodelled_fte > 0) { h += '<p class="aiww-stale"><strong>Partial result.</strong> ' + num(t.modelled_fte, 1) + ' of ' + num(t.baseline, 1) + ' FTE is modelled. The other ' + num(t.unmodelled_fte, 1) + ' FTE is unmodelled, not zero: see the reasons below.</p>'; }
+		h += overNote('aiww-stale');
 		h += warnings(R);
 		if (m.rows.some(function (x) { return x.c && x.c.demand > 0 && x.c.grossReleased / x.c.demand >= 0.9; })) { h += '<p class="aiww-stale">At least one row releases 90% or more of its workload. This is an extreme hypothetical, not a recommendation; check those assumptions.</p>'; }
 		if (t.gross > 0) { h += '<h4>Against the evidence</h4>' + benchmarkHtml(m); }
@@ -1710,27 +1734,27 @@
 		var warn = warnings(R, null, true), h = '<div class="r-cover' + (warn ? ' r-warned' : '') + '"><div class="r-hero"><div class="r-brand">' + REP_MARK + esc(boot.brand) + '<span>' + esc(boot.site || '') + '</span></div><p class="r-sub">AI workforce transformation assessment</p><h1>' + esc(S.org || 'Workforce assessment') + '</h1><dl>'
 			+ [['Prepared', today], ['Baseline', S.baseline_date], ['Horizon', yrs]].concat(S.profile.sector ? [['Sector', S.profile.sector]] : []).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl></div><div class="r-cbody">';
 		if (S.sample) { h += '<div class="r-sample"><strong>This report uses a fictional sample organisation.</strong> Every figure, system, rating and assumption in it is illustrative.</div>'; }
+		var who = staff();
 		h += '<h2>Executive summary</h2><div class="r-kpis">'
-			+ kpi('Workforce', num(t.baseline, 1) + ' <small>FTE</small>', kn(S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + ' across ' + nd + ' department' + (nd > 1 ? 's' : '')))
+			+ kpi('Workforce', num(t.baseline, 1) + ' <small>FTE</small>', kn((who.all ? num(who.n, 0) + (who.n === 1 ? ' person' : ' people') + ' in ' : '') + roleCount() + ' across ' + nd + ' department' + (nd > 1 ? 's' : '')))
 			+ (R.overall === null ? kpi('AI readiness', '–', kn('Not available yet: ' + Math.round(100 * R.coverage) + '% of items answered')) : kpi('AI readiness', Math.round(R.overall) + ' <small>of 100</small>', '<div class="r-meter"><i style="width:' + Math.round(R.overall) + '%"></i></div>' + kn(stage(R.overall) + ' stage, provisional')))
 			+ (modelled ? kpi('Net capacity released', num(t.net, 2) + ' <small>FTE</small>', kn('About ' + hours(t.net) + ' hours a week at full adoption' + partWay)) : kpi('Net capacity released', '–', kn('Assumptions not complete')))
 			+ (held && (moneyOk || ROI) ? kpi(moneyOk ? 'Payback in money' : 'Payback', (moneyOk ? Y.payback : ROI.payback) ? 'Year ' + (moneyOk ? Y.payback : ROI.payback) : 'None <small>in ' + yrs + '</small>', kn('Net ' + money(moneyOk ? Y.cum : ROI.net) + ' over ' + yrs + (moneyOk ? '' : ', in time not cash') + '. ' + heldWhy(held).replace(/^./, function (x) { return x.toUpperCase(); }))) : moneyOk ? kpi('Cumulative net', money(Y.cum), kn('Over ' + yrs + '. ' + pay)) : (ROI ? kpi('Estimated net value', money(ROI.net), kn('Over ' + yrs + ', in time not cash. ' + roiPay)) : kpi('Cumulative net', '–', kn('Timing, costs or allocations not complete')))) + '</div>';
-		h += warn;
+		h += warn + overNote('r-sample');
 		h += '<table class="r-find r-plain"><tbody>' + [
-			['Workforce', num(t.baseline, 1) + ' FTE in ' + S.roles.length + ' role' + (S.roles.length > 1 ? 's' : '') + '. Occupation mapping confirmed for ' + num(100 * mapped / (t.baseline || 1), 0) + '% of FTE.'],
-			['Capacity', modelled ? 'Without AI, ' + num(t.demand, 2) + ' FTE would be needed at the horizon. Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE at full adoption, under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' + (S.sample ? '' : ' ' + (t.signedFte ? num(t.signedNet, 2) + ' FTE of that comes from roles the employer has signed off (' + num(t.signedFte, 1) + ' of ' + num(t.modelled_fte, 1) + ' FTE).' : 'No role has been signed off by the employer, so this is illustrative.')) + (testLevel(t) === 'none' ? ' The adoption and time figures have not been tested.' : '') : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
+			['Workforce', (who.all ? num(who.n, 0) + (who.n === 1 ? ' person' : ' people') + ' in ' + roleCount() + ', whose hours add up to ' + num(t.baseline, 1) + ' FTE (full-time equivalent).' : num(t.baseline, 1) + ' FTE (full-time equivalent) across ' + roleCount() + '. A role can cover more than one person.') + ' Occupation mapping confirmed for ' + num(100 * mapped / (t.baseline || 1), 0) + '% of FTE.'],
+			['Capacity', modelled ? growthText(t, yrs) + ' Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE at full adoption, under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' + (S.sample ? '' : ' ' + (t.signedFte ? num(t.signedNet, 2) + ' FTE of that comes from roles the employer has signed off (' + num(t.signedFte, 1) + ' of ' + num(t.modelled_fte, 1) + ' FTE).' : 'No role has been signed off by the employer, so this is illustrative.')) + (testLevel(t) === 'none' ? ' The adoption and time figures have not been tested.' : '') : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
 			['Cost and ROI', moneyOk ? 'Cumulative net ' + money(Y.cum) + ' over ' + yrs + '. ' + pay + '.' + timeWorth : (ROI ? 'Estimate: time put to use worth ' + money(ROI.worth) + ' against costs of ' + money(ROI.cost) + ' over ' + yrs + '. ' + roiPay + '. This is the value of time, not a cash saving.' : 'Not available until timing and every cost and allocation are entered.')]
 		].concat(sampleRules() ? [[esc(sampleRules().name) + ' limits', esc(sampleRules().find) + ' See section 5.']] : []).concat(named ? [['Everyday examples', esc((sampleEveryday() || { what: 'Policies, website updates, student records, marketing set-up, calls' }).what) + ' and similar work free about ' + num((named.auto + named.aug) * WEEK_HOURS, 1) + ' hours a week at full adoption, worth about ' + money(named.value) + ' a year as staff time, not cash. See section 7.']] : []).concat((moneyOk || ROI) && focusLine(m) ? [['Where to focus', focusLine(m)]] : []).concat(warn ? [] : [['Readiness', 'Purpose and trust are in place and no critical item is flagged; each use case still needs its own review.']]).concat(est.length || estAi.length || estR ? [['Starting estimates', '<strong>Some inputs are estimates, not this organisation\'s answers:</strong> ' + [est.length + estAi.length ? est.length + estAi.length + ' planning assumption' + (est.length + estAi.length > 1 ? 's' : '') + (estAi.length ? ' (' + estAi.length + ' suggested by AI)' : '') : '', estR ? estR + ' of ' + QUESTIONS.length + ' readiness ratings' : ''].filter(Boolean).join(' and ') + ', loaded from the AI level chosen. They are uncalibrated examples; confirm them before relying on these results.']] : []).map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '</tbody></table>';
 		h += '<div class="r-first"><h3>' + esc(road[0][0]) + '</h3>' + bullets(road[0][1]) + '</div>';
 		h += '<div class="r-legal"><strong>' + esc(boot.notice.short) + '</strong> See section 12.<br><strong>' + esc(CAVEAT.split('. ')[0]) + '.</strong> ' + esc(CAVEAT.split('. ').slice(1).join('. ')) + '<br>Model ' + esc(boot.model) + ' · Rubric ' + esc(RUBRIC) + '</div></div></div>';
 
 		// 1. Profile.
-		var maxFte = Math.max.apply(null, S.roles.map(function (r) { return r.fte || 0; })) || 1, hc = 0, hcAll = true;
-		S.roles.forEach(function (r) { if (isNum(r.hc)) { hc += r.hc; } else { hcAll = false; } });
+		var maxFte = Math.max.apply(null, S.roles.map(function (r) { return r.fte || 0; })) || 1;
 		h += repSec(1, 'Organisation and workforce', repTable(['Role', 'Department', 'Occupation (ANZSCO)', 'OSCA 2024 code', 'Mapping', '#Headcount', '#FTE', '<span class="r-w30">Share of workforce</span>'], S.roles.map(function (r) {
 			var o = r.code ? OCC[r.code] : null, f = r.fte || 0;
 			return ['<strong>' + esc(r.title) + '</strong>', esc(r.dept || 'Unassigned'), o ? esc(o.n) + ' ' + RS + o.c + '</span>' : '–', oscaText(r) ? esc(oscaText(r)) + (oscaOk(r) ? '' : '<small>Suggested, not confirmed</small>') : (r.code ? 'Not chosen' : '–'), esc(r.status.charAt(0).toUpperCase() + r.status.slice(1)), isNum(r.hc) ? num(r.hc, 0) : '–', num(r.fte, 1), svgWrap(100, 10, hBar(0, 1, 60 * f / maxFte, 8, RC.blue) + svgText(60 * f / maxFte + 4, 8.2, num(100 * f / (t.baseline || 1), 0) + '%'), 'Share of workforce')];
-		}).concat([marked(['Total', '', '', '', '', hcAll ? num(hc, 0) : '–', num(t.baseline, 1), ''], 'r-tot')])));
+		}).concat([marked(['Total', '', '', '', '', who.all ? num(who.n, 0) : '–', num(t.baseline, 1), ''], 'r-tot')])));
 
 		// 2. Research context.
 		var by = {};
@@ -2592,7 +2616,7 @@
 		switch (a) {
 			case 'clear': if (!window.confirm('Remove your workforce, systems, ratings, answers and assumptions from this browser?')) { return; } var kept = S.view; S = blank(); S.view = kept; localStorage.removeItem('aiww-planner-import'); localStorage.removeItem(OLD_KEY); ui.scope = 'org'; break;
 			case 'import-analysis':
-				try { JSON.parse(localStorage.getItem('aiww-planner-import')).forEach(function (x) { S.roles.push({ id: 'r' + (S.seq++), title: x.role, dept: x.team || '', code: x.code && OCC[x.code] ? x.code : null, status: x.code && OCC[x.code] ? 'suggested' : 'unmapped', fte: isNum(x.count) ? x.count : null, fteCheck: true, hc: null, cost: null, newWork: null, ov: {} }); }); S.sample = false; ui.msg = 'Workforce analysis brought in. Confirm the occupations and check the FTE figures.'; } catch (e) { ui.msg = 'Could not read the workforce analysis.'; }
+				try { JSON.parse(localStorage.getItem('aiww-planner-import')).forEach(function (x) { S.roles.push({ id: 'r' + (S.seq++), title: x.role, dept: x.team || '', code: x.code && OCC[x.code] ? x.code : null, status: x.code && OCC[x.code] ? 'suggested' : 'unmapped', fte: isNum(x.count) ? x.count : null, fteCheck: true, hc: isNum(x.count) ? x.count : null, cost: null, newWork: null, ov: {} }); }); S.sample = false; ui.msg = 'Workforce analysis brought in. Confirm the occupations and check the FTE figures.'; } catch (e) { ui.msg = 'Could not read the workforce analysis.'; }
 				localStorage.removeItem('aiww-planner-import'); break;
 			case 'remove': S.roles = S.roles.filter(function (x) { return x !== r; }); if (ui.scope === 'r:' + r.id) { ui.scope = 'org'; } break;
 			case 'map': ui.searchFor = r.id; ui.search = ''; ui.open = null; break;

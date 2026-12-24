@@ -85,6 +85,8 @@ WorkWatch Pro is kept visibly apart from the research tracker. It is reached fro
 
 **What exposure scores mean (v0.32.1).** A JSA occupation score is the unweighted mean of its tasks' 0 to 1 ratings. It is not a share of tasks or working hours, or a job-loss figure, and no page, report or cross-check fact says it is.
 
+**People and FTE in words (v0.49.1).** The summary gives people, job roles and FTE separately when every role has a headcount, says what growth in the work is assumed, and warns when a role has more FTE than people. The warning changes no figures.
+
 **Checking and rework counted once (v0.32.1).** Time saving and output gain are entered after checking and rework. New AI work therefore covers only governance, training, setup or other new work, and the person says which. Anything described as checking or rework is not added (`engine.addedWork()`), and the report says it was left out. The cost questions ask people to leave out the same staff time.
 
 **Return percentage (v0.32.0).** While any of the five critical checks is open, the return percentage and the "for every A$1 spent" figure are left out of the results, form, report, CSV and JSON results. Payback and dollar figures stay and are not reduced. The percentage comes back once the checks are settled.
@@ -132,7 +134,7 @@ Read through the real browser code from files we generated (27 of each type), 98
 
 PDFs are read with PDF.js 6.5.438 (Mozilla, Apache-2.0, `assets/pdfjs/`), loaded only when someone opens a PDF.
 
-### Skills by role, and why there are no starting times (v0.50.0)
+### Skills by role, and why there are no starting times (v0.54.0)
 
 **The source.** The plan was to use the Australian Skills Classification. Jobs and Skills Australia [took it off its website in January 2025](https://www.jobsandskills.gov.au/node/19756) and offers it only for research, under a data access agreement, so it is not used here. The O*NET 31.1 Database (US Department of Labor, CC BY 4.0) is used instead. It describes US jobs, and the tools say so wherever it appears.
 
