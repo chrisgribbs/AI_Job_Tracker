@@ -4,7 +4,33 @@ Current version: **2.10 (December 2026)**. It updates the project brief (section
 
 ## 0. AI assistance, and how the research is done
 
-**WorkWatch AI research is AI-assisted throughout, and parts of it are AI-generated.** WorkWatch AI is the name for this research and the software that runs it; the research is not the output of a WordPress plugin, even though the public site runs as one. The principal researcher, Dr Chris Gribble, sets the questions, makes the decisions and approves every change. An AI model (Claude, by Anthropic) did most of the work in between: it wrote the WorkWatch AI software and analysis code, drafted this methodology, the codebook, the test plan, the literature review and most of the text on the public site, and searched for and summarised the studies in the research panel. Separately, WorkWatch AI uses AI models through OpenRouter to find news articles and draft event records, and the multi-model panel (section 6) publishes AI models' own judgements.
+**This research is AI-assisted. It is not directed by AI.** The principal researcher, Dr Chris Gribble, sets the questions, the scope, the standards and the guardrails, brings the human resources expertise, and decides what is adopted. WorkWatch AI is the name for this research and the software that runs it; the research is not the output of a WordPress plugin, even though the public site runs as one.
+
+**How the work is shared.** Dr Gribble's first brief set the main guardrails: exposure is not a chance of job loss, job ads are not job losses, unknown numbers stay unknown, and a person reviews every event. AI then helped with the original hypotheses, and from that point the work has been a collaboration in which each side has questioned and corrected the other.
+
+**What Dr Gribble's direction changed.** The research plan and WorkWatch grew in scope and complexity through Dr Gribble's questions, decisions and corrections. Examples from the project's dated record (December 2026, Brisbane time):
+
+| Date | What Dr Gribble did | What changed |
+| --- | --- | --- |
+| 20 Dec | Supplied the first brief, then chose a light WordPress plugin over the larger system it had described | The guardrails above, and a tool one researcher can maintain |
+| 21 Dec | Asked how well the method would have performed in hindsight | The back-test and three new rules (section 11 of the test plan) |
+| 21 Dec | Proposed testing whether effects grow as AI improves, and chose a full test where Claude had advised only a chart | H8 |
+| 21 Dec | Brought outside feedback and asked for it to be evaluated critically, not just accepted | Only the points that held up were adopted |
+| 22 Dec | Corrected a claim: this is not the first Australian test | The research page, this document and the literature review |
+| 23 Dec | Supplied nine corrections to the employer tools | Their workforce calculations |
+| 23 Dec | Required every reviewed paper to be read in full or left out | Papers replaced and several findings corrected, including one main conclusion |
+| 24 Dec | Asked for weaker AI links to be shown, and challenged how Block's cuts were graded | Four grades of link, and 11 grades changed |
+
+The human resources view also comes from Dr Gribble, including the position that staff resist technology unless its purpose is clearly defined and trust is high. That is now part of the employer readiness check.
+
+**How AI's suggestions are treated.** They are judged on their merit. Some were adopted, some were changed and some were rejected.
+
+**What AI did.** AI is used to speed up the work. The time saved has not been measured.
+
+- Claude (by Anthropic) wrote the WorkWatch AI software and analysis code. It drafted this methodology, the codebook, the test plan, the literature review and most of the text on the public site, and searched for and summarised the studies in the research panel.
+- Claude drafted hypotheses H1 to H7 at Dr Gribble's request. Dr Gribble reviewed them and approved the plan before the tests were run. H8 was Dr Gribble's idea; Claude designed the test.
+- Dr Gribble also used ChatGPT (by OpenAI) for separate analysis outside this project, reviewed what it said and brought in only what they judged valid. The project's record does not show which items came from that work.
+- WorkWatch AI uses AI models through OpenRouter to find news articles and draft event records, and the multi-model panel (section 6) publishes AI models' own judgements.
 
 What is *not* left to AI:
 
@@ -14,7 +40,7 @@ What is *not* left to AI:
 | Statistics, intervals and verdicts | Code, from official ABS and JSA data, with rules fixed in advance | Unit tests with planted effects (`analysis/test_gradient.py`); code and data are public |
 | Model judgements | AI models, labelled as such | Never used to compute a figure; scored in code once results arrive |
 | Study summaries and the literature review | AI, accepted by the principal researcher | Each links to the page it was read from |
-| Method and test plan | AI drafts; the principal researcher approves | Changes are dated in public commits and in the change log (section 9) |
+| Hypotheses, method and test plan | The principal researcher sets the questions and guardrails; AI drafts; the principal researcher decides what is adopted | Changes are dated in public commits and in the change log (section 9) |
 
 AI-written text can misread a source or overstate a finding. Readers should follow the links to the original studies and data before relying on a summary. Corrections are welcome and are logged.
 
@@ -234,6 +260,8 @@ Those results are for the whole economy. They do not show that ads work for one 
 ## 9. Change log
 
 In every entry, ChatGPT's release means its public release on 30 November 2022 ([OpenAI's announcement](https://openai.com/index/chatgpt/)). On 24 December 2026 that date was written out wherever this document, the site, the reports and the AI prompts date something by ChatGPT. The same day, the public wording of the placebo-date test (running the test as if AI had arrived years earlier) was rewritten in plain words, and the Research and Hypotheses pages now lead with what each result means, with the technical figures folded beneath. One claim was withdrawn: the overview's job-ads chart said gaps as large as its own had been found at placebo dates. Those dates were tested per step of exposure, not on the chart's figures, and the closest matching comparison found a gap outside its placebo range (PREREGISTRATION.md section 15.5). No method, test or result changed.
+
+On 25 December 2026, at the principal researcher's direction, section 0 and the site's statements on AI were reworded to say that the research is AI-assisted and directed by a person, how that direction shaped it, and how AI's suggestions are judged. The earlier wording was "AI-assisted and partly AI-generated". What AI wrote and drafted is still listed, and the use of ChatGPT outside this project is now disclosed. No method, test or result changed.
 
 | Version | Date | Change |
 |---|---|---|
