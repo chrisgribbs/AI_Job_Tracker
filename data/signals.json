@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-25",
+ "updated": "2026-12-26",
  "note": "Strength of the AI link and the AI-washing check for logged redundancy rounds. See docs/CODEBOOK.md sections 3a and 3b. First coded by AI from the source articles; not yet checked by a second person.",
  "signals": {
   "bunnings-2026-11-tcs-350": {
@@ -410,6 +410,12 @@
    "technology": "technology",
    "employer_response": "other_reasons",
    "note": "WIN is reported as citing technological change among its reasons, with viewing habits and costs. No one named AI."
+  },
+  "nine-2026-07-publishing-30": {
+   "washing_signs": [
+    "no_ai_use_described"
+   ],
+   "note": "Nine's publishing head told staff AI had put the business in an extreme state of disruption. The reports describe AI search hurting revenue, not AI doing newsroom work. The staff email did not name AI."
   }
  }
 }

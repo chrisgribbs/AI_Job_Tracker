@@ -1,6 +1,18 @@
 {
   "briefings": [
     {
+      "date": "2026-12-26",
+      "title": "Nine's July newsroom cuts and Acenda's merger cuts added",
+      "body": "<p>No new AI-attributed Australian job cuts from the past three days met the tracker's source rules. The tracker adds two earlier 2026 rounds it had missed.</p><p>Nine Entertainment told staff on 21 July that it wanted to cut around 30 newsroom roles at the Sydney Morning Herald and The Age. The Guardian quotes its publishing head, Tory Maguire: \"we are in an extreme state of disruption because of AI\". A staff email quoted by B&amp;T gave a changing media landscape and a digital-first future as reasons, and did not name AI.</p><p>The Finance Sector Union said in March that life insurer Acenda had cut around 280 roles in three rounds since the merger of MLC Life Insurance and Resolution Life Australasia. No one linked those cuts to AI, so they are logged as a comparison round.</p>",
+      "sources": [
+        "https://www.aol.co.uk/articles/nine-axe-30-jobs-age-060543000.html",
+        "https://www.bandt.com.au/nine-cuts-up-to-30-jobs-across-mastheads-production/",
+        "https://www.fsunion.org.au/acenda-job-cuts-mount-workers-demand-answers/",
+        "https://www.fsunion.org.au/acenda-job-cuts-fsu-support/",
+        "https://www.insurancenews.com.au/life-insurance/acenda-consulting-with-our-people-on-restructure"
+      ]
+    },
+    {
       "date": "2026-12-25",
       "title": "Four 2026 redundancy rounds the tracker had missed",
       "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. The tracker adds four earlier rounds, found by checking its list against other job trackers.</p><p>The Independent Education Union said on 4 December that Catholic Schools Broken Bay will make 31 school counsellor roles redundant and outsource the work. TNA Solutions stopped operating in Australia on 30 November after its receivers could not secure funding; PKN Packaging News reports 160 staff were made redundant. University of Melbourne restructures, first reported on 11 November, could abolish about 179 roles according to Times Higher Education, while the staff union counts 240 job losses.</p><p>WIN Network confirmed on 17 June that it would restructure NBN News, removing journalist and camera roles. It is reported as citing technological change among its reasons, but AI was not named. None of the four is linked to AI; all are logged as comparison rounds.</p>",

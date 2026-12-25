@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release on 30 November 2022. The peer-reviewed study here that uses national data on generative AI, from Finland, finds no clear effect on employment yet; clear effects appear only in narrow settings such as freelance platforms and single firms. Evidence that young workers in exposed jobs are hit hardest comes from working papers so far. Ours is not the first Australian test of this kind: the Department of Employment and Workplace Relations (DEWR) published a similar statistical model in July 2026, before our tests were run. Each study is labelled peer-reviewed, working paper, report or news, and the summaries were written with AI assistance: follow the links to the originals.",
   "studies": [
     {
@@ -127,6 +127,34 @@
       "url": "https://cepr.org/voxeu/columns/how-labour-demand-changing-ai-improves",
       "compare": "Points the same way, but our results are not conclusive. Australian job ads were 7.3% lower for each step up in exposure (H4, 95% range −19.0% to +4.3%), which is a different measure from the paper's 10%. Like the paper, we found no sign that the job-ads gap grew as AI became more capable (H8).",
       "evidence": "working_paper"
+    },
+    {
+      "title": "How Does AI Change Labor Demand? Evidence from 41 Countries",
+      "authors": "Bharat Chandar and Bouke Klein Teeselink (Stanford Digital Economy Lab)",
+      "published": "November 2026 (first version September 2026)",
+      "country": "International (41 countries)",
+      "type": "causal",
+      "data": "Revelio Labs data: 1.25 billion job postings and 154 million employment records, January 2021 to March 2026",
+      "method": "Foreign branches of multinational companies that adopted AI compared with matched branches of companies that had not, before and after ChatGPT's release on 30 November 2022 (difference-in-differences with an instrument for adoption)",
+      "finding": "By March 2026 junior staff made up a smaller share of the workforce at branches of AI-adopting companies, by 1.9 percentage points. This came mainly from growth in senior jobs, which were 6.7% higher. Junior jobs were 2.5% lower, but that was not statistically significant.",
+      "limitations": "A working paper. It covers multinational companies with a strong online presence, and coverage of the profile data varies by country and occupation. A key assumption of the method cannot be tested, and the authors call the single-country results suggestive. Australia is among the countries charted, but the text gives no Australian figure, and it is not among the seven countries named as having a clear result.",
+      "url": "https://digitaleconomy.stanford.edu/publication/how-does-ai-change-labor-demand",
+      "compare": "Not directly comparable. The paper compares junior and senior staff within companies; our young-worker test (H2) compares age groups across occupations and is inconclusive (+1.5%, 95% range −9.7% to +12.7%).",
+      "evidence": "working_paper"
+    },
+    {
+      "title": "Job Finding and Unemployment in the Age of AI (Economic Commentary 2026-26)",
+      "authors": "Alexander Cline and Barış Kaymak, Federal Reserve Bank of Cleveland",
+      "published": "November 2026",
+      "country": "United States",
+      "type": "descriptive",
+      "data": "Current Population Survey, people aged 23 to 54, January 2015 to April 2026",
+      "method": "Compares unemployment, job finding and job loss in occupations more and less exposed to AI, in 2015 to 2019 and in recent periods",
+      "finding": "Unemployment rose about 1 percentage point more in the most exposed occupations than in the least exposed. This was mainly because unemployed people found jobs more slowly. Job losses showed no consistent link with exposure. The gap was larger for people aged 23 to 30, at about 2 points.",
+      "limitations": "The authors call it an early and incomplete look. The pattern is weaker when exposure is measured by actual AI use. Unemployed people are counted under their last job, so new entrants are missed.",
+      "url": "https://www.clevelandfed.org/publications/economic-commentary/2026/ec-202626-job-finding-and-unemployment-in-the-age-of-ai",
+      "compare": "Not tested here. Our tests cover employment, hours and job ads, not how quickly unemployed people find work. Our young-worker test (H2) is inconclusive.",
+      "evidence": "report"
     },
     {
       "title": "Canaries in the Coal Mine? Six Facts about the Recent Employment Effects of Artificial Intelligence",

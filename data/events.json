@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-25T04:55:00+10:00",
+  "generated": "2026-12-26T04:55:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -3513,6 +3513,68 @@
       "source_name": "Mediaweek",
       "source_reliability": "secondary",
       "evidence": "WIN Network had cited shifting viewing habits, rising cost pressures, and technological change as the drivers behind the overhaul",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "nine-2026-07-publishing-30",
+      "organisation": "Nine Entertainment",
+      "title": "Nine to cut around 30 newsroom roles at the Sydney Morning Herald and The Age, citing AI disruption",
+      "summary": "Nine's managing director of publishing, Tory Maguire, told staff on 21 July 2026 that Nine wanted to cut around 30 positions at the Sydney Morning Herald and The Age through voluntary and targeted redundancies. The Guardian reports Nine blamed an \"extreme state of disruption\" from AI. Maguire's staff email, quoted by B&T, gave a changing media landscape and a digital-first future as reasons and did not name AI. The Australian Financial Review is not affected. AI is described as disrupting the business, not as doing the work of the people leaving.",
+      "category": "reductions_announced",
+      "announcement_date": "2026-07-21",
+      "effective_date": null,
+      "au_jobs_min": 30,
+      "au_jobs_max": 30,
+      "global_jobs": null,
+      "number_precision": "approximate",
+      "ai_role": "contributing",
+      "attribution": "employer_mentioned",
+      "other_reasons": [
+        "changing media landscape",
+        "shift to digital-first publishing",
+        "reader revenue growth stalled"
+      ],
+      "change_status": "planned",
+      "scope": "national",
+      "industry": "Media",
+      "occupations": [
+        "Journalists",
+        "Editorial production staff"
+      ],
+      "source_url": "https://www.aol.co.uk/articles/nine-axe-30-jobs-age-060543000.html",
+      "source_name": "The Guardian (via AOL)",
+      "source_reliability": "secondary",
+      "evidence": "we are in an extreme state of disruption because of AI",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "acenda-2026-01-merger-280",
+      "organisation": "Acenda",
+      "title": "Acenda cuts around 280 roles after MLC Life and Resolution Life merger, union says",
+      "summary": "The Finance Sector Union said in March 2026 that Acenda had cut around 280 roles in three rounds since the merger of MLC Life Insurance and Resolution Life Australasia: about 85 upper middle management roles, about 150 lower middle management roles and more than 50 others. First reported on 28 January 2026, when the union put the first two rounds at about 185 employees. The numbers are the union's; Acenda did not comment on them, and said it was aligning its structure with its strategic direction as a step in the integration. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-01-28",
+      "effective_date": null,
+      "au_jobs_min": 280,
+      "au_jobs_max": 280,
+      "global_jobs": null,
+      "number_precision": "approximate",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "merger integration",
+        "new organisational structure"
+      ],
+      "change_status": "occurred",
+      "scope": "national",
+      "industry": "Life insurance",
+      "occupations": [
+        "Middle managers"
+      ],
+      "source_url": "https://www.fsunion.org.au/acenda-job-cuts-mount-workers-demand-answers/",
+      "source_name": "Finance Sector Union",
+      "source_reliability": "primary",
+      "evidence": "multiple rounds of job cuts affecting around 280 roles",
       "review_status": "pending"
     }
   ]
