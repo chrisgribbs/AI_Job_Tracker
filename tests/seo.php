@@ -40,13 +40,15 @@ ok(!in_array('Dataset',array_column($j['@graph'],'@type')),'no dataset on occupa
 // 3. social tags and SEO plugin canonical follow the section
 $t=AIWW_SEO::jetpack_tags(['og:description'=>'Visit the post for more.']); ok($t['og:description']==AIWW_SEO::get('desc','occupations') && $t['og:url']=='https://ex.com/ai-jobs-tracker/occupations/','Jetpack OG tags replaced');
 ok(AIWW_SEO::seo_url('https://ex.com/ai-jobs-tracker/')=='https://ex.com/ai-jobs-tracker/occupations/','Yoast/Rank Math canonical is the section');
+$JP=function($m)use(&$HOOKS){foreach($HOOKS['jetpack_seo_meta_tags']??[] as $cb)$m=call_user_func($cb,$m);return $m;};
+ok($JP(['description'=>'About the page','robots'=>'x'])===['robots'=>'x'],'Jetpack does not print a second description on tracker pages');
 // 4. overview and pages outside the tracker
 $QV=''; $parts=['title'=>'AI Jobs Tracker']; foreach($HOOKS['document_title_parts'] as $cb) $parts=call_user_func($cb,$parts);
 ok($parts['title']==AIWW_SEO::get('title','overview'),'overview gets keyword title');
 ob_start(); AIWW_SEO::head(); $h=ob_get_clean(); preg_match('#ld\+json">(.*)</script>#',$h,$m); $j=json_decode($m[1],true);
 ok($j['@graph'][0]['@type']=='WebPage' && count($j['@graph'][1]['itemListElement'])==2,'overview is a WebPage with two-level breadcrumb');
 $ADMIN=true; ob_start(); AIWW_SEO::head(); ok(ob_get_clean()==='','nothing printed in admin');
-ok(AIWW_SEO::seo_desc('x')==='x','other pages keep their own description'); $ADMIN=false;
+ok(AIWW_SEO::seo_desc('x')==='x','other pages keep their own description'); ok($JP(['description'=>'x'])===['description'=>'x'],'other pages keep the Jetpack description'); $ADMIN=false;
 // 5. sitemap lists every section but the overview
 $u=AIWW_SEO::section_urls(); ok(count($u)==count(AIWW_App::views())-1 && in_array('https://ex.com/ai-jobs-tracker/methodology/',$u),'sitemap has the section URLs');
 $OPT['aiww_app_page']=0; ok(AIWW_SEO::section_urls()===[],'no sitemap entries without a tracker page');

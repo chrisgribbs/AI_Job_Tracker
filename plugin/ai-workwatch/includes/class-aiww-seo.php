@@ -20,6 +20,7 @@ class AIWW_SEO {
 		add_filter( 'document_title_parts', array( __CLASS__, 'title_parts' ), 20 );
 		add_action( 'wp_head', array( __CLASS__, 'head' ), 2 );
 		add_filter( 'jetpack_open_graph_tags', array( __CLASS__, 'jetpack_tags' ), 20 );
+		add_filter( 'jetpack_seo_meta_tags', array( __CLASS__, 'jetpack_meta' ), 20 );
 		add_filter( 'wp_sitemaps_posts_entry', array( __CLASS__, 'core_sitemap_entry' ), 10, 3 );
 		add_action( 'init', array( __CLASS__, 'core_sitemap_provider' ), 30 );
 		add_action( 'sm_buildmap', array( __CLASS__, 'google_xml_sitemaps' ) );
@@ -165,6 +166,17 @@ class AIWW_SEO {
 			$tags['twitter:card']        = 'summary_large_image';
 		}
 		return $tags;
+	}
+
+	/**
+	 * Jetpack's SEO tools print a description taken from the page's own content,
+	 * the same on every section. Ours is already printed, so drop theirs here.
+	 */
+	public static function jetpack_meta( $meta ) {
+		if ( self::active() && ! self::seo_plugin() ) {
+			unset( $meta['description'] );
+		}
+		return $meta;
 	}
 
 	/** Meta description (unless an SEO plugin prints one) and JSON-LD. */
