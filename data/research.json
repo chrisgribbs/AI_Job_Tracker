@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-26",
-  "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release on 30 November 2022. The peer-reviewed study here that uses national data on generative AI, from Finland, finds no clear effect on employment yet; clear effects appear only in narrow settings such as freelance platforms and single firms. Evidence that young workers in exposed jobs are hit hardest comes from working papers so far. Ours is not the first Australian test of this kind: the Department of Employment and Workplace Relations (DEWR) published a similar statistical model in July 2026, before our tests were run. Each study is labelled peer-reviewed, working paper, report or news, and the summaries were written with AI assistance: follow the links to the originals.",
+  "updated": "2026-12-27",
+  "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release on 30 November 2022. The peer-reviewed study here that uses national data on generative AI, from Finland, finds no clear effect on employment yet; among the peer-reviewed studies, clear effects appear only in narrow settings such as freelance platforms and single firms. A December 2026 working paper from Switzerland does find a clear national effect: unemployment rose faster in the occupations most exposed to AI. Evidence that young workers in exposed jobs are hit hardest comes from working papers so far. Ours is not the first Australian test of this kind: the Department of Employment and Workplace Relations (DEWR) published a similar statistical model in July 2026, before our tests were run. Each study is labelled peer-reviewed, working paper, report or news, and the summaries were written with AI assistance: follow the links to the originals.",
   "studies": [
     {
       "title": "Monitoring Early Effects of AI on the Labour Market (RBA Insight 2026-09)",
@@ -140,6 +140,20 @@
       "limitations": "A working paper. It covers multinational companies with a strong online presence, and coverage of the profile data varies by country and occupation. A key assumption of the method cannot be tested, and the authors call the single-country results suggestive. Australia is among the countries charted, but the text gives no Australian figure, and it is not among the seven countries named as having a clear result.",
       "url": "https://digitaleconomy.stanford.edu/publication/how-does-ai-change-labor-demand",
       "compare": "Not directly comparable. The paper compares junior and senior staff within companies; our young-worker test (H2) compares age groups across occupations and is inconclusive (+1.5%, 95% range −9.7% to +12.7%).",
+      "evidence": "working_paper"
+    },
+    {
+      "title": "Generative AI and Unemployment",
+      "authors": "David Dorn, Giulian Etingin-Frati, Jeremias Klaeui, Andreas I. Mueller and Michael Siegenthaler (University of Zurich and KOF, ETH Zurich)",
+      "published": "December 2026",
+      "country": "Switzerland",
+      "type": "causal",
+      "data": "Swiss unemployment insurance records by detailed occupation and industry, November 2017 to October 2026; KOF surveys of AI adoption by industry",
+      "method": "Compares unemployment in occupations more and less exposed to generative AI, within the same industry, before and after ChatGPT's release on 30 November 2022 (event study)",
+      "finding": "Between ChatGPT's release and October 2026, unemployment in highly exposed occupations (the 90th percentile) rose 44% more than in occupations with low exposure (the 10th percentile). About two-thirds of the difference came from more people becoming unemployed, and the rest from fewer leaving unemployment. The effect was similar for people aged 18 to 34 and 35 to 49, and about half as large for those aged 50 to 65. The authors estimate that generative AI added 0.8 percentage points to the unemployment rate, if it had no effect in industries that did not adopt it.",
+      "limitations": "A preliminary discussion paper, not peer-reviewed. Comparing occupations shows relative effects only, so the 0.8-point figure depends on that assumption; the authors' other estimates range from 0.8 to 1.2 points. The link is weaker when exposure is measured by actual AI use (significant only at the 10% level). The survey asks about AI in general, not generative AI. The authors note that Switzerland uses AI heavily at work and has weak employment protection, so the result may not carry over to Australia.",
+      "url": "https://cepr.org/publications/dp22300",
+      "compare": "Not tested here: our tests cover employment, hours and job ads, not unemployment. Our nearest test (H1) points the same way but is inconclusive: employment was 3.7% lower for each step up in exposure (95% range −8.4% to +1.0%), and most of that gap opened before ChatGPT's release on 30 November 2022.",
       "evidence": "working_paper"
     },
     {
