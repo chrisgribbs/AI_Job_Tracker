@@ -483,7 +483,7 @@ class AIWW_App {
 		$h .= '</div></header>';
 
 		// Up front on every page: the research is AI-assisted and directed by a person. Same meaning as docs/METHODOLOGY.md, section 0.
-		$h .= '<div class="aiww-aibar"><div class="aiww-wrap"><p><strong>' . esc_html__( 'AI-assisted, directed by a person.', 'ai-workwatch' ) . '</strong> '
+		$h .= '<div class="aiww-aibar"><div class="aiww-wrap"><p>'
 			. esc_html__( 'Dr Chris Gribble leads this research: its questions, scope and standards, and the decisions on what is adopted. AI\'s suggestions are judged on their merit. AI (mainly Claude, by Anthropic) helps speed up the work by writing code and drafting method and text. A person checks every counted event, and every statistic is computed in code from official data.', 'ai-workwatch' )
 			. ' <a href="' . esc_url( self::url( 'methodology' ) ) . '">' . esc_html__( 'How AI is used', 'ai-workwatch' ) . '</a></p></div></div>';
 
