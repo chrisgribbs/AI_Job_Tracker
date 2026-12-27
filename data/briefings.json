@@ -1,6 +1,16 @@
 {
   "briefings": [
     {
+      "date": "2026-12-28",
+      "title": "David Jones job figures corrected",
+      "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. Two existing David Jones rounds have been updated. No one links either to AI, so both stay as comparison rounds.</p><p>The 19 store closures were confirmed on 11 November, not 18 November as first logged. The ABC reports that 1,689 employees were given redundancy notices. One of the 19 stores is in New Zealand, and no report found gives an Australian-only figure, so the number is now recorded as company-wide.</p><p>For the four further closures confirmed on 17 December, all in Australia, the shop workers' union said it had been advised that another 510 jobs will go.</p>",
+      "sources": [
+        "https://www.abc.net.au/news/2026-11-20/david-jones-staff-issued-with-redundancy-notices/107411092",
+        "https://www.abc.net.au/news/2026-12-17/david-jones-more-store-closures-receivers/107510922",
+        "https://www.1news.co.nz/2026/12/04/over-100-david-jones-nz-staff-to-lose-jobs-after-newmarket-store-closes/"
+      ]
+    },
+    {
       "date": "2026-12-26",
       "title": "Nine's July newsroom cuts and Acenda's merger cuts added",
       "body": "<p>No new AI-attributed Australian job cuts from the past three days met the tracker's source rules. The tracker adds two earlier 2026 rounds it had missed.</p><p>Nine Entertainment told staff on 21 July that it wanted to cut around 30 newsroom roles at the Sydney Morning Herald and The Age. The Guardian quotes its publishing head, Tory Maguire: \"we are in an extreme state of disruption because of AI\". A staff email quoted by B&amp;T gave a changing media landscape and a digital-first future as reasons, and did not name AI.</p><p>The Finance Sector Union said in March that life insurer Acenda had cut around 280 roles in three rounds since the merger of MLC Life Insurance and Resolution Life Australasia. No one linked those cuts to AI, so they are logged as a comparison round.</p>",
