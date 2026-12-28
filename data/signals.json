@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-12-26",
+ "updated": "2026-12-29",
  "note": "Strength of the AI link and the AI-washing check for logged redundancy rounds. See docs/CODEBOOK.md sections 3a and 3b. First coded by AI from the source articles; not yet checked by a second person.",
  "signals": {
   "bunnings-2026-11-tcs-350": {
@@ -416,6 +416,24 @@
     "no_ai_use_described"
    ],
    "note": "Nine's publishing head told staff AI had put the business in an extreme state of disruption. The reports describe AI search hurting revenue, not AI doing newsroom work. The staff email did not name AI."
+  },
+  "westpac-2026-10-catalyst-102": {
+   "signal": "possible",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "ai",
+   "employer_response": "other_reasons",
+   "note": "In a later release that also mentioned these cuts, the union spoke of banks' appetite for AI in general. It did not say AI caused this round."
+  },
+  "westpac-2025-09-200-tellers": {
+   "signal": "possible",
+   "linked_by": [
+    "union"
+   ],
+   "technology": "technology",
+   "employer_response": "other_reasons",
+   "note": "The union said tellers were being asked to move customers to digital services that would eliminate their own jobs. No one named AI."
   }
  }
 }

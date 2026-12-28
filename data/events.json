@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-28T04:50:00+10:00",
+  "generated": "2026-12-29T04:50:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -211,6 +211,64 @@
       "source_name": "Reuters",
       "source_reliability": "secondary",
       "evidence": "These changes are not related to AI but rather a broader organisational restructure that's been underway for some time",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "westpac-2026-10-catalyst-102",
+      "organisation": "Westpac",
+      "title": "Westpac proposes 102 redundancies in risk, institutional banking and finance",
+      "summary": "The Finance Sector Union said Westpac had announced a proposed restructure of its Risk, Institutional Banking and Finance teams affecting 174 jobs: 102 redundancies and 72 positions moving to comparable roles. First reported on 9 October 2026. The union links the cuts to Catalyst, a Westpac program it says staff were told was not a job-cutting exercise. This is a separate, earlier round from the roughly 140 roles Westpac confirmed on 22 October (see westpac-2026-11-140-roles). Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No one is reported as giving AI as the reason for these cuts.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-10-09",
+      "effective_date": null,
+      "au_jobs_min": 102,
+      "au_jobs_max": 102,
+      "global_jobs": null,
+      "number_precision": "exact",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "restructure under the Catalyst program"
+      ],
+      "change_status": "planned",
+      "scope": "national",
+      "industry": "Banking",
+      "occupations": [],
+      "source_url": "https://www.fsunion.org.au/westpac-job-cuts-risk-institutional-banking-and-finance-fsu-support/",
+      "source_name": "Finance Sector Union",
+      "source_reliability": "primary",
+      "evidence": "This includes 102 redundancies and another 72 positions moving to comparable roles.",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "westpac-2025-09-200-tellers",
+      "organisation": "Westpac",
+      "title": "Westpac to cut around 200 teller and personal banker roles over a year",
+      "summary": "The Nightly reported on 24 September 2025 that Westpac would have around 200 fewer tellers and personal bankers in retail banking over the next year, citing a staff email from general manager Damien MacRae first reported by the Australian Financial Review. The bank said it would add about 200 lenders and bankers elsewhere. The Finance Sector Union said tellers were being asked to move customers to digital services that would eliminate their own jobs; AI was not mentioned. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2025-09-24",
+      "effective_date": null,
+      "au_jobs_min": 200,
+      "au_jobs_max": 200,
+      "global_jobs": null,
+      "number_precision": "approximate",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "change in investment priorities",
+        "customers moving to digital banking"
+      ],
+      "change_status": "planned",
+      "scope": "national",
+      "industry": "Banking",
+      "occupations": [
+        "Bank tellers",
+        "Personal bankers"
+      ],
+      "source_url": "https://thenightly.com.au/business/westpac-move-to-axe-200-teller-roles-branded-callous-and-short-sighted-by-financial-sector-union-c-20123784",
+      "source_name": "The Nightly",
+      "source_reliability": "secondary",
+      "evidence": "At the same time, we will need around 200 fewer tellers and personal bankers’ roles in retail banking.",
       "review_status": "pending"
     },
     {

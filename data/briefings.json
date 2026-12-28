@@ -1,6 +1,15 @@
 {
   "briefings": [
     {
+      "date": "2026-12-29",
+      "title": "Two Westpac rounds the tracker had missed",
+      "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. The tracker adds two earlier Westpac rounds it had missed. Neither the bank nor anyone else is reported as giving AI as the reason, so both are logged as comparison rounds and are not counted.</p><p>In October 2026 the Finance Sector Union said Westpac had proposed 102 redundancies in its risk, institutional banking and finance teams, with another 72 positions moving to comparable roles. This came before the round of about 140 roles that Westpac confirmed on 22 October.</p><p>In September 2025 The Nightly reported that Westpac would have around 200 fewer tellers and personal bankers over the following year, while adding about 200 lenders and bankers elsewhere. The union said tellers were being asked to move customers to digital services.</p>",
+      "sources": [
+        "https://www.fsunion.org.au/westpac-job-cuts-risk-institutional-banking-and-finance-fsu-support/",
+        "https://thenightly.com.au/business/westpac-move-to-axe-200-teller-roles-branded-callous-and-short-sighted-by-financial-sector-union-c-20123784"
+      ]
+    },
+    {
       "date": "2026-12-28",
       "title": "David Jones job figures corrected",
       "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. Two existing David Jones rounds have been updated. No one links either to AI, so both stay as comparison rounds.</p><p>The 19 store closures were confirmed on 11 November, not 18 November as first logged. The ABC reports that 1,689 employees were given redundancy notices. One of the 19 stores is in New Zealand, and no report found gives an Australian-only figure, so the number is now recorded as company-wide.</p><p>For the four further closures confirmed on 17 December, all in Australia, the shop workers' union said it had been advised that another 510 jobs will go.</p>",
