@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-29T04:50:00+10:00",
+  "generated": "2026-12-31T04:50:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -482,11 +482,11 @@
       "scope": "global",
       "source_reliability": "primary",
       "review_status": "pending",
-      "change_status": "planned",
+      "change_status": "occurred",
       "event_key": "anz-2025-09-3500",
       "organisation": "ANZ",
-      "title": "ANZ expects about 3,500 employees to leave by September 2026",
-      "summary": "ANZ said about 3,500 employees and around 1,000 managed services contractors would leave the group by September 2026 as it removes duplication and stops work outside its priorities. It did not mention AI. The figure is for the group, so it is not recorded as Australian. Comparison round, logged for the AI share of reported redundancy rounds.",
+      "title": "ANZ completes its program to cut about 3,500 roles",
+      "summary": "ANZ said on 9 September 2025 that about 3,500 employees and around 1,000 managed services contractors would leave the group by September 2026 as it removed duplication and stopped work outside its priorities. It did not mention AI. Update: ANZ's chief financial officer said on 9 November 2026 that the program is now complete (https://www.anz.com.au/newsroom/media/2026/november/anz-cfo-farhan-faruqui-remarks-investor-briefing-anz-2026-full-year-results/). ANZ did not give a separate final count there. The figure is for the group, so it is not recorded as Australian. Comparison round, logged for the AI share of reported redundancy rounds.",
       "category": "reductions_not_ai",
       "announcement_date": "2025-09-09",
       "ai_role": "unconfirmed",
@@ -494,7 +494,8 @@
       "industry": "Banking",
       "source_url": "https://www.anz.com.au/newsroom/media/2025/september/anz-announces-changes-to-better-focus-on-priorities/",
       "source_name": "ANZ",
-      "evidence": "ANZ expects approximately 3,500 employees to depart the Group by September 2026"
+      "evidence": "ANZ expects approximately 3,500 employees to depart the Group by September 2026",
+      "followup_outcome": "proceeded"
     },
     {
       "global_jobs": null,

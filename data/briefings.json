@@ -1,6 +1,15 @@
 {
   "briefings": [
     {
+      "date": "2026-12-31",
+      "title": "ANZ says its 3,500-role program is complete",
+      "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. One existing round has been updated.</p><p>In September 2025 ANZ said about 3,500 employees and around 1,000 managed services contractors would leave the group by September 2026. On 9 November 2026 its chief financial officer said that program is now complete. The figure covers the whole group, and ANZ did not give an Australian share. ANZ did not link the cuts to AI, so this stays a comparison round and is not counted.</p>",
+      "sources": [
+        "https://www.anz.com.au/newsroom/media/2026/november/anz-cfo-farhan-faruqui-remarks-investor-briefing-anz-2026-full-year-results/",
+        "https://www.anz.com.au/newsroom/media/2025/september/anz-announces-changes-to-better-focus-on-priorities/"
+      ]
+    },
+    {
       "date": "2026-12-29",
       "title": "Two Westpac rounds the tracker had missed",
       "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. The tracker adds two earlier Westpac rounds it had missed. Neither the bank nor anyone else is reported as giving AI as the reason, so both are logged as comparison rounds and are not counted.</p><p>In October 2026 the Finance Sector Union said Westpac had proposed 102 redundancies in its risk, institutional banking and finance teams, with another 72 positions moving to comparable roles. This came before the round of about 140 roles that Westpac confirmed on 22 October.</p><p>In September 2025 The Nightly reported that Westpac would have around 200 fewer tellers and personal bankers over the following year, while adding about 200 lenders and bankers elsewhere. The union said tellers were being asked to move customers to digital services.</p>",
