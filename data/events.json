@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2026-12-31T04:50:00+10:00",
+  "generated": "2027-01-01T04:50:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -901,6 +901,61 @@
       "source_reliability": "secondary",
       "evidence": "By drawing on Accenture's expertise and sources, we can unlock access to the world-class future capability we need... accelerate the use of AI ... Maintaining our cost leadership is critical in this increasingly competitive environment.",
       "review_status": "pending"
+    },
+    {
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-07-17",
+      "effective_date": null,
+      "global_jobs": null,
+      "number_precision": "exact",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "change_status": "planned",
+      "scope": "national",
+      "industry": "Financial services",
+      "occupations": [],
+      "source_url": "https://www.fsunion.org.au/software-firm-ssc-technologies-announces-major-restructure-that-will-see-hundreds-of-australian-jobs-go-to-thailand-and-india/",
+      "source_name": "Finance Sector Union",
+      "source_reliability": "primary",
+      "review_status": "pending",
+      "event_key": "ssc-2026-07-170",
+      "organisation": "SS&C Technologies",
+      "title": "SS&C to cut 170 Australian roles, with work going to Thailand and India, union says",
+      "summary": "The Finance Sector Union said SS&C Technologies, which took on a large part of Insignia Financial's operations in July 2025, had told staff that 170 roles in its Operations, Technology and Delivery teams would be made redundant after a 12-month freeze on job losses ended. The union understands the work will move to SS&C's Thai and Indian operations. First reported on 17 July 2026. Also reported by Financial Standard (https://www.financialstandard.com.au/news/ss-c-axes-jobs-shifts-roles-offshore-179813308). Neither report quotes SS&C. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No one is reported as linking these cuts to AI.",
+      "au_jobs_min": 170,
+      "au_jobs_max": 170,
+      "other_reasons": [
+        "offshoring",
+        "restructure to combine the SS&C and Insignia workforces"
+      ],
+      "evidence": "the company has told staff that 170 roles in the Operations, Technology and Delivery teams will be made redundant"
+    },
+    {
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-07-17",
+      "effective_date": null,
+      "global_jobs": null,
+      "number_precision": "exact",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "change_status": "planned",
+      "scope": "national",
+      "industry": "Financial services",
+      "occupations": [],
+      "source_url": "https://www.fsunion.org.au/software-firm-ssc-technologies-announces-major-restructure-that-will-see-hundreds-of-australian-jobs-go-to-thailand-and-india/",
+      "source_name": "Finance Sector Union",
+      "source_reliability": "primary",
+      "review_status": "pending",
+      "event_key": "insignia-2026-07-advice-59",
+      "organisation": "Insignia Financial",
+      "title": "Insignia's advice businesses to cut 59 staff, with jobs going to the Philippines, union says",
+      "summary": "The Finance Sector Union said Insignia Financial's advice business, Shadforth and Bridges, would cut 59 staff and move the jobs to the Philippines. First reported on 17 July 2026, in the same release as a separate round at SS&C Technologies (see ssc-2026-07-170). Also reported by Financial Standard (https://www.financialstandard.com.au/news/ss-c-axes-jobs-shifts-roles-offshore-179813308). Neither report quotes Insignia. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No one is reported as linking these cuts to AI.",
+      "au_jobs_min": 59,
+      "au_jobs_max": 59,
+      "other_reasons": [
+        "offshoring"
+      ],
+      "evidence": "will also axe 59 staff with their jobs also going to the Philippines"
     },
     {
       "event_key": "cba-2026-07-276-roles",

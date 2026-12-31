@@ -1,6 +1,15 @@
 {
   "briefings": [
     {
+      "date": "2027-01-01",
+      "title": "Two July offshoring rounds the tracker had missed",
+      "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. The tracker adds two rounds from July 2026 that it had missed. No one is reported as linking either to AI, so both are logged as comparison rounds and are not counted.</p><p>On 17 July 2026 the Finance Sector Union said SS&amp;C Technologies had told staff that 170 roles would be made redundant. The union understands the work will move to Thailand and India.</p><p>The union also said Insignia Financial's advice business, Shadforth and Bridges, would cut 59 staff, with those jobs going to the Philippines.</p>",
+      "sources": [
+        "https://www.fsunion.org.au/software-firm-ssc-technologies-announces-major-restructure-that-will-see-hundreds-of-australian-jobs-go-to-thailand-and-india/",
+        "https://www.financialstandard.com.au/news/ss-c-axes-jobs-shifts-roles-offshore-179813308"
+      ]
+    },
+    {
       "date": "2026-12-31",
       "title": "ANZ says its 3,500-role program is complete",
       "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. One existing round has been updated.</p><p>In September 2025 ANZ said about 3,500 employees and around 1,000 managed services contractors would leave the group by September 2026. On 9 November 2026 its chief financial officer said that program is now complete. The figure covers the whole group, and ANZ did not give an Australian share. ANZ did not link the cuts to AI, so this stays a comparison round and is not counted.</p>",
