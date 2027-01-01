@@ -611,7 +611,7 @@ R1 used 100 simulations a row, R2 and R3 used 50. False alarms are close to the 
 
 Run once with `python -I analysis/displaced.py run`, 999 draws, seed 20270102. Every figure is in [`analysis/results/displaced-v1.json`](../analysis/results/displaced-v1.json), whose run date is in UTC.
 
-**In plain words.** Redundancies became less common in every group of jobs between 2015-16 and 2023-24. They fell least in the jobs most open to AI. We cannot say AI is the reason: the data have one year before ChatGPT's release on 30 November 2022 and one after, and most of the pattern comes from professional jobs. People made redundant from jobs more open to AI did about as well a year later as others at getting back to work. On their earnings, the result is unclear.
+**In plain words.** Redundancies became less common in every fifth of jobs, ranked by exposure, between 2015-16 and 2023-24. They fell least in the jobs most open to AI. We cannot say AI is the reason: the data have one year before ChatGPT's release on 30 November 2022 and one after, and most of the pattern comes from professional jobs. People made redundant from jobs more open to AI did about as well a year later as others at getting back to work. On their earnings, the result is unclear.
 
 | Test | Estimate per SD of exposure | 95% interval | p (Holm) | Smallest effect detectable (80%) | Verdict |
 | --- | --- | --- | --- | --- | --- |

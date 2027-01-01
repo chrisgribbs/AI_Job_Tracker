@@ -220,15 +220,15 @@
       "id": "redundancies",
       "title": "Redundancies: a shift towards some jobs open to AI, but we cannot say AI is the cause",
       "plain": [
-        "Tax records show that redundancies became less common in every group of jobs between 2015-16 and 2023-24. They fell least in the jobs most open to AI: from 1.3 to 1.2 people in every 100 in the most exposed fifth of jobs, compared with 1.1 to 0.5 in the least exposed fifth.",
-        "We cannot put this down to AI. The records we have cover one year before ChatGPT was released on 30 November 2022 and one year after, eight years apart, so the shift may have come first. Most of it is in professional jobs: redundancies became less common among engineers as the mining boom ended, and more common in several technology jobs. It does not appear when we use a different measure of exposure to AI.",
+        "We sorted jobs into five groups, from least to most open to AI. Tax records show that redundancies became less common in all five between 2015-16 and 2023-24. They fell least in the jobs most open to AI: from 1.3 to 1.2 people in every 100 in the most exposed fifth of jobs, compared with 1.1 to 0.5 in the least exposed fifth.",
+        "We cannot put this down to AI. The records we have cover one year before ChatGPT was released on 30 November 2022 and one year after, eight years apart, so the shift may have come first. Most of it is in professional jobs: redundancies were high among engineers in 2015-16, when the mining boom was ending, and have since fallen, while they became more common in several technology jobs. It does not appear when we use a different measure of exposure to AI.",
         "People made redundant from jobs more open to AI were about as likely as others to be back in work a year later. Whether their pay recovered as well is not clear from these figures."
       ],
-      "meaning": "Redundancy is less common than it was, but technology and some other professional teams have not shared in the fall. Plan support for those teams, and do not assume that AI is the reason.",
+      "meaning": "Redundancy is less common than it was, but some technology and other professional jobs have not shared in the fall. Plan support for people in those jobs, and do not assume that AI is the reason.",
       "detail": [
         "Source: Jobs and Skills Australia, Recent trends for displaced workers in Australia (September 2026). Redundancy payments recorded by the tax office, 288 occupations. Most casual staff and small-business staff are not covered, and the records also include early retirement and invalidity payments.",
         "Three extra tests, fixed in public on 2 January 2027 before they were run. They are separate from H1 to H8 and change none of those results.",
-        "Redundancy rate, 2015-16 to 2023-24: 15% higher for each step up in exposure than in other jobs of the same broad type (95% range +4% to +28%). Supported, as a pattern only. Without professionals it is +1% (95% range −8% to +12%, worked out after the result was seen). With a second exposure index it is −4% (95% range −15% to +8%).",
+        "Redundancy rate, 2015-16 to 2023-24: for each step up in exposure, the rate moved 15% higher relative to other jobs of the same broad type (95% range +4% to +28%). Supported, as a pattern only. Without professionals it is +1% (95% range −8% to +12%, worked out after the result was seen). With a second exposure index it is −4% (95% range −15% to +8%).",
         "Back in work a year later, people made redundant in 2022-23 compared with 2015-16 to 2018-19: no difference (95% range −1.2 to +1.2 percentage points for each step up). Rejected: a fall of 2 points or more is ruled out.",
         "Change in real earnings a year later, the same comparison: +0.7 percentage points for each step up (95% range −1.9 to +3.2). Inconclusive."
       ]
