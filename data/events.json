@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generated": "2027-01-01T04:50:00+10:00",
+  "generated": "2027-01-02T04:50:00+10:00",
   "note": "Curated by Claude from public sources. Every event enters the WordPress review queue. See docs/FEED-FORMAT.md.",
   "events": [
     {
@@ -3689,6 +3689,121 @@
       "source_name": "Finance Sector Union",
       "source_reliability": "primary",
       "evidence": "multiple rounds of job cuts affecting around 280 roles",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "harrison-ai-2026-04-redundancies",
+      "organisation": "Harrison.ai",
+      "title": "Harrison.ai makes Australian staff redundant while restructuring around AI agents",
+      "summary": "ABC News reported that Harrison.ai, a Sydney health AI company, told affected Australian staff in April 2026 that it would consult for a week before deciding whom to lay off. The company also told staff it was moving to a structure in which every employee directs AI agents, but it is not reported as giving AI as the reason for the redundancies. Its government investor, the National Reconstruction Fund, said the company was shifting from product development to selling its technology, which changes the skills it needs. First reported by the ABC on 8 September 2026; no exact April date was found. The ABC gives no number. Forbes Australia later reported 34 Australian roles (https://www.forbes.com.au/news/entrepreneurs/790-million-medtech-harrison-ai-reveals-revenue-surge-after-restructure-culling-15-of-staff/), but it is not on the codebook's source list, so no number is recorded.",
+      "category": "jobs_eliminated",
+      "announcement_date": "2026-09-08",
+      "effective_date": null,
+      "au_jobs_min": null,
+      "au_jobs_max": null,
+      "global_jobs": null,
+      "number_precision": "unknown",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "shift from product development to commercialisation"
+      ],
+      "change_status": "occurred",
+      "scope": "national",
+      "industry": "Health technology",
+      "occupations": [],
+      "source_url": "https://www.abc.net.au/news/2026-09-08/harrison-ai-lays-off-australian-staff-after-32m-investment/107110480",
+      "source_name": "ABC News",
+      "source_reliability": "secondary",
+      "evidence": "Earlier this year, the company told Australian staff it was making some of them redundant.",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "deakin-2026-06-138-withdrawn",
+      "organisation": "Deakin University",
+      "title": "Deakin University drops a restructure the union said would cut 138 jobs",
+      "summary": "Deakin University proposed two restructures on 4 June 2026, one of its academic support services and one of its infrastructure and digital services. The staff union, the NTEU, said they would cut 105 professional staff and a further 33 campus facilities and digital roles. On 18 June 2026 the university said neither change would go ahead (https://www.deakin.edu.au/about-deakin/news-and-media-releases/article/statement-from-caretaker-vice-chancellor-and-chancellor). The job numbers are the union's; the university's statements give none. Logged as reversed. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2026-06-04",
+      "effective_date": null,
+      "au_jobs_min": 138,
+      "au_jobs_max": 138,
+      "global_jobs": null,
+      "number_precision": "approximate",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "restructuring",
+        "changing student needs"
+      ],
+      "change_status": "planned",
+      "scope": "VIC",
+      "industry": "Higher education",
+      "occupations": [
+        "Professional staff"
+      ],
+      "source_url": "https://www.nteu.au/news_articles/media_releases/union_saves_deakin_jobs.aspx",
+      "source_name": "National Tertiary Education Union",
+      "source_reliability": "primary",
+      "evidence": "the university would have cut 105 professional staff",
+      "review_status": "pending",
+      "followup_outcome": "reversed"
+    },
+    {
+      "event_key": "qbe-2025-10-up-to-49",
+      "organisation": "QBE",
+      "title": "QBE proposes up to 49 redundancies in Australia Pacific restructure, union says",
+      "summary": "The Finance Sector Union said on 29 October 2025 that QBE had proposed up to 49 redundancies in a restructure affecting 148 roles, mainly in claims in its Australia Pacific business. The figure is the union's and is a ceiling, so it is never counted. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2025-10-29",
+      "effective_date": null,
+      "au_jobs_min": null,
+      "au_jobs_max": 49,
+      "global_jobs": null,
+      "number_precision": "upper_bound",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "restructuring"
+      ],
+      "change_status": "planned",
+      "scope": "national",
+      "industry": "Insurance",
+      "occupations": [
+        "Claims staff"
+      ],
+      "source_url": "https://www.fsunion.org.au/qbe-job-cuts-fsu-support/",
+      "source_name": "Finance Sector Union",
+      "source_reliability": "primary",
+      "evidence": "up to 49 jobs will be made redundant due to restructuring",
+      "review_status": "pending"
+    },
+    {
+      "event_key": "allianz-2025-10-61",
+      "organisation": "Allianz Australia",
+      "title": "Allianz Australia proposes 61 redundancies, union says",
+      "summary": "The Finance Sector Union said on 27 October 2025 that Allianz had proposed making 61 roles redundant through cost cutting and restructuring, and that consultation with staff had begun. The figure is the union's. Comparison round, logged so the tracker can report what share of all reported redundancy rounds cite AI. No AI link stated.",
+      "category": "reductions_not_ai",
+      "announcement_date": "2025-10-27",
+      "effective_date": null,
+      "au_jobs_min": 61,
+      "au_jobs_max": 61,
+      "global_jobs": null,
+      "number_precision": "exact",
+      "ai_role": "unconfirmed",
+      "attribution": "unconfirmed",
+      "other_reasons": [
+        "cost reduction",
+        "restructuring"
+      ],
+      "change_status": "planned",
+      "scope": "national",
+      "industry": "Insurance",
+      "occupations": [],
+      "source_url": "https://www.fsunion.org.au/allianz-job-cuts-fsu-support/",
+      "source_name": "Finance Sector Union",
+      "source_reliability": "primary",
+      "evidence": "61 roles will be made redundant due to cost cutting and restructuring across the insurance fund",
       "review_status": "pending"
     }
   ]

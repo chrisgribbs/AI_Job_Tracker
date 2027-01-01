@@ -1,6 +1,17 @@
 {
   "briefings": [
     {
+      "date": "2027-01-02",
+      "title": "Four earlier redundancy rounds added",
+      "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. The tracker adds four earlier rounds that it had missed. None of them is counted.</p><p>ABC News reported on 8 September 2026 that Harrison.ai, a Sydney health AI company, had made Australian staff redundant. The company told staff that everyone would direct AI agents under its new structure, but it is not reported as giving AI as the reason for the cuts, so this is recorded as a possible link only.</p><p>The other three are comparison rounds, with no AI link reported. Deakin University dropped a restructure on 18 June 2026 that the union said would have cut 138 jobs. In October 2025 the Finance Sector Union said QBE had proposed up to 49 redundancies and Allianz Australia 61.</p>",
+      "sources": [
+        "https://www.abc.net.au/news/2026-09-08/harrison-ai-lays-off-australian-staff-after-32m-investment/107110480",
+        "https://www.nteu.au/news_articles/media_releases/union_saves_deakin_jobs.aspx",
+        "https://www.fsunion.org.au/qbe-job-cuts-fsu-support/",
+        "https://www.fsunion.org.au/allianz-job-cuts-fsu-support/"
+      ]
+    },
+    {
       "date": "2027-01-01",
       "title": "Two July offshoring rounds the tracker had missed",
       "body": "<p>No new AI-attributed Australian job cuts were found in the past three days. The tracker adds two rounds from July 2026 that it had missed. No one is reported as linking either to AI, so both are logged as comparison rounds and are not counted.</p><p>On 17 July 2026 the Finance Sector Union said SS&amp;C Technologies had told staff that 170 roles would be made redundant. The union understands the work will move to Thailand and India.</p><p>The union also said Insignia Financial's advice business, Shadforth and Bridges, would cut 59 staff, with those jobs going to the Philippines.</p>",

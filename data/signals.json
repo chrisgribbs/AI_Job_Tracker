@@ -1,8 +1,9 @@
 {
  "version": 1,
- "updated": "2026-12-29",
+ "updated": "2027-01-02",
  "note": "Strength of the AI link and the AI-washing check for logged redundancy rounds. See docs/CODEBOOK.md sections 3a and 3b. First coded by AI from the source articles; not yet checked by a second person.",
  "signals": {
+  "harrison-ai-2026-04-redundancies": {"signal": "possible", "linked_by": ["employer_general"], "technology": "ai", "employer_response": "not_confirmed", "note": "The company told staff that everyone would direct AI agents under its new structure. It is not reported as saying AI was the reason for the redundancies."},
   "bunnings-2026-11-tcs-350": {
    "signal": "reported",
    "linked_by": [
