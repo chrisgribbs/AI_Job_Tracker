@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-27",
+  "updated": "2027-01-02",
   "intro": "Research that measures AI's effect on jobs compares occupations more and less exposed to AI over time, against what was happening before ChatGPT's release on 30 November 2022. The peer-reviewed study here that uses national data on generative AI, from Finland, finds no clear effect on employment yet; among the peer-reviewed studies, clear effects appear only in narrow settings such as freelance platforms and single firms. A December 2026 working paper from Switzerland does find a clear national effect: unemployment rose faster in the occupations most exposed to AI. Evidence that young workers in exposed jobs are hit hardest comes from working papers so far. Ours is not the first Australian test of this kind: the Department of Employment and Workplace Relations (DEWR) published a similar statistical model in July 2026, before our tests were run. Each study is labelled peer-reviewed, working paper, report or news, and the summaries were written with AI assistance: follow the links to the originals.",
   "studies": [
     {
@@ -29,6 +29,34 @@
       "url": "https://www.dewr.gov.au/node/17696",
       "compare": "DEWR's test came first. It was published in July 2026 and uses the same exposure scores and the same ABS survey as our H1, so ours is not the first Australian test. The results point the same way: about −2% per step up in exposure in DEWR's model and −3.7% in ours (95% range −8.4% to +1.0%), which is not conclusive. The models differ in detail, including how they treat the COVID period. A check added after our literature review shows most of our gap opened between 2019 and 2022, before ChatGPT was released on 30 November 2022: against the year before it, the gap since is −0.3%. What we add is a test plan fixed in public before the tests were run, placebo-date checks (running the same test as if AI had arrived years earlier), and open code and data.",
       "evidence": "report"
+    },
+    {
+      "title": "Recent trends for displaced workers in Australia",
+      "authors": "Jobs and Skills Australia",
+      "published": "September 2026",
+      "country": "Australia",
+      "type": "descriptive",
+      "data": "ABS Job Mobility survey, and redundancy payments in tax records linked to other government data (the ABS Person Level Integrated Data Asset)",
+      "method": "Trends in job loss from 2015 to 2025, redundancy rates by occupation in 2015-16 and 2023-24, and work and earnings up to three years after redundancy",
+      "finding": "Redundancy became less common: 1.0% of employees in 2015-16 and 0.7% in 2023-24. It moved away from mining, technical and trade jobs towards professional and managerial ones, with rates rising in fields such as advertising and media, and information technology. Of people made redundant in 2022-23, 74% were in work a year later, and the typical loss of real earnings was 6%, compared with 26% for those made redundant in 2015-16.",
+      "limitations": "It does not measure AI. The authors call the period largely before AI, and say job loss due to AI cannot be identified in the data. Redundancy payments miss most casual and small-business staff and include early retirement and invalidity. Detailed rates cover two years only. Survey and tax figures should not be compared directly.",
+      "url": "https://www.jobsandskills.gov.au/publications/recent-trends-displaced-workers-australia",
+      "compare": "We used its occupation data for three extra tests, fixed in public before they were run. Redundancy rates fell less in jobs more exposed to AI (about 15% higher for each step up in exposure, 95% range +4% to +28%). That is a pattern, not an AI effect: there is one year of data before ChatGPT's release on 30 November 2022 and one after, the shift rests on professional jobs, and it does not appear with a second exposure index. People from exposed jobs were no less likely to be back in work a year later; the result on earnings is inconclusive.",
+      "evidence": "report"
+    },
+    {
+      "title": "Kookaburras in the Coal Mine? Measuring AI Disruption with Australian Administrative Data",
+      "authors": "Isaac Gross (Monash University)",
+      "published": "June 2026",
+      "country": "Australia",
+      "type": "descriptive",
+      "data": "Single Touch Payroll records linked with the Census and business tax data, to October 2025; JSA automation exposure scores",
+      "method": "Compares growth in earnings and hiring since 2022 across occupations more and less exposed to AI, by age, by industry and by whether the employer had invested in AI before large language models",
+      "finding": "Little evidence of AI-related job displacement up to October 2025. Total earnings grew only slightly more slowly in more exposed occupations, and there was little sign of a stronger pattern by age. There was some evidence of displacement among people working for employers that had already invested in AI.",
+      "limitations": "A working paper, not peer-reviewed, and it describes a pattern rather than proving a cause. In the version we read (10 June 2026), several figures in the text differ from those in its Table 2, and the charts match the table. We therefore quote no slopes from the text.",
+      "url": "https://gross.substack.com/p/kookaburras-in-the-coal-mine",
+      "compare": "Agrees with our employment result: no clear sign that AI has reduced employment overall (H1). It uses the same JSA exposure scores with much larger and more recent payroll data that we cannot access. In its Table 2, hiring since 2022 was weaker in more exposed occupations, which is in line with our job-ads result (H4), although neither shows that AI is the cause. Its result for employers already investing in AI is one we cannot test, because our data do not show which employers use AI.",
+      "evidence": "working_paper"
     },
     {
       "title": "Employment Forecasts: Stalling momentum (December 2026)",

@@ -606,3 +606,51 @@ For R1: no major-group effects; occupations with 30 or more redundancies in both
 | R2, R3 | 8 points | −4 points | 70% | 70% | 0% |
 
 R1 used 100 simulations a row, R2 and R3 used 50. False alarms are close to the intended 5%.
+
+### 18.7 Results (run 2 January 2027, Brisbane time, after the plan was public in commit a7cfef5)
+
+Run once with `python -I analysis/displaced.py run`, 999 draws, seed 20270102. Every figure is in [`analysis/results/displaced-v1.json`](../analysis/results/displaced-v1.json), whose run date is in UTC.
+
+**In plain words.** Redundancies became less common in every group of jobs between 2015-16 and 2023-24. They fell least in the jobs most open to AI. We cannot say AI is the reason: the data have one year before ChatGPT's release on 30 November 2022 and one after, and most of the pattern comes from professional jobs. People made redundant from jobs more open to AI did about as well a year later as others at getting back to work. On their earnings, the result is unclear.
+
+| Test | Estimate per SD of exposure | 95% interval | p (Holm) | Smallest effect detectable (80%) | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| R1, redundancy rate | +15% | +4% to +28% | 0.007 (0.020) | 16% | **Supported** (an association only, section 18.4) |
+| R2, back in work after a year | +0.0 points | −1.2 to +1.2 | 0.98 (1.00) | 1.7 points | **Rejected**: a fall of 2 points or more is ruled out |
+| R3, change in real earnings after a year | +0.7 points | −1.9 to +3.2 | 0.59 (1.00) | 3.3 points | **Inconclusive** |
+
+Both placebos pass: R2 +0.9 points (−0.3 to 2.1), R3 −0.9 points (−2.4 to 0.7).
+
+**R1 by fifths of employment** (redundancies per 100 employed, no model):
+
+| Exposure to AI | 2015-16 | 2023-24 |
+| --- | --- | --- |
+| Least exposed fifth | 1.1 | 0.5 |
+| Second | 0.8 | 0.5 |
+| Third | 1.3 | 0.9 |
+| Fourth | 0.8 | 0.7 |
+| Most exposed fifth | 1.3 | 1.2 |
+
+**Checks on R1.** It is not a robust result:
+
+| Check | Estimate | 95% interval |
+| --- | --- | --- |
+| No major-group effects | +19% | +8% to +29% |
+| 30 or more redundancies in both years | +16% | +4% to +29% |
+| Office, service and sales groups only | +17% | +3% to +33% |
+| Men | +23% | +8% to +40% |
+| Women | +4% | −5% to +13% |
+| Percentage points instead of relative change | +0.11 points | −0.01 to +0.23, includes zero |
+| Augmentation score | +7% | −7% to +24%, includes zero |
+| Second index (Tolan) | −4% | −15% to +8%, opposite sign |
+| Exposure shuffled 500 times | p = 0.02 | |
+| Leaving out professionals | +1% | see below |
+| Leaving out any other major group | +16% to +21% | |
+
+**What R1 may be read as.** As fixed in section 18.4: redundancies shifted towards exposed occupations over eight years. The end of the mining boom is a likely part of it. It is not the whole of it, because the office, service and sales check still shows the shift, but that check also rests on professionals. The estimate is close to the smallest effect the test can detect, so its size is probably overstated.
+
+**Exploratory, chosen after seeing these results** (`displaced.py posthoc`, [`displaced-posthoc-v1.json`](../analysis/results/displaced-posthoc-v1.json)). Among professionals alone the estimate is +49% (+27% to +75%). Without them it is +1% (−8% to +12%). Two things happened among professionals: redundancy rates fell for engineers and geologists, who have lower exposure and are tied to mining and construction, and rose in several ICT occupations, which have higher exposure. Leaving out engineers and geologists gives +8% (−2% to +19%); leaving out ICT gives +11% (+1% to +21%); leaving out both gives +5% (−4% to +14%). This describes where the shift sits. It does not test why.
+
+**Checked against the source.** JSA itself calls 2015 to 2025 largely a period before AI and says displacement due to AI cannot be identified in these data. Nothing here contradicts that. No earlier verdict changes.
+
+**Deviations.** None from section 18.3 to 18.5. Data for years after 2023-24 have not been published, so the two-year minimum (section 11, rule 3) is not met.

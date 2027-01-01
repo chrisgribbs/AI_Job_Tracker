@@ -11,6 +11,7 @@ Australia (September 2026), from ATO redundancy payments in PLIDA.
     python -I analysis/displaced.py selftest   # simulated outcomes only
     python -I analysis/displaced.py power      # simulated outcomes only
     python -I analysis/displaced.py run
+    python -I analysis/displaced.py posthoc    # thought of after the results were seen
 
 Needs numpy and pandas.
 """
@@ -201,6 +202,18 @@ def run(draws=999) -> dict:
     return R
 
 
+def posthoc() -> dict:
+    """R1 by kind of professional. Chosen after seeing that R1 rests on major group 2: exploratory."""
+    d = rates(scores())
+    pro = d["major_group"] == "2"
+    ict = d["code"].str[:2].eq("26") | d["code"].isin(["1351", "2232", "2252"])
+    eng = d["code"].str[:3].eq("233") | d["code"].eq("2344")
+    cuts = {"professionals only": pro, "without professionals": ~pro, "without ICT occupations": ~ict,
+            "without engineers and geologists": ~eng, "without either": ~ict & ~eng}
+    return {"status": "exploratory: added after the section 18 results were seen",
+            "run_date": dt.date.today().isoformat()} | {k: asdict(rate_fit(d[m])) for k, m in cuts.items()}
+
+
 # ------------------------------------------------- simulated outcomes only
 
 def fake_rates(ex, rng, beta, sd):
@@ -262,16 +275,17 @@ def selftest() -> int:
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("what", choices=("selftest", "power", "run"))
-    ap.add_argument("--out", default=os.path.join(hy.ROOT, "analysis", "results", "displaced-v1.json"))
+    ap.add_argument("what", choices=("selftest", "power", "run", "posthoc"))
+    ap.add_argument("--out")
     a = ap.parse_args(argv)
     if a.what == "selftest":
         return 1 if selftest() else 0
     if a.what == "power":
         power()
         return 0
-    R = run()
-    with open(a.out, "w", encoding="utf-8") as fh:
+    R = posthoc() if a.what == "posthoc" else run()
+    name = "displaced-posthoc-v1.json" if a.what == "posthoc" else "displaced-v1.json"
+    with open(a.out or os.path.join(hy.ROOT, "analysis", "results", name), "w", encoding="utf-8") as fh:
         json.dump(R, fh, indent=1, default=float)
         fh.write("\n")
     print(json.dumps(R, indent=1, default=float))

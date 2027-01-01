@@ -6,4 +6,6 @@ Cite as: Gribble, C., *AI WorkWatch Australia: documented AI-attributed job chan
 
 `occupations.json` reproduces Jobs and Skills Australia's Generative AI Capacity Study occupation tables. It stays under JSA's own terms; attribute JSA as the source.
 
+`history/jsa_displaced_*.csv` are converted from the data spreadsheets of JSA's *Recent trends for displaced workers in Australia* (September 2026), which JSA drew from the ABS Person Level Integrated Data Asset. They also stay under JSA's own terms; attribute JSA as the source.
+
 Quotations in the `evidence` field are short extracts from the cited sources, kept so that each coding can be checked. They remain the property of their publishers.

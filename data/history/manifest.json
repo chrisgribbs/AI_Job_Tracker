@@ -84,6 +84,46 @@
       "first_period": "2014-01",
       "last_period": "2026-11",
       "note": "Business-cycle term in the occupation trends (analysis/gradient.py, step 1)."
+    },
+    {
+      "file": "data/history/jsa_displaced_national.csv",
+      "title": "JSA, Recent trends for displaced workers in Australia: national redundancies and rates",
+      "unit": "people made redundant; % of employees",
+      "source_url": "https://www.jobsandskills.gov.au/publications/recent-trends-displaced-workers-australia",
+      "source_file": "Part 2 data spreadsheet (September 2026), supplied by the principal researcher on 2 January 2027",
+      "first_period": "2015-16",
+      "last_period": "2023-24",
+      "note": "Financial years. Used by analysis/displaced.py (R1 to R3) only."
+    },
+    {
+      "file": "data/history/jsa_displaced_rates.csv",
+      "title": "JSA, Recent trends for displaced workers in Australia: redundancies and employment by occupation (ANZSCO 4-digit), all, men and women",
+      "unit": "people, rounded",
+      "source_url": "https://www.jobsandskills.gov.au/publications/recent-trends-displaced-workers-australia",
+      "source_file": "Part 2 data spreadsheet (September 2026), supplied by the principal researcher on 2 January 2027",
+      "first_period": "2015-16",
+      "last_period": "2023-24",
+      "note": "Financial years. Used by analysis/displaced.py (R1 to R3) only."
+    },
+    {
+      "file": "data/history/jsa_displaced_outcomes_national.csv",
+      "title": "JSA, Recent trends for displaced workers in Australia: national re-employment and earnings after redundancy",
+      "unit": "% of people; % change in median real earnings",
+      "source_url": "https://www.jobsandskills.gov.au/publications/recent-trends-displaced-workers-australia",
+      "source_file": "Part 3 data spreadsheet (September 2026), supplied by the principal researcher on 2 January 2027",
+      "first_period": "2015-16",
+      "last_period": "2022-23",
+      "note": "Financial years. Used by analysis/displaced.py (R1 to R3) only."
+    },
+    {
+      "file": "data/history/jsa_displaced_outcomes.csv",
+      "title": "JSA, Recent trends for displaced workers in Australia: re-employment and earnings after redundancy, by occupation",
+      "unit": "% of people; % change in median real earnings",
+      "source_url": "https://www.jobsandskills.gov.au/publications/recent-trends-displaced-workers-australia",
+      "source_file": "Part 3 data spreadsheet (September 2026), supplied by the principal researcher on 2 January 2027",
+      "first_period": "2015-16",
+      "last_period": "2022-23",
+      "note": "Financial years. Used by analysis/displaced.py (R1 to R3) only."
     }
   ]
 }
