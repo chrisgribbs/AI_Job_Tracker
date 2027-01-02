@@ -548,3 +548,109 @@ Until the test is run, only the number of rounds collected is published.
 - That a report was wrong to raise AI, or that AI did or did not cause any cut.
 - An effect of news alone. New AI products create both news and real change, and comparing within a year reduces this problem without removing it.
 - Cuts nobody can find now. Small, regional and paywalled stories are harder to find the older they are, and remembered cuts may be the more dramatic ones. If old stories that mention AI are easier to find, AI links in 2023 and 2024 will look too common.
+
+## 18. Redundancy and what follows it, by AI exposure (fixed 2 January 2027, before it was run)
+
+The principal researcher supplied Jobs and Skills Australia's (JSA) *Recent trends for displaced workers in Australia* (September 2026), with its two data spreadsheets, on 2 January 2027 and asked for them to be built in. They give something this project has lacked: **actual redundancies by occupation**, from tax records. This section fixes how they are compared with AI exposure. It was written with its code (`analysis/displaced.py`) and the converted data (`data/history/jsa_displaced_*.csv`), and committed publicly **before redundancy or its outcomes were compared with any exposure score**. The code was checked on simulated outcomes only.
+
+### 18.1 What had been seen before this was written
+
+- The executive summary, introduction and technical appendix of the JSA report, and passages in the rest that mention AI. They say that redundancy moved away from mining, technical and trade jobs **towards professional and managerial jobs, including ICT, media, finance and human resources**, that the national rate was 1.0% in 2015-16 and 0.7% in 2023-24, and that rates rose for ICT managers and finance managers in one industry. Many of those occupations are fairly exposed to AI, so a positive R1 would not be a surprise.
+- The national rows of both spreadsheets, and the number of occupations in each table. No occupation's figures were looked at, and none were joined to exposure scores except to check that the codes match.
+- Isaac Gross's June 2026 working paper, which finds little sign of AI-related displacement in payroll records to October 2025.
+
+### 18.2 Data
+
+Redundancy means a payment coded "R" in tax records, made by the person's main employer. The code also covers early retirement schemes, invalidity and some compensation. Casual staff, people in the job under a year, and staff of small businesses are mostly missing, because they are usually not owed redundancy pay. Years are financial years, so 2023-24 begins seven months after ChatGPT's release on 30 November 2022. Occupation is the one on the person's tax return for the year before. Counts are rounded.
+
+288 of 357 scored occupations have redundancy rates, for **2015-16 and 2023-24 only**. Between 155 and 220 have outcomes in any one year, for people made redundant in 2015-16 to 2022-23. The rest were not released.
+
+### 18.3 The three tests
+
+All use JSA's automation score, standardised with 2021 employment weights, and compare occupations within the same major group, as Model 1 does.
+
+| Test | Question | Model | Direction | Smallest effect worth detecting |
+| --- | --- | --- | --- | --- |
+| R1 | Did the redundancy rate change more in exposed occupations between 2015-16 and 2023-24? | Poisson with occupation and major group by year fixed effects, employment as the base; jackknife errors by occupation | Rise | 10% of the rate per SD (0.07 points at the national rate of 0.7%) |
+| R2 | Were people from exposed occupations less likely to be back in work a year later? | Percentage re-employed; occupation and major group by year fixed effects, 2021 employment weights, wild cluster bootstrap (999 draws) | Fall | 2 percentage points per SD |
+| R3 | Did their earnings a year later change for the worse? | As R2, for the median change in real earnings | Fall | 2 percentage points per SD |
+
+For R2 and R3, the group after the release is people made redundant in **2022-23**, whose outcome falls in 2023-24. The comparison is people made redundant in 2015-16 to 2018-19. Those of 2019-20 and 2020-21 are left out because of COVID, and those of 2021-22 because their outcome year straddles the release. All years appear in the year-by-year figures.
+
+Verdicts follow section 5. The three are Holm-corrected together. They are **secondary tests**: outside the H1 to H5 family, and no result here changes an earlier verdict.
+
+### 18.4 How a result may be read (fixed now)
+
+- **R1 can never show an AI effect, whatever its verdict.** It has one year before the release and one after, eight years apart. Nothing can show whether a gap opened before 30 November 2022. A Supported R1 is reported as "redundancies shifted towards exposed occupations over eight years", with the end of the mining boom named as a likely part of it: 2015-16 was a year of heavy redundancies in mining and trades, which are mostly low-exposure jobs.
+- **R2 and R3 count for little if the placebo fails.** The placebo treats 2018-19 as if it came after the release. If its 95% interval excludes zero, the result is published as not credible, whatever its verdict.
+- One year of people after the release is less than the two-year minimum in section 11, rule 3. So R2 and R3 are also early readings, even if Supported.
+
+### 18.5 Checks, fixed now (reported, never used to change a verdict)
+
+For R1: no major-group effects; occupations with 30 or more redundancies in both years (JSA's own threshold); office, service and sales groups only (major groups 1, 2, 4, 5 and 6), which removes trades and mining; percentage points in place of relative change; the augmentation score; the second index (Tolan); men and women separately; leaving out each major group in turn; exposure shuffled within major group 500 times; and plain redundancy rates for each fifth of employment by exposure, with no model.
+
+### 18.6 Power (simulated)
+
+`python -I analysis/displaced.py power`, real exposure scores and employment, made-up outcomes. "Noise" is how much an occupation's result varies for reasons of its own: as a share of the rate for R1, in points for R2 and R3.
+
+| Test | Noise | True effect | Interval excludes zero | Supported | Rejected |
+| --- | --- | --- | --- | --- | --- |
+| R1 | 0.2 | none | 4% | 1% | 83% |
+| R1 | 0.2 | 10% | 84% | 52% | 2% |
+| R1 | 0.4 | none | 7% | 5% | 4% |
+| R1 | 0.4 | 10% | 37% | 37% | 0% |
+| R1 | 0.4 | 21% | 77% | 77% | 0% |
+| R2, R3 | 4 points | none | 4% | 0% | 70% |
+| R2, R3 | 4 points | −2 points | 70% | 52% | 6% |
+| R2, R3 | 8 points | −2 points | 26% | 24% | 0% |
+| R2, R3 | 8 points | −4 points | 70% | 70% | 0% |
+
+R1 used 100 simulations a row, R2 and R3 used 50. False alarms are close to the intended 5%.
+
+### 18.7 Results (run 2 January 2027, Brisbane time, after the plan was public in commit a7cfef5)
+
+Run once with `python -I analysis/displaced.py run`, 999 draws, seed 20270102. Every figure is in [`analysis/results/displaced-v1.json`](../analysis/results/displaced-v1.json), whose run date is in UTC.
+
+**In plain words.** Redundancies became less common in every fifth of jobs, ranked by exposure, between 2015-16 and 2023-24. They fell least in the jobs most open to AI. We cannot say AI is the reason: the data have one year before ChatGPT's release on 30 November 2022 and one after, and most of the pattern comes from professional jobs. People made redundant from jobs more open to AI did about as well a year later as others at getting back to work. On their earnings, the result is unclear.
+
+| Test | Estimate per SD of exposure | 95% interval | p (Holm) | Smallest effect detectable (80%) | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| R1, redundancy rate | +15% | +4% to +28% | 0.007 (0.020) | 16% | **Supported** (an association only, section 18.4) |
+| R2, back in work after a year | +0.0 points | −1.2 to +1.2 | 0.98 (1.00) | 1.7 points | **Rejected**: a fall of 2 points or more is ruled out |
+| R3, change in real earnings after a year | +0.7 points | −1.9 to +3.2 | 0.59 (1.00) | 3.3 points | **Inconclusive** |
+
+Both placebos pass: R2 +0.9 points (−0.3 to 2.1), R3 −0.9 points (−2.4 to 0.7).
+
+**R1 by fifths of employment** (redundancies per 100 employed, no model):
+
+| Exposure to AI | 2015-16 | 2023-24 |
+| --- | --- | --- |
+| Least exposed fifth | 1.1 | 0.5 |
+| Second | 0.8 | 0.5 |
+| Third | 1.3 | 0.9 |
+| Fourth | 0.8 | 0.7 |
+| Most exposed fifth | 1.3 | 1.2 |
+
+**Checks on R1.** It is not a robust result:
+
+| Check | Estimate | 95% interval |
+| --- | --- | --- |
+| No major-group effects | +19% | +8% to +29% |
+| 30 or more redundancies in both years | +16% | +4% to +29% |
+| Office, service and sales groups only | +17% | +3% to +33% |
+| Men | +23% | +8% to +40% |
+| Women | +4% | −5% to +13% |
+| Percentage points instead of relative change | +0.11 points | −0.01 to +0.23, includes zero |
+| Augmentation score | +7% | −7% to +24%, includes zero |
+| Second index (Tolan) | −4% | −15% to +8%, opposite sign |
+| Exposure shuffled 500 times | p = 0.02 | |
+| Leaving out professionals | +1% | see below |
+| Leaving out any other major group | +16% to +21% | |
+
+**What R1 may be read as.** As fixed in section 18.4: redundancies shifted towards exposed occupations over eight years. The end of the mining boom is a likely part of it. It is not the whole of it, because the office, service and sales check still shows the shift, but that check also rests on professionals. The estimate is close to the smallest effect the test can detect, so its size is probably overstated.
+
+**Exploratory, chosen after seeing these results** (`displaced.py posthoc`, [`displaced-posthoc-v1.json`](../analysis/results/displaced-posthoc-v1.json)). Among professionals alone the estimate is +49% (+27% to +75%). Without them it is +1% (−8% to +12%). Two things happened among professionals: redundancy rates fell for engineers and geologists, who have lower exposure and are tied to mining and construction, and rose in several ICT occupations, which have higher exposure. Leaving out engineers and geologists gives +8% (−2% to +19%); leaving out ICT gives +11% (+1% to +21%); leaving out both gives +5% (−4% to +14%). This describes where the shift sits. It does not test why.
+
+**Checked against the source.** JSA itself calls 2015 to 2025 largely a period before AI and says displacement due to AI cannot be identified in these data. Nothing here contradicts that. No earlier verdict changes.
+
+**Deviations.** None from section 18.3 to 18.5. Data for years after 2023-24 have not been published, so the two-year minimum (section 11, rule 3) is not met.

@@ -1,6 +1,6 @@
 {
   "version": "1",
-  "updated": "2026-12-21",
+  "updated": "2027-01-02",
   "status": "fixed",
   "intro": "We wrote down each question, how we would test it and what would count as an answer before running any test, and published them on 20 December 2026 so they could not be changed to suit the results. H8 was added and fixed the next day, before it was run. We are not the first to test this in Australia: the Department of Employment and Workplace Relations published a similar study in July 2026, using the same exposure scores and the same ABS survey (see Other research).",
   "method": "Continuous-dose difference-in-differences and event study on ABS Labour Force occupation data (EQ08, ANZSCO unit groups, February 2014 to February 2026; EQ07a sub-major groups for the age split) and JSA Internet Vacancy Index job ads, quarterly from 2014 Q1, with 2022 Q4 as the break and COVID quarters (2020 Q2 to 2021 Q4) dropped. Occupation and major-group-by-quarter fixed effects, occupation trends fitted on 2014 to 2019, occupation-specific business-cycle sensitivity, 2021 employment weights, wild cluster bootstrap 95% intervals. Robustness: synthetic DiD, Rambachan-Roth honest bounds, the ILO 2025 exposure index, controls for work from home, degree share, female share and interest-rate sensitivity. Forecast baselines: small ARIMA family chosen by AIC, intervals checked by rolling-origin back-tests. Revised after comparison with JSA's Our Gen AI Transition (2025): H5 made two-sided, secondary checks H2b and S1 added, power checked for H3 and for sub-major groups. Specification fixed on 20 December 2026 (commit c6655ca) before the tests were run. Data description corrected on 21 December 2026: the fixed text said OSCA data back-cast to 2014, but the plan (PREREGISTRATION.md section 2) and every test used ANZSCO EQ08; no test or result changed.",
@@ -214,6 +214,23 @@
         "Main test, compared with the year before ChatGPT's release on 30 November 2022: −7.1% in job ads for each step up in exposure (95% range −14.9% to +0.7%). Compared with the 2014 to 2019 path: −7.3% (95% range −19.0% to +4.3%).",
         "Placebo-date test: the main test was run as if AI had arrived at the end of each year from 2012 to 2016. It gave results from −13.3% to +10.7% for each step up, with no generative AI to cause them. The real results are inside that range.",
         "Second comparison, run on 23 December 2026 (synthetic difference-in-differences, which compares the most exposed fifth of jobs with a matched mix of the least exposed): about 22% fewer ads. This is outside the range at its own placebo dates, but the gap was already widening before the release, which breaks an assumption the method relies on."
+      ]
+    },
+    {
+      "id": "redundancies",
+      "title": "Redundancies: a shift towards some jobs open to AI, but we cannot say AI is the cause",
+      "plain": [
+        "We sorted jobs into five groups, from least to most open to AI. Tax records show that redundancies became less common in all five between 2015-16 and 2023-24. They fell least in the jobs most open to AI: from 1.3 to 1.2 people in every 100 in the most exposed fifth of jobs, compared with 1.1 to 0.5 in the least exposed fifth.",
+        "We cannot put this down to AI. The records we have cover one year before ChatGPT was released on 30 November 2022 and one year after, eight years apart, so the shift may have come first. Most of it is in professional jobs: redundancies were high among engineers in 2015-16, when the mining boom was ending, and have since fallen, while they became more common in several technology jobs. It does not appear when we use a different measure of exposure to AI.",
+        "People made redundant from jobs more open to AI were about as likely as others to be back in work a year later. Whether their pay recovered as well is not clear from these figures."
+      ],
+      "meaning": "Redundancy is less common than it was, but some technology and other professional jobs have not shared in the fall. Plan support for people in those jobs, and do not assume that AI is the reason.",
+      "detail": [
+        "Source: Jobs and Skills Australia, Recent trends for displaced workers in Australia (September 2026). Redundancy payments recorded by the tax office, 288 occupations. Most casual staff and small-business staff are not covered, and the records also include early retirement and invalidity payments.",
+        "Three extra tests, fixed in public on 2 January 2027 before they were run. They are separate from H1 to H8 and change none of those results.",
+        "Redundancy rate, 2015-16 to 2023-24: for each step up in exposure, the rate moved 15% higher relative to other jobs of the same broad type (95% range +4% to +28%). Supported, as a pattern only. Without professionals it is +1% (95% range −8% to +12%, worked out after the result was seen). With a second exposure index it is −4% (95% range −15% to +8%).",
+        "Back in work a year later, people made redundant in 2022-23 compared with 2015-16 to 2018-19: no difference (95% range −1.2 to +1.2 percentage points for each step up). Rejected: a fall of 2 points or more is ruled out.",
+        "Change in real earnings a year later, the same comparison: +0.7 percentage points for each step up (95% range −1.9 to +3.2). Inconclusive."
       ]
     }
   ],
