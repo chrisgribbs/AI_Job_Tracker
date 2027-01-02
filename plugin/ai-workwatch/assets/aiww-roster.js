@@ -122,6 +122,10 @@
 			});
 			if (out.assumed) { out.noHours = 0; }
 		}
+		if (!out.people && col.hc !== undefined && col.fte === undefined) {
+			// A headcount and no FTE: count each person as full time, marked to check, not as nobody.
+			rows.forEach(function (g) { if (g.hc !== null) { g.fte = g.hc; g.check = true; out.assumed = true; } });
+		}
 		out.rows = rows;
 		if (!rows.length) { out.error = 'norows'; }
 		return out;

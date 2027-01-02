@@ -181,6 +181,9 @@ class AIWW_CrossCheck {
 		$add( 'workforce', 'Distinct roles in the list', $num( $a['roles'] ) );
 		$add( 'workforce', 'Share of headcount matched to an ANZSCO occupation', $a['headcount'] ? $pc( $m / $a['headcount'] ) : 'none' );
 		$add( 'workforce', 'People in roles that could not be matched (left out of every figure below)', $num( array_sum( array_column( $a['unmatched'], 'count' ) ) ) );
+		if ( $a['unmatched'] && $a['headcount'] ) {
+			$add( 'workforce', 'What the figures below cover', 'Only ' . $num( $m ) . ' of ' . $num( $a['headcount'] ) . ' people. Shares below are of matched people, not of the whole organisation, and must be described that way.' );
+		}
 		if ( null !== $a['auto'] ) {
 			$add( 'exposure', 'Headcount-weighted average JSA automation exposure (0 to 1)', number_format( $a['auto'], 2 ) . ' (' . AIWW_Employer::band( $a['auto'] ) . ')' );
 			$add( 'exposure', 'Headcount-weighted average JSA augmentation exposure (0 to 1)', number_format( $a['aug'], 2 ) . ' (' . AIWW_Employer::band( $a['aug'] ) . ')' );

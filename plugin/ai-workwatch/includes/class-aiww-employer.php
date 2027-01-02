@@ -37,6 +37,9 @@ class AIWW_Employer {
 	const ROSTER_BYTES   = 524288; // 512 KB of pasted or uploaded text.
 	const QUICK_PER_DAY  = 60;     // Per visitor, to stop scraping.
 	const ROSTER_PER_DAY = 30;
+	const FIX_PER_DAY    = 200;    // Updates after picking occupations; each is the same list again.
+	const FIX_MAX        = 100;    // Titles offered at a time in each half of the picker, to stay under PHP's limit on form fields.
+	const LEFT_OUT       = '0000'; // In the code column of a list sent back by the picker: none of the occupations fits.
 	const META_UNTIL     = 'aiww_employer_until';
 
 	// Thresholds. Exposure bands follow JSA; "fast" skill change and
@@ -286,6 +289,9 @@ class AIWW_Employer {
 		}
 		if ( '' !== $code ) {
 			$code = substr( preg_replace( '/\D/', '', $code ), 0, 4 );
+			if ( self::LEFT_OUT === $code ) {
+				return array( 'code' => '', 'how' => 'left', 'confidence' => 'none', 'alternatives' => array() );
+			}
 			if ( isset( $occ[ $code ] ) ) {
 				return array( 'code' => $code, 'how' => 'code', 'confidence' => 'exact', 'alternatives' => array() );
 			}
@@ -709,10 +715,10 @@ class AIWW_Employer {
 		fputcsv( $f, array( 'Role', 'Team', 'Headcount', 'ANZSCO code', 'Matched occupation', 'Match', 'Automation exposure', 'Automation band', 'Augmentation exposure', 'Augmentation band', 'Pattern', 'Rate of skill change', 'Entry-level share of ads (%)', 'Junior pipeline flag', 'Training priority flag', 'Possible OSCA 2024 codes' ), ',', '"', '\\' );
 		foreach ( $a['rows'] as $r ) {
 			$o = $occ[ $r['code'] ];
-			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], $r['code'], $o['name'], $r['confidence'], $o['auto'], $o['auto_band'], $o['aug'], $o['aug_band'], $pt[ $r['pattern'] ]['label'], $o['skills'], $o['entry'], $r['junior'] ? 'yes' : '', $r['fast'] ? 'yes' : '', implode( '; ', array_keys( self::osca_for( $r['code'] ) ) ) ) ), ',', '"', '\\' );
+			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], $r['code'], $o['name'], 'code' === $r['how'] ? 'your code or choice' : $r['confidence'], $o['auto'], $o['auto_band'], $o['aug'], $o['aug_band'], $pt[ $r['pattern'] ]['label'], $o['skills'], $o['entry'], $r['junior'] ? 'yes' : '', $r['fast'] ? 'yes' : '', implode( '; ', array_keys( self::osca_for( $r['code'] ) ) ) ) ), ',', '"', '\\' );
 		}
 		foreach ( $a['unmatched'] as $r ) {
-			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], '', '', 'not matched', '', '', '', '', '', '', '', '', '', '' ) ), ',', '"', '\\' );
+			fputcsv( $f, array_map( array( __CLASS__, 'csv_cell' ), array( $r['role'], $r['team'], $r['count'], '', '', 'left' === $r['how'] ? 'left out by you' : 'not matched', '', '', '', '', '', '', '', '', '', '' ) ), ',', '"', '\\' );
 		}
 		rewind( $f );
 		$csv = stream_get_contents( $f );
@@ -890,6 +896,14 @@ class AIWW_Employer {
 
 	private static function pc( $v ) {
 		return round( 100 * $v ) . '%';
+	}
+
+	/** A share that is never rounded up to everyone or down to no one. */
+	private static function share( $v ) {
+		if ( $v > 0 && $v < 1 && in_array( (int) round( 100 * $v ), array( 0, 100 ), true ) ) {
+			return $v < 0.5 ? __( 'under 1%', 'ai-workwatch' ) : __( 'over 99%', 'ai-workwatch' );
+		}
+		return self::pc( $v );
 	}
 
 	private static function num( $v ) {
@@ -1147,7 +1161,7 @@ class AIWW_Employer {
 	private static function planner_link( array $a ) {
 		$rows = array();
 		foreach ( $a['rows'] as $r ) {
-			$rows[] = array( 'role' => $r['role'], 'team' => $r['team'], 'count' => (float) $r['count'], 'code' => (string) $r['code'], 'conf' => $r['confidence'] );
+			$rows[] = array( 'role' => $r['role'], 'team' => $r['team'], 'count' => (float) $r['count'], 'code' => (string) $r['code'], 'conf' => $r['confidence'], 'picked' => 'code' === $r['how'] );
 		}
 		foreach ( $a['unmatched'] as $r ) {
 			$rows[] = array( 'role' => $r['role'], 'team' => $r['team'], 'count' => (float) $r['count'], 'code' => '', 'conf' => 'none' );
@@ -1320,9 +1334,9 @@ class AIWW_Employer {
 		$pt   = self::patterns();
 		$kpis = array(
 			array( __( 'Workforce', 'ai-workwatch' ), self::num( $a['headcount'] ), __( 'people', 'ai-workwatch' ), sprintf( __( 'In %s roles', 'ai-workwatch' ), number_format_i18n( $a['roles'] ) ) ),
-			array( __( 'Matched', 'ai-workwatch' ), self::pc( $cover ), '', __( 'Of headcount matched to an occupation', 'ai-workwatch' ) ),
+			array( __( 'People covered', 'ai-workwatch' ), self::share( $cover ), '', $a['unmatched'] ? sprintf( __( '%1$s of %2$s people. The rest are not assessed.', 'ai-workwatch' ), self::num( $a['matched'] ), self::num( $a['headcount'] ) ) : __( 'Everyone is matched to an occupation', 'ai-workwatch' ) ),
 		);
-		$body = '';
+		$body = $a['unmatched'] ? '<p class="r-partial"><strong>' . esc_html( self::coverage_head( $a ) ) . '</strong> ' . esc_html( self::coverage_text( $a ) ) . '</p>' : '';
 		if ( null !== $a['auto'] ) {
 			$kpis[] = array( __( 'Automation exposure', 'ai-workwatch' ), number_format( $a['auto'], 2 ), __( 'of 1', 'ai-workwatch' ), sprintf( __( 'Average, %s', 'ai-workwatch' ), self::band( $a['auto'] ) ) );
 			$kpis[] = array( __( 'Augmentation exposure', 'ai-workwatch' ), number_format( $a['aug'], 2 ), __( 'of 1', 'ai-workwatch' ), sprintf( __( 'Average, %s', 'ai-workwatch' ), self::band( $a['aug'] ) ) );
@@ -1331,23 +1345,28 @@ class AIWW_Employer {
 			$bar  = '';
 			$rows = '';
 			foreach ( $pt as $k => $p ) {
-				$s     = $a['patterns'][ $k ] / $a['matched'];
+				$s     = $a['patterns'][ $k ] / $a['headcount'];
 				$bar  .= $s > 0 ? '<i class="r-pat-' . esc_attr( $k ) . '" style="flex:' . esc_attr( round( $s, 4 ) ) . '">' . ( $s >= 0.08 ? esc_html( self::pc( $s ) ) : '' ) . '</i>' : '';
 				$rows .= '<tr><td><span class="r-tag r-pat-' . esc_attr( $k ) . '">' . esc_html( $p['label'] ) . '</span></td><td class="r-num">' . esc_html( self::num( $a['patterns'][ $k ] ) ) . '</td><td class="r-num">' . esc_html( self::pc( $s ) ) . '</td><td>' . esc_html( $p['short'] ) . '</td></tr>';
 			}
-			$body = '<div class="r-fig"><h3>' . esc_html__( 'How the work is likely to change', 'ai-workwatch' ) . '</h3><p class="s">' . esc_html__( 'Share of matched people by exposure pattern', 'ai-workwatch' ) . '</p><div class="r-split">' . $bar . '</div>'
+			if ( $cover < 1 ) {
+				$bar  .= '<i class="r-pat-none" style="flex:' . esc_attr( round( 1 - $cover, 4 ) ) . '">' . ( 1 - $cover >= 0.2 ? esc_html( sprintf( __( '%s not assessed', 'ai-workwatch' ), self::share( 1 - $cover ) ) ) : '' ) . '</i>';
+				$rows .= '<tr><td><span class="r-tag r-pat-none">' . esc_html__( 'Not assessed', 'ai-workwatch' ) . '</span></td><td class="r-num">' . esc_html( self::num( $a['headcount'] - $a['matched'] ) ) . '</td><td class="r-num">' . esc_html( self::share( 1 - $cover ) ) . '</td><td>' . esc_html__( 'Not matched to an occupation, so nothing is known about them', 'ai-workwatch' ) . '</td></tr>';
+			}
+			$body .= '<div class="r-fig"><h3>' . esc_html__( 'How the work is likely to change', 'ai-workwatch' ) . '</h3><p class="s">' . esc_html__( 'Share of everyone on the list, by exposure pattern', 'ai-workwatch' ) . '</p><div class="r-split">' . $bar . '</div>'
 				. '<table class="r-plain-head"><thead><tr><th>' . esc_html__( 'Pattern', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'People', 'ai-workwatch' ) . '</th><th class="r-num">' . esc_html__( 'Share', 'ai-workwatch' ) . '</th><th>' . esc_html__( 'What it means', 'ai-workwatch' ) . '</th></tr></thead><tbody>' . $rows . '</tbody></table></div>';
 			if ( $a['range'] ) {
-				$body .= '<p class="r-note">' . esc_html( self::range_note( $a['range'] ) ) . '</p>';
+				$body .= '<p class="r-note">' . esc_html( self::range_note( $a['range'], $cover ) ) . '</p>';
 			}
 		}
 		$body .= '<p class="r-note">' . esc_html( self::average_note() ) . '</p>';
 		return self::print_cover( __( 'AI workforce planning for employers', 'ai-workwatch' ), __( 'Quick workforce analysis', 'ai-workwatch' ), array( __( 'Prepared', 'ai-workwatch' ) => wp_date( 'j F Y' ) ), $kpis, $body );
 	}
 
-	private static function range_note( array $range ) {
+	/** $range is a share of matched people; the report shows shares of everyone, so it is scaled by $cover. */
+	private static function range_note( array $range, $cover = 1 ) {
 		/* translators: 1: share at cut-off 0.55, 2: share at cut-off 0.45 */
-		return sprintf( __( 'Range: %1$s to %2$s of matched people are in Redesign roles if the automation cut-off is moved from 0.5 to 0.55 or 0.45. Treat the split as indicative, not exact.', 'ai-workwatch' ), self::pc( $range[0] ), self::pc( $range[1] ) );
+		return sprintf( __( 'Range: %1$s to %2$s of everyone on the list are in Redesign roles if the automation cut-off is moved from 0.5 to 0.55 or 0.45. Treat the split as indicative, not exact.', 'ai-workwatch' ), self::pc( $range[0] * $cover ), self::pc( $range[1] * $cover ) );
 	}
 
 	private static function average_note() {
@@ -1379,7 +1398,14 @@ class AIWW_Employer {
 		if ( $more ) {
 			$h .= '<p class="aiww-stale">' . esc_html( sprintf( __( 'Only the first %d roles were checked. For more, use the quick workforce analysis.', 'ai-workwatch' ), self::QUICK_MAX ) ) . '</p>';
 		}
-		$alt = static function ( $title, $code ) use ( $base ) {
+		$alt = static function ( $title, $code ) use ( $base, $roles ) {
+			if ( count( $roles ) > 1 ) {
+				// Keep the other titles: the code goes after the one being changed.
+				$list = array_map( static function ( $r ) use ( $title, $code ) {
+					return $r === $title ? trim( preg_replace( '/\s*\b\d{4}$/', '', $r ) ) . ' ' . $code : $r;
+				}, $roles );
+				return add_query_arg( 'aiww_roles', rawurlencode( implode( "\n", $list ) ), $base ) . '#aiww-emp-results';
+			}
 			return add_query_arg( array( 'aiww_roles' => rawurlencode( $title ), 'aiww_code' => $code ), $base ) . '#aiww-emp-results';
 		};
 		$h    .= '<div id="aiww-emp-results" class="aiww-emp-results">';
@@ -1457,7 +1483,8 @@ class AIWW_Employer {
 				$text = mb_convert_encoding( $text, 'UTF-8', 'Windows-1252' );
 			}
 		}
-		if ( self::limited( 'roster', self::ROSTER_PER_DAY ) ) {
+		$fix = isset( $_POST['aiww_fix'] ); // phpcs:ignore WordPress.Security.NonceVerification
+		if ( self::limited( $fix ? 'fix' : 'roster', $fix ? self::FIX_PER_DAY : self::ROSTER_PER_DAY ) ) {
 			return $h . '<p class="aiww-stale">' . esc_html__( 'You have reached today\'s limit of workforce analyses. Please try again tomorrow.', 'ai-workwatch' ) . '</p>';
 		}
 		$parsed = self::parse_roster( $text );
@@ -1465,7 +1492,20 @@ class AIWW_Employer {
 		if ( ! $parsed['rows'] ) {
 			return $h . '<p class="aiww-stale">' . esc_html__( 'No roles were found. Put one role per line, or use a CSV with a "role" column.', 'ai-workwatch' ) . '</p>';
 		}
-		return $h . self::workforce_report( $parsed, self::analyse( $parsed['rows'], $ads ), $ads );
+		$done = null;
+		if ( $fix ) {
+			$done                = self::apply_picks( $parsed['rows'], wp_unslash( $_POST ) ); // phpcs:ignore WordPress.Security.NonceVerification
+			$parsed['rows']      = $done['rows'];
+			$parsed['truncated'] = $parsed['truncated'] || ! empty( $_POST['aiww_cut'] ); // phpcs:ignore WordPress.Security.NonceVerification
+		} else {
+			// Only the picker may say "left out": in someone's own file 0000 is an empty code.
+			foreach ( $parsed['rows'] as &$row ) {
+				$row['code'] = self::LEFT_OUT === $row['code'] ? '' : $row['code'];
+			}
+			unset( $row );
+		}
+		// The list stays in the box, so nobody has to paste it again to change it.
+		return str_replace( '</textarea>', esc_textarea( self::roster_csv( $parsed['rows'] ) ) . '</textarea>', $h ) . self::workforce_report( $parsed, self::analyse( $parsed['rows'], $ads ), $ads, null, $done );
 	}
 
 	/** Rows of the example role list: the header, then fictional roles. */
@@ -1502,42 +1542,60 @@ class AIWW_Employer {
 	 * the finished cross-check to show for a fictional organisation on the
 	 * Examples tab, in place of the link to the planner and the live one.
 	 */
-	public static function workforce_report( array $parsed, array $a, $ads, $example = null ) {
+	public static function workforce_report( array $parsed, array $a, $ads, $example = null, $done = null ) {
 		$occ = self::occupations();
 		$pt  = self::patterns();
 		$cover = $a['headcount'] ? $a['matched'] / $a['headcount'] : 0;
 		$h     = '<div id="aiww-emp-results" class="aiww-emp-results">' . self::print_workforce( $a, $cover );
+		$part  = (bool) $a['unmatched'];
+		if ( null === $example || $part ) {
+			$h .= self::coverage_panel( $a, $done );
+		}
+		if ( null === $example ) {
+			$h .= self::fix_panel( $a, $parsed );
+		}
+		if ( $part ) {
+			$h .= self::unmatched_print( $a );
+		}
 		if ( $parsed['truncated'] ) {
 			$h .= '<p class="aiww-stale">' . esc_html( sprintf( __( 'Only the first %s roles were read.', 'ai-workwatch' ), number_format_i18n( self::ROSTER_MAX ) ) ) . '</p>';
 		}
 		if ( $parsed['ignored'] ) {
 			$h .= '<p class="aiww-note">' . esc_html( sprintf( __( 'Columns ignored and not read: %s.', 'ai-workwatch' ), implode( ', ', $parsed['ignored'] ) ) ) . '</p>';
 		}
-		$h    .= '<section class="aiww-panel aiww-panel-hero"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'overview' ) . esc_html__( 'Your workforce at a glance', 'ai-workwatch' ) . '</h3>'
+		$h    .= '<section class="aiww-panel aiww-panel-hero" id="aiww-emp-glance"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'overview' ) . ( $part && $a['matched'] ? esc_html( sprintf( __( 'Matched people only: %1$s of %2$s', 'ai-workwatch' ), self::num( $a['matched'] ), self::num( $a['headcount'] ) ) ) : esc_html__( 'Your workforce at a glance', 'ai-workwatch' ) ) . '</h3>'
 			. '<span class="aiww-emp-actions"><button type="button" class="aiww-linkbtn" onclick="window.print()">' . AIWW_Icons::line( 'briefings' ) . esc_html__( 'Print or save as PDF', 'ai-workwatch' ) . '</button> <a download="workforce-ai-exposure.csv" href="data:text/csv;charset=utf-8;base64,' . esc_attr( base64_encode( "\xEF\xBB\xBF" . self::csv( $a ) ) ) . '">' . AIWW_Icons::line( 'table' ) . esc_html__( 'Download CSV', 'ai-workwatch' ) . '</a></span></div>';
-		$h .= '<p>' . esc_html( sprintf( __( '%1$s people in %2$s roles. %3$s of them are in roles matched to an occupation.', 'ai-workwatch' ), self::num( $a['headcount'] ), number_format_i18n( $a['roles'] ), self::pc( $cover ) ) ) . '</p>';
+		$h .= '<p>' . esc_html( sprintf( __( '%1$s people in %2$s roles. %3$s of them are in roles matched to an occupation.', 'ai-workwatch' ), self::num( $a['headcount'] ), number_format_i18n( $a['roles'] ), self::share( $cover ) ) ) . '</p>';
 		if ( null !== $a['auto'] ) {
-			$h .= '<div class="aiww-emp-meters">'
-				. self::meter( 'auto', $a['auto'], self::band( $a['auto'] ), __( 'How well AI could potentially do the tasks on its own, rated 0 to 1 and averaged across your people. Not a share of hours.', 'ai-workwatch' ) )
-				. self::meter( 'aug', $a['aug'], self::band( $a['aug'] ), __( 'How well AI could help your people with their tasks, rated 0 to 1 and averaged across your people. Not a share of hours.', 'ai-workwatch' ) ) . '</div>';
+			$who = $part ? sprintf( __( 'averaged across only the %1$s of %2$s people matched so far', 'ai-workwatch' ), self::num( $a['matched'] ), self::num( $a['headcount'] ) ) : __( 'averaged across your people', 'ai-workwatch' );
+			$h  .= '<div class="aiww-emp-meters">'
+				. self::meter( 'auto', $a['auto'], self::band( $a['auto'] ), sprintf( __( 'How well AI could potentially do the tasks on its own, rated 0 to 1 and %s. Not a share of hours.', 'ai-workwatch' ), $who ) )
+				. self::meter( 'aug', $a['aug'], self::band( $a['aug'] ), sprintf( __( 'How well AI could help your people with their tasks, rated 0 to 1 and %s. Not a share of hours.', 'ai-workwatch' ), $who ) ) . '</div>';
 		}
 		if ( $a['matched'] ) {
-			$h .= '<div class="aiww-emp-split" role="img" aria-label="' . esc_attr( implode( ', ', array_map( static function ( $k ) use ( $a, $pt ) {
-				return $pt[ $k ]['label'] . ' ' . round( 100 * $a['patterns'][ $k ] / $a['matched'] ) . '%';
-			}, array_keys( $pt ) ) ) ) . '">';
+			// Shares of everyone on the list, so people who are not matched take up their own room.
+			$parts = array();
 			foreach ( $pt as $k => $p ) {
-				$s = $a['patterns'][ $k ] / $a['matched'];
-				if ( $s > 0 ) {
-					$h .= '<i class="is-' . esc_attr( $k ) . '" style="width:' . esc_attr( round( 100 * $s, 1 ) ) . '%"></i>';
+				$parts[ $k ] = array( $p['label'], $a['patterns'][ $k ], self::badge( $k ), $p['short'] );
+			}
+			if ( $part ) {
+				$parts['none'] = array( __( 'Not assessed', 'ai-workwatch' ), $a['headcount'] - $a['matched'], '<span class="aiww-emp-pat is-none">' . esc_html__( 'Not assessed', 'ai-workwatch' ) . '</span>', __( 'Not matched to an occupation, so nothing is known about them', 'ai-workwatch' ) );
+			}
+			$h .= '<div class="aiww-emp-split" role="img" aria-label="' . esc_attr( implode( ', ', array_map( static function ( $x ) use ( $a ) {
+				return $x[0] . ' ' . self::share( $x[1] / $a['headcount'] );
+			}, $parts ) ) ) . '">';
+			foreach ( $parts as $k => $x ) {
+				if ( $x[1] > 0 ) {
+					$h .= '<i class="is-' . esc_attr( $k ) . '" style="width:' . esc_attr( round( 100 * $x[1] / $a['headcount'], 1 ) ) . '%"></i>';
 				}
 			}
 			$h .= '</div><ul class="aiww-emp-key">';
-			foreach ( $pt as $k => $p ) {
-				$h .= '<li>' . self::badge( $k ) . ' <strong>' . esc_html( self::pc( $a['patterns'][ $k ] / $a['matched'] ) ) . '</strong> ' . esc_html( sprintf( __( '(%s people)', 'ai-workwatch' ), self::num( $a['patterns'][ $k ] ) ) ) . ' · ' . esc_html( $p['short'] ) . '</li>';
+			foreach ( $parts as $x ) {
+				$h .= '<li>' . $x[2] . ' <strong>' . esc_html( self::share( $x[1] / $a['headcount'] ) ) . '</strong> ' . esc_html( sprintf( 1.0 === (float) $x[1] ? __( '(%s person)', 'ai-workwatch' ) : __( '(%s people)', 'ai-workwatch' ), self::num( $x[1] ) ) ) . ' · ' . esc_html( $x[3] ) . '</li>';
 			}
 			$h .= '</ul>';
 			if ( $a['range'] ) {
-				$h .= '<p class="aiww-note">' . esc_html( self::range_note( $a['range'] ) ) . '</p>';
+				$h .= '<p class="aiww-note">' . esc_html( self::range_note( $a['range'], $cover ) ) . '</p>';
 			}
 		}
 		$h .= '<p class="aiww-note">' . esc_html( self::average_note() ) . '</p>' . self::fair_work() . '</section>';
@@ -1547,7 +1605,7 @@ class AIWW_Employer {
 			. esc_html__( 'This is the basic picture. The Detailed workplace planner takes the same roles and works through tasks, time, costs, savings and AI readiness.', 'ai-workwatch' ) . '</p><p>' . self::planner_link( $a ) . '</p></section>';
 
 		// Every role.
-		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'table' ) . esc_html__( 'Every role', 'ai-workwatch' ) . '</h3></div>'
+		$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'table' ) . esc_html( $part ? __( 'Every matched role', 'ai-workwatch' ) : __( 'Every role', 'ai-workwatch' ) ) . '</h3></div>'
 			. '<div class="aiww-tablectl"><input type="search" class="aiww-search" data-aiww-filter placeholder="' . esc_attr__( 'Search roles, teams or occupations…', 'ai-workwatch' ) . '" aria-label="' . esc_attr__( 'Search roles', 'ai-workwatch' ) . '"></div>'
 			. '<div class="aiww-scroll"><table class="aiww-table" data-aiww-table data-page="25"><thead><tr>'
 			. '<th scope="col"><button type="button" data-sort="text">' . esc_html__( 'Role', 'ai-workwatch' ) . '</button></th>'
@@ -1559,33 +1617,253 @@ class AIWW_Employer {
 		foreach ( $a['rows'] as $r ) {
 			$o  = $occ[ $r['code'] ];
 			$h .= '<tr><td><strong>' . esc_html( $r['role'] ) . '</strong>' . ( '' !== $r['team'] ? '<br><small>' . esc_html( $r['team'] ) . '</small>' : '' ) . '</td>'
-				. '<td>' . esc_html( $o['name'] ) . ' <small>' . esc_html( $o['code'] ) . '</small>' . ( 'possible' === $r['confidence'] ? ' ' . self::conf( 'possible' ) : '' ) . '</td>'
+				. '<td>' . esc_html( $o['name'] ) . ' <small>' . esc_html( $o['code'] ) . '</small>' . ( 'possible' === $r['confidence'] ? ' ' . self::conf( 'possible' ) : '' ) . ( 'code' === $r['how'] && null === $example ? ' <span class="aiww-emp-conf">' . esc_html__( 'Your choice', 'ai-workwatch' ) . '</span>' : '' ) . '</td>'
 				. '<td class="num" data-v="' . esc_attr( $r['count'] ) . '">' . esc_html( self::num( $r['count'] ) ) . '</td>'
 				. '<td class="num" data-v="' . esc_attr( $o['auto'] ) . '">' . esc_html( number_format( $o['auto'], 2 ) ) . '</td>'
 				. '<td class="num" data-v="' . esc_attr( $o['aug'] ) . '">' . esc_html( number_format( $o['aug'], 2 ) ) . '</td>'
 				. '<td>' . self::badge( $r['pattern'] ) . '</td></tr>';
 		}
 		$h .= '</tbody></table></div><p class="aiww-note" data-aiww-count></p><button type="button" class="aiww-btn" data-aiww-more hidden></button>'
-			. '<p class="aiww-note">' . esc_html__( 'Matches marked "please check" come from similar titles, not an exact one. To fix any match, add an "anzsco" column with the four-digit code and run the analysis again.', 'ai-workwatch' ) . '</p></section>';
-
-		if ( $a['unmatched'] ) {
-			$h .= '<section class="aiww-panel"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'info' ) . esc_html( sprintf( __( 'Roles not matched (%s)', 'ai-workwatch' ), number_format_i18n( count( $a['unmatched'] ) ) ) ) . '</h3></div><ul class="aiww-emp-list">';
-			foreach ( array_slice( $a['unmatched'], 0, 50 ) as $u ) {
-				$sug = array();
-				foreach ( $u['suggest'] as $s ) {
-					$sug[] = $occ[ $s['code'] ]['name'] . ' (' . $s['code'] . ')';
-				}
-				$h .= '<li><strong>' . esc_html( $u['role'] ) . '</strong> · ' . esc_html( self::num( $u['count'] ) ) . ( $sug ? ' · ' . esc_html( sprintf( 'several' === $u['how'] ? __( 'used for different jobs: %s', 'ai-workwatch' ) : __( 'perhaps %s', 'ai-workwatch' ), implode( ', ', $sug ) ) ) : '' ) . '</li>';
-			}
-			$h .= '</ul><p class="aiww-note">' . esc_html__( 'These roles are left out of the averages rather than guessed. Some titles, such as "case manager", are used for several different jobs. Pick the closest code and add it in an "anzsco" column to include them.', 'ai-workwatch' ) . '</p></section>';
-		}
+			. '<p class="aiww-note">' . ( null === $example ? esc_html__( 'Matches marked "please check" come from similar titles, not an exact one.', 'ai-workwatch' ) . ' <a class="aiww-fix-link" href="#aiww-fix-done">' . esc_html__( 'Change a match', 'ai-workwatch' ) . '</a>' : esc_html__( 'Matches marked "please check" come from similar titles, not an exact one.', 'ai-workwatch' ) ) . '</p></section>';
 
 		// Optional AI-written commentary, cross-checked by four models; sends only aggregate figures, and only when asked.
 		if ( null !== $example ) {
 			return $h . $example . '</div>';
 		}
-		$h .= class_exists( 'AIWW_CrossCheck' ) ? AIWW_CrossCheck::panel( AIWW_CrossCheck::facts_from_workforce( $a, $ads ) ) : '';
-		return $h . '</div>';
+		$cc = class_exists( 'AIWW_CrossCheck' ) && $a['matched'] ? AIWW_CrossCheck::panel( AIWW_CrossCheck::facts_from_workforce( $a, $ads ) ) : '';
+		if ( '' !== $cc && $part ) {
+			$cc = '<p class="aiww-stale aiww-fix-first">' . esc_html( sprintf( __( 'Match your other roles before you run the cross-check below. It can only comment on the %1$s of %2$s people matched so far, and the number of runs is limited.', 'ai-workwatch' ), self::num( $a['matched'] ), self::num( $a['headcount'] ) ) ) . ' <a class="aiww-fix-link" href="#aiww-fix">' . esc_html__( 'Match roles', 'ai-workwatch' ) . '</a></p>' . $cc;
+		}
+		return $h . $cc . '</div>';
+	}
+
+	/* ------------------- Coverage and the occupation picker ------------------- */
+
+	/** "These results cover 3 of your 15 people (20%)." */
+	private static function coverage_head( array $a ) {
+		if ( ! $a['matched'] ) {
+			return __( 'None of your people are matched to an occupation yet, so there are no results to show.', 'ai-workwatch' );
+		}
+		/* translators: 1: people matched, 2: everyone on the list, 3: percentage */
+		return sprintf( __( 'These results cover %1$s of your %2$s people (%3$s).', 'ai-workwatch' ), self::num( $a['matched'] ), self::num( $a['headcount'] ), self::share( $a['matched'] / $a['headcount'] ) );
+	}
+
+	private static function coverage_text( array $a ) {
+		$left = $a['headcount'] - $a['matched'];
+		$n    = count( self::by_title( $a['unmatched'] ) );
+		/* translators: 1: number of people, 2: number of job titles */
+		return sprintf( __( 'This is not an assessment of your whole organisation. %1$s with %2$s not matched to an occupation, and left out of every exposure score.', 'ai-workwatch' ), 1.0 === $left ? __( '1 person', 'ai-workwatch' ) : sprintf( __( '%s people', 'ai-workwatch' ), self::num( $left ) ), 1 === $n ? __( '1 job title is', 'ai-workwatch' ) : sprintf( __( '%s job titles are', 'ai-workwatch' ), number_format_i18n( $n ) ) );
+	}
+
+	/** Who the results cover, first thing above them. */
+	private static function coverage_panel( array $a, $done ) {
+		$said = '';
+		if ( $done ) {
+			$said = $done['changed'] ? sprintf( 1 === $done['changed'] ? __( 'Updated: %s job title changed.', 'ai-workwatch' ) : __( 'Updated: %s job titles changed.', 'ai-workwatch' ), number_format_i18n( $done['changed'] ) ) : __( 'Nothing was changed.', 'ai-workwatch' );
+			if ( $done['lost'] ) {
+				/* translators: %s: what the person typed */
+				$said .= ' ' . sprintf( __( 'We could not find one occupation for: %s. Pick from the list, or use a four-digit ANZSCO code.', 'ai-workwatch' ), implode( ', ', array_slice( $done['lost'], 0, 5 ) ) );
+			}
+			$said = '<p class="aiww-fix-said" role="status">' . esc_html( $said ) . '</p>';
+		}
+		if ( ! $a['unmatched'] ) {
+			return '<div class="aiww-cover is-full">' . $said . '<p><strong>' . esc_html( sprintf( __( 'These results cover everyone on your list: %s people.', 'ai-workwatch' ), self::num( $a['headcount'] ) ) ) . '</strong> <a class="aiww-fix-link" href="#aiww-fix-done">' . esc_html__( 'Check the matches', 'ai-workwatch' ) . '</a></p></div>';
+		}
+		$c = $a['matched'] / $a['headcount'];
+		return '<div class="aiww-cover is-part">' . $said . '<p class="aiww-cover-h"><strong>' . esc_html( self::coverage_head( $a ) ) . '</strong></p>'
+			. '<span class="aiww-cover-bar" aria-hidden="true"><i style="width:' . esc_attr( round( 100 * $c, 1 ) ) . '%"></i></span>'
+			. '<p>' . esc_html( self::coverage_text( $a ) ) . ( $a['matched'] ? ' <a class="aiww-fix-link" href="#aiww-emp-glance">' . esc_html__( 'Skip to the results so far', 'ai-workwatch' ) . '</a>' : '' ) . '</p></div>';
+	}
+
+	/** The roles left out, for the printed report. */
+	private static function unmatched_print( array $a ) {
+		$h = '<section class="aiww-panel aiww-emp-print-only"><div class="aiww-panel-head"><h3>' . esc_html__( 'Not assessed', 'ai-workwatch' ) . '</h3></div><p>' . esc_html__( 'These job titles are not matched to an occupation. They are left out of the scores, not guessed.', 'ai-workwatch' ) . '</p><ul class="aiww-emp-list">';
+		$l = self::by_title( $a['unmatched'] );
+		foreach ( array_slice( $l, 0, 50 ) as $u ) {
+			$h .= '<li><strong>' . esc_html( $u['role'] ) . '</strong> · ' . esc_html( self::num( $u['count'] ) ) . '</li>';
+		}
+		return $h . ( count( $l ) > 50 ? '<li>' . esc_html( sprintf( __( 'and %s more', 'ai-workwatch' ), number_format_i18n( count( $l ) - 50 ) ) ) . '</li>' : '' ) . '</ul></section>';
+	}
+
+	/** Rows with the same job title together, most people first: one choice covers them all. */
+	private static function by_title( array $rows ) {
+		$out = array();
+		foreach ( $rows as $r ) {
+			$k = strtolower( $r['role'] );
+			if ( ! isset( $out[ $k ] ) ) {
+				$out[ $k ] = array( 'role' => $r['role'], 'count' => 0.0, 'teams' => array(), 'code' => $r['code'] ?? '', 'how' => $r['how'], 'confidence' => $r['confidence'] ?? 'none' );
+			}
+			$out[ $k ]['count'] += $r['count'];
+			if ( '' !== $r['team'] ) {
+				$out[ $k ]['teams'][ $r['team'] ] = true;
+			}
+		}
+		uasort( $out, static function ( $x, $y ) {
+			return $y['count'] <=> $x['count'] ?: strcmp( $x['role'], $y['role'] );
+		} );
+		return $out;
+	}
+
+	/** The list as it was read, with any codes: what the picker sends back. */
+	public static function roster_csv( array $rows ) {
+		$f = fopen( 'php://temp', 'r+' );
+		fputcsv( $f, array( 'role', 'headcount', 'team', 'anzsco' ), ',', '"', '\\' );
+		foreach ( $rows as $r ) {
+			fputcsv( $f, array( $r['role'], $r['count'], $r['team'], $r['code'] ), ',', '"', '\\' );
+		}
+		rewind( $f );
+		$csv = stream_get_contents( $f );
+		fclose( $f );
+		return $csv;
+	}
+
+	/**
+	 * Puts the picker's choices into the list. Typed text wins over a ticked
+	 * choice when it names one occupation; text that doesn't is reported.
+	 * Returns rows, the number of titles changed and the text not found.
+	 */
+	public static function apply_picks( array $rows, array $in ) {
+		$occ  = self::occupations();
+		$get  = static function ( $k, $i ) use ( $in ) {
+			$v = $in[ $k ][ $i ] ?? '';
+			return is_string( $v ) ? sanitize_text_field( $v ) : '';
+		};
+		$pick = array();
+		$lost = array();
+		foreach ( array_keys( (array) ( $in['aiww_t'] ?? array() ) ) as $i ) {
+			$t = strtolower( $get( 'aiww_t', $i ) );
+			$c = $get( 'aiww_pick', $i );
+			$q = $get( 'aiww_find', $i );
+			if ( '' !== $q ) {
+				$m = self::match( $q );
+				if ( '' !== $m['code'] ) {
+					$c = $m['code'];
+				} else {
+					$lost[] = $q;
+				}
+			}
+			if ( '' !== $t && ( self::LEFT_OUT === $c || isset( $occ[ $c ] ) ) ) {
+				$pick[ $t ] = $c;
+			}
+		}
+		$seen = array();
+		foreach ( $rows as &$r ) {
+			$t = strtolower( $r['role'] );
+			if ( isset( $pick[ $t ] ) ) {
+				$now = self::match( $r['role'], $r['code'] );
+				if ( $pick[ $t ] !== $now['code'] && ! ( 'left' === $now['how'] && self::LEFT_OUT === $pick[ $t ] ) ) {
+					$r['code']  = $pick[ $t ];
+					$seen[ $t ] = true;
+				}
+			}
+		}
+		unset( $r );
+		return array( 'rows' => $rows, 'changed' => count( $seen ), 'lost' => $lost );
+	}
+
+	/** Up to three everyday titles in an occupation, so its official name means something. */
+	private static function such_as( $code, $skip ) {
+		static $by = null;
+		if ( null === $by ) {
+			$by = array();
+			foreach ( (array) ( self::json( 'role-titles.json' )['titles'] ?? array() ) as $t => $c ) {
+				if ( strlen( $t ) > 5 ) {
+					$by[ $c ][] = (string) $t;
+				}
+			}
+			// Occupations our own list doesn't cover: the ABS's titles.
+			$own = $by;
+			foreach ( (array) ( self::json( 'official-titles.json' )['titles'] ?? array() ) as $t => $c ) {
+				if ( is_string( $c ) && '' !== $c && ! isset( $own[ $c ] ) ) {
+					$by[ $c ][] = (string) $t;
+				}
+			}
+		}
+		$l = array_values( array_diff( $by[ $code ] ?? array(), array( AIWW_Titles::norm( $skip ) ) ) );
+		$n = count( $l );
+		$l = $n > 3 ? array( $l[0], $l[ (int) floor( $n / 2 ) ], $l[ $n - 1 ] ) : $l;
+		return preg_replace_callback( '/\b(?:hr|it|ict|ndis|whs|ohs|ai|gp|ceo|cfo)\b/', static function ( $m ) {
+			return strtoupper( $m[0] );
+		}, $l );
+	}
+
+	/** One title in the picker: the closest occupations, a search, and "none of these". */
+	private static function fix_item( array $u, $i ) {
+		$occ  = self::occupations();
+		$m    = self::matcher()->match( $u['role'] );
+		$l    = array_slice( array_values( array_unique( array_filter( array_merge( array( $u['code'], $m['code'] ), $m['alternatives'] ), static function ( $c ) use ( $occ ) {
+			return isset( $occ[ $c ] );
+		} ) ) ), 0, AIWW_Titles::CHOICES );
+		$team = array_keys( $u['teams'] );
+		$now  = 'left' === $u['how'] ? self::LEFT_OUT : $u['code'];
+		$why  = array(
+			'several'  => __( 'Used for different jobs. Which is closest to the work?', 'ai-workwatch' ),
+			'unscored' => __( 'Jobs and Skills Australia has no AI exposure score for this job. Pick the nearest one, or leave it out.', 'ai-workwatch' ),
+			'code'     => __( 'You chose this.', 'ai-workwatch' ),
+			'left'     => __( 'You left this out.', 'ai-workwatch' ),
+		);
+		$hint = $why[ $u['how'] ] ?? ( '' !== $u['code'] ? ( 'possible' === $u['confidence'] ? __( 'Matched from a similar title. Please check.', 'ai-workwatch' ) : '' ) : ( $l ? __( 'We don\'t know this title. Is one of these close?', 'ai-workwatch' ) : __( 'We don\'t know this title. Search for a job like it.', 'ai-workwatch' ) ) );
+		$who  = ( 1.0 === $u['count'] ? __( '1 person', 'ai-workwatch' ) : sprintf( __( '%s people', 'ai-workwatch' ), self::num( $u['count'] ) ) ) . ( $team ? ' · ' . implode( ', ', array_slice( $team, 0, 3 ) ) . ( count( $team ) > 3 ? ' +' . ( count( $team ) - 3 ) : '' ) : '' );
+		$h    = '<fieldset class="aiww-fix-role" data-people="' . esc_attr( $u['count'] ) . '"><legend><strong>' . esc_html( $u['role'] ) . '</strong> <small>' . esc_html( $who ) . '</small></legend>'
+			. '<input type="hidden" name="aiww_t[' . (int) $i . ']" value="' . esc_attr( $u['role'] ) . '">' . ( '' !== $hint ? '<p class="aiww-fix-why">' . esc_html( $hint ) . '</p>' : '' ) . '<div class="aiww-fix-opts">';
+		$opt  = static function ( $code, $name, $eg ) use ( $i, $now ) {
+			return '<label class="aiww-fix-opt"><input type="radio" name="aiww_pick[' . (int) $i . ']" value="' . esc_attr( $code ) . '"' . ( (string) $now === (string) $code ? ' checked' : '' ) . '><span><strong>' . esc_html( $name ) . '</strong>' . ( $eg ? '<small>' . esc_html( $eg ) . '</small>' : '' ) . '</span></label>';
+		};
+		foreach ( $l as $c ) {
+			$eg = self::such_as( $c, $u['role'] );
+			$h .= $opt( $c, $occ[ $c ]['name'], $eg ? sprintf( __( 'Such as %s', 'ai-workwatch' ), implode( ', ', $eg ) ) : '' );
+		}
+		return $h . $opt( self::LEFT_OUT, __( 'None of these fits: leave it out', 'ai-workwatch' ), '' ) . '</div>'
+			. '<div class="aiww-fix-find"><label>' . esc_html( $l ? __( 'Something else? Search for a job title, occupation or ANZSCO code', 'ai-workwatch' ) : __( 'Search for a job title, occupation or ANZSCO code', 'ai-workwatch' ) ) . ' <input type="search" name="aiww_find[' . (int) $i . ']" class="aiww-search" autocomplete="off" maxlength="100"></label><ul hidden></ul></div></fieldset>';
+	}
+
+	/**
+	 * Matches job titles without entering the list again: the list travels
+	 * with the form, and nothing is stored. Works without JavaScript;
+	 * assets/aiww-fix.js adds the live search and the running total.
+	 */
+	private static function fix_panel( array $a, array $parsed ) {
+		$open = array();
+		$left = array();
+		foreach ( self::by_title( $a['unmatched'] ) as $u ) {
+			if ( 'left' === $u['how'] ) {
+				$left[] = $u;
+			} else {
+				$open[] = $u;
+			}
+		}
+		$done = self::by_title( $a['rows'] );
+		uasort( $done, static function ( $x, $y ) {
+			return ( 'possible' === $y['confidence'] ) <=> ( 'possible' === $x['confidence'] ) ?: $y['count'] <=> $x['count'];
+		} );
+		$done = array_merge( $left, array_values( $done ) );
+		if ( function_exists( 'wp_enqueue_script' ) ) {
+			wp_enqueue_script( 'aiww-titles', AIWW_URL . 'assets/aiww-titles.js', array(), AIWW_VERSION, true );
+			wp_enqueue_script( 'aiww-fix', AIWW_URL . 'assets/aiww-fix.js', array( 'aiww-titles' ), AIWW_VERSION, true );
+		}
+		$go = '<p class="aiww-fix-go"><button type="submit" name="aiww_roster_go" value="1" class="aiww-btn">' . AIWW_Icons::line( 'exposure' ) . esc_html__( 'Update my results', 'ai-workwatch' ) . '</button> <span class="aiww-fix-live" aria-live="polite"></span></p>';
+		$h  = '<form method="post" class="aiww-fix aiww-emp-form" id="aiww-fix" action="' . esc_url( add_query_arg( 'aiww_tab', 'workforce', AIWW_App::url( 'employers' ) ) ) . '#aiww-emp-results" data-matched="' . esc_attr( $a['matched'] ) . '" data-total="' . esc_attr( $a['headcount'] ) . '">'
+			. '<input type="hidden" name="aiww_fix" value="1"><input type="hidden" name="aiww_cut" value="' . ( $parsed['truncated'] ? '1' : '' ) . '"><textarea name="aiww_roster" hidden aria-hidden="true">' . esc_textarea( self::roster_csv( $parsed['rows'] ) ) . '</textarea>';
+		$i  = 0;
+		if ( $open ) {
+			$h .= '<section class="aiww-panel aiww-fix-open"><div class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'search' ) . esc_html( sprintf( 1 === count( $open ) ? __( 'Match %s more job title', 'ai-workwatch' ) : __( 'Match %s more job titles', 'ai-workwatch' ), number_format_i18n( count( $open ) ) ) ) . '</h3></div>'
+				. '<p>' . esc_html__( 'Pick the occupation closest to the work each person does. Your list is kept, so there is nothing to enter again. Skip any you are unsure about.', 'ai-workwatch' ) . '</p>';
+			foreach ( array_slice( $open, 0, self::FIX_MAX ) as $u ) {
+				$h .= self::fix_item( $u, $i++ );
+			}
+			$h .= ( count( $open ) > self::FIX_MAX ? '<p class="aiww-note">' . esc_html( sprintf( __( 'The %1$s titles with the most people are shown. Update your results to see the next ones.', 'ai-workwatch' ), number_format_i18n( self::FIX_MAX ) ) ) . '</p>' : '' ) . $go . '</section>';
+		}
+		if ( $done ) {
+			$h .= '<details class="aiww-panel aiww-fix-done" id="aiww-fix-done"><summary class="aiww-panel-head"><h3>' . AIWW_Icons::line( 'table' ) . esc_html__( 'Check or change the titles already matched', 'ai-workwatch' ) . ' (' . esc_html( number_format_i18n( count( $done ) ) ) . ')</h3></summary><div>';
+			foreach ( array_slice( $done, 0, self::FIX_MAX ) as $u ) {
+				$h .= self::fix_item( $u, $i++ );
+			}
+			$h .= ( count( $done ) > self::FIX_MAX ? '<p class="aiww-note">' . esc_html( sprintf( __( 'The first %s are shown. For the others, add an "anzsco" column with the four-digit code to your list.', 'ai-workwatch' ), number_format_i18n( self::FIX_MAX ) ) ) . '</p>' : '' ) . $go . '</div></details>';
+		}
+		$data = wp_json_encode( array( 'occ' => array_map( static function ( $o ) {
+			return $o['name'];
+		}, self::occupations() ), 'titles' => self::titles() ), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE );
+		return $h . '</form><script type="application/json" id="aiww-fix-data">' . $data . '</script>';
 	}
 
 	/** Whether the plans panel is on the page. */

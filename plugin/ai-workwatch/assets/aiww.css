@@ -679,6 +679,53 @@ body.admin-bar .aiww-nav{top:32px}
 .aiww-emp-offer{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.aiww-emp-offer .aiww-btn{width:auto}
 .aiww-plan-offer{border:1px solid var(--aiww-line);border-radius:12px;padding:16px 18px;margin:0 0 14px}.aiww-app .aiww-plan-offer p:last-child{margin-bottom:0}
 .aiww-emp-print-only{display:none}
+/* Who the results cover, and the occupation picker. */
+.aiww-emp-pat.is-none{border-style:dashed;border-color:var(--aiww-muted);color:var(--aiww-fg)}
+.aiww-emp-split .is-none{background:repeating-linear-gradient(135deg,var(--aiww-line) 0 5px,transparent 5px 9px)}
+.aiww-app .aiww-cover{border:1px solid var(--aiww-line);border-radius:12px;padding:14px 18px}
+.aiww-cover,.aiww-fix,.aiww-fix-done,#aiww-emp-glance{scroll-margin-top:80px}
+.aiww-app .aiww-cover p{margin:0;padding:0;font-size:.95rem;line-height:1.55}
+.aiww-cover.is-part{border:2px solid var(--aiww-neg);background:color-mix(in srgb,var(--aiww-neg) 9%,transparent)}
+.aiww-cover.is-full{border-left:4px solid var(--aiww-pos)}
+.aiww-app .aiww-cover .aiww-cover-h{font-size:1.12rem}
+.aiww-app .aiww-cover .aiww-fix-said{margin:0 0 8px;color:var(--aiww-muted)}
+.aiww-cover-bar{display:block;height:8px;margin:10px 0;border-radius:99px;overflow:hidden;background:color-mix(in srgb,var(--aiww-muted) 30%,transparent)}
+.aiww-cover-bar i{display:block;height:100%;background:var(--aiww-pos)}
+.aiww-cover .aiww-linkbtn{font:inherit;text-decoration:underline;text-underline-offset:3px;display:inline}
+.aiww-fix-link{text-decoration:underline;text-underline-offset:3px}
+.aiww-fix{display:grid;gap:18px}
+.aiww-fix textarea[hidden]{display:none}
+.aiww-fix-done>summary{cursor:pointer;margin:0}
+.aiww-fix-role{border:0;border-top:1px solid var(--aiww-line);margin:0;padding:16px 0;min-width:0}
+.aiww-fix-role legend{float:left;width:100%;padding:0;font-size:1.05rem;color:var(--aiww-fg)}
+.aiww-fix-role legend+*{clear:both}
+.aiww-fix-role legend small{color:var(--aiww-muted);font-size:.85rem;margin-left:6px}
+.aiww-app .aiww-fix-why{margin:0;padding:2px 0 0;clear:both;color:var(--aiww-muted);font-size:.9rem}
+.aiww-fix-opts{clear:both;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px;padding-top:10px}
+.aiww-fix .aiww-fix-opt{display:flex;gap:10px;align-items:flex-start;margin:0;padding:10px 12px;min-height:44px;box-sizing:border-box;border:1px solid var(--aiww-line);border-radius:10px;cursor:pointer;font-weight:400;font-size:.92rem;line-height:1.35}
+.aiww-fix-opt:hover{border-color:var(--aiww-accent)}
+.aiww-fix-opt:has(:checked){border-color:var(--aiww-accent);background:color-mix(in srgb,var(--aiww-accent) 12%,transparent)}
+.aiww-fix-opt:focus-within{outline:2px solid var(--aiww-accent);outline-offset:2px}
+.aiww-fix-opt input{flex:none;margin:2px 0 0;width:18px;height:18px;accent-color:var(--aiww-accent)}
+.aiww-fix-opt strong{display:block;font-weight:600}
+.aiww-fix-opt small{display:block;margin-top:2px;color:var(--aiww-muted);font-size:.8rem}
+.aiww-fix-find{margin-top:10px;max-width:560px}
+.aiww-fix .aiww-fix-find label{font-weight:400;font-size:.88rem;color:var(--aiww-muted);margin:0}
+.aiww-fix-find input{display:block;width:100%;box-sizing:border-box;margin-top:4px;min-height:42px;font-size:1rem}
+.aiww-fix-find ul{list-style:none;margin:4px 0 0;padding:4px;border:1px solid var(--aiww-line);border-radius:10px;font-size:.92rem}
+.aiww-fix-find ul[hidden]{display:none}
+.aiww-fix-find li{margin:0;padding:0}
+.aiww-fix-hit{display:block;width:100%;text-align:left;font:inherit;color:var(--aiww-fg);background:none;border:0;border-radius:7px;padding:10px;cursor:pointer}
+.aiww-fix-hit:is(:hover,:focus-visible){background:color-mix(in srgb,var(--aiww-accent) 16%,transparent)}
+.aiww-fix-hit small{color:var(--aiww-muted)}
+.aiww-app .aiww-fix-go{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0;padding:14px 0 0;border-top:1px solid var(--aiww-line)}
+.aiww-fix-open .aiww-fix-go{position:sticky;bottom:0;background:var(--aiww-bg);padding:12px 0;z-index:2}
+.aiww-fix-live{font-size:.9rem}
+.aiww-map-quick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px}
+.aiww-map-quick>span{flex:1 0 100%}
+.aiww-map-chip{font:inherit;font-size:.86rem;line-height:1.3;text-align:left;min-height:36px;padding:6px 12px;border:1px solid var(--aiww-accent);border-radius:8px;background:color-mix(in srgb,var(--aiww-accent) 9%,transparent);color:var(--aiww-fg);cursor:pointer}
+.aiww-map-chip:is(:hover,:focus-visible){background:color-mix(in srgb,var(--aiww-accent) 22%,transparent)}
+.aiww-planner .aiww-cover{margin:0 0 14px}
 /* The report font. Print styles for WorkWatch Pro are in aiww-report.css; the font is declared here so it can be loaded before printing. */
 @font-face{font-family:"WorkWatch Report";src:url(manrope-latin.woff2) format("woff2");font-weight:200 800;font-display:swap}
 @media print{

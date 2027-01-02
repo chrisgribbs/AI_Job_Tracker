@@ -127,6 +127,9 @@
 .aiww-rep.aiww-rep .r-pat-redesign{background:#fbeadb;color:#8a4300}
 .aiww-rep.aiww-rep .r-pat-augment{background:#ddf3f0;color:#0b5f56}
 .aiww-rep.aiww-rep .r-pat-human{background:#e6ebf2;color:#3b475a}
+.aiww-rep.aiww-rep .r-pat-none{background:#fff;color:#3b475a;outline:.25mm dashed #66748a;outline-offset:-.25mm}
+.aiww-rep.aiww-rep .r-split .r-pat-none{color:#3b475a}
+.aiww-rep.aiww-rep .r-partial{border:.5mm solid #c2620a;background:#fdf4ec;border-radius:2mm;padding:2.5mm 3.5mm;margin:0 0 4mm;font-size:9pt!important;break-inside:avoid}
 .aiww-rep.aiww-rep .r-split{display:flex;gap:.6mm;height:8mm;margin:0 0 3mm}
 .aiww-rep.aiww-rep .r-split i{border-radius:1mm;padding:0 2mm;font:700 8.5pt/8mm "WorkWatch Report",Manrope,sans-serif!important;color:#fff;overflow:hidden}
 .aiww-rep.aiww-rep .r-split .r-pat-redesign{background:var(--r-amber)}

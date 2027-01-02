@@ -143,6 +143,31 @@ $SET['employer_checkout_url'] = ''; ok( false !== strpos( AIWW_Employer::view(),
 $SET['employer_access'] = 'free'; $SET['employer_show_pricing'] = 1; $_SERVER['REQUEST_METHOD'] = 'GET'; $_POST = $_GET = array();
 ok( false !== strpos( AIWW_Employer::view(), 'free while the employer tools are in preview' ), 'pricing can be shown while still free' );
 
+// The occupation picker: partial coverage is said first, and the list never has to be entered again.
+if ( ! defined( 'AIWW_URL' ) ) { define( 'AIWW_URL', '/p/' ); define( 'AIWW_VERSION', 't' ); }
+$SET['employer_show_pricing'] = 0; $_GET = array( 'aiww_tab' => 'workforce' ); $_SERVER['REQUEST_METHOD'] = 'POST'; $TRANS = array();
+$list  = "role,headcount,team\nPayroll officer,3,Finance\nSupport worker,6,\"Care, north\"\nSupport worker,2,South\nZorblax wrangler,3,Ops\nPlaceholder,1,Ops,0000";
+$_POST = array( 'aiww_roster_go' => 1, 'aiww_roster' => $list );
+$html  = AIWW_Employer::view();
+ok( strpos( $html, 'These results cover 3 of your 15 people (20%).' ) < strpos( $html, 'Matched people only: 3 of 15' ) && false !== strpos( $html, 'This is not an assessment of your whole organisation. 12 people with 3 job titles are not matched' ) && false === strpos( $html, 'Your workforce at a glance' ), 'partial coverage comes first and renames the results' );
+ok( false !== strpos( $html, 'Not assessed 80%' ) && false !== strpos( $html, 'class="is-none" style="width:80%"' ) && false !== strpos( $html, 'class="r-partial"' ), 'people not matched take up their share of the chart, and the PDF says so' );
+ok( 3 === preg_match_all( '#name="aiww_t\[\d+\]" value="(Support worker|Zorblax wrangler|Placeholder)"#', $html ) && false !== strpos( $html, '8 people · Care, north, South' ), 'one choice for each title, whatever the team' );
+preg_match( '#<textarea name="aiww_roster" hidden[^>]*>(.*?)</textarea>#s', $html, $m ); $back = htmlspecialchars_decode( $m[1] );
+ok( array_column( AIWW_Employer::parse_roster( $back )['rows'], 'count' ) === array( 3.0, 6.0, 2.0, 3.0, 1.0 ) && 2 === substr_count( $html, esc_textarea( $back ) . '</textarea>' ), 'the list goes back with the form, and stays in the box' );
+$_POST = array( 'aiww_roster_go' => 1, 'aiww_fix' => '1', 'aiww_roster' => $back, 'aiww_t' => array( 'Support worker', 'Zorblax wrangler', 'Placeholder' ), 'aiww_pick' => array( '4231', '0000' ), 'aiww_find' => array( '', '', 'qwerty' ) );
+$html = AIWW_Employer::view();
+ok( false !== strpos( $html, 'Updated: 2 job titles changed. We could not find one occupation for: qwerty.' ) && false !== strpos( $html, 'These results cover 11 of your 15 people (73%).' ), 'a pick covers every row with that title, and text that fits nothing is reported' );
+ok( false !== strpos( $html, 'You left this out.' ) && false !== strpos( $html, 'Match 1 more job title<' ), 'a title left out is not asked about again, but still counts as not covered' );
+$rows = AIWW_Employer::parse_roster( $back )['rows'];
+$p    = AIWW_Employer::apply_picks( $rows, array( 'aiww_t' => array( 'PAYROLL OFFICER', 'Support worker', 'Zorblax wrangler', array( 'x' ) ), 'aiww_pick' => array( '9999', '4231', 'x' ), 'aiww_find' => array( '', 'accounts officer', '2613' ) ) );
+ok( array( '', '5511', '5511', '2613', '' ) === array_column( $p['rows'], 'code' ) && 2 === $p['changed'], 'typed text wins when it names one occupation, and unknown codes are ignored' );
+$a = AIWW_Employer::analyse( AIWW_Employer::parse_roster( "role,headcount,anzsco\nPayroll officer,999\nZorblax,1" )['rows'] ); $r = new ReflectionMethod( 'AIWW_Employer', 'coverage_head' ); $r->setAccessible( true );
+ok( false !== strpos( $r->invoke( null, $a ), 'over 99%' ), 'almost everyone is never shown as 100%' );
+$_POST = array( 'aiww_roster_go' => 1, 'aiww_roster' => "role,headcount\nPayroll officer,3" ); $html = AIWW_Employer::view();
+ok( false !== strpos( $html, 'These results cover everyone on your list: 3 people.' ) && false === strpos( $html, 'aiww-fix-open' ) && false !== strpos( $html, 'id="aiww-fix-done"' ), 'with everyone matched it says so, and matches can still be changed' );
+$_SERVER['REQUEST_METHOD'] = 'GET'; $_POST = array(); $_GET = array( 'aiww_roles' => "Support worker\nPayroll officer" ); $html = rawurldecode( rawurldecode( AIWW_Employer::view() ) );
+ok( false !== strpos( $html, "Support worker 4231\nPayroll officer" ), 'picking in the quick role check keeps the other titles' ); $_GET = array();
+
 // The link to the research tracker: verdicts drive the wording.
 class AIWW_Panel { static $h = array(); static function questions() { return array( 'hypotheses' => self::$h ); } }
 $real = json_decode( file_get_contents( __DIR__ . '/../data/hypotheses.json' ), true )['hypotheses'];
