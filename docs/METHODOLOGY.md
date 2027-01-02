@@ -1,6 +1,6 @@
 # AI WorkWatch methodology
 
-Current version: **2.10 (December 2026)**. It updates the project brief (sections 8, 9, 17, 18 and 22) to meet published research standards. Version 2.4 added the changes made after a review of 20 peer-reviewed papers ([LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)); version 2.5 adds the changes made after an outside methodology review (PREREGISTRATION.md section 13). The coding rules are in [CODEBOOK.md](CODEBOOK.md).
+Current version: **2.11 (January 2027)**. It updates the project brief (sections 8, 9, 17, 18 and 22) to meet published research standards. Version 2.4 added the changes made after a review of 20 peer-reviewed papers ([LITERATURE-REVIEW.md](LITERATURE-REVIEW.md)); version 2.5 adds the changes made after an outside methodology review (PREREGISTRATION.md section 13). The coding rules are in [CODEBOOK.md](CODEBOOK.md).
 
 ## 0. AI assistance, and how the research is done
 
@@ -244,6 +244,7 @@ Those results are for the whole economy. They do not show that ads work for one 
 | What AI can do | Moves first, link to jobs unproven | As models are released | METR, Epoch AI | In use (H8). Capability has grown fast without a matching change in jobs |
 | Hours per worker | Moves with employment, or just before | Quarterly | ABS | In use (H5). Inconclusive |
 | Employment and unemployment | Lagging | Monthly or quarterly | ABS | In use (H1). Unit-group data end February 2026 |
+| Redundancies by occupation, and work and earnings a year later | Lagging | No fixed schedule; 2015-16 to 2023-24 so far | [JSA, Recent trends for displaced workers](https://www.jobsandskills.gov.au/publications/recent-trends-displaced-workers-australia), from tax records | New in 2.11 (R1 to R3, PREREGISTRATION.md section 18). Redundancies shifted towards exposed occupations over eight years, but the data cannot say why |
 | Verified AI-attributed cuts | Lagging | As reported | This tracker | In use: the counter |
 | Peer-reviewed studies | Lagging | Quarterly search | LITERATURE-REVIEW.md | In use |
 
@@ -265,6 +266,7 @@ On 25 December 2026, at the principal researcher's direction, section 0 and the 
 
 | Version | Date | Change |
 |---|---|---|
+| 2.11 | January 2027 | The principal researcher supplied Jobs and Skills Australia's data on redundancies by occupation and asked for it to be built in. Three secondary tests (R1 to R3) were fixed in a public commit before they were run (PREREGISTRATION.md section 18). R1: redundancy rates fell less in more AI-exposed occupations between 2015-16 and 2023-24 (Supported as an association; it cannot show an AI effect, it rests on professional occupations and it is not seen with a second index). R2: no lower chance of being back in work a year later, of a size that matters (Rejected). R3: earnings a year later (Inconclusive). Gross (2026), a working paper on Australian payroll records, joins the research list; its text and its Table 2 give different figures, so only its abstract and table are used. No count and no earlier verdict changes. |
 | 2.10 | December 2026 | At the principal researcher's direction, the scope now says how this research differs from news about AI agents acting on their own, and news attention to AI is named as a possible bias that has not been measured. A codebook rule says that an agent failing is not a job event. No event, count, test or verdict changes. |
 | 2.9 | December 2026 | At the principal researcher's direction, the counter now opens with the four levels side by side, each with why it is included. The opposite of AI washing is named (unstated AI), and the effect of each error on the counts is shown. Rounds were rechecked for an AI link, using the employer's own documents where they could be opened: Block, WiseTech (February 2026) and Bendigo Bank (April 2026) move from reported to stated. This reverses the 2.3 change for WiseTech, whose ASX release names AI. Five rounds gain a possible link and three a disputed one. No Australian number is attached to the three stated changes, so the count of jobs is unchanged. The counting rule, the tests and every verdict are unchanged. |
 | 2.8 | December 2026 | At the principal researcher's direction: every round that raises AI is graded by the strength of the link (stated, reported, possible, disputed), AI is coded apart from automation and general technology, and AI washing is defined, with warning signs listed for employer-stated rounds. Weaker links join the list of candidate leading indicators. The counting rule, the tests and every verdict are unchanged. |

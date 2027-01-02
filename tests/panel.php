@@ -299,6 +299,7 @@ ok( false !== strpos( $rep, 'as if AI had arrived at the end of each year from 2
 ok( false !== strpos( $rep, 'But most of that slip came between 2019 and 2022, before ChatGPT was released' ) && false !== strpos( $rep, 'https://openai.com/index/chatgpt/' ), 'the comparison against the year before ChatGPT leads the findings, with the exact release date and its source' );
 ok( false !== strpos( $rep, 'fixed on 20 December 2026, before the tests were run' ) && false !== strpos( $rep, '0 supported, 0 rejected (no effect of a size that matters) and 7 inconclusive' ) && false !== strpos( $rep, 'Limits of the study' ) && false !== strpos( $rep, 'not proof of cause' ), 'the summary says when the tests were fixed, what they found, and the limits' );
 ok( false !== strpos( $rep, 'none of H1 to H5 can yet be treated as credible' ) && false !== strpos( $rep, 'is not the same as' ), 'an unclean placebo and all-inconclusive results are explained in plain words' );
+ok( false !== strpos( $rep, 'Redundancies: a shift towards some jobs open to AI, but we cannot say AI is the cause' ) && false !== strpos( $rep, 'We cannot put this down to AI.' ), 'the redundancy finding is shown, and says in plain words that AI is not shown to be the cause' );
 $parts = explode( '<details', $rep );
 $open  = array_shift( $parts );
 foreach ( $parts as $x ) { $open .= substr( $x, strpos( $x, '</details>' ) ); }
