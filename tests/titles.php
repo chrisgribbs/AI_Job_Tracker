@@ -72,6 +72,12 @@ $cases = array(
 $bad = array();
 foreach ( $cases as $t => $c ) { $m = $M->match( $t ); if ( $m['code'] !== (string) $c ) { $bad[] = "$t => {$m['code']}"; } }
 ok( ! $bad, count( $cases ) . ' everyday titles ' . implode( '; ', $bad ) );
+// The 15-person test of 2 January 2027: HR, support, operations, purchasing and sales administration. Every title is matched or comes with choices.
+$team = array( 'HR Assistant' => '5994', 'Human Resources Assistant' => '5994', 'People and Culture Coordinator' => '5994', 'Learning and Development Coordinator' => '2233', 'NDIS Support Worker' => '4231', 'Support Worker - NDIS' => '4231', 'Support Worker' => '', 'Support Worker Team Leader' => '', 'Operations Manager' => '', 'Operations Assistant' => '5311', 'Operations Officer' => '', 'Purchasing Coordinator' => '5911', 'Purchasing Assistant' => '5911', 'Procurement Coordinator' => '5911', 'Sales Administrator' => '5311', 'Sales Administration Officer' => '5311', 'Sales Coordinator' => '', 'Sales Support Coordinator' => '', 'Roster Coordinator' => '5994', 'Safety Officer' => '2513' );
+$bad  = array();
+foreach ( $team as $t => $c ) { $m = $M->match( $t ); if ( $m['code'] !== (string) $c || '' === $c && count( $m['alternatives'] ) < 2 ) { $bad[] = "$t => {$m['code']} " . implode( '/', $m['alternatives'] ); } }
+ok( ! $bad, count( $team ) . ' HR, support, operations, purchasing and sales titles are matched or offer choices ' . implode( '; ', $bad ) );
+ok( '5995' === $M->match( 'Compliance Team Leader' )['alternatives'][0] && '6211' === $M->match( 'Sales Guru' )['alternatives'][0], 'suggestions follow the kind of work, not the level' );
 ok( array( '5421', '5512' ) === $M->match( 'Receptionist / bookkeeper' )['alternatives'], 'two jobs in one title: both are offered' );
 ok( 'unscored' === $M->match( 'Dairy herd manager' )['how'], 'an official title without a JSA score says so' );
 

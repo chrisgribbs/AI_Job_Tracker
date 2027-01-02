@@ -923,37 +923,51 @@
 	}
 
 	/* Occupation search: official names and known titles; the user always confirms. */
-	function search(q) {
-		var n = norm(q), out = {}, list = [];
-		if (n.length < 2) { return []; }
-		if (/^\d{4}$/.test(n) && OCC[n]) { return [OCC[n]]; }
-		var words = n.split(' ');
-		Object.keys(boot.titles).forEach(function (t) {
-			var sc = t === n ? 100 : (t.indexOf(n) === 0 ? 60 : (t.indexOf(n) > -1 ? 40 : 0));
-			if (sc) { [].concat(boot.titles[t]).forEach(function (c) { if (OCC[c] && (!out[c] || out[c] < sc)) { out[c] = sc; } }); }
-		});
-		boot.occ.forEach(function (o) {
-			var nm = norm(o.n), hit = 0;
-			words.forEach(function (w) { if (w.length > 2 && nm.indexOf(w.replace(/s$/, '')) > -1) { hit++; } });
-			var sc = nm.indexOf(n) > -1 ? 70 : (hit ? 20 + 10 * hit / words.length : 0);
-			if (sc && (!out[o.c] || out[o.c] < sc)) { out[o.c] = sc; }
-		});
-		Object.keys(out).forEach(function (c) { list.push([out[c], OCC[c]]); });
-		list.sort(function (a, b) { return b[0] - a[0] || a[1].n.localeCompare(b[1].n); });
-		return list.slice(0, 8).map(function (x) { return x[1]; });
-	}
+	function search(q) { return (matcher() ? matcher().search(q) : []).map(function (c) { return OCC[c]; }); }
 	/* The occupation a title is certain enough to be, or null: then the person picks. Same rules as the quick tools (aiww-titles.js). */
 	var titles = null;
-	function matchTitle(title) {
+	function matcher() {
 		if (!titles && window.AIWWTitles) {
 			var names = {};
 			boot.occ.forEach(function (o) { names[o.c] = o.n; });
 			titles = new window.AIWWTitles(boot.titles, names);
 		}
-		return titles ? titles.match(title) : { code: '', how: '', alternatives: [] };
+		return titles;
 	}
+	function matchTitle(title) { return matcher() ? matcher().match(title) : { code: '', how: '', alternatives: [] }; }
 	function exact(title) { return matchTitle(title).code || null; }
 	function severalNote(title) { return matchTitle(title).how === 'several' ? 'This title is used for different jobs, so I haven\'t guessed. Pick the one closest to the work.' : ''; }
+	/* The closest occupations for a role with none, one press each, and a search for the rest. */
+	function quickPick(r) {
+		if (r.code || ui.searchFor === r.id) { return ''; }
+		if (r.left) { return '<span class="aiww-map-quick">Left without an occupation. <button type="button" class="aiww-linkbtn" data-a="map">Choose one</button></span>'; }
+		var m = matchTitle(r.title), why = { several: 'Used for different jobs. Which is closest?', unscored: 'There is no AI exposure score for this job. Pick the nearest one.' }[m.how] || (m.alternatives.length ? 'I don\'t know this title. Is one of these close?' : 'I don\'t know this title. Search for a job like it.');
+		return '<span class="aiww-map-quick"><span>' + why + '</span>' + m.alternatives.slice(0, 4).map(function (c) { return '<button type="button" class="aiww-map-chip" data-a="pick" data-code="' + c + '" aria-label="' + esc(r.title + ': ' + OCC[c].n) + '">' + esc(OCC[c].n) + '</button>'; }).join('') + '<button type="button" class="aiww-linkbtn" data-a="map" aria-label="Search for an occupation for ' + esc(r.title) + '">' + (m.alternatives.length ? 'Something else' : 'Search') + '</button></span>';
+	}
+	/* How much of the team is matched to an occupation. People with no match still count in the time figures, on general answers only. */
+	function covered() {
+		var out = { all: 0, on: 0, open: [] };
+		S.roles.forEach(function (r) { var f = isNum(r.fte) ? r.fte : 0; out.all += f; if (r.code) { out.on += f; } else { out.open.push(r); } });
+		out.pct = out.all ? 100 * out.on / out.all : 0;
+		out.say = out.open.length && out.pct > 99 ? 'over 99%' : num(out.pct, 0) + '%';
+		return out;
+	}
+	function coverText(c) {
+		var n = c.open.length;
+		if (!c.all) { return [n + ' of ' + S.roles.length + ' roles ' + (n > 1 ? 'are' : 'is') + ' not matched to an occupation.', 'Task lists, skills, exposure scores and research don\'t cover ' + (n > 1 ? 'them' : 'it') + '. Enter each role\'s full-time equivalent as well, to see results.']; }
+		return ['Only ' + num(c.on, 1) + ' of ' + num(c.all, 1) + ' FTE (' + c.say + ') is in roles matched to an occupation.', 'The other ' + num(c.all - c.on, 1) + ' FTE, in ' + n + ' role' + (n > 1 ? 's' : '') + ', ' + 'use' + (n > 1 ? '' : 's') + ' your general answers only. Task lists, skills, exposure scores and research don\'t cover ' + (n > 1 ? 'them' : 'it') + ', so don\'t read this as an assessment of the whole organisation.'];
+	}
+	/* Above the list of roles: how many still need an occupation. */
+	function todoNote() {
+		var c = covered(), n = c.open.filter(function (r) { return !r.left; }).length;
+		return n ? '<div class="aiww-cover is-part" role="status"><p class="aiww-cover-h"><strong>' + n + ' of your ' + S.roles.length + ' roles still need' + (n > 1 ? '' : 's') + ' an occupation.</strong></p><span class="aiww-cover-bar" aria-hidden="true"><i style="width:' + num(100 * (S.roles.length - c.open.length) / S.roles.length, 1) + '%"></i></span><p>Press the closest one under each role. Nothing has to be entered again, and roles with the same title are matched together.</p></div>' : '';
+	}
+	function coverNote(button) {
+		var c = covered();
+		if (!S.roles.length || !c.open.length) { return ''; }
+		var t = coverText(c);
+		return '<div class="aiww-cover is-part" role="note"><p class="aiww-cover-h"><strong>' + esc(t[0]) + '</strong></p><span class="aiww-cover-bar" aria-hidden="true"><i style="width:' + num(c.pct, 1) + '%"></i></span><p>' + esc(t[1]) + ' ' + button + '</p></div>';
+	}
 	function mapper(r) {
 		var q = ui.search !== '' ? ui.search : r.title, m = ui.search === '' ? matchTitle(r.title) : null;
 		// Until they search: the match and its close alternatives, then a word search only if there are none.
@@ -1075,6 +1089,7 @@
 			+ '<button type="submit" class="aiww-btn">Add role</button></form>'
 			+ '<datalist id="aiww-plan-depts">' + depts().map(function (d) { return '<option value="' + esc(d) + '">'; }).join('') + '</datalist>';
 		if (!S.roles.length) { return h + '<p class="aiww-empty">Add the types of roles you employ or import a CSV. Enter roles and FTE only, never names or details of individual staff.</p>'; }
+		h += todoNote();
 		h += '<div class="aiww-scroll"><table class="aiww-table aiww-plan-wf"><thead><tr><th>Role</th><th>Department</th><th>Occupation and tasks</th><th class="num">FTE</th><th class="num">Headcount</th><th class="num">Cost per FTE (A$/yr)</th><th class="num">New AI work (FTE)</th><th></th></tr></thead><tbody>';
 		S.roles.forEach(function (r) {
 			var o = r.code ? OCC[r.code] : null, ts = taskShares(r);
@@ -1082,7 +1097,7 @@
 			h += '<tr data-row="' + esc(r.id) + '"><td><input type="text" data-f="title" value="' + esc(r.title) + '" aria-label="Role title"></td>'
 				+ '<td><input type="text" data-f="dept" value="' + esc(r.dept) + '" list="aiww-plan-depts" aria-label="Department"></td>'
 				+ '<td>' + (o ? '<strong>' + esc(o.n) + '</strong> <small>ANZSCO ' + esc(o.c) + '</small><br><small>OSCA ' + (oscaText(r) ? esc(oscaText(r)) + (oscaOk(r) ? '' : ' (suggested)') : 'not chosen yet') + (signOk(r) ? ' · <strong>signed off</strong>' : '') + '</small><br>' : '') + st
-				+ ' <button type="button" class="aiww-linkbtn" data-a="map">' + (o ? 'Change' : 'Find occupation') + '</button>'
+				+ (o ? ' <button type="button" class="aiww-linkbtn" data-a="map">Change</button>' : '<br>' + quickPick(r))
 				+ (r.status === 'suggested' ? ' <button type="button" class="aiww-linkbtn" data-a="confirm">Confirm</button>' : '')
 				+ (o ? ' <button type="button" class="aiww-linkbtn" data-a="tasks">' + 'Task list</button>' + (listMix(r) ? '<br><small>' + mixText(r) + ' · <strong>' + (listOk(r) ? 'confirmed' : 'suggested, please confirm') + '</strong></small>' : '') : '')
 				+ (ts ? '<br><small>Your time shares: ' + num(ts.auto, 0) + '% automation, ' + num(ts.aug, 0) + '% augmentation, ' + num(ts.soft, 0) + '% existing software, ' + num(ts.human, 0) + '% human-led, ' + num(ts.unclassified, 0) + '% unknown or unclassified</small>' : '')
@@ -1370,7 +1385,7 @@
 	function results() {
 		if (!S.roles.length) { return '<p class="aiww-empty">Results appear once you add roles.</p>'; }
 		var m = compute(), t = m.t, R = readinessState();
-		var h = caveat(true);
+		var h = caveat(true) + coverNote('<button type="button" class="aiww-linkbtn" data-a="go" data-step-to="org">Match them now</button>');
 		h += '<div class="aiww-emp-tiles">'
 			+ tile(num(t.baseline, 1), 'Baseline FTE (all rows)')
 			+ tile(num(t.demand, 1), 'FTE needed without AI in ' + S.horizon + ' yr, after assumed growth (modelled rows)')
@@ -1736,7 +1751,7 @@
 		var kpi = function (l, v, n) { return '<div class="r-kpi"><div class="l">' + l + '</div><b>' + v + '</b>' + n + '</div>'; }, kn = function (x) { return '<div class="n">' + x + '</div>'; };
 
 		// Cover and executive summary.
-		var warn = warnings(R, null, true), h = '<div class="r-cover' + (warn ? ' r-warned' : '') + '"><div class="r-hero"><div class="r-brand">' + REP_MARK + esc(boot.brand) + '<span>' + esc(boot.site || '') + '</span></div><p class="r-sub">AI workforce transformation assessment</p><h1>' + esc(S.org || 'Workforce assessment') + '</h1><dl>'
+		var warn = warnings(R, null, true), h = '<div class="r-cover' + (warn || covered().open.length ? ' r-warned' : '') + '"><div class="r-hero"><div class="r-brand">' + REP_MARK + esc(boot.brand) + '<span>' + esc(boot.site || '') + '</span></div><p class="r-sub">AI workforce transformation assessment</p><h1>' + esc(S.org || 'Workforce assessment') + '</h1><dl>'
 			+ [['Prepared', today], ['Baseline', S.baseline_date], ['Horizon', yrs]].concat(S.profile.sector ? [['Sector', S.profile.sector]] : []).map(function (x) { return '<div><dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd></div>'; }).join('') + '</dl></div><div class="r-cbody">';
 		if (S.sample) { h += '<div class="r-sample"><strong>This report uses a fictional sample organisation.</strong> Every figure, system, rating and assumption in it is illustrative.</div>'; }
 		var who = staff();
@@ -1745,7 +1760,8 @@
 			+ (R.overall === null ? kpi('AI readiness', '–', kn('Not available yet: ' + Math.round(100 * R.coverage) + '% of items answered')) : kpi('AI readiness', Math.round(R.overall) + ' <small>of 100</small>', '<div class="r-meter"><i style="width:' + Math.round(R.overall) + '%"></i></div>' + kn(stage(R.overall) + ' stage, provisional')))
 			+ (modelled ? kpi('Net capacity released', num(t.net, 2) + ' <small>FTE</small>', kn('About ' + hours(t.net) + ' hours a week at full adoption' + partWay)) : kpi('Net capacity released', '–', kn('Assumptions not complete')))
 			+ (held && (moneyOk || ROI) ? kpi(moneyOk ? 'Payback in money' : 'Payback', (moneyOk ? Y.payback : ROI.payback) ? 'Year ' + (moneyOk ? Y.payback : ROI.payback) : 'None <small>in ' + yrs + '</small>', kn('Net ' + money(moneyOk ? Y.cum : ROI.net) + ' over ' + yrs + (moneyOk ? '' : ', in time not cash') + '. ' + heldWhy(held).replace(/^./, function (x) { return x.toUpperCase(); }))) : moneyOk ? kpi('Cumulative net', money(Y.cum), kn('Over ' + yrs + '. ' + pay)) : (ROI ? kpi('Estimated net value', money(ROI.net), kn('Over ' + yrs + ', in time not cash. ' + roiPay)) : kpi('Cumulative net', '–', kn('Timing, costs or allocations not complete')))) + '</div>';
-		h += warn + overNote('r-sample');
+		var cov = covered(), covT = cov.open.length ? coverText(cov) : null;
+		h += (covT ? '<p class="r-partial"><strong>' + esc(covT[0]) + '</strong> ' + esc(covT[1]) + '</p>' : '') + warn + overNote('r-sample');
 		h += '<table class="r-find r-plain"><tbody>' + [
 			['Workforce', (who.all ? num(who.n, 0) + (who.n === 1 ? ' person' : ' people') + ' in ' + roleCount() + ', whose hours add up to ' + num(t.baseline, 1) + ' FTE (full-time equivalent).' : num(t.baseline, 1) + ' FTE (full-time equivalent) across ' + roleCount() + '. A role can cover more than one person.') + ' Occupation mapping confirmed for ' + num(100 * mapped / (t.baseline || 1), 0) + '% of FTE.'],
 			['Capacity', modelled ? growthText(t, yrs) + ' Automation of ' + num(t.auto, 2) + ' and augmentation of ' + num(t.aug, 2) + ' FTE, less ' + num(t.newWork, 2) + ' FTE of new work, gives a net ' + num(t.net, 2) + ' FTE at full adoption, under the stated assumptions (modelled rows, ' + num(t.modelled_fte, 1) + ' FTE' + (t.unmodelled_fte ? '; ' + num(t.unmodelled_fte, 1) + ' FTE unmodelled, not zero' : '') + ').' + (S.sample ? '' : ' ' + (t.signedFte ? num(t.signedNet, 2) + ' FTE of that comes from roles the employer has signed off (' + num(t.signedFte, 1) + ' of ' + num(t.modelled_fte, 1) + ' FTE).' : 'No role has been signed off by the employer, so this is illustrative.')) + (testLevel(t) === 'none' ? ' The adoption and time figures have not been tested.' : '') : 'Not modelled: ' + num(t.unmodelled_fte, 1) + ' FTE have assumptions still to be set. Unmodelled is not zero.'],
@@ -2195,6 +2211,7 @@
 		lines.push(['Overall (provisional)', R.overall === null ? 'not available' : R.overall, 'critical review: ' + (R.reviewRequired.join(' ') || 'none')].map(cell).join(','));
 		HR.forEach(function (q) { lines.push([q[0] + ' ' + q[1], hrRated(q[0]), R.hr.some(function (f) { return f.id === q[0]; }) ? 'WARNING: do not count on the savings until this is settled' : ''].map(cell).join(',')); });
 		if (Y) { lines.push(''); lines.push('Year,Share of full adoption,Net released FTE,Capacity value,Costs,Net benefit' + (held ? '' : ',Scenario ROI %')); Y.rows.forEach(function (r) { lines.push([r.y, r.k, r.net, r.value, isNum(r.cost) ? r.cost : '', r.fin && !r.fin.error ? r.fin.net : ''].concat(held ? [] : [r.fin && !r.fin.error && r.fin.roiPct !== null ? r.fin.roiPct : '']).map(cell).join(',')); }); if (held) { lines.push(cell(heldText(held))); } }
+		if (covered().open.length) { lines.push(''); lines.push(cell('PARTIAL COVERAGE: ' + coverText(covered()).join(' '))); }
 		lines.push(''); lines.push(cell('Model ' + boot.model + '; rubric ' + RUBRIC + '; ' + CAVEAT_SHORT + ' ' + boot.notice.short));
 		download('workforce-assessment.csv', 'text/csv', '\ufeff' + lines.join('\n'));
 	}
@@ -2214,7 +2231,7 @@
 		ui.msg = window.aiwwRoster.told(x)
 			+ (x.assumed ? ' The file had no hours, so each person is counted as full time: change the full-time equivalent for part-time roles.' : '')
 			+ (x.noHours ? ' ' + x.noHours + (x.noHours === 1 ? ' person has no usable weekly hours, so their role needs' : ' people have no usable weekly hours, so their roles need') + ' a full-time equivalent from you.' : '')
-			+ ' Check the suggested occupations.';
+			+ ' Check the suggested occupations.' + (covered().open.length ? ' ' + covered().open.length + ' of ' + S.roles.length + ' roles still need one from you.' : '');
 	}
 	function download(name, type, text) {
 		var a = document.createElement('a');
@@ -2596,6 +2613,8 @@
 	root.addEventListener('click', function (ev) {
 		var jump = ev.target.closest('.aiww-plan-nav a');
 		if (jump) { ev.preventDefault(); goStep(jump.hash.replace('#aiww-step-', '')); return; }
+		// "Match them now" leads to the first role that needs an occupation, not to the top of a long step.
+		if (ev.target.closest('.aiww-cover[role="note"] button')) { setTimeout(function () { var at = root.querySelector('.aiww-cover[role="status"]'); if (at) { at.scrollIntoView(); } }, 60); }
 		var b = ev.target.closest('[data-a]'); if (!b || b.tagName === 'INPUT' || b.tagName === 'FORM' || b.tagName === 'SELECT') { return; }
 		var a = b.getAttribute('data-a'), tr = b.closest('[data-row]'), r = tr ? rowById(tr.getAttribute('data-row')) : null;
 		var openRow = ui.open ? rowById(ui.open) : null, fs = b.closest('[data-sys]');
@@ -2603,13 +2622,20 @@
 		switch (a) {
 			case 'clear': if (!window.confirm('Remove your workforce, systems, ratings, answers and assumptions from this browser?')) { return; } var kept = S.view; S = blank(); S.view = kept; localStorage.removeItem('aiww-planner-import'); localStorage.removeItem(OLD_KEY); ui.scope = 'org'; break;
 			case 'import-analysis':
-				try { JSON.parse(localStorage.getItem('aiww-planner-import')).forEach(function (x) { S.roles.push({ id: 'r' + (S.seq++), title: x.role, dept: x.team || '', code: x.code && OCC[x.code] ? x.code : null, status: x.code && OCC[x.code] ? 'suggested' : 'unmapped', fte: isNum(x.count) ? x.count : null, fteCheck: true, hc: isNum(x.count) ? x.count : null, cost: null, newWork: null, ov: {} }); }); S.sample = false; ui.msg = 'Workforce analysis brought in. Confirm the occupations and check the FTE figures.'; } catch (e) { ui.msg = 'Could not read the workforce analysis.'; }
+				try { JSON.parse(localStorage.getItem('aiww-planner-import')).forEach(function (x) { S.roles.push({ id: 'r' + (S.seq++), title: x.role, dept: x.team || '', code: x.code && OCC[x.code] ? x.code : null, status: x.code && OCC[x.code] ? (x.picked ? 'confirmed' : 'suggested') : 'unmapped', fte: isNum(x.count) ? x.count : null, fteCheck: true, hc: isNum(x.count) ? x.count : null, cost: null, newWork: null, ov: {} }); }); S.sample = false; ui.msg = 'Workforce analysis brought in. Confirm the occupations and check the FTE figures.'; } catch (e) { ui.msg = 'Could not read the workforce analysis.'; }
 				localStorage.removeItem('aiww-planner-import'); break;
 			case 'remove': S.roles = S.roles.filter(function (x) { return x !== r; }); if (ui.scope === 'r:' + r.id) { ui.scope = 'org'; } break;
 			case 'map': ui.searchFor = r.id; ui.search = ''; ui.open = null; break;
 			case 'close-map': ui.searchFor = null; break;
-			case 'pick': r = rowById(ui.searchFor); r.code = b.getAttribute('data-code'); r.status = 'confirmed'; r.tasks = r.list = r.osca = r.sign = null; ui.searchFor = null; clearPay(r); break;
-			case 'unmap': r = rowById(ui.searchFor); r.code = null; r.status = 'unmapped'; r.tasks = r.list = r.osca = r.sign = null; ui.searchFor = null; clearPay(r); break;
+			case 'pick':
+				r = r || rowById(ui.searchFor); ui.searchFor = null;
+				[r].concat(S.roles.filter(function (x) { return x !== r && !x.code && norm(x.title) === norm(r.title); })).forEach(function (x) {
+					x.code = b.getAttribute('data-code'); x.status = 'confirmed'; x.tasks = x.list = x.osca = x.sign = null; delete x.left; clearPay(x);
+				});
+				render();
+				var mb = root.querySelector('[data-row="' + r.id + '"] [data-a="map"]'); if (mb) { mb.focus({ preventScroll: true }); }
+				return;
+			case 'unmap': r = r || rowById(ui.searchFor); r.code = null; r.status = 'unmapped'; r.left = true; r.tasks = r.list = r.osca = r.sign = null; ui.searchFor = null; clearPay(r); break;
 			case 'confirm': r.status = 'confirmed'; break;
 			case 'confirm-all': S.roles.forEach(function (x) { if (x.status === 'suggested') { x.status = 'confirmed'; } }); break;
 			case 'lists-ok': S.roles.forEach(function (x) { confirmList(x, true); }); break;
@@ -2815,7 +2841,7 @@
 			state: function () { return S; }, render: render, save: save, compute: compute, yearly: yearly, benchmarkHtml: benchmarkHtml, compareHtml: compareHtml, warnings: warnings, HR: HR, readiness: readinessState, roadmap: roadmap, canReport: canReport, reportOffer: reportOffer, depts: depts, own: own, estimated: estimated,
 			listTypes: listTypes, listMix: listMix, listOk: listOk, setListTask: setListTask, confirmList: confirmList, listNote: listNote, tasksOf: function (r) { return taskCache[r.code]; }, loadTasks: function (then) { loadTasks(roleCodes(), then); }, outlook: outlook, outlookHtml: outlookHtml, skillsHtml: skillsHtml, skillsNote: skillsNote, outlookWhy: outlookWhy, returnHeld: returnHeld, heldText: heldText,
 			oscaHtml: oscaHtml, oscaOk: oscaOk, signOk: signOk, signHtml: signHtml, timeInputs: timeInputs, timeTotal: timeTotal, ownHtml: ownHtml, ownAdd: ownAdd, pdHtml: pdHtml, pdOpen: function (r) { return !!(ui.pd && ui.pd.id === r.id && ui.pd.items); }, testHtml: testHtml, testLevel: testLevel, MINV: MINV,
-			mapper: mapper, severalNote: severalNote, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
+			mapper: mapper, quickPick: quickPick, coverNote: coverNote, todoNote: todoNote, fresh: fresh, replace: replace, OLD_KEY: OLD_KEY, roi: roi, roiVal: roiVal, setRoi: setRoi, setPay: setPay, setCasual: setCasual, payOf: payOf, payEst: payEst, payNote: payNote, payFound: payFound, payGuess: payGuess, foundPay: foundPay, usePay: usePay, lookedUp: lookedUp, fillPay: fillPay, exact: exact, samples: SAMPLES, sysFlags: sysFlags, caveat: caveat, goStep: goStep, opts: opts,
 			esc: esc, num: num, hours: hours, isNum: isNum, parseNum: parseNum, money: money, weekHours: WEEK_HOURS,
 			FIELDS: FIELDS, QUESTIONS: QUESTIONS, DOMAINS: DOMAINS, EVIDENCE: EVIDENCE, CAPS: CAPS, CAP_EVIDENCE: CAP_EVIDENCE, SYS_CATS: SYS_CATS, SENS: SENS, AIUSE: AIUSE, INTEG: INTEG, FIN: FIN
 		});

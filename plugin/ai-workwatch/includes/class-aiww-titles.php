@@ -53,6 +53,9 @@ class AIWW_Titles {
 	/** A word in more known titles than this ("manager", "worker") brings up no suggestions by itself. */
 	const COMMON = 40;
 
+	/** Words about a level, not a kind of work: they bring up suggestions only when nothing else in the title does. */
+	const LEVELS = array( 'team', 'leader', 'head', 'manager', 'supervisor', 'officer', 'assistant', 'coordinator', 'administrator', 'advisor', 'adviser', 'specialist', 'support', 'consultant', 'director', 'clerk', 'worker' );
+
 	private $known = array();
 	private $order = array();
 	private $ends  = array();
@@ -254,19 +257,25 @@ class AIWW_Titles {
 	/**
 	 * Occupations to offer, best first: those with a known title or a name
 	 * sharing the title's words. A rare word ("payroll") counts for more than
-	 * a common one ("manager"), and a common one alone brings up nothing.
+	 * a common one ("manager"), and a level word never decides while another
+	 * word can.
 	 */
 	public function near( $title, $skip = '', $limit = self::CHOICES ) {
 		$mine = array_flip( self::tokens( self::core( self::norm( $title ) ) ) );
 		$sum  = 0.0;
-		$rows = array();
+		$rows = array( array(), array(), array() );
 		foreach ( $mine as $w => $x ) {
 			$sum += $this->weight( (string) $w );
 			$in   = $this->words[ $w ] ?? array();
+			$lvl  = in_array( (string) $w, self::LEVELS, true );
 			if ( count( $in ) <= self::COMMON ) {
-				$rows += array_flip( $in );
+				$rows[ $lvl ? 1 : 0 ] += array_flip( $in );
+			} elseif ( ! $lvl ) {
+				$rows[2] += array_flip( $in );
 			}
 		}
+		// Telling words decide first, then a common kind of work such as "sales", then level words.
+		$rows = $rows[0] ?: ( $rows[2] ?: $rows[1] );
 		$out = array();
 		foreach ( $rows as $i => $x ) {
 			$hit = 0.0;

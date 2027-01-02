@@ -35,6 +35,8 @@ x = R.read('\ufeffrole,department,fte,headcount,anzsco_code,osca_code,annual_cos
 ok(!x.people && x.rows.length === 2 && x.rows[0].fte === 12.5 && x.rows[0].hc === 14 && x.rows[0].code === '5411' && x.rows[0].osca === '551131' && x.rows[1].cost === 90000, 'the example CSV reads as a list of roles');
 x = R.read('role,fte\nNurse,3\nCook,1', T);
 ok(!x.people && x.rows[0].fte === 3 && x.rows[0].hc === null, 'roles with FTE and no headcount are not treated as people');
+x = R.read('role,headcount,team\nSupport worker,3,Care\nHR lead,,HR\n', T);
+ok(x.assumed && x.rows[0].fte === 3 && x.rows[0].check && x.rows[1].fte === null, 'a headcount with no FTE column counts each person as full time, to check');
 x = R.read('role\nNurse\nCook', T);
 ok(!x.people && x.rows[0].fte === null, 'a bare list of roles leaves the FTE to fill in');
 

@@ -544,13 +544,13 @@
 			h += '<p class="aiww-iv-ways is-first"><button type="button" class="aiww-linkbtn" data-iv="go" data-to="team">' + (s.iv.team ? 'Choose a different type of organisation' : 'Start from an example organisation instead') + '</button></p>' + fillBox('people');
 			var D = P.depts();
 			if (D.length > 2) { h += '<div class="aiww-iv-cut"><p>Remove a whole team</p><span class="aiww-iv-chips">' + D.map(function (d) { return '<button type="button" class="aiww-iv-chip" data-iv="dropteam" data-v="' + esc(d) + '" aria-label="Remove the ' + esc(d) + ' team">' + esc(d) + ' <span aria-hidden="true">×</span></button>'; }).join('') + '</span></div>'; }
-			h += '<div class="aiww-iv-roles">';
+			h += P.todoNote() + '<div class="aiww-iv-roles">';
 			s.roles.forEach(function (r, i) {
 				if (ui.undo && ui.undo.at === i) { h += undoBar(); }
 				var o = r.code ? P.OCC[r.code] : null;
 				if (isNum(r.fte)) { tot += r.fte; } else { miss++; }
 				h += '<div class="aiww-iv-role" data-row="' + esc(r.id) + '"><label>Role <input type="text" data-f="title" value="' + esc(r.title) + '"></label><label>Team <input type="text" data-f="dept" value="' + esc(r.dept) + '" list="aiww-iv-depts"></label><label>Full-time equivalent <input type="number" data-f="fte" min="0" step="any" value="' + (isNum(r.fte) ? r.fte : '') + '"></label><button type="button" class="aiww-iv-chip aiww-iv-drop" data-iv="drop" data-v="' + esc(r.id) + '" aria-label="Remove ' + esc(r.title) + '">Remove</button>'
-					+ '<p class="aiww-iv-match">' + (o ? (r.status === 'confirmed' ? 'Matched to ' : 'Looks like ') + '<strong>' + esc(o.n) + '</strong> ' : (P.severalNote(r.title) || 'No matching occupation chosen.') + ' ') + '<button type="button" class="aiww-linkbtn" data-a="map">' + (o ? 'Not right? Change it' : 'Choose one') + '</button>' + (r.fteCheck ? ' <span class="aiww-plan-warn">This came from a headcount. Is it right for full-time equivalent?</span>' : '') + '</p>'
+					+ '<p class="aiww-iv-match">' + (o ? (r.status === 'confirmed' ? 'Matched to ' : 'Looks like ') + '<strong>' + esc(o.n) + '</strong> ' : P.quickPick(r)) + (o ? '<button type="button" class="aiww-linkbtn" data-a="map">Not right? Change it</button>' : '') + (r.fteCheck ? ' <span class="aiww-plan-warn">This came from a headcount. Is it right for full-time equivalent?</span>' : '') + '</p>'
 					+ (ui.searchFor === r.id ? P.mapper(r) : '') + (full ? '<div class="aiww-iv-ovs is-pay">' + payRow(r, 'Full-time yearly pay, before super') + '</div>' : '') + '</div>';
 			});
 			if (ui.undo && ui.undo.at >= s.roles.length) { h += undoBar(); }
@@ -844,7 +844,7 @@
 			else if (net <= 0) { head = 'These answers don\'t free up any time overall'; sub = 'That\'s a real answer: the extra work takes up what AI would save.'; }
 			else { head = 'AI could free up about ' + P.hours(net) + ' hours a week within ' + yrs; sub = 'That\'s across your whole team of ' + people(Math.round(t.baseline * 100) / 100) + ', if these answers hold.' + (last && last.k < 1 ? ' It would reach about ' + P.hours(t.net) + ' hours a week once it\'s fully in place.' : ''); }
 			h += '<section class="aiww-iv-card aiww-iv-res">' + (s.sample ? '<p class="aiww-iv-warn">This is a made-up example organisation. <button type="button" class="aiww-linkbtn" data-iv="clearall">Clear it and start your own</button></p>' : '') + (ui.msg && !s.sample ? '<p class="aiww-plan-msg" role="status">' + esc(ui.msg) + '</p>' : '')
-				+ '<p class="aiww-iv-k">' + esc(s.org || 'Your results') + '</p><h3 id="aiww-iv-q" tabindex="-1">' + head + '</h3><p class="aiww-iv-why">' + sub + '</p>';
+				+ '<p class="aiww-iv-k">' + esc(s.org || 'Your results') + '</p><h3 id="aiww-iv-q" tabindex="-1">' + head + '</h3><p class="aiww-iv-why">' + sub + '</p>' + P.coverNote('<button type="button" class="aiww-linkbtn" data-iv="go" data-to="people">Match them now</button>');
 			var warn = P.warnings(R, function (id, text) { return text ? '<button type="button" class="aiww-linkbtn" data-iv="go" data-to="' + id + '" aria-label="' + esc(text + ': ' + IV.questions[id].ask) + '">' + text + '</button>' : ' '; });
 			if (t.modelled_fte && net > 0) { h += warn; }
 			if (t.modelled_fte && net > 0) {

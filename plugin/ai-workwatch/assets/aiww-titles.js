@@ -8,6 +8,7 @@
 	var QUALIFIERS = ['senior', 'snr', 'sr', 'junior', 'jnr', 'jr', 'graduate', 'grad', 'trainee', 'cadet', 'lead', 'leading', 'associate', 'principal', 'deputy', 'casual', 'part', 'time', 'full', 'temporary', 'temp', 'contract', 'contractor', 'fixed', 'term', 'acting', 'interim', 'level', 'i', 'ii', 'iii', 'iv', 'v', '1', '2', '3', '4', '5', 'a', 'b', 'c', 'apac', 'anz', 'australia', 'national', 'state', 'regional', 'remote', 'hybrid', 'ft', 'pt', 'fte'];
 	var SMALL = ['and', 'or', 'of', 'the', 'in', 'to', 'for', 'at', 'with', 'nec', 'other'];
 	var MIN_TITLES = 5, MIN_LONG = 2, MIN_SHARE = 0.9, CHOICES = 5, COMMON = 40;
+	var LEVELS = ['team', 'leader', 'head', 'manager', 'supervisor', 'officer', 'assistant', 'coordinator', 'administrator', 'advisor', 'adviser', 'specialist', 'support', 'consultant', 'director', 'clerk', 'worker'];
 	var NOTE = /\([^)]*\)/g;
 
 	function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k) ? o[k] : undefined; }
@@ -46,12 +47,14 @@
 
 		function weight(w) { return Math.log(lines.length / Math.max(1, (own(words, w) || []).length)); }
 		function near(title, skip, limit) {
-			var mine = tokens(core(norm(title))), sum = 0, rows = {}, out = {};
+			var mine = tokens(core(norm(title))), sum = 0, sets = [{}, {}, {}], rows, out = {};
 			mine.forEach(function (w) {
-				var at = own(words, w) || [];
+				var at = own(words, w) || [], lvl = LEVELS.indexOf(w) > -1, to = at.length <= COMMON ? sets[lvl ? 1 : 0] : (lvl ? null : sets[2]);
 				sum += weight(w);
-				if (at.length <= COMMON) { at.forEach(function (i) { rows[i] = 1; }); }
+				if (to) { at.forEach(function (i) { to[i] = 1; }); }
 			});
+			// Telling words decide first, then a common kind of work such as "sales", then level words.
+			rows = [sets[0], sets[2], sets[1]].filter(function (x) { return Object.keys(x).length; })[0] || {};
 			Object.keys(rows).forEach(function (i) {
 				var hit = 0, its = 0;
 				lines[i][0].forEach(function (w) { var v = weight(w); its += v; if (mine.indexOf(w) > -1) { hit += v; } });
@@ -70,6 +73,23 @@
 		}
 		function result(code, how, conf, alts) { return { code: code, how: how, confidence: conf, alternatives: alts.slice(0, CHOICES) }; }
 
+		/* What someone typed in a search box: occupations whose name or known titles contain it, best first. */
+		this.search = function (q, limit) {
+			var n = norm(q), got = {}, parts = n.split(' ');
+			if (n.length < 2) { return []; }
+			if (/^\d{4}$/.test(n) && own(occ, n) !== undefined) { return [n]; }
+			function put(c, sc) { if (own(occ, c) !== undefined && !(got[c] >= sc)) { got[c] = sc; } }
+			Object.keys(titles).forEach(function (t) {
+				var sc = t === n ? 100 : (t.indexOf(n) === 0 ? 60 : (t.indexOf(n) > -1 ? 40 : 0));
+				if (sc) { [].concat(titles[t]).forEach(function (c) { put(c, sc); }); }
+			});
+			Object.keys(occ).forEach(function (c) {
+				var nm = norm(occ[c]), hit = parts.filter(function (w) { return w.length > 2 && nm.indexOf(w.replace(/s$/, '')) > -1; }).length;
+				put(c, nm.indexOf(n) > -1 ? 70 : (hit ? 20 + 10 * hit / parts.length : 0));
+			});
+			var list = Object.keys(got).filter(function (c) { return got[c] > 0; }).sort(function (a, b) { return got[b] - got[a] || occ[a].localeCompare(occ[b]); });
+			return (list.length ? list : near(q)).slice(0, limit || 8);
+		};
 		this.match = function (title) {
 			var raw = String(title || '').trim(), bare = raw.replace(NOTE, ' ');
 			if (!norm(raw)) { return result('', '', 'none', []); }
